@@ -50,6 +50,7 @@ const OUTPUT_HTML_PATH = path.resolve(ROOT, OUTPUT_HTML_NAME);
 const RANKING_CACHE_PATH = path.join(OUTPUT_DIR, "ranking_cache.json");
 const TOMORROW_MD_PATH = path.join(OUTPUT_DIR, `${REGION_CODE}_tomorrow.md`);
 const CATCH_JSON_PATH = path.join(REGION_DIR, "integrated_catch.json");
+const FISH_MASTER_PATH = path.join(DATA_DIR, "fish_master.json");
 
 // ==========================================
 // 基本ユーティリティ
@@ -311,6 +312,156 @@ function normalizeWeatherJsonByDate(data, todayUtcMs) {
 }
 
 // ==========================================
+// 第3の辞書：魚種水域ステータス（data/fish_master.json の fish_habitat）
+// ランキング生成時のみ使用（フロントコードへの負担ゼロ）
+//
+// 4区分 × スポット tags 判定マトリクス:
+//   - sea（海水魚・デフォルト）             : 海水 ○ / 汽水+河口 ○ / 汽水(河口なし) × / 淡水 ×
+//   - brackish_sea（シーバス・クロダイ等）  : 海水 ○ / 汽水+河口 ○ / 汽水(河口なし) ○ / 淡水 ×
+//   - brackish_fresh（テナガエビ・ウグイ・ウナギ）: 海水 × / 汽水+河口 ○ / 汽水(河口なし) ○ / 淡水 ○
+//   - fresh（ブラックバス・フナ・コイ等）   : 海水 × / 汽水+河口 × / 汽水(河口なし) ○ / 淡水 ○
+//   ※ 水域タグ（海水 / 汽水 / 淡水）が無いスポットは後方互換のためスキップ
+// ==========================================
+const DEFAULT_FISH_HABITAT = {
+    default: "sea",
+    brackish_sea: [
+        "シーバス", "クロダイ", "キビレ", "ハゼ", "ボラ", "メッキ", "シマイサキ"
+    ],
+    brackish_fresh: [
+        "テナガエビ", "ウグイ", "ウナギ"
+    ],
+    fresh: [
+        "ブラックバス", "ヘラブナ", "フナ", "コイ", "ナマズ", "アメリカナマズ", "ブルーギル",
+        "トラウト", "ヤマメ", "イワナ", "ヒメマス", "ワカサギ", "オイカワ", "クチボソ",
+        "モロコ", "カワムツ", "ニゴイ", "タナゴ", "アユ",
+        "ソウギョ", "アオウオ", "ハクレン", "ハス", "ダントウボウ", "ヒガイ",
+        "ヨシノボリ", "ライギョ", "カムルチー", "ドジョウ", "カジカ"
+    ],
+    sea: [
+        "アジ", "イワシ", "サバ", "ヒラメ", "カレイ", "マゴチ", "シロギス", "メバル",
+        "カサゴ", "ソイ", "アイナメ", "クジメ", "メジナ", "マダイ", "イシダイ",
+        "イシガキダイ", "カワハギ", "ウマズラハギ", "タチウオ", "アオリイカ", "ヒイカ",
+        "コウイカ", "シリヤケイカ", "ヤリイカ", "ケンサキイカ", "イカ", "イイダコ", "タコ",
+        "ワカシ", "イナダ", "ワラサ", "ブリ", "カンパチ", "ヒラマサ", "サワラ",
+        "ソウダガツオ", "スマ", "ハガツオ", "マグロ", "カマス", "イシモチ", "アナゴ",
+        "ウミタナゴ", "サヨリ", "コノシロ", "サッパ", "メゴチ", "シタビラメ", "シャコ",
+        "ハナダイ", "カンダイ", "ギンポ", "ダツ", "ヒラスズキ", "アカハタ", "オオモンハタ",
+        "ヤイトハタ", "クエ", "ブダイ", "シマアジ", "イサキ", "ムツ", "クロムツ",
+        "アカムツ", "ベラ", "アイゴ", "タカノハダイ", "ニザダイ", "オニオコゼ", "エソ",
+        "アマダイ", "レンコダイ", "キンメダイ", "アンコウ", "アラ", "アナハゼ",
+        "チゴダラ", "ドンコ", "アヤメエビス", "アカヤガラ", "トウゴロウイワシ"
+    ]
+};
+
+function loadFishHabitatContext() {
+    const master = readJsonOptional(FISH_MASTER_PATH, "共通魚種マスター (fish_master.json)");
+    const broadMap = new Map();
+
+    if (master && master.groups && typeof master.groups === "object") {
+        for (const [broadName, def] of Object.entries(master.groups)) {
+            broadMap.set(broadName, broadName);
+            for (const s of (def.spot || [])) broadMap.set(s, broadName);
+            for (const a of (def.aliases || [])) broadMap.set(a, broadName);
+        }
+    }
+
+    const habCfg = (master && master.fish_habitat && typeof master.fish_habitat === "object")
+        ? master.fish_habitat
+        : DEFAULT_FISH_HABITAT;
+
+    const defaultHabitat = cleanText(habCfg.default) || "sea";
+    const habitatMap = new Map();
+
+    const registerList = (list, type) => {
+        if (!Array.isArray(list)) return;
+        for (const rawName of list) {
+            const name = cleanText(rawName);
+            if (!name) continue;
+            habitatMap.set(name, type);
+            const broad = broadMap.get(name);
+            if (broad) habitatMap.set(broad, type);
+        }
+    };
+
+    registerList(habCfg.sea, "sea");
+    registerList(habCfg.brackish_sea || habCfg.brackish, "brackish_sea");
+    registerList(habCfg.brackish_fresh, "brackish_fresh");
+    registerList(habCfg.fresh, "fresh");
+
+    return {
+        version: master?.version || "builtin",
+        defaultHabitat,
+        broadMap,
+        habitatMap
+    };
+}
+
+function getFishHabitatType(rawFish, habitatCtx) {
+    const cleaned = cleanText(rawFish).replace(/（.*?）|\(.*?\)/g, "").trim();
+    if (!cleaned) return habitatCtx?.defaultHabitat || "sea";
+    if (!habitatCtx) return "sea";
+
+    if (habitatCtx.habitatMap.has(cleaned)) {
+        return habitatCtx.habitatMap.get(cleaned);
+    }
+    const broad = habitatCtx.broadMap.get(cleaned) || cleaned;
+    if (habitatCtx.habitatMap.has(broad)) {
+        return habitatCtx.habitatMap.get(broad);
+    }
+    return habitatCtx.defaultHabitat || "sea";
+}
+
+function isFishCompatibleWithSpot(rawFish, spot, habitatCtx) {
+    if (!spot || !habitatCtx) return true;
+
+    const tags = Array.isArray(spot.tags)
+        ? spot.tags.map(t => cleanText(t)).filter(Boolean)
+        : [];
+    if (tags.length === 0) return true;
+
+    const tagSet = new Set(tags);
+    const hasSea = tagSet.has("海水");
+    const hasBrackish = tagSet.has("汽水");
+    const hasFresh = tagSet.has("淡水");
+
+    // 水域タグ（海水 / 汽水 / 淡水）が未設定のスポットは後方互換のためスキップ
+    if (!hasSea && !hasBrackish && !hasFresh) return true;
+
+    const isMouth = tagSet.has("河口");
+    const fishHabitat = getFishHabitatType(rawFish, habitatCtx);
+
+    if (fishHabitat === "sea") {
+        // 海水魚：海水スポット、または汽水＋河口スポットのみ許可
+        if (hasSea) return true;
+        if (hasBrackish && isMouth) return true;
+        return false;
+    }
+
+    if (fishHabitat === "brackish_sea") {
+        // 汽水魚（シーバス・クロダイ・ハゼ等）：海水・汽水スポットで許可、淡水は一律NG
+        if (hasSea || hasBrackish) return true;
+        return false;
+    }
+
+    if (fishHabitat === "brackish_fresh") {
+        // 汽水〜淡水魚（テナガエビ・ウグイ・ウナギ）：海水なら無条件NG、汽水（河口含む）・淡水はOK
+        if (hasSea) return false;
+        if (hasBrackish || hasFresh) return true;
+        return false;
+    }
+
+    if (fishHabitat === "fresh") {
+        // 純淡水魚（ブラックバス・フナ・コイ等）：海水NG、汽水は河口NG（下流・水路等はOK）、淡水OK
+        if (hasSea) return false;
+        if (hasFresh) return true;
+        if (hasBrackish && !isMouth) return true;
+        return false;
+    }
+
+    return true;
+}
+
+// ==========================================
 // 周辺10kmのSNS釣果抽出＆加点（index.html 同一ロジック）
 // ==========================================
 function parseCatchDateUtcMs(dateStr) {
@@ -326,7 +477,7 @@ function parseCatchDateUtcMs(dateStr) {
     };
 }
 
-function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS_CATCH_RADIUS_KM) {
+function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS_CATCH_RADIUS_KM, habitatCtx = null, habitatStats = null) {
     if (!spot || !Array.isArray(snsCatchData) || snsCatchData.length === 0) return [];
     const spotLat = Number(spot.lat);
     const spotLng = Number(spot.lng);
@@ -351,6 +502,12 @@ function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS
         const fish = cleanText(record.fish);
         const areaName = cleanText(record.area_name);
         const source = cleanText(record.source) || "SNS";
+
+        // 第3の辞書（魚種水域ステータス）× スポットtags による不整合釣果の除外
+        if (fish && habitatCtx && !isFishCompatibleWithSpot(fish, spot, habitatCtx)) {
+            if (habitatStats) habitatStats.filteredRecords++;
+            continue;
+        }
 
         const key = url
             ? `url:${url}`
@@ -765,7 +922,7 @@ function buildSpotUrl(spot) {
         "&spot=" + encodeURIComponent(spot.name || "");
 }
 
-function buildRankingForSpots(targetSpots, snsCatchData, todayUtcMs, tomorrowIso, maxItems, statsOut = null) {
+function buildRankingForSpots(targetSpots, snsCatchData, todayUtcMs, tomorrowIso, maxItems, statsOut = null, habitatCtx = null) {
     const candidates = [];
     const stats = {
         eligible: 0,
@@ -773,6 +930,7 @@ function buildRankingForSpots(targetSpots, snsCatchData, todayUtcMs, tomorrowIso
         excludedPop: 0,
         excludedWind: 0,
         excludedZeroScore: 0,
+        habitatFiltered: 0,
         candidates: 0
     };
 
@@ -807,7 +965,9 @@ function buildRankingForSpots(targetSpots, snsCatchData, todayUtcMs, tomorrowIso
             continue;
         }
 
-        const nearbyPosts = getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs);
+        const habitatStats = { filteredRecords: 0 };
+        const nearbyPosts = getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, SNS_CATCH_RADIUS_KM, habitatCtx, habitatStats);
+        stats.habitatFiltered += habitatStats.filteredRecords;
         const snsBonus = getSnsCatchBonus(nearbyPosts);
 
         // 基礎点(100点 + SNS釣果加点) に対し、日中降水確率減点率・日中2時間別風速減点率を乗算
@@ -1008,7 +1168,7 @@ function buildTomorrowMarkdown(todayInfo, tomorrowInfo, regionItems, prefResults
     lines.push("## 算出基準");
     lines.push("");
     lines.push(`- 対象日: ${tomorrowInfo.iso}（${tomorrowInfo.label}）`);
-    lines.push("- 基礎点: 基本100点に周辺10km圏内の最新SNS釣果ボーナスを加算（1日以内+15点 / 3日以内+12点 / 6日以内+9点 / 10日以内+5点 / 14日以内+2点）");
+    lines.push("- 基礎点: 基本100点に周辺10km圏内の最新SNS釣果ボーナスを加算（1日以内+15点 / 3日以内+12点 / 6日以内+9点 / 10日以内+5点 / 14日以内+2点 ※スポットの海水・汽水・淡水および河口区分に適合する魚種のみ対象）");
     lines.push("- 降水確率の乗算減点: 明日日中（6時〜20時）の降水確率100%のスポットは除外し、100%未満は日中平均降水確率の割合で乗算減点（深夜帯0〜4時・22時は除外判定対象外）");
     lines.push("- 風速の乗算減点: 明日日中（6時〜20時）の2時間別8コマのうち風速4m/s以上の時間帯ごとに12%＋超過1m/sあたり1%を合計して乗算減点（減点率96%以上は除外、深夜帯は対象外）");
     lines.push("- 関連データ: [AI向け全データ目次（llms.txt）](../llms.txt) / [釣り行こNAVIトップ](https://turiiko-navi.com/)");
@@ -1624,6 +1784,7 @@ try {
     }
 
     const snsCatchData = readJsonOptional(CATCH_JSON_PATH, "統合SNS釣果JSON") || [];
+    const habitatCtx = loadFishHabitatContext();
 
     const prefDataList = [];
     const allRegionSpots = [];
@@ -1636,7 +1797,7 @@ try {
 
     // 1. 関東全域ランキング算出（最大5件）
     const regionStats = {};
-    const regionItems = buildRankingForSpots(allRegionSpots, snsCatchData, todayInfo.utcMs, tomorrowInfo.iso, 5, regionStats);
+    const regionItems = buildRankingForSpots(allRegionSpots, snsCatchData, todayInfo.utcMs, tomorrowInfo.iso, 5, regionStats, habitatCtx);
     const regionTitle = `明日（${tomorrowInfo.label}）${SHORT_REGION_NAME}で釣りに行くんだけど良い場所ある？`;
     const regionHtml = renderRankingListHtml(regionItems, "REGION", tomorrowInfo.iso);
 
@@ -1644,7 +1805,7 @@ try {
     const prefResults = [];
     for (const prefData of prefDataList) {
         const stats = {};
-        const items = buildRankingForSpots(prefData.spots, snsCatchData, todayInfo.utcMs, tomorrowInfo.iso, 6, stats);
+        const items = buildRankingForSpots(prefData.spots, snsCatchData, todayInfo.utcMs, tomorrowInfo.iso, 6, stats, habitatCtx);
         const title = `明日（${tomorrowInfo.label}）${prefData.prefName}で釣りに行くんだけど良い場所ある？`;
         const html = renderRankingListHtml(items, prefData.prefCode, tomorrowInfo.iso);
 
@@ -1721,6 +1882,7 @@ try {
 
     console.log(`明日のオススメランキング・静的ポップアップ・軽量HTMLの生成が完了しました（対象日: ${tomorrowInfo.iso}）`);
     console.log(`  対象県(${prefCodes.length}): ${prefCodes.join(", ")}`);
+    console.log(`  水域辞書適用  : fish_master.json (v${habitatCtx.version}) / 水域不一致SNS除外: 延べ${regionStats.habitatFiltered}件`);
     console.log(`  関東全域集計  : 対象${regionStats.eligible} / 天気欠損${regionStats.missingWeather} / 降水100%除外${regionStats.excludedPop} / 強風除外${regionStats.excludedWind} / 候補${regionStats.candidates}`);
     console.log(`  関東全域トップ: ${regionItems.map(i => `${i.name}(${i.score}点/基礎${i.baseScore}/降水-${i.popPenaltyPct}%/風-${i.windPenaltyPct}%)`).join("、") || "なし"}`);
     for (const pr of prefResults) {
