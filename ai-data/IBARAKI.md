@@ -3,7 +3,7 @@ title: "茨城県栃木県の釣りスポット情報"
 pref_code: "IBARAKI"
 pref_name: "茨城県栃木県"
 split_by_area: true
-last_updated: "2026-11-27"
+last_updated: "2026-11-29"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
@@ -23,7 +23,7 @@ source: "釣り行こNAVI"
 - 解説・逆引き辞書登録スポット: 62件
 - 環境・地形タグ登録スポット: 62件
 - 登録魚種があるスポット: 60件
-- 登録魚種の種類数: 38種
+- 登録魚種の種類数: 37種
 - 地図サイト（茨城県栃木県）: https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C
 
 ## 関連データ

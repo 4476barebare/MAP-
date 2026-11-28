@@ -5,7 +5,7 @@ pref_name: "茨城県栃木県"
 area_id: "IBARAKI_HITACHI"
 area_name: "北茨城エリア"
 spot_count: 15
-last_updated: "2026-11-27"
+last_updated: "2026-11-29"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

@@ -5,7 +5,7 @@ pref_name: "東京都"
 area_id: "TOKYO_HARUMI"
 area_name: "臨海都心エリア"
 spot_count: 41
-last_updated: "2026-11-27"
+last_updated: "2026-11-29"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
@@ -418,7 +418,7 @@ source: "釣り行こNAVI"
 - 所在地: 東京都調布市
 - 水域・地域呼称: 多摩川水系 / 武蔵野
 - 座標: 35.662667, 139.553769
-- 登録魚種: カワムツ、モロコ、ヤマベ
+- 登録魚種: オイカワ、カワムツ、モロコ
 - アクセス: 調布ICから約3分 (2.2km) / 高井戸ICから約12分 (7.7km)
 - 最寄りの釣具店: 玉屋釣具店 まで車で 約3分 (1.9km)
 - 地図: [神代植物園周辺](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E7%A5%9E%E4%BB%A3%E6%A4%8D%E7%89%A9%E5%9C%92%E5%91%A8%E8%BE%BA)

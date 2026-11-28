@@ -5,7 +5,7 @@ pref_name: "神奈川県"
 area_id: "KANAGAWA_YOKOHAMA"
 area_name: "川崎横浜エリア"
 spot_count: 27
-last_updated: "2026-11-27"
+last_updated: "2026-11-29"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
@@ -356,7 +356,7 @@ JR東海道線と並走するように南流し、境川へと合流する水辺
 - 所在地: 神奈川県横浜市
 - 水域・地域呼称: 境川水系
 - 座標: 35.392566, 139.532809
-- 登録魚種: コイ、ハゼ、マブナ、ヤマベ
+- 登録魚種: オイカワ、コイ、ハゼ、マブナ
 - アクセス: 狩場ICから約14分 (9.4km) / 藤沢ICから約19分 (12.5km)
 - 最寄りの釣具店: タックルベリー 戸塚中継店 まで車で 約2分 (1.6km)
 - 地図: [柏尾川](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%9F%8F%E5%B0%BE%E5%B7%9D)

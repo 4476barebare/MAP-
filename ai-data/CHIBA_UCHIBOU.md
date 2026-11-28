@@ -5,7 +5,7 @@ pref_name: "千葉県"
 area_id: "CHIBA_UCHIBOU"
 area_name: "東京湾内房エリア"
 spot_count: 49
-last_updated: "2026-11-27"
+last_updated: "2026-11-29"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
@@ -226,7 +226,7 @@ source: "釣り行こNAVI"
 - 水域・地域呼称: 利根川水系
 - 管轄・関係漁協: 松戸市漁業協同組合
 - 座標: 35.880914, 139.897563
-- 登録魚種: クチボソ、マブナ、モロコ、ヤマベ
+- 登録魚種: オイカワ、クチボソ、マブナ、モロコ
 - アクセス: 流山ICから約1分 (0.5km) / 柏ICから約9分 (6.2km)
 - 最寄りの釣具店: シー&リバーときわ まで車で 約4分 (2.7km)
 - 地図: [流山IC周辺](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B5%81%E5%B1%B1IC%E5%91%A8%E8%BE%BA)

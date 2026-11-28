@@ -3,7 +3,7 @@ title: "東京都の釣りスポット情報"
 pref_code: "TOKYO"
 pref_name: "東京都"
 split_by_area: true
-last_updated: "2026-11-27"
+last_updated: "2026-11-29"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
@@ -23,7 +23,7 @@ source: "釣り行こNAVI"
 - 解説・逆引き辞書登録スポット: 50件
 - 環境・地形タグ登録スポット: 50件
 - 登録魚種があるスポット: 50件
-- 登録魚種の種類数: 42種
+- 登録魚種の種類数: 41種
 - 地図サイト（東京都）: https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD
 
 ## 関連データ

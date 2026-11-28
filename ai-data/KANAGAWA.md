@@ -3,7 +3,7 @@ title: "神奈川県の釣りスポット情報"
 pref_code: "KANAGAWA"
 pref_name: "神奈川県"
 split_by_area: true
-last_updated: "2026-11-27"
+last_updated: "2026-11-29"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
@@ -23,7 +23,7 @@ source: "釣り行こNAVI"
 - 解説・逆引き辞書登録スポット: 104件
 - 環境・地形タグ登録スポット: 104件
 - 登録魚種があるスポット: 100件
-- 登録魚種の種類数: 62種
+- 登録魚種の種類数: 60種
 - 地図サイト（神奈川県）: https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C
 
 ## 関連データ
