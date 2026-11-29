@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実 | 釣り行こNAVI</title>
+  <meta name="description" content="「大潮が一番釣れる」「潮止まりは釣れない」は本当か？ 初心者記事『いつ釣りに出掛けるべきか』の続編として、約2.8万件の船釣り釣果データと海洋物理学・魚類生態学の文献から、潮周り・上げ潮と下げ潮・潮止まりの正体を徹底解説します。">
+
+  <!-- OGP -->
+  <meta property="og:site_name" content="釣り行こNAVI">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実">
+  <meta property="og:description" content="「大潮が一番釣れる」「潮止まりは釣れない」は本当か？ 初心者記事『いつ釣りに出掛けるべきか』の続編として、約2.8万件の船釣り釣果データと海洋物理学・魚類生態学の文献から、潮周り・上げ潮と下げ潮・潮止まりの正体を徹底解説します。">
+  <meta property="og:url" content="https://turiiko-navi.com/articles/tide-timing.html">
+  <meta property="og:image" content="https://turiiko-navi.com/articles/images/TaideAndMoon.jpg">
+
+  <link rel="canonical" href="https://turiiko-navi.com/articles/tide-timing.html">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実",
+        "description": "「大潮が一番釣れる」「潮止まりは釣れない」は本当か？ 初心者記事『いつ釣りに出掛けるべきか』の続編として、約2.8万件の船釣り釣果データと海洋物理学・魚類生態学の文献から、潮周り・上げ潮と下げ潮・潮止まりの正体を徹底解説します。",
+        "image": "https://turiiko-navi.com/articles/images/TaideAndMoon.jpg",
+        "datePublished": "2026-11-29",
+        "author": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI"
+        },
+        "mainEntityOfPage": "https://turiiko-navi.com/articles/tide-timing.html"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "釣り行こNAVI",
+            "item": "https://turiiko-navi.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実",
+            "item": "https://turiiko-navi.com/articles/tide-timing.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- favicon -->
+  <link rel="icon" href="../icon/favicon.svg" type="image/svg+xml">
+
+  <!-- CSS（fish_article.css 単体で完結） -->
+  <link rel="stylesheet" href="../css/fish_article.css">
+</head>
+
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="../index.html" class="logo">釣り行こNAVI</a>
+      <nav class="nav">
+        <a href="#" id="calendarBtn">カレンダー</a>
+        <a href="#" id="newsBtn">釣りNEWS</a>
+        <a href="#" id="snsBtn">SNS釣果</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="newsModal" class="modal">
+    <div class="modal-content">
+      <div id="newsList"></div>
+    </div>
+  </div>
+
+  <div id="snsModal" class="modal">
+    <div class="modal-content">
+      <div id="snsList"></div>
+    </div>
+  </div>
+
+  <div id="calendarOverlay" class="overlay">
+    <div class="overlay-content">
+      <div id="calendarWrapper"></div>
+    </div>
+  </div>
+
+<main>
+  <article class="article" data-tags="潮汐 潮流 大潮 中潮 若潮 上げ潮 下げ潮 潮止まり タイドグラフ 科学">
+
+    <header class="article-header">
+      <h1>【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実</h1>
+      <div class="article-meta">
+        <time datetime="2026-11-29">2026.11.29</time>
+      </div>
+    </header>
+
+    <p>
+      <img src="images/TaideAndMoon.jpg" alt="月と太陽の起潮力と海面の潮汐・潮流が交差するイメージ">
+      釣行を控えた週末の前夜。仕掛けを結びながら、多くの釣り人が真っ先にスマホで開くのが「潮見表（タイドグラフ）」ではないでしょうか。画面に大きく「大潮」の文字が躍っていれば胸が高鳴り、「小潮」や「長潮」と出ていれば、どこか少しだけ肩を落としてしまう――そんな経験は誰にでもあるはずです。
+    </p>
+    <p>
+      入門編の記事『いつ釣りに出掛けるべきか』では、最初の一歩として「潮が動くタイミング」と「朝夕のマづめ」を押さえる大切さをお伝えしました。しかし、海へ通う回数が増えるほど、誰もが一度はこんな不可解な壁に突き当たります。
+    </p>
+    <p>
+      「せっかくの大潮に合わせて有給まで取ったのに、海は沈黙したまま終わった」<br>
+      「逆に、誰も期待していなかった小潮や若潮の日に限って、クーラーボックスが満タンになった」<br>
+      「潮見表では『潮止まり』の真っ只中なのに、なぜか目の前で魚が連発し始めた」
+    </p>
+    <p>
+      釣り場には昔から「大潮が最強」と語るベテランがいれば、「いや、中潮くらいが一番いい」と断言する達人もいます。かと思えば、「潮周りなんて気にしたことがない」と笑う名人まで存在します。同じ海を相手にしているのに、なぜこれほど意見が真っ二つに割れるのでしょうか。
+    </p>
+    <p>
+      その答えは、私たちが普段ひとまとめに「潮」と呼んでいる現象の裏側に、まったく性質の異なる「3つのレイヤー」が重なり合っていることにあります。
+    </p>
+    <ul>
+      <li><strong>潮周り：</strong>月と太陽の引力が生み出す「潮位変化のポテンシャル（器の大きさ）」</li>
+      <li><strong>上げ潮・下げ潮：</strong>干満のサイクルに伴う「水の出入りのフェーズ（向きと時間帯）」</li>
+      <li><strong>実際の現場の流れ：</strong>地形・風・河川水・水温・塩分が掛け合わさって生まれる「今、目の前の水流」</li>
+    </ul>
+    <p>
+      潮見表に記された「大潮」や「上げ潮」は、車で言えばあくまでエンジンの排気量やギアのポジションに過ぎません。実際に海の中で何が起き、魚が何に反応しているのか。経験則や言い伝えをいったん脇に置き、約2.8万件の釣果データと海洋科学のレンズを通して、「タイドグラフの真実」を解き明かしていきましょう。
+    </p>
+
+    <nav class="article-toc" aria-label="目次">
+      <div class="toc-title">目次</div>
+      <ol>
+        <li><a href="#sec-1">1. 月と太陽の「綱引き」がつくる5つの潮周り――天文潮と現場のギャップ</a></li>
+        <li><a href="#sec-2">2. 「大潮が最強」は本当か？ 約2.8万件の釣果データが突きつけた意外な現実</a>
+          <ol>
+            <li><a href="#sec-2-1">「大潮が一番いい」と語る人たちの合理性</a></li>
+            <li><a href="#sec-2-2">「中潮くらいが一番釣れる」と語る人たちの合理性</a></li>
+            <li><a href="#sec-2-3">約2.8万件の船釣りデータが示した衝撃の数字</a></li>
+            <li><a href="#sec-2-4">「潮周りは関係ない」と言う名人は何を見ているのか</a></li>
+          </ol>
+        </li>
+        <li><a href="#sec-3">3. 上げ潮は「浅場の開店」、下げ潮は「エサのベルトコンベア」――潮汐と魚の採餌行動</a>
+          <ol>
+            <li><a href="#sec-3-1">上げ潮が有利になりやすい仕組み：浅場レストランの「開店」</a></li>
+            <li><a href="#sec-3-2">下げ潮が有利になりやすい仕組み：沖へ向かう「エサのベルトコンベア」</a></li>
+            <li><a href="#sec-3-3">定番の目安「上げ三分・下げ三分」の科学的な意味</a></li>
+          </ol>
+        </li>
+        <li><a href="#sec-4">4. 「潮止まり＝絶対に釣れない」の誤解――満干潮と流れが止まる時刻のズレ</a>
+          <ol>
+            <li><a href="#sec-4-1">「流れが緩んだ15分」に爆発する魚たち</a></li>
+          </ol>
+        </li>
+        <li><a href="#sec-5">5. 魚はカレンダーの「大潮」を見ていない――潮が動かす5つの環境変化と月齢の秘密</a></li>
+      </ol>
+    </nav>
+
+    <section class="article-section" id="sec-1">
+      <h2>1. 月と太陽の「綱引き」がつくる5つの潮周り――天文潮と現場のギャップ</h2>
+      <div class="info-box"><strong>結論：</strong>潮周りとは、月と太陽の起潮力によって周期的に変化する「干満差の規模」を5つに分類したものです。ただし潮見表の数値は天体計算による「天文潮」が基本であり、実際の海面水位や流れの強さは地形・気圧・風によって釣り場ごとに大きく書き換わります。</div>
+      <p>
+        潮の満ち引き（潮汐）を生み出す原動力は、月と太陽が地球に及ぼす「起潮力（万有引力と地球の運動に伴う遠心力の合力）」です。日本の釣りの現場では、約半月（約15日）周期で巡ってくる干満差の大きさに応じて、次の5つの潮周りに分類するのが一般的です。
+      </p>
+
+      <div style="overflow-x:auto; margin:15px 0;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+          <thead>
+            <tr style="background:#eef3f8; color:#191970;">
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:20%;">潮周り</th>
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:left;">特徴と天体の位置関係</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">大潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">干満差が最も大きい。新月・満月の前後に訪れ、月・地球・太陽がほぼ一直線に並ぶことで起潮力が強め合う。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">中潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">干満差が中程度。大潮と小潮のあいだの移行期にあたり、1か月の中で最も日数が多い。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">小潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">干満差が小さい。上弦・下弦の月の前後に訪れ、月と太陽が地球から見てほぼ直角方向に位置するため、互いの起潮力が打ち消し合う。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">長潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">小潮の末期に訪れる。満潮と干潮の差が小さく、潮位変化がダラダラと緩やかに続く時期。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">若潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">長潮の翌日。小さく縮こまっていた干満差が、次の大潮へ向けて再び大きく動き始める転換点。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        ここで海洋物理学の基本として知っておきたいのが、「カレンダー上の潮周り」と「現場の海の激しさ」はイコールではないという点です。
+      </p>
+      <p>
+        気象庁の潮汐解説でも示されている通り、月と太陽の位置から理論的に算出される潮位変化を「天文潮」と呼びます。しかし実際の海では、大陸棚の傾きや湾の奥行き、海峡の狭さによって潮汐波が増幅・共鳴するうえ、低気圧による吸い上げ効果や強風の吹き寄せといった「気象潮」も重なります。
+      </p>
+      <p>
+        そのため、同じ「大潮」というラベルが貼られた日でも、外洋に突き出した海峡や岬と、防波堤に囲まれた奥まった漁港とでは、海中で起きている流れの速さも水塊の動きもまったく別世界になるのです。
+      </p>
+      <details>
+        <summary>学術的出典</summary>
+        <ul>
+          <li>気象庁「潮汐・海面水位の知識」（起潮力の仕組み、天文潮と気象潮の解説）</li>
+          <li>つり人オンライン『釣果を分ける「潮」と「月齢」のハナシ』</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="article-section" id="sec-2">
+      <h2>2. 「大潮が最強」は本当か？ 約2.8万件の釣果データが突きつけた意外な現実</h2>
+      <div class="info-box"><strong>結論：</strong>大潮は海水を動かすエネルギーが最大になるものの、必ずしも「最も釣れる潮」ではありません。関東〜静岡の船釣り約2.8万件の集計データでは、調査対象9魚種すべてで大潮が1位を逃しており、魚種の遊泳力や仕掛けの操作性によっては中潮や若潮が上回るケースが多く見られます。</div>
+      <p>
+        釣り人のあいだで「大潮派」「中潮派」「潮周りは関係ない派」と主張が割れるのには、それぞれきちんとした生態学的・実釣上の根拠があります。
+      </p>
+
+      <h3 id="sec-2-1">「大潮が一番いい」と語る人たちの合理性</h3>
+      <p>
+        大潮最大の武器は、大量の海水を力強く動かす「輸送力と攪拌力」です。干満差が大きくなることで、海の中では次のような連鎖反応が起きます。
+      </p>
+      <ul>
+        <li>植物プランクトンや動物プランクトンが一斉に移動する</li>
+        <li>小魚や甲殻類などのエサ（ベイト）が流れに乗せられて運ばれる</li>
+        <li>流れの境界に「潮目」や「反転流」といったエサの吹き溜まりが形成される</li>
+        <li>水温や溶存酸素量の異なる水塊が入れ替わり、停滞した海がリフレッシュされる</li>
+      </ul>
+      <p>
+        ブリ・ワラサ・ヒラマサ・カンパチといった遊泳力の高い回遊青物、サラシや払い出しを利用するヒラスズキ、河口で流下するベイトを待ち構えるシーバス、潮上から流れてくるエサを狙うマダイなど、「強い流れそのものを狩りの道具にできる魚」を追う釣り人ほど、大潮の爆発力を実感しやすくなります。
+      </p>
+
+      <h3 id="sec-2-2">「中潮くらいが一番釣れる」と語る人たちの合理性</h3>
+      <p>
+        一方で、現場のベテランから圧倒的な支持を集めるのが中潮です。その理由は「魚にとっても釣り人にとっても、流れが適正レンジに収まりやすいから」に尽きます。
+      </p>
+      <p>
+        大潮のピーク時は、場所によって川のような激流になります。流れが速すぎると、魚自身も流れに逆らって定位するだけで体力を消耗し、効率よく捕食できなくなる場面が生じます。同時に釣り人側でも、オモリが底を取れない、ルアーやウキが一瞬でポイントを通過してしまう、コマセと付けエサがバラバラに散るといった「操作の破綻」が起きやすくなります。
+      </p>
+      <p>
+        中潮は、ベイトを動かすだけの力を保ちつつ、仕掛けを自然に漂わせられる「おいしい流速の時間帯」が長く続きやすいのです。堤防や港湾でのウキ釣り・フカセ釣り・ルアー釣りで中潮が重宝されるのは、きわめて合理的な判断と言えます（ただし海峡や水道では、中潮でも激流になる点には注意が必要です）。
+      </p>
+
+      <h3 id="sec-2-3">約2.8万件の船釣りデータが示した衝撃の数字</h3>
+      <p>
+        では、実際の釣果を大量のデータで並べてみるとどうなるのでしょうか。興味深い比較材料として、釣果情報サービス『つりれぽ！』が2026年6月に公開した独自集計があります。2024年6月〜2026年6月の2年間、関東から静岡エリアの船釣り釣果データ約2万8,000件を潮周り別に比較したものです。
+      </p>
+
+      <div style="overflow-x:auto; margin:15px 0;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+          <thead>
+            <tr style="background:#eef3f8; color:#191970;">
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:left;">魚種（1出船あたりの平均釣果：匹）</th>
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:right;">大潮</th>
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:right;">中潮</th>
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:right;">小潮</th>
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:right;">若潮</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">タチウオ</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">12.3</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">12.2</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;"><strong>12.5</strong></td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">11.2</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">マダイ</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">2.48</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">2.54</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">2.60</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;"><strong>2.66</strong></td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">アジ</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">36.0</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">37.7</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">37.5</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;"><strong>40.1</strong></td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">イサキ</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">26.5</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">27.8</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">26.3</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;"><strong>31.7</strong></td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">カワハギ</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">6.37</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">6.54</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">6.69</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;"><strong>7.05</strong></td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">シロギス</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">48.5</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;"><strong>51.1</strong></td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">48.9</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">49.4</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">ヒラメ</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">1.88</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">2.03</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;">1.87</td>
+              <td style="border:1px solid #d0d7de; padding:8px; text-align:right;"><strong>2.04</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12px; color:#666; margin-top:-8px;">※出典：つりれぽ！独自集計。長潮を含む5区分集計から主要7魚種を比較のため抜粋。</p>
+
+      <p>
+        このデータで何より目を引くのは、調査対象の9魚種すべてにおいて<strong>「大潮が1位になっていない」</strong>という結果です。
+      </p>
+      <ul>
+        <li><strong>マダイ・アジ・イサキ・カワハギは「若潮」がトップ：</strong>船釣りでは潮が緩やかな方が仕掛けのタナ（水深）を安定させやすく、オマツリも減り、魚が繊細なエサを吸い込みやすいという実釣条件が数字に表れた可能性があります。</li>
+        <li><strong>タチウオは一定以上の潮の動きが有利：</strong>大潮・中潮・小潮が横並びの一方、長潮・若潮で平均釣果が低下しており、潮がある程度動くことが群れの活性やポジション形成にプラスに働く傾向がうかがえます。</li>
+        <li><strong>シロギス・ヒラメ・アマダイ・マダコは差が小さい：</strong>潮周りごとの差が比較的小さく、潮の名称だけで釣行日を選ぶ優位性が低い結果となっています。</li>
+      </ul>
+      <p>
+        もっとも、この集計は船宿の釣果報告をもとにした観察データであり、水温・季節・天候・船長のポイント選択・乗船者の腕前といった条件を科学実験のように統制したものではありません。そのため「若潮の方が生物学的に活性が高い」と因果関係を断定することはできません。それでも、「大潮＝無条件に最強」という思い込みを問い直し、魚種や釣り方によって最適解がまったく違うことを教えてくれる貴重な指標です。
+      </p>
+
+      <h3 id="sec-2-4">「潮周りは関係ない」と言う名人は何を見ているのか</h3>
+      <p>
+        カサゴ・ソイ・アイナメといった根魚、砂底を広く探るシロギス、障害物に潜むマダコ、さらには海洋潮汐の直接的な影響を受けない淡水魚をメインに狙う釣り人からは、「潮周りなんて気にしない」という声をよく耳にします。
+      </p>
+      <p>
+        これは決して、彼らが潮を軽視しているわけではありません。根魚は行動範囲が狭く、天文学的な大潮・小潮に合わせて沖から大回遊してくる魚ではないため、カレンダー上の潮周りより「海底の地形・水温・エサ場の状況」の方が釣果に直結するのです。
+      </p>
+      <p>
+        ただし、ここで絶対に混同してはならない点があります。<strong>「潮周りを気にしない」ことと「潮の流れを気にしない」ことは別物</strong>だということです。根に居着くカサゴやアイナメであっても、目の前の岩に局所的な流れが当たれば、甲殻類や小魚の供給量が一変して捕食スイッチが入ります。彼らが無視しているのは「カレンダーの記号」であって、「足元を走る生きた水流」ではないのです。
+      </p>
+
+      <div class="inline-related" style="margin:20px 0;">
+        <h2 class="category-heading">あわせて読みたい</h2>
+        <div class="menu-list">
+          <a href="ainame.html" class="menu-card">
+            <div class="menu-thumb">
+              <img src="images/ainame.jpg" alt="アイナメの釣り方・生き餌攻略完全ガイド">
+            </div>
+            <div class="menu-text">
+              <h2>【アイナメの釣り方】ルアーより「生き餌」が圧倒的に強い！仕掛け・ポイント・クジメとの違いと別格の旨さを徹底解説</h2>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <details>
+        <summary>学術的出典・参考データ</summary>
+        <ul>
+          <li>つりれぽ！『大潮は本当に釣れるのか？』（2024年6月〜2026年6月・関東〜静岡の船釣り約2万8,000件の独自集計）</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="article-section" id="sec-3">
+      <h2>3. 上げ潮は「浅場の開店」、下げ潮は「エサのベルトコンベア」――潮汐と魚の採餌行動</h2>
+      <div class="info-box"><strong>結論：</strong>上げ潮は沖から新しい水塊とプランクトンを運び込み、干潮時に近づけなかった浅場のエサ場を「開店」させます。下げ潮は浅場や河口・干潟にいたベイトを沖へ押し流し、待ち伏せ型の魚に効率的な「エサのベルトコンベア」を生み出します。</div>
+      <p>
+        干潮から満潮へ向かって潮位が上がる時間帯を「上げ潮（満ち潮）」、満潮から干潮へ向かって潮位が下がる時間帯を「下げ潮（引き潮）」と呼びます。一般には、上げ潮で海水が沿岸や湾内へ入り込み、下げ潮で沖や湾口へ流れ出すイメージですが、海の生き物たちはこの規則的な往復流を巧みに「移動と採餌のインフラ」として利用しています。
+      </p>
+      <p>
+        海洋生物学では、甲殻類や魚類の仔稚魚、さらには成魚までもが潮の向きを選んで移動する戦略が広く知られています。Forward &amp; Tankersley (2001) の総説で体系化された<strong>「選択的潮汐輸送（Selective Tidal-Stream Transport：STST）」</strong>では、カニの幼生やエビ類、稚魚などが、進みたい向きの潮のときだけ水中へ浮上して流れに乗り、逆向きの潮になると海底付近へ潜んで流されるのを防ぐ行動をとることが報告されています。また、Gibson (2003) は、沿岸の多くの魚類が潮位の上昇とともに浅場（潮間帯）へ進入して採餌し、潮が引く前に沖へ退避する<strong>「潮汐回遊（Tidal Migration）」</strong>を行う仕組みを整理しています。
+      </p>
+      <p>
+        つまり、上げ潮と下げ潮で釣果が変わるのは魚の気まぐれではなく、エサ生物と捕食者の双方が「最小の体力で最大の栄養を得る」ために組み込んだ生態戦略の結果なのです。
+      </p>
+
+      <h3 id="sec-3-1">上げ潮が有利になりやすい仕組み：浅場レストランの「開店」</h3>
+      <img src="images/uppertide.jpg" alt="上げ潮で光と潮流が差し込み、浅場の岩礁・藻場へクロダイやシーバスが進入する水中イメージ">
+      <p>
+        上げ潮では沖側から新しい海水が沿岸・港湾・河口へ差し込んできます。このとき起きる最大の変化は、「水深の回復による捕食エリアの拡張」です。干潮時には水深が浅すぎて近づけなかった岸際の敷石、海藻帯、干潟の縁に海水が満ちてくると、岩の隙間や泥に潜んでいたカニ・ゴカイ・ハゼ類が動き出します。まさに魚たちにとって「浅場レストランが開店する時間」です。
+      </p>
+      <ul>
+        <li><strong>クロダイ：</strong>干潮時には入れなかった浅い岸際や藻場・カキ瀬へ進入し、付着生物や甲殻類を漁る。</li>
+        <li><strong>ヒラメ：</strong>サーフや河口周辺で、上げ潮に乗って接岸してくる小魚を浅場で待ち伏せる。</li>
+        <li><strong>メジナ：</strong>上げ潮で外洋のフレッシュな水塊が磯際へ差し込むタイミングに活性が上がりやすい。</li>
+        <li><strong>シーバス：</strong>干潟や河川下流では、上げ潮に伴う塩水の遡上とベイトの進入を追って上流側へ動く。</li>
+      </ul>
+
+      <div class="inline-related" style="margin:20px 0;">
+        <h2 class="category-heading">あわせて読みたい</h2>
+        <div class="menu-list">
+          <a href="kurodai.html" class="menu-card">
+            <div class="menu-thumb">
+              <img src="images/kurodai.jpg" alt="クロダイ（チヌ）の生態と釣り方解説">
+            </div>
+            <div class="menu-text">
+              <h2>【堤防釣りの絶対的王道】「クロダイ（チヌ）」を陸から仕留める最強メソッド</h2>
+            </div>
+          </a>
+          <a href="chining.html" class="menu-card">
+            <div class="menu-thumb">
+              <img src="images/chining.jpg" alt="チニングでクロダイを狙う様子">
+            </div>
+            <div class="menu-text">
+              <h2>【チニング入門】ルアーでクロダイを狙うための考え方と実践テクニック</h2>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <h3 id="sec-3-2">下げ潮が有利になりやすい仕組み：沖へ向かう「エサのベルトコンベア」</h3>
+      <img src="images/ebbingtide.jpg" alt="下げ潮で浅場から沖へ小魚や甲殻類が押し流され、スズキやクロダイが待ち伏せる水中イメージ">
+      <p>
+        一方、下げ潮では沿岸・干潟・河川に溜まっていた水が沖側へと引き戻されます。ここで威力を発揮するのが「エサ生物の一斉流下」です。浅場に居残れなくなった小魚や甲殻類、川の上流から流れてきたベイトが、河口や水路、橋脚のヨレ、堤防の先端といった「地形の絞り込み」に強制的に集められます。捕食魚にとっては、自分でエサを探し回って体力を削る必要がなく、流れの変化点に定位して流れてくる獲物を待ち伏せるだけで効率よく捕食できるのです。
+      </p>
+      <ul>
+        <li><strong>シーバス：</strong>河口や合流部では、川本来の流れと下げ潮が重なって流速が増し、流下する小魚や甲殻類を狙う絶好の時合が生まれる。なお『河川技術論文集』など国内の汽水域研究でも、上げ潮・下げ潮という潮汐の位相によって魚類の検出状況や出現傾向が変化することが報告されています。</li>
+        <li><strong>マダイ・アジ・サバ：</strong>沖へ払い出される潮流に乗って移動する甲殻類や動物プランクトンを追い、潮目や回遊ルートに群れが着きやすい。</li>
+      </ul>
+      <p>
+        シーバスやクロダイが「上げでも下げでも釣れる」と言われるのは、上げ潮では「浅場へ攻め込む」、下げ潮では「流下するエサを待ち伏せる」と、潮の向きに応じて狩りのスタイルを切り替えているからに他なりません。
+      </p>
+
+      <div class="inline-related" style="margin:20px 0;">
+        <h2 class="category-heading">あわせて読みたい</h2>
+        <div class="menu-list">
+          <a href="suzuki.html" class="menu-card">
+            <div class="menu-thumb">
+              <img src="images/suzuki.jpg" alt="スズキ（シーバス）の釣り方総合メソッド">
+            </div>
+            <div class="menu-text">
+              <h2>身近な海に潜む銀鱗のハンター。スズキ（シーバス）を仕留めるための総合メソッド</h2>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <h3 id="sec-3-3">定番の目安「上げ三分・下げ三分」の科学的な意味</h3>
+      <p>
+        釣り場でよく耳にする「上げ三分」「下げ三分」とは、干潮から満潮（またはその逆）までの潮位変化をおおよそ10等分したうち、3割ほど進んだ時間帯を指します。片道約6時間とすれば、おおよその目安は次の通りです。
+      </p>
+      <ul>
+        <li><strong>上げ三分（下げ三分）：</strong>約1時間48分後</li>
+        <li><strong>上げ五分（下げ五分）：</strong>約3時間後</li>
+        <li><strong>上げ七分（下げ七分）：</strong>約4時間12分後</li>
+      </ul>
+      <p>
+        なぜ三分から七分のあいだにチャンスが集中しやすいのか。それは潮位の変化が直線ではなく、正弦波（サインカーブ）に近い曲線を描くからです。満干潮の前後（頂点付近）はカーブが寝ていて単位時間あたりの水量変化が小さいのに対し、三分を過ぎたあたりから傾きが一気に急になり、五分付近で最も多くの海水が動くフェーズに入ります。
+      </p>
+      <p>
+        ただし、実際の現場の流速ピークは後述する地形や位相ズレの影響を受けるため、「上げ三分＝必ず激流」と決めつけず、「そろそろ海水の移動が本格化する時間帯だ」と捉えるのが実践的な付き合い方です。
+      </p>
+
+      <details>
+        <summary>学術的出典</summary>
+        <ul>
+          <li>Forward, R. B., Jr., &amp; Tankersley, R. A. (2001). "Selective tidal-stream transport of marine animals." <em>Oceanography and Marine Biology: An Annual Review</em>, 39, 305–353.</li>
+          <li>Gibson, R. N. (2003). "Go with the flow: tidal migration in marine animals." <em>Hydrobiologia</em>, 503, 153–161.</li>
+          <li>土木学会『河川技術論文集』：汽水域における潮汐と魚類の検出状況に関する研究資料</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="article-section" id="sec-4">
+      <h2>4. 「潮止まり＝絶対に釣れない」の誤解――満干潮と流れが止まる時刻のズレ</h2>
+      <div class="info-box"><strong>結論：</strong>「潮止まり」は満潮・干潮の前後で潮位の変化が小さくなる時間帯を指しますが、海中の流れ（潮流）が完全に止まる時刻とは必ずしも一致しません。地形によっては数時間のズレが生じるうえ、速すぎる流れが緩んだ瞬間に初めて口を使う魚もいるため、潮止まり前後こそ絶好の時合になるケースがあります。</div>
+      <p>
+        入門編では分かりやすく「満潮・干潮の瞬間は流れが止まり、釣れにくくなる」とご紹介しました。基本としてはその通りなのですが、一歩深く海洋物理学の世界を覗いてみると、そこには非常に面白い「時刻のズレ」が潜んでいます。
+      </p>
+      <p>
+        海面が上下する現象（潮汐）と、海水が水平に移動する現象（潮流）のタイミングは、その海域の波の性質によって大きく変わります。
+      </p>
+      <ul>
+        <li><strong>定在波に近い海域（閉じた湾や港の奥など）：</strong>満潮と干潮のタイミングで水平の流れがほぼゼロになり、中間の潮位（五分前後）で流速が最大になります。</li>
+        <li><strong>進行波に近い海域（外洋に面した海岸や大きな水道・海峡など）：</strong>満干潮の時刻と流れが止まる時刻（憩流・転流）が大きくズレます。場所によっては、満潮の瞬間に流速がピークを迎え、中間潮位で流れが止まることさえあります。</li>
+      </ul>
+      <p>
+        海上保安庁（第七管区海上保安本部など）の潮流解説資料でも、一般的な港湾では中間潮位付近で最速・満干潮付近で弱まる傾向がある一方、関門海峡のような海峡部や湾の形状によっては満干潮と転流（流れの向きが切り替わる瞬間）に大きな時間差が生じることが示されています。さらに、たとえ潮汐による流れが弱まっても、沖合の海流や風による流れが残っていることは珍しくありません。
+      </p>
+      <p>
+        つまり、スマホのタイドグラフだけを見て「もうすぐ満潮で潮止まりだから休憩しよう」と竿を置いたその瞬間が、実は現場の海底で最も理想的な流れが通っている時間帯かもしれないのです。
+      </p>
+
+      <h3 id="sec-4-1">「流れが緩んだ15分」に爆発する魚たち</h3>
+      <p>
+        さらに、現場で実際に潮流が緩み始めたとしても、それが即「釣れない時間」を意味するわけではありません。大潮の真っ最中や潮通しの良すぎる海峡・岬では、流れが速すぎて魚が定位できず、仕掛けも海底をキープできない時間が続くことがあります。
+      </p>
+      <p>
+        そうした激流ポイントでは、満干潮前後の「速すぎた潮がフッと緩み始めた15分」や、「止まりかけてから逆向きへ動き出す最初の15分（動き出し）」に、堰を切ったようにマダイ・カワハギ・根魚・シーバスが連発することがよくあります。
+      </p>
+      <p>
+        潮止まりを「何も起きない無の時間」と切り捨てるか、「流れのギアが切り替わるチャンスタイム」として集中力を高めるか。ここが初心者から中級者への大きな分かれ道になります。
+      </p>
+
+      <details>
+        <summary>学術的出典</summary>
+        <ul>
+          <li>海上保安庁（海洋情報部・第七管区海上保安本部）「関門海峡と潮流のしくみ」等の潮流解説資料</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="article-section" id="sec-5">
+      <h2>5. 魚はカレンダーの「大潮」を見ていない――潮が動かす5つの環境変化と月齢の秘密</h2>
+      <div class="info-box"><strong>結論：</strong>魚はカレンダーの「大潮」という文字を見て動いているわけではありません。潮汐と潮流が引き起こす「餌・水深・水温・溶存酸素・流れの壁」という5つの物理環境の変化と、大潮をもたらす月齢（月明かり・産卵周期）に反応しているのです。</div>
+      <p>
+        ここまで見てきた通り、「大潮が最強」「中潮・若潮がいい」「潮周りは関係ない」という一見矛盾する釣り人たちの経験則は、どれも一面では真実を突いています。なぜなら、魚が直接感じ取っているのは潮周りの名前ではなく、潮の動きによって引き起こされる次の「5つの環境変化」だからです。
+      </p>
+      <ol>
+        <li><strong>餌の移動と集積：</strong>プランクトン・甲殻類・小魚が運ばれ、潮目やヨレに溜まる</li>
+        <li><strong>水深の変化：</strong>干潮で干上がっていた浅場のエサ場が解放され、再び退避する</li>
+        <li><strong>水温の入れ替わり：</strong>沖の冷たい水塊や暖かい水塊が沿岸へ差し込み、適水温帯が動く</li>
+        <li><strong>溶存酸素の供給：</strong>滞留しやすい湾内や港内の海水が入れ替わり、酸素濃度が回復する</li>
+        <li><strong>流れの壁の形成：</strong>潮目・反転流・ヨレなど、捕食者が待ち伏せしやすい構造ができる</li>
+      </ol>
+      <p>
+        さらに忘れてはならないのが、大潮を生み出す「新月・満月」という月齢サイクルそのものの影響です。月齢が変わると干満差だけでなく、「夜の海面を照らす月明かりの量（照度）」も劇的に変わります。満月の明るい夜に視覚を活かしてベイトを追う捕食シーンもあれば、逆に新月の闇夜に警戒心を解いて浅場へ出てくる魚もいます。また、多くの沿岸魚やゴカイ類（バチ抜け）が、大潮の強い潮流を利用して卵や幼生を広範囲へ拡散させるため、新月・満月の大潮周期に産卵・生殖行動を同調させることも水産学で広く知られています。
+      </p>
+    </section>
+
+    <section class="article-section">
+      <p>
+        次に釣行前夜のスマホ画面でタイドグラフを開くとき、そこに並ぶ「大潮」「中潮」「若潮」という文字は、もう昨日までとは少し違って見えるはずです。
+      </p>
+      <p>
+        大潮の日には大きな海水交換とベイトのダイナミックな移動を思い描き、若潮や小潮の日には繊細な仕掛けを完璧に馴染ませるチャンスを思い描く。満干潮の谷間にある「潮止まり」には、速すぎた流れがふっと緩む一瞬のギアチェンジを待ち構える――。カレンダーの記号に一喜一憂するのではなく、「今日、この潮は海の中の何を変えるのか」と一歩先を想像できるようになれば、どんな潮周りの休日であっても胸を張って海へ向かえます。
+      </p>
+      <p>
+        もっとも、タイドグラフが教えてくれるのは、あくまで海を動かす「大きな設計図」までです。いざ防波堤に立ってみると、「上げ潮のはずなのにウキは沖へ流れていく」「表層と海底でまったく逆向きに潮が走っている」といった、設計図通りにはいかない不思議な現象が待ち受けています。
+      </p>
+      <p>
+        その正体こそ、釣り人を翻弄し、そして使いこなせば最強の武器になる「二枚潮」と「現場の水流」の世界です。続きは姉妹記事『【現場の潮読み科学】釣り人を翻弄する「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス』で、海面の下に隠されたもう一つのドラマを覗いてみましょう。
+      </p>
+    </section>
+
+  </article>
+</main>
+
+<section class="article-list">
+  <a href="beginner-fishing.html" class="article-card">
+    <img src="images/beginner-fishing.jpg" alt="初心者釣り">
+    <h2>初心者でも迷わない釣りの始め方</h2>
+  </a>
+  <a href="rod-selection.html" class="article-card">
+    <img src="images/rod-selection.jpg" alt="竿選び">
+    <h2>初心者向け失敗しない竿の選び方</h2>
+  </a>
+  <a href="gofishing.html" class="article-card">
+    <img src="images/gofishing.jpg" alt="潮と時間帯の解説">
+    <h2>いつ釣りに出掛けるべきか</h2>
+  </a>
+  <a href="firstfishing.html" class="article-card">
+    <img src="images/firstfishing.jpg" alt="場所選び">
+    <h2>失敗しない場所選び</h2>
+  </a>
+</section>
+
+<div id="policyModal" class="modal">
+  <div class="modal-content">
+
+    <div class="policy-toggle">
+      <button id="showPolicy" class="policy-btn active">サイトポリシー</button>
+      <button id="showContact" class="policy-btn">お問い合わせ</button>
+    </div>
+    <section id="policySection">
+      <h1>サイトポリシー</h1>
+      <h2>1. 免責事項</h2>
+      <p>当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、その完全性・正確性・最新性を保証するものではありません。当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。</p>
+      <h2>2. 掲載情報について</h2>
+      <p>掲載している釣りスポット情報は、公開情報および独自調査に基づくものであり、現地の状況（立入可否・規制・安全性・工事等）により変更される場合があります。利用前に必ず現地の最新情報をご確認ください。</p>
+      <h2>3. 釣行データについて</h2>
+      <p>当サイトの釣行データは過去の記録に基づくものであり、現在の釣果や釣りの可否を保証するものではありません。また海洋環境や生態系の状態を保証するものではありません。</p>
+      <h2>4. 安全について</h2>
+      <p>釣りを行う際は安全に十分配慮してください。釣り場所によっては管理者の許可が必要な場合があります。必ず現地のルールに従ってください。</p>
+      <p>最終更新日：2026年11月20日</p>
+    </section>
+    <section id="contactSection" style="display:none;">
+      <h1>お問い合わせ</h1>
+      <p>当サイトへのご連絡は以下の用途に限ります。<br>・バグ報告<br>・掲載内容の修正・取り下げのご連絡<br>・その他の連絡事項</p>
+      <p>※すべての内容に返信・個別対応は行いません。<br>内容は確認のみ行い、必要に応じてサイト改善に反映します。</p>
+      <h2>連絡先（公式Xアカウント）</h2>
+      <p>公式Xアカウント（@TsuriikoNAVI）のリプライまたはDMよりご連絡ください。</p>
+      <p><a href="https://x.com/TsuriikoNAVI" target="_blank" rel="noopener noreferrer" class="contact-x-btn">X（@TsuriikoNAVI）へ連絡する ↗</a></p>
+    </section>
+  </div>
+</div>
+
+<footer class="site-footer" id="policyLink">
+  <div>© 釣り行こNAVI</div>
+  <div class="footer-policy">サイトポリシー</div>
+</footer>
+
+<script src="../js/header.js"></script>
+
+</body>
+</html>
