@@ -6,23 +6,28 @@
   <!-- ======================== -->
   <url>
     <loc>https://turiiko-navi.com/articles/beginner-fishing.html</loc>
-    <!-- ARTICLE_DATA: {"title":"初心者でも迷わない釣りの始め方", "description":"釣り初心者のための基本ガイド", "image":"articles/images/beginner-fishing.jpg", "category":"はじめての釣り", "style":"compact"} -->
+    <lastmod>2026-11-29</lastmod>
+    <!-- ARTICLE_DATA: {"title":"初心者でも迷わない釣りの始め方｜始めやすい3つの釣り", "description":"これから海釣りを始めたい初心者向けに、ライトルアー・ちょい投げ釣り・サビキ釣りの3つの特徴とメリット・デメリットをわかりやすく比較解説します。", "image":"articles/images/beginner-fishing.jpg", "category":"はじめての釣り", "style":"compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/rod-selection.html</loc>
-    <!-- ARTICLE_DATA: {"title":"初心者向け失敗しない竿の選び方", "description":"失敗しない釣り竿の選び方解説", "image":"articles/images/rod-selection.jpg", "category":"はじめての釣り", "style":"compact"} -->
+    <lastmod>2026-11-29</lastmod>
+    <!-- ARTICLE_DATA: {"title":"初心者向け失敗しない釣り竿の選び方｜3つの釣り別スペック解説", "description":"ライトルアー・ちょい投げ釣り・サビキ釣りに適した竿の長さと硬さ、1本で使い回すためのシーバスロッドの選び方を初心者向けに解説します。", "image":"articles/images/rod-selection.jpg", "category":"はじめての釣り", "style":"compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/gofishing.html</loc>
-    <!-- ARTICLE_DATA: {"title":"いつ釣りに出掛けるべきか", "description":"潮と時間帯の最適なタイミング解説", "image":"articles/images/gofishing.jpg", "category":"はじめての釣り", "style":"compact"} -->
+    <lastmod>2026-11-29</lastmod>
+    <!-- ARTICLE_DATA: {"title":"いつ釣りに出掛けるべきか｜大潮と朝夕マづめの基本ガイド", "description":"満潮・干潮・大潮の仕組みと、朝マづめ・夕マづめ（マズメ）を最優先して釣り計画を立てるべき理由を初心者向けにわかりやすく解説します。", "image":"articles/images/gofishing.jpg", "category":"はじめての釣り", "style":"compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/firstfishing.html</loc>
-    <!-- ARTICLE_DATA: {"title":"失敗しない場所選び", "description":"釣り初心者のための場所選びのコツ", "image":"articles/images/firstfishing.jpg", "category":"はじめての釣り", "style":"compact"} -->
+    <lastmod>2026-11-29</lastmod>
+    <!-- ARTICLE_DATA: {"title":"【初心者向け】失敗しない釣り場の場所選び", "description":"初心者でも安全に釣果が出やすい有料海釣り施設の選び方から、天気・風裏の判断、港のルール確認、釣り座確保の優先順位まで4ステップで解説します。", "image":"articles/images/firstfishing.jpg", "category":"はじめての釣り", "style":"compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/sabiki.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【堤防釣りの絶対的入門】サビキ釣り完全ガイド ― 道具の賢い揃え方から鮮度管理まで", "description":"大人から子供まではじめやすいサビキ釣り解説", "image":"articles/images/sabikifamily.jpg", "category":"サビキで釣れる魚", "style":"compact"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【堤防釣りの絶対的入門】サビキ釣り完全ガイド ― 道具の賢い揃え方から鮮度管理まで", "description": "堤防からアジ・サバ・イワシを狙うサビキ釣り完全ガイド。道具の賢い揃え方、コマセ8分目の法則、タナ調整、鮮度管理、関東釣果マップまで解説。", "image": "articles/images/sabikifamily.jpg", "category": "サビキで釣れる魚", "style": "compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/aji.html</loc>
@@ -66,23 +71,28 @@
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/haze-crank.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【ハゼクラ入門】ルアーで狙う江戸前の主役！ダイソー釣具で始める奥深きボトムゲーム", "description":"ダイソー釣具で始めるハゼクランク入門", "image":"articles/images/crankbait.jpg", "category":"ピックアップメソッド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【ハゼクラ入門】ルアーで狙う江戸前の主役！ダイソー釣具で始める奥深きボトムゲーム", "description": "ハゼを小さなクランクベイトで狙う「ハゼクラ」入門ガイド。ダイソー釣具での始め方から浅場ポイント選び、ボトム攻略、関東釣果マップまで解説。", "image": "articles/images/crankbait.jpg", "category": "ピックアップメソッド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/chubbing.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【チャビング入門】ダイソー・Seriaの100均ルアーで身近な川遊び！オイカワ・カワムツ・ウグイの狙い方とポイント解説", "description":"近所の里川や水路でオイカワ（ヤマベ）・カワムツ・ウグイを極小ルアーで狙う「チャビング」の入門ガイド。ダイソーやSeriaで手軽に揃う道具選びから、瀬・淵・流れ込みなどのポイント、基本の動かし方、漁協・遊漁券の確認までコンパクトに解説します。", "image":"articles/images/chubbing.jpg", "category":"ピックアップメソッド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【チャビング入門】ダイソー・Seriaの100均ルアーで身近な川遊び！オイカワ・カワムツ・ウグイの狙い方とポイント解説", "description": "近所の里川や水路でオイカワ・カワムツ・ウグイを極小ルアーで狙うチャビング入門。ダイソー・Seriaの100均ルアー選びからポイント、遊漁券まで解説。", "image": "articles/images/chubbing.jpg", "category": "ピックアップメソッド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/nagetsuri.html</loc>
-    <!-- ARTICLE_DATA: {"title":"砂浜の投げ釣り入門｜シロギス・カレイの仕掛けと釣れるポイントの見つけ方", "description":"シロギスの引き釣りとカレイの置き竿の違いから、砂浜の海底の読み方、ポイントの探し方までを解説。", "image":"articles/images/nagetsuri.jpg", "category":"ピックアップメソッド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "砂浜の投げ釣り入門｜シロギス・カレイの仕掛けと釣れるポイントの見つけ方", "description": "シロギスの引き釣りとカレイの置き竿の違いから、ジャリメの仕掛け、砂浜の海底の読み方、ポイントの探し方、関東の最新釣果マップまで解説。", "image": "articles/images/nagetsuri.jpg", "category": "ピックアップメソッド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/ajing.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【アジング入門】ルアーでアジを狙うための考え方と実践テクニック","description":"小さなワームと軽量ジグヘッドでアジを狙う、アジングの考え方と実践テクニックを解説。","image":"articles/images/ajing.jpg","category":"ピックアップメソッド","style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【アジング入門】ルアーでアジを狙うための考え方と実践テクニック", "description": "小さなワームと軽量ジグヘッドでアジを狙うアジング入門ガイド。レンジ・フォール・アタリの取り方、常夜灯や風対策、関東釣果マップまで解説します。", "image": "articles/images/ajing.jpg", "category": "ピックアップメソッド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/chining.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【チニング入門】ルアーでクロダイを狙うための考え方と実践テクニック","description":"着底・ステイ・アタリの取り方など、ルアーでクロダイを狙う考え方を解説","image":"articles/images/chining.jpg","category":"ピックアップメソッド","style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【チニング入門】ルアーでクロダイを狙うための考え方と実践テクニック", "description": "フリーリグやチヌトップでクロダイを狙うチニング入門ガイド。着底・ステイ・アタリの取り方から河口・干潟・石積み攻略、関東釣果マップまで解説。", "image": "articles/images/chining.jpg", "category": "ピックアップメソッド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/hirame.html</loc>
