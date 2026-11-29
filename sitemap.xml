@@ -28,6 +28,14 @@
     <loc>https://turiiko-navi.com/articles/aji.html</loc>
     <!-- ARTICLE_DATA: {"title":"【完全版】堤防から船まで！アジ（マアジ）の生態と実践的釣り方ガイド", "description":"アジの生態と実践的な釣り方解説", "image":"articles/images/aji.jpg", "category":"サビキで釣れる魚", "style":"compact"} -->
   </url>
+    <url>
+    <loc>https://turiiko-navi.com/articles/tide-timing.html</loc>
+    <!-- ARTICLE_DATA: {"title":"【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実", "description":"「大潮が一番釣れる」「潮止まりは釣れない」は本当か？約2.8万件の船釣りデータと海洋物理学・魚類生態学の文献から、潮周り・上げ下げ・潮止まりの真実を科学的に解き明かします。", "image":"articles/images/TaideAndMoon.jpg", "category":"サイエンス", "style":"compact"} -->
+  </url>
+  <url>
+    <loc>https://turiiko-navi.com/articles/tide-current.html</loc>
+    <!-- ARTICLE_DATA: {"title":"【現場の潮読み科学】釣り人を翻弄する「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス", "description":"海面と海底で潮の向きや速さがズレる「二枚潮」の4つの物理メカニズムを海洋学の文献から解説。上潮・底潮の違いや、磯・港湾・河口・サーフの地形別攻略、13魚種の実践マトリクスまで網羅します。", "image":"articles/images/VerticalVelocityShear.jpg", "category":"サイエンス", "style":"compact"} -->
+  </url>
   <url>
     <loc>https://turiiko-navi.com/articles/saba2.html</loc>
     <!-- ARTICLE_DATA: {"title":"【現代科学】判明したサバの生態と未知の領域", "description":"サバはどこで生まれ、なぜ港に湧いて消えるのか。釣るとすぐ弱る理由から、現代科学でも解けていない回遊と産卵の謎まで解説。", "image":"articles/images/saba2.jpg", "category":"サイエンス", "style":"list"} -->
