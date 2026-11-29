@@ -857,6 +857,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  if (!mapContainer || typeof L === 'undefined') {
+    return;
+  }
+
   const map = L.map('fish-map', {
     zoomControl: false,
     dragging: false,
