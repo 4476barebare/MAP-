@@ -413,7 +413,8 @@ body > header,
 
 /* 県名+スポット名が折り返しても、2行目の投稿情報が消えないよう3行まで許容 */
 .article-section .menu-card h2,
-.menu-text h2 {
+.menu-text h2,
+.menu-text h3 {
   font-size: 14px;
   margin: 0;
   padding: 0;
@@ -558,6 +559,24 @@ body > header,
   margin: 0 0 2px;
 }
 
+/* 記事ページ下部：動的カテゴリ別記事一覧コンテナ（#article-list-container） */
+.site-article-directory,
+#article-list-container {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+#article-list-container > .category-heading:first-child {
+  margin-top: 8px;
+}
+
+#article-list-container > .article-list {
+  margin-top: 0;
+  padding-bottom: 4px;
+}
+
 .article-card {
   flex: 1 1 calc(50% - 6px);
   max-width: calc(50% - 6px);
@@ -595,7 +614,8 @@ body > header,
   z-index: 1;
 }
 
-.article-card h2 {
+.article-card h2,
+.article-card h3 {
   position: absolute;
   bottom: 8px;
   left: 8px;
