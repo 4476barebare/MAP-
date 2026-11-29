@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>【現場の潮読み科学】釣り人を翻弄する「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス | 釣り行こNAVI</title>
+  <meta name="description" content="「上げ潮のはずなのにウキが沖へ流される」「海面と海底で潮の向きが違う」――現場で釣り人を翻弄する二枚潮（鉛直流速シアー）の4つの物理メカニズムをエスチュアリー循環や潮汐成層作用など海洋学の文献から解説。「上げ潮」と「上潮」の違いや、地形×潮周り×13魚種の実践攻略マトリクスまで網羅します。">
+
+  <!-- OGP -->
+  <meta property="og:site_name" content="釣り行こNAVI">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="【現場の潮読み科学】釣り人を翻弄する「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス">
+  <meta property="og:description" content="海面と海底で潮の向きや速さがズレる「二枚潮」の4つの物理メカニズムを海洋学の文献から解説。上潮・底潮の違いや、磯・港湾・河口・サーフの地形別攻略、13魚種の実践マトリクスまで網羅します。">
+  <meta property="og:url" content="https://turiiko-navi.com/articles/tide-current.html">
+  <meta property="og:image" content="https://turiiko-navi.com/articles/images/VerticalVelocityShear.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="canonical" href="https://turiiko-navi.com/articles/tide-current.html">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "【現場の潮読み科学】釣り人を翻弄する「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス",
+        "description": "「上げ潮のはずなのにウキが沖へ流される」「海面と海底で潮の向きが違う」――現場で釣り人を翻弄する二枚潮（鉛直流速シアー）の4つの物理メカニズムをエスチュアリー循環や潮汐成層作用など海洋学の文献から解説。「上げ潮」と「上潮」の違いや、地形×潮周り×13魚種の実践攻略マトリクスまで網羅します。",
+        "image": "https://turiiko-navi.com/articles/images/VerticalVelocityShear.jpg",
+        "datePublished": "2026-11-29",
+        "dateModified": "2026-11-29",
+        "author": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://turiiko-navi.com/articles/tide-current.html"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "釣り行こNAVI",
+            "item": "https://turiiko-navi.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実",
+            "item": "https://turiiko-navi.com/articles/tide-timing.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス",
+            "item": "https://turiiko-navi.com/articles/tide-current.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "二枚潮とは何ですか？なぜ発生するのですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "二枚潮とは海面付近（表層）と海底付近（底層）で潮の流れる方向や速さが異なる状態（鉛直流速シアー）のことです。主に①河川の淡水と重い海水の密度差によるエスチュアリー循環、②海底との摩擦によるブレーキ、③潮流と密度成層が絡み合う潮汐成層作用（Tidal Straining）、④風による吹送流と海流の重なりの4要因で発生します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "「上げ潮」と「上潮（うわじお）」はどう違うのですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "上げ潮（満ち潮）は干潮から満潮へ向かって潮位が上昇する時間帯を指すのに対し、上潮（うわじお）は海面付近を流れる表層の潮流そのものを指します（対義語は海底付近の底潮・下潮）。二枚潮の海では対象魚の遊泳層に合わせて表層流と底層流のどちらを読むか切り替えることが重要です。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "二枚潮がきつい日はどう攻略すればいいですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "二枚潮の境界にはプランクトンや小魚が集まりやすく、底層の潮が生きていることも多いため、ウキ釣りならガン玉を重くする・水中ウキを使う・沈め探りで表層流を突き抜け、ルアー釣りならウエイトを上げてラインを水面に這わせすぎず本命のレンジへ届けるのが有効です。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- favicon -->
+  <link rel="icon" href="../icon/favicon.svg" type="image/svg+xml">
+
+  <!-- CSS（fish_article.css 単体で完結） -->
+  <link rel="stylesheet" href="../css/fish_article.css">
+</head>
+
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="../index.html" class="logo">釣り行こNAVI</a>
+      <nav class="nav">
+        <a href="#" id="calendarBtn">カレンダー</a>
+        <a href="#" id="newsBtn">釣りNEWS</a>
+        <a href="#" id="snsBtn">SNS釣果</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="newsModal" class="modal">
+    <div class="modal-content">
+      <div id="newsList"></div>
+    </div>
+  </div>
+
+  <div id="snsModal" class="modal">
+    <div class="modal-content">
+      <div id="snsList"></div>
+    </div>
+  </div>
+
+  <div id="calendarOverlay" class="overlay">
+    <div class="overlay-content">
+      <div id="calendarWrapper"></div>
+    </div>
+  </div>
+
+<main>
+  <article class="article" data-tags="二枚潮 潮流 上潮 底潮 潮目 海洋物理学 地形攻略 釣り知識">
+
+    <header class="article-header">
+      <h1>【現場の潮読み科学】釣り人を翻弄する「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス</h1>
+      <div class="article-meta">
+        <time datetime="2026-11-29">2026.11.29</time>
+      </div>
+    </header>
+
+    <p>
+      <img src="images/VerticalVelocityShear.jpg" alt="二枚潮（鉛直流速シアー）と海洋物理学・潮汐成層作用の科学イメージ">
+      朝の防波堤に立ち、潮見表どおりの「上げ潮」を狙って仕掛けを投げ込んだ瞬間、思わず首をかしげたことはないでしょうか。
+    </p>
+    <p>
+      潮位表では海の水が岸へ押し寄せてくるはずの時間帯なのに、海面に浮かぶウキはなぜか沖に向かって勢いよく滑っていく。ところが、いざ糸を張ってみると、海の底にあるはずのハリやオモリはまったく別の方向へ引っ張られ、道糸が水中で奇妙な弓なりを描いている――。
+    </p>
+    <p>
+      姉妹記事『大潮は本当に一番釣れるのか？』では、タイドグラフに記された「潮周り」や「上げ下げ」の仕組みを紐解きました。しかし、実際の釣り場で魚と向き合うとき、本当に私たちの仕掛けと魚の行動を支配しているのは、スマホの画面に描かれた曲線ではなく、「今まさに足元を走っている立体的な水流」です。
+    </p>
+    <p>
+      海は、上から下まで一枚の板のように揃って流れているわけではありません。表層と底層で別の川がすれ違うように流れる「二枚潮」、風や真水が引き起こす逆流、そして磯・港湾・河口・サーフといった地形が生み出す複雑なヨレ。目に見える海面のさらに下に隠された「現場の潮の物理学」と、地形×魚種別の実践マトリクスを、ここから徹底的に解き明かしていきましょう。
+    </p>
+
+    <nav class="article-toc" aria-label="目次">
+      <div class="toc-title">目次</div>
+      <ol>
+        <li><a href="#sec-1">1. 釣り人を翻弄する「二枚潮」の正体――上層と下層で流れがケンカする海</a></li>
+        <li><a href="#sec-2">2. なぜ二枚潮は起きるのか？ 海洋物理学が解明した4つのメカニズム</a>
+          <ol>
+            <li><a href="#sec-2-1">① 海水と淡水の密度差が生む「エスチュアリー循環（重力循環）」</a></li>
+            <li><a href="#sec-2-2">② 海底との摩擦が生むブレーキ効果</a></li>
+            <li><a href="#sec-2-3">③ 潮流と密度成層が絡み合う「Tidal Straining（潮汐成層作用）」</a></li>
+            <li><a href="#sec-2-4">④ 風による「吹送流」と海流の重なり</a></li>
+            <li><a href="#sec-2-5">二枚潮を「味方」に変える現場の発想</a></li>
+          </ol>
+        </li>
+        <li><a href="#sec-3">3. 「上げ潮」と「上潮（うわじお）」は別物！ 魚の遊泳層で変わる狙うべき流れ</a>
+          <ol>
+            <li><a href="#sec-3-1">表層の流れ（上潮）に強く影響される魚</a></li>
+            <li><a href="#sec-3-2">底層の流れ（底潮）に強く影響される魚</a></li>
+            <li><a href="#sec-3-3">表層と底層を自在に行き来する「ハイブリッド型」の魚</a></li>
+          </ol>
+        </li>
+        <li><a href="#sec-4">4. 同じ大潮でも別世界――磯・港湾・河口・サーフで変わる潮の効き方</a></li>
+        <li><a href="#sec-5">5. 現場でそのまま使える「潮周り×上げ下げ×魚種」実践攻略マトリクス</a>
+          <ol>
+            <li><a href="#sec-5-1">マトリクス①：潮周り × 上げ潮・下げ潮の典型パターン</a></li>
+            <li><a href="#sec-5-2">マトリクス②：魚種別・潮を読むときのチェックポイント（13魚種）</a></li>
+          </ol>
+        </li>
+      </ol>
+    </nav>
+
+    <section class="article-section" id="sec-1">
+      <h2>1. 釣り人を翻弄する「二枚潮」の正体――上層と下層で流れがケンカする海</h2>
+      <div class="info-box"><strong>結論：</strong>二枚潮とは、海面付近（表層）と海底付近（底層）で潮の流れる方向や速さが異なる状態（鉛直流速シアー）を指します。仕掛けやコマセの同調を崩す厄介な現象ですが、異なる水塊が擦れ合う境界にはエサが集まりやすく、攻略の糸口にもなります。</div>
+      <img src="images/VerticalVelocityShear1.jpg" alt="表層と底層で潮の向きや速さが異なる二枚潮（鉛直流速シアー）の解説イメージ">
+      <p>
+        釣り場で「今日は二枚潮がきつい」と語られるとき、海の中では大きく分けて次の2つのパターンのどちらかが起きています。
+      </p>
+      <ul>
+        <li><strong>方向逆転型：</strong>上層（海面付近）と下層（海底付近）で、潮の流れる向きそのものが異なる。</li>
+        <li><strong>速度乖離型：</strong>上層と下層で流れる方向は同じでも、流速に大きな差が生じている。</li>
+      </ul>
+      <p>
+        海洋物理学では、後者のような深さ方向の流速の違いも含めて<strong>「鉛直流速シアー（Vertical Velocity Shear）」</strong>と呼びます。
+      </p>
+      <p>
+        二枚潮が発生すると、釣り人にとってはさまざまなトラブルが一気に噴出します。たとえばウキフカセ釣りでは、次のような現象が起きます。
+      </p>
+      <ul>
+        <li>表層に浮くウキは沖へ滑っていくのに、沈めたハリスは手前や横へ引っ張られる</li>
+        <li>道糸が水中で大きくたわみ、魚のアタリがウキに伝わりにくくなる</li>
+        <li>比重の軽いコマセは表層流に流され、重い付けエサは底層流に入ってしまい、肝心の「同調」が完全に崩れる</li>
+      </ul>
+      <p>
+        ルアー釣りや投げ釣りでも同様です。表層の流れにラインが強烈に煽られるせいで、ルアーが狙ったレンジ（水深）まで沈まない、あるいは底を取ったつもりでも大きく流されて根掛かりが連発する――といった事態を招きます。
+      </p>
+      <p>
+        しかし、この二枚潮を「ただ釣りにくいだけの悪役」と決めつけてしまうのはもったいない話です。次章でその発生メカニズムを知れば、なぜ二枚潮の境目に魚が着くのか、どうすれば攻略できるのかがクリアに見えてきます。
+      </p>
+    </section>
+
+    <section class="article-section" id="sec-2">
+      <h2>2. なぜ二枚潮は起きるのか？ 海洋物理学が解明した4つのメカニズム</h2>
+      <div class="info-box"><strong>結論：</strong>二枚潮は「①淡水と海水の密度差（エスチュアリー循環）」「②海底摩擦によるブレーキ」「③潮汐成層作用（Tidal Straining）」「④風による吹送流と海流」という4つの物理要因が重なって発生します。二枚潮の日は表層流に惑わされず、本命が潜む底層へ仕掛けを届ける発想がカギになります。</div>
+      <p>
+        同じ一つの海の中で、なぜ上と下がバラバラの方向・速度で流れるのでしょうか。そこには4つの明確な物理メカニズムが働いています。
+      </p>
+
+      <h3 id="sec-2-1">① 海水と淡水の密度差が生む「エスチュアリー循環（重力循環）」</h3>
+      <p>
+        もっとも典型的かつ強力な要因が、川から流れ込む「真水（淡水）」と「海水」の重さの違いです。塩分を含む海水は淡水より密度が高く重いため、河口域や東京湾・有明海といった閉鎖性内湾では、軽い淡水が表層を覆うように沖へ向かって流れ出し、それを補うように重くて塩分の濃い海水が海底付近を河口・岸方向へと潜り込んでいきます。
+      </p>
+      <div class="info-box">
+        <strong>河口・内湾の二層循環（エスチュアリー循環）模式図</strong><br>
+        表層（軽い淡水）　　：────────→ 沖方向へ流出（河川水の張り出し）<br>
+        ――――――――――――（密度境界・塩分躍層）――――――――――――<br>
+        底層（重い高塩分水）：←──────── 河口・岸方向へ進入（塩水くさび）<br>
+        <span style="font-size:12px; color:#5f6378;">※実際の流向・流速は河川流量、潮汐、地形、風などによって変化します。</span>
+      </div>
+      <p>
+        この現象は<strong>「重力循環（エスチュアリー循環）」</strong>と呼ばれ、日本海洋学会の学会誌『沿岸海洋研究』（2007年）に掲載された河口循環流と潮流の研究でも、東京湾などの内湾において河川水と海水の密度差が潮流の鉛直分布に影響を与える仕組みが検討されています。雨の翌日などに河川流量が増えると、潮見表では「上げ潮」なのに海面だけは沖へ激しく流れる――という現象が簡単に発生するのです。
+      </p>
+
+      <h3 id="sec-2-2">② 海底との摩擦が生むブレーキ効果</h3>
+      <p>
+        潮流は水深のどの層でも均一な速度で流れるわけではありません。海底のすぐ上を流れる水は、砂や岩礁との摩擦（底面摩擦）によってブレーキがかかり、流速が落ちます。一方、表層は摩擦がないうえ風の影響をダイレクトに受けるため、次のような多層構造が生まれます。
+      </p>
+      <ul>
+        <li><strong>表層：</strong>風によって沖向きへ速く流される</li>
+        <li><strong>中層：</strong>潮汐によって沿岸方向へ流れる</li>
+        <li><strong>底層：</strong>海底摩擦によって流れが緩やかになる</li>
+      </ul>
+      <p>
+        このように、同じ場所でも水深ごとの速度と向きが何層にもズレていきます。
+      </p>
+
+      <h3 id="sec-2-3">③ 潮流と密度成層が絡み合う「Tidal Straining（潮汐成層作用）」</h3>
+      <p>
+        さらに興味深いのが、潮流の動きそのものが海水の「二層構造（密度成層）」を周期的に強めたり壊したりする現象です。海洋物理学者の John H. Simpson らが1990年に学術誌 <em>Estuaries</em> で発表した古典的名論文（Simpson et al., 1990）では、このメカニズムが<strong>「Tidal Straining（潮汐成層作用）」</strong>として定式化されました。
+      </p>
+      <p>
+        河口から沖へ向かって塩分濃度が高くなる海域では、下げ潮になると、底層より速く流れる表層水が軽い淡水を重い海水の上へと引き伸ばして覆いかぶせるため、上下の水が混ざりにくい強固な密度成層（くっきりした二枚潮）が発達しやすくなります。反対に上げ潮では、沖の重い海水が表層を速く岸側へ運ぶことで「上側が重く、下側が軽い」不安定な状態になり、上下の海水が一気に混ざり合って成層が弱まりやすくなります。
+      </p>
+      <p>
+        つまり二枚潮は、単に風が表面を滑らせているだけではなく、上げ潮と下げ潮のサイクルそのものが海の層構造をダイナミックに作り変えている現象なのです。
+      </p>
+
+      <h3 id="sec-2-4">④ 風による「吹送流」と海流の重なり</h3>
+      <p>
+        一定方向の風が数時間吹き続けると、海面付近の水は風との摩擦で引きずられて移動します（吹送流）。スウェーデンの海洋物理学者 V. W. Ekman が1905年に理論化した<strong>「エクマン輸送」</strong>によれば、地球の自転（コリオリ力）の影響により、北半球の開けた海では表層流は風向に対して右向きに傾き、深くなるにつれて流速を落としながら向きをさらに変えていきます（浅い沿岸や港湾では地形の制約が強く、ほぼ風下へ押されます）。
+      </p>
+      <p>
+        ここに黒潮の分枝流や沿岸流といった大きな海流が重なることで、潮見表の潮流とはまったく別向きの表層流が完成します。
+      </p>
+
+      <h3 id="sec-2-5">二枚潮を「味方」に変える現場の発想</h3>
+      <p>
+        二枚潮の境界（異なる水塊や流れが擦れ合う層）では、遊泳力の弱いプランクトンや小魚が物理的に集積・滞留しやすくなります。また、底層へ潜り込んでくる高塩分・低温の海水に付く魚と、表層を回遊する魚が上下に棲み分けることも珍しくありません。
+      </p>
+      <p>
+        現場で二枚潮に遭遇したら、「釣りにくいからダメだ」と諦めるのではなく、次のような調整を行ってみてください。
+      </p>
+      <ul>
+        <li><strong>ウキ釣り：</strong>ガン玉を重くする・水中ウキを使う・沈め探りに切り替えて、表層流を素早く突き抜け底層の潮に仕掛けを乗せる</li>
+        <li><strong>ルアー釣り：</strong>ジグヘッドやメタルジグのウエイトを上げ、ラインを水面に這わせすぎず本命のレンジへダイレクトに届ける</li>
+      </ul>
+      <p>
+        周囲の釣り人が表層流に翻弄されて仕掛けが馴染まないなか、底層の「本命の潮」を捉えた人だけが連発する――そんな逆転劇が二枚潮の海では頻繁に起こります。
+      </p>
+
+      <details>
+        <summary>学術的出典</summary>
+        <ul>
+          <li>Simpson, J. H., Brown, J., Matthews, J., &amp; Allen, G. (1990). "Tidal Straining, Density Currents, and Stirring in the Control of Estuarine Stratification." <em>Estuaries</em>, 13(2), 125–132.</li>
+          <li>Ekman, V. W. (1905). "On the influence of the earth's rotation on ocean-currents." <em>Arkiv för Matematik, Astronomi och Fysik</em>, 2(11), 1–52.</li>
+          <li>日本海洋学会 沿岸海洋研究会『沿岸海洋研究』（2007年）：河口循環流と潮流の鉛直分布に関する研究資料</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="article-section" id="sec-3">
+      <h2>3. 「上げ潮」と「上潮（うわじお）」は別物！ 魚の遊泳層で変わる狙うべき流れ</h2>
+      <div class="info-box"><strong>結論：</strong>釣り用語の「上潮」には「上げ潮（潮位の上昇）」と「表層の流れ（うわじお）」の2つの意味が混在しています。表層でエサを追う魚は上層流、海底付近で捕食する魚は底層流に強く影響されるため、対象魚の遊泳層に合わせて「どの深さの潮を読むか」を切り替える必要があります。</div>
+      <p>
+        釣り場や釣り記事で「今日は上潮が効いている」と聞くとき、話し手が次のどちらの意味で使っているかを意識して区別することが大切です。
+      </p>
+      <ul>
+        <li><strong>上げ潮（満ち潮）：</strong>干潮から満潮へ向かって潮位が上昇する時間帯のこと。</li>
+        <li><strong>上潮（うわじお）：</strong>海面付近を流れる「表層の潮流」のこと（対義語は海底付近の「下潮／底潮」）。</li>
+      </ul>
+      <p>
+        二枚潮のように表層と底層で別々の流れが走っている海では、この後者の「表層流（上潮）」と「底層流（底潮）」のどちらが効いているかで、反応する魚種がガラリと変わります。
+      </p>
+
+      <h3 id="sec-3-1">表層の流れ（上潮）に強く影響される魚</h3>
+      <p>
+        海面近くでプランクトンや小魚を捕食する魚は、上層流の向きや潮目の位置がそのまま群れの居場所に直結します。
+      </p>
+      <ul>
+        <li><strong>イワシ・カタクチイワシ：</strong>表層付近に分布する植物・動物プランクトンの移動に強く依存。</li>
+        <li><strong>サヨリ：</strong>海面直下を漂うプランクトンや小型生物を捕食。</li>
+        <li><strong>サバ・シイラ・カツオ：</strong>表層に集まるベイトフィッシュや流れ藻に付く小魚を追尾。</li>
+      </ul>
+      <p>
+        ※ただし表層流が速すぎる日は、流れのど真ん中ではなく、少し流速が緩む潮目の裏や反転流に群れが溜まります。
+      </p>
+    </section>
+
+    <h2 class="category-heading">あわせて読みたい</h2>
+    <div class="menu-list">
+      <a href="iwashi.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/iwashi.jpg" alt="イワシの生態と実践的釣り方ガイド">
+        </div>
+        <div class="menu-text">
+          <h2>堤防サビキの定番から奥深き食文化まで！イワシの生態と実践的釣り方ガイド</h2>
+        </div>
+      </a>
+      <a href="katsuo.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/katsuo.jpg" alt="カツオの釣り方・ルアー＆弓角ショア攻略完全ガイド">
+        </div>
+        <div class="menu-text">
+          <h2>堤防から弾丸青物を撃ち落とせ！「カツオ」の釣り方・ルアー＆弓角ショア攻略完全ガイド</h2>
+        </div>
+      </a>
+    </div>
+
+    <section class="article-section">
+      <h3 id="sec-3-2">底層の流れ（底潮）に強く影響される魚</h3>
+      <p>
+        海底に身を潜める魚や、海底スレスレの甲殻類・ゴカイ類を捕食する魚にとっては、海面の見た目よりも「底潮が生きているかどうか」がすべてです。
+      </p>
+      <ul>
+        <li><strong>ヒラメ・マゴチ：</strong>砂底で待ち伏せし、底層流に乗って動く小魚や甲殻類を襲う。</li>
+        <li><strong>カレイ：</strong>海底のゴカイ類や小型底生生物を捕食。</li>
+        <li><strong>マダイ：</strong>海底付近を流れる甲殻類や小魚を効率よく捕食。</li>
+        <li><strong>アイナメ・カサゴ・キジハタ：</strong>岩礁や敷石・障害物周辺に運ばれてくるエサ生物に反応。</li>
+      </ul>
+      <p>
+        海面が風でザワついて「よく流れている」ように見えても、海底付近の底潮がピタリと止まっていれば食いは渋くなります。逆に海面が鏡のように穏やかでも、底潮だけが程よく通っていれば好釣果が出ます。
+      </p>
+    </section>
+
+    <h2 class="category-heading">あわせて読みたい</h2>
+    <div class="menu-list">
+      <a href="hirame.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/hirame.jpg" alt="ヒラメ釣り完全攻略ガイド">
+        </div>
+        <div class="menu-text">
+          <h2>【ヒラメ釣り完全攻略】70cm超「座布団ヒラメ」を狙うサーフ＆堤防のルアー・泳がせ釣り</h2>
+        </div>
+      </a>
+      <a href="madai.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/tai.jpg" alt="陸っぱりで狙うマダイ釣り完全ガイド">
+        </div>
+        <div class="menu-text">
+          <h2>陸っぱりで狙うマダイ釣り完全ガイド。防波堤から「魚の王様」を仕留める</h2>
+        </div>
+      </a>
+    </div>
+
+    <section class="article-section">
+      <h3 id="sec-3-3">表層と底層を自在に行き来する「ハイブリッド型」の魚</h3>
+      <p>
+        実のところ、陸っぱりで人気の高い魚種の多くは、表層と底層の両方を使い分けます。
+      </p>
+      <ul>
+        <li><strong>代表魚種：</strong>シーバス、クロダイ、メジナ、アジ、ブリ（イナダ・ワラサ）、ヒラマサ</li>
+      </ul>
+      <p>
+        たとえばシーバスは、表層でイナッコ（ボラの幼魚）をボイルさせて追う日もあれば、底層でハゼやエビを静かに吸い込んでいる日もあります。クロダイも同様に、海底で貝やカニを漁る時間帯と、表層から落ちてくるエサに反応する時間帯があります。
+      </p>
+      <p>
+        つまり、「この魚は上潮向き・下潮向き」と魚種名だけで機械的に暗記するよりも、「今日、目の前の魚が食べているエサはどの水深にあって、その層の水はどちらへ流れているか」を想像する方が、はるかに現場で通用する武器になります。
+      </p>
+    </section>
+
+    <h2 class="category-heading">あわせて読みたい</h2>
+    <div class="menu-list">
+      <a href="mejina.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/mejina.jpg" alt="メジナ（グレ）の生態と磯・堤防釣り徹底解説">
+        </div>
+        <div class="menu-text">
+          <h2>【徹底解説】強烈な引きと知的な駆け引き！磯・堤防の人気ターゲット「メジナ（グレ）」を釣る</h2>
+        </div>
+      </a>
+      <a href="inada.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/inada.jpg" alt="堤防・サーフからのイナダ釣り完全攻略ガイド">
+        </div>
+        <div class="menu-text">
+          <h2>【陸っぱり青物】強烈な引きを味わう！堤防・サーフからの「イナダ」釣り完全攻略ガイド</h2>
+        </div>
+      </a>
+    </div>
+
+    <section class="article-section" id="sec-4">
+      <h2>4. 同じ大潮でも別世界――磯・港湾・河口・サーフで変わる潮の効き方</h2>
+      <div class="info-box"><strong>結論：</strong>同じ潮周り・同じ時間帯であっても、「磯・岬」「港湾・漁港」「河口・干潟」「サーフ」という4つの地形によって、潮の効き方と狙うべきポイントはまったく異なります。</div>
+      <p>
+        タイドグラフの情報が現場でどう翻訳されるかは、あなたが立っているフィールドの地形で決まります。代表的な4つの釣り場タイプ別に、潮のクセを整理しておきましょう。
+      </p>
+      <ol>
+        <li><strong>磯・岬（外海に突き出した地形）：</strong>潮通しが抜群に良く、強い本流が岬の先端や沈み根にぶつかることで「反転流（引かれ潮）」や明確な「潮目」、さらに波と流れが絡む「サラシ」が発生します。大潮・中潮では本流が速すぎて釣りにならない時間帯もあるため、本流そのものではなく「本流と緩い流れが擦れ合う境目（ヨレ）」を撃つのが鉄則です。</li>
+        <li><strong>港湾・漁港（防波堤や岸壁に囲まれた地形）：</strong>防波堤やケーソンが外海の流れを遮るため、港内は全体に流速が大きく落ちます。その代わり、港の出入り口（船道・澪筋）や堤防先端の角に流れが集中し、小規模ながら一級の潮目やヨレが生まれます。普段は水が淀みやすい港内狙いでは、大潮など潮が大きく動く日ほど海水交換が進み、プラスに働きやすい傾向があります。</li>
+        <li><strong>河口・干潟（淡水と海水が交わる汽水域）：</strong>潮位変化と二枚潮の影響を最もダイレクトに受けるフィールドです。上げ潮では水深の回復とともに底層から塩水が差し込み、下げ潮では河川本来の順流に引き潮が重なって強い流下流が発生します。釣果だけでなく、「干潮で干上がらないか」「上げ潮で足場や中洲が水没しないか」という安全管理の面でも潮位確認が欠かせません。</li>
+        <li><strong>サーフ（開けた砂浜）：</strong>天文学的な潮流以上に、波が岸へ打ち上げて沖へ戻る「離岸流（カレント）」や海岸線に沿う「沿岸流」の影響が強く出ます。潮見表だけで判断せず、波の立ち方や泡の払い出しを見て離岸流を見つけ、上げ潮で手前のカケアガリ（ブレイク）に水深が出たタイミングなどと掛け合わせて狙うのがセオリーです。</li>
+      </ol>
+    </section>
+
+    <section class="article-section" id="sec-5">
+      <h2>5. 現場でそのまま使える「潮周り×上げ下げ×魚種」実践攻略マトリクス</h2>
+      <div class="info-box"><strong>結論：</strong>実釣の戦略は「潮周り×上げ下げ」の掛け合わせを土台にしつつ、対象魚ごとの着目点（水深・ベイト・仕掛けの安定性）を当てはめて組み立てるのが最も確実です。</div>
+      <p>
+        ここまでの知識（前編の潮周り・上げ下げ・潮止まり＋本記事の二枚潮・水深・地形）を一つに束ね、現場でそのまま判断材料にできる2つの実践マトリクスにまとめました。
+      </p>
+
+      <h3 id="sec-5-1">マトリクス①：潮周り × 上げ潮・下げ潮の典型パターン</h3>
+      <div style="overflow-x:auto; margin:15px 0;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+          <thead>
+            <tr style="background:#eef3f8; color:#191970;">
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:28%;">状況</th>
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:left;">海中で起きやすい変化と狙い目のイメージ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">大潮 × 上げ潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">沿岸・浅場への大規模な海水流入。干潟・シャローへの進入狙い、外海の回遊魚待ち。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">大潮 × 下げ潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">河口・干潟からの強力なベイト流出。橋脚・水路の絞り込みでの待ち伏せ（激流対策必須）。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">中潮 × 上げ潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">仕掛けを扱いやすい適正流速で、浅場のクロダイ・ヒラメ・メジナ等を丁寧に攻略できる万能型。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">中潮 × 下げ潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">流れが破綻しにくく、河口や堤防先端の潮目でベイトの流下をじっくり狙いやすい。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">小潮 × 上げ潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">緩やかな流れを活かし、激流ポイントが釣りやすくなるチャンス。</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">小潮・若潮 × 下げ潮</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">流れが穏やかな条件での底物狙い、仕掛けを安定させたいカワハギ・マダイ・アジ等。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12px; color:#5f6378; margin-top:-8px;">※あくまで典型的な整理であり、実際には大潮でも効かない港奥や、小潮でも激流になる海峡があります。</p>
+
+      <h3 id="sec-5-2">マトリクス②：魚種別・潮を読むときのチェックポイント（13魚種）</h3>
+      <div style="overflow-x:auto; margin:15px 0;">
+        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+          <thead>
+            <tr style="background:#eef3f8; color:#191970;">
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:18%;">魚種</th>
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:38%;">潮周りの考え方</th>
+              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:44%;">上げ下げ・水流の着目点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">クロダイ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">中潮・大潮などポイントの流れ次第</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">上げで浅場へ入る個体／下げで岸際から流下するエサを待つ個体</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">シーバス</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">潮の「変化点」とベイト移動が命</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">河口は下げの流下、干潟・シャローは上げの進入も有力</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">メジナ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">潮通しとコマセの馴染みが最優先</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">二枚潮に惑わされず、コマセと付けエサが同調するタナの潮筋</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">アジ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">強すぎる潮より適度な流れ（若潮・中潮も好調）</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">プランクトンが溜まる表層〜中層のヨレと潮目</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">サバ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">回遊とベイトの位置が最優先</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">表層付近の流れと潮目の形成ライン</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">ブリ・ワラサ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">大潮・中潮など潮が動く条件が好まれやすい</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">潮通しの良い岬・堤防先端の潮目とベイトの回遊ルート</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">マダイ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">速すぎる潮より適度な潮（中潮・小潮・若潮も有力）</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">海底付近（底潮）を流れる甲殻類・小魚と仕掛けの安定</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">ヒラメ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">潮周り単独よりベイトと地形（離岸流）</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">上げ潮で浅場に水深が出たタイミングのベイト接岸</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">マゴチ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">底質とベイトの位置が重要</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">砂底スレスレを走る底層の流れ（底潮）</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">アイナメ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">潮周りより根周りのエサと水温</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">敷石や岩礁周辺に当たる局所的な流れと潮の緩み・動き出し</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">カサゴ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">カレンダー上の潮周りへの依存度は低め</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">根や障害物のキワを通る局所的な水流の変化</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">カワハギ</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">潮が緩い方（若潮等）が釣りやすい傾向</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">オモリと仕掛けを底で安定させられる穏やかな底潮</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">シロギス</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">潮周りだけで釣果は予測しにくい</td>
+              <td style="border:1px solid #d0d7de; padding:8px;">砂底のエサ場と水温・季節分布、局所的なカケアガリの流れ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12px; color:#5f6378; margin-top:-8px;">※上記は現場の傾向整理であり、科学的に確立された絶対順位ではありません。</p>
+    </section>
+
+    <section class="article-section">
+      <p>
+        海に着いたら、いきなり竿を伸ばす前に、ほんの5分だけでいいのでスマホの潮見表を閉じ、目の前の海面をじっと眺めてみてください。
+      </p>
+      <p>
+        「今日の風は、潮と同じ方向へ吹いているのか、それともケンカしているのか」<br>
+        「細かな泡や藻くずが一本の線――潮目になって溜まっている場所はないか」<br>
+        「最初の一投を入れたとき、水面の糸が流される方向と、オモリやルアーが感じている重みの向きは一致しているか」
+      </p>
+      <p>
+        入門編『いつ釣りに出掛けるべきか』の原則である「朝夕のマづめ」と、前編で学んだ「タイドグラフの設計図」、そしてこの記事で覗いた「二枚潮と現場の立体的な水流」。この3つが頭の中で一本の線につながったとき、ただの青い水面にしか見えなかった海は、エサの通り道と魚の待ち伏せ場所が浮かび上がる立体的な地図へと姿を変えます。
+      </p>
+      <p>
+        潮見表の記号に振り回されるのではなく、目の前の海が発している小さな「流れのサイン」と対話しながら仕掛けを送り込む――その一歩を踏み出せたとき、あなたの釣りは間違いなく新しいステージへ入っているはずです。
+      </p>
+    </section>
+
+    <h2 class="category-heading">あわせて読みたい</h2>
+    <div class="menu-list">
+      <a href="tide-timing.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/TaideAndMoon.jpg" alt="月と太陽の起潮力と潮周り・上げ下げ・潮止まりの真実">
+        </div>
+        <div class="menu-text">
+          <h2>【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実</h2>
+        </div>
+      </a>
+    </div>
+
+  </article>
+</main>
+
+<section class="article-list">
+  <a href="beginner-fishing.html" class="article-card">
+    <img src="images/beginner-fishing.jpg" alt="初心者釣り">
+    <h2>初心者でも迷わない釣りの始め方</h2>
+  </a>
+  <a href="rod-selection.html" class="article-card">
+    <img src="images/rod-selection.jpg" alt="竿選び">
+    <h2>初心者向け失敗しない竿の選び方</h2>
+  </a>
+  <a href="gofishing.html" class="article-card">
+    <img src="images/gofishing.jpg" alt="潮と時間帯の解説">
+    <h2>いつ釣りに出掛けるべきか</h2>
+  </a>
+  <a href="firstfishing.html" class="article-card">
+    <img src="images/firstfishing.jpg" alt="場所選び">
+    <h2>失敗しない場所選び</h2>
+  </a>
+</section>
+
+<div id="policyModal" class="modal">
+  <div class="modal-content">
+
+    <div class="policy-toggle">
+      <button id="showPolicy" class="policy-btn active">サイトポリシー</button>
+      <button id="showContact" class="policy-btn">お問い合わせ</button>
+    </div>
+    <section id="policySection">
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">サイトポリシー</div>
+      <h2>1. 免責事項</h2>
+      <p>当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、その完全性・正確性・最新性を保証するものではありません。当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。</p>
+      <h2>2. 掲載情報について</h2>
+      <p>掲載している釣りスポット情報は、公開情報および独自調査に基づくものであり、現地の状況（立入可否・規制・安全性・工事等）により変更される場合があります。利用前に必ず現地の最新情報をご確認ください。</p>
+      <h2>3. 釣行データについて</h2>
+      <p>当サイトの釣行データは過去の記録に基づくものであり、現在の釣果や釣りの可否を保証するものではありません。また海洋環境や生態系の状態を保証するものではありません。</p>
+      <h2>4. 安全について</h2>
+      <p>釣りを行う際は安全に十分配慮してください。釣り場所によっては管理者の許可が必要な場合があります。必ず現地のルールに従ってください。</p>
+      <p>最終更新日：2026年11月20日</p>
+    </section>
+    <section id="contactSection" style="display:none;">
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">お問い合わせ</div>
+      <p>当サイトへのご連絡は以下の用途に限ります。<br>・バグ報告<br>・掲載内容の修正・取り下げのご連絡<br>・その他の連絡事項</p>
+      <p>※すべての内容に返信・個別対応は行いません。<br>内容は確認のみ行い、必要に応じてサイト改善に反映します。</p>
+      <h2>連絡先（公式Xアカウント）</h2>
+      <p>公式Xアカウント（@TsuriikoNAVI）のリプライまたはDMよりご連絡ください。</p>
+      <p><a href="https://x.com/TsuriikoNAVI" target="_blank" rel="noopener noreferrer" class="contact-x-btn">X（@TsuriikoNAVI）へ連絡する ↗</a></p>
+    </section>
+  </div>
+</div>
+
+<footer class="site-footer" id="policyLink">
+  <div>© 釣り行こNAVI</div>
+  <div class="footer-policy">サイトポリシー</div>
+</footer>
+
+<script src="../js/header.js"></script>
+<script src="../js/fish_article.js"></script>
+
+</body>
+</html>
