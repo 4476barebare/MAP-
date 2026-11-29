@@ -819,6 +819,166 @@ function scheduleArticleHeadingFit() {
   window._articleHeadingFitFrame = requestAnimationFrame(fitArticleHeadings);
 }
 
+// ==========================================
+// ★ 記事ページ用：sitemap.xml からカテゴリ別記事一覧を動的生成
+//   （/articles/ 階層からの相対パス補正・4msスライス・遅延ロード対応）
+// ==========================================
+function resolveSiteRootPrefix() {
+  const path = String(window.location.pathname || '');
+  return /\/articles(\/|$)/i.test(path) ? '../' : '';
+}
+
+function resolveArticleListImageUrl(rawImg, rootPrefix) {
+  const img = String(rawImg || '').trim();
+  if (!img) return '';
+  if (/^(https?:)?\/\//i.test(img) || img.startsWith('/') || img.startsWith('../') || img.startsWith('./')) {
+    return img;
+  }
+  return rootPrefix + img;
+}
+
+function resolveArticleListHref(rawUrl, rootPrefix) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return '#';
+  const siteOriginMatch = url.match(/^https?:\/\/turiiko-navi\.com\/(.*)$/i);
+  if (siteOriginMatch) {
+    const relPath = siteOriginMatch[1];
+    if (rootPrefix === '../' && relPath.startsWith('articles/')) {
+      return relPath.slice('articles/'.length);
+    }
+    return rootPrefix + relPath;
+  }
+  return url;
+}
+
+window.loadAndRenderCategorizedArticles = function(targetDomId = 'article-list-container') {
+  const targetDom = document.getElementById(targetDomId);
+  if (!targetDom) return;
+
+  targetDom.innerHTML = '<div style="text-align:center; padding:20px; color:#666;">記事を読み込み中...</div>';
+
+  let isLoaded = false;
+  const rootPrefix = resolveSiteRootPrefix();
+  const sitemapUrl = rootPrefix + 'sitemap.xml';
+
+  const executeLoad = async () => {
+    if (isLoaded) return;
+    isLoaded = true;
+
+    try {
+      const res = await fetch(sitemapUrl, { priority: 'low' });
+      if (!res.ok) throw new Error('サイトマップの取得に失敗しました');
+      const xmlText = await res.text();
+
+      const categoryOrder = [];
+      const groupedArticles = {};
+
+      const urlBlocks = xmlText.split('<url>');
+      let idx = 1;
+
+      await new Promise(resolve => {
+        function parseXmlSlice() {
+          const start = performance.now();
+          while (idx < urlBlocks.length && (performance.now() - start) < 4) {
+            const block = urlBlocks[idx++];
+            if (!block.includes('ARTICLE_DATA:')) continue;
+
+            const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
+            const dataMatch = block.match(/<!--\s*ARTICLE_DATA:\s*(\{[\s\S]*?\})\s*-->/);
+            if (!locMatch || !dataMatch) continue;
+
+            try {
+              const articleData = JSON.parse(dataMatch[1]);
+              articleData.url = locMatch[1].trim();
+              const cat = articleData.category || 'その他の記事';
+              if (!categoryOrder.includes(cat)) {
+                categoryOrder.push(cat);
+                groupedArticles[cat] = [];
+              }
+              groupedArticles[cat].push(articleData);
+            } catch (e) {
+              console.error('記事JSONパースエラー:', e);
+            }
+          }
+          if (idx < urlBlocks.length) {
+            requestAnimationFrame(parseXmlSlice);
+          } else {
+            resolve();
+          }
+        }
+        requestAnimationFrame(parseXmlSlice);
+      });
+
+      let html = '';
+
+      categoryOrder.forEach(categoryName => {
+        const articles = groupedArticles[categoryName];
+        if (!articles || articles.length === 0) return;
+
+        html += `<h2 class="category-heading">${escapeArticleHtml(categoryName)}</h2>`;
+
+        const compactItems = articles.filter(a => a.style === 'compact');
+        const listItems = articles.filter(a => a.style !== 'compact');
+
+        if (compactItems.length > 0) {
+          html += `<div class="article-list">`;
+          compactItems.forEach(item => {
+            const href = escapeArticleHtml(resolveArticleListHref(item.url, rootPrefix));
+            const imgSrc = escapeArticleHtml(resolveArticleListImageUrl(item.image, rootPrefix));
+            const safeTitle = escapeArticleHtml(item.title || '');
+            html += `
+            <a href="${href}" class="article-card">
+              <img src="${imgSrc}" alt="${safeTitle}" width="320" height="240" loading="lazy" decoding="async" fetchpriority="low">
+              <h3>${safeTitle}</h3>
+            </a>`;
+          });
+          html += `</div>`;
+        }
+
+        if (listItems.length > 0) {
+          html += `<div class="menu-list">`;
+          listItems.forEach(item => {
+            const href = escapeArticleHtml(resolveArticleListHref(item.url, rootPrefix));
+            const imgSrc = escapeArticleHtml(resolveArticleListImageUrl(item.image, rootPrefix));
+            const safeTitle = escapeArticleHtml(item.title || '');
+            html += `
+            <a href="${href}" class="menu-card">
+              <div class="menu-thumb">
+                <img src="${imgSrc}" alt="${safeTitle}" width="60" height="60" loading="lazy" decoding="async" fetchpriority="low">
+              </div>
+              <div class="menu-text">
+                <h3>${safeTitle}</h3>
+              </div>
+            </a>`;
+          });
+          html += `</div>`;
+        }
+      });
+
+      if (html === '') {
+        html = '<div style="text-align:center; padding:20px; color:#666;">記事が見つかりませんでした。</div>';
+      }
+
+      targetDom.innerHTML = html;
+    } catch (err) {
+      console.error(err);
+      targetDom.innerHTML = '<div style="color:red; padding:20px;">記事の読み込みに失敗しました。</div>';
+    }
+  };
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        executeLoad();
+      }
+    }, { rootMargin: '400px 0px' });
+    observer.observe(targetDom);
+  } else {
+    executeLoad();
+  }
+};
+
 document.addEventListener("DOMContentLoaded", function () {
   const targetFishStr = window.TARGET_FISH || '対象魚';
   const targetRegionCode = window.TARGET_REGION_CODE || 'KANTO';
@@ -833,6 +993,11 @@ document.addEventListener("DOMContentLoaded", function () {
     document.fonts.ready.then(scheduleArticleHeadingFit);
   }
 
+  // フッター付近の動的記事一覧コンテナが存在すれば自動描画
+  if (document.getElementById('article-list-container')) {
+    window.loadAndRenderCategorizedArticles('article-list-container');
+  }
+
   const targetFishArray = targetFishStr
     .split(',')
     .map(f => normalizeFishName(f))
@@ -840,9 +1005,6 @@ document.addEventListener("DOMContentLoaded", function () {
   window._articleTargetFishArray = targetFishArray;
   window._articleRegionCode = targetRegionCode;
   window._articleDisplayFishStr = displayFishStr;
-
-  const sonarSettings = getSonarSettings(targetFishArray);
-  injectSonarStyles(sonarSettings.sonarSizePx);
 
   const mapContainer = document.getElementById('fish-map');
   if (mapContainer) {
@@ -857,82 +1019,105 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  if (!mapContainer || typeof L === 'undefined') {
+  const hasMap = !!(mapContainer && typeof L !== 'undefined');
+  const snsCardContainers = Array.from(document.querySelectorAll('.sns-nearest-spots'));
+  const regCardContainers = Array.from(document.querySelectorAll('.registered-fish-spots'));
+  const spotListContainer = document.getElementById('fish-spot-list');
+
+  const needsSpotData = hasMap || snsCardContainers.length > 0 || regCardContainers.length > 0 || !!spotListContainer;
+  if (!needsSpotData) {
     return;
   }
 
-  const map = L.map('fish-map', {
-    zoomControl: false,
-    dragging: false,
-    touchZoom: false,
-    scrollWheelZoom: false,
-    doubleClickZoom: false,
-    boxZoom: false,
-    keyboard: false,
-    zoomSnap: 0.5,
-    zoomDelta: 0.5
-  }).setView([35.6, 140.0], 7);
-
-  L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/ort/{z}/{x}/{y}.jpg', {
-    attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">© 国土地理院</a>'
-  }).addTo(map);
-
-  // 既存ソナーPane（背面: 650）と SNSソナーPane（前面: 655）を重ねて配置
-  map.createPane('sonarPane');
-  map.getPane('sonarPane').style.zIndex = 650;
-  map.getPane('sonarPane').style.pointerEvents = 'none';
-
-  map.createPane('snsSonarPane');
-  map.getPane('snsSonarPane').style.zIndex = 655;
-  map.getPane('snsSonarPane').style.pointerEvents = 'none';
-
-  const dotIcon = L.divIcon({
-    className: 'fish-dot-marker',
-    html: '',
-    iconSize: [3, 3],
-    iconAnchor: [1.5, 1.5]
+  const needsCompiledData = hasMap;
+  const needsSnsData = hasMap || snsCardContainers.length > 0;
+  const needsFishJson = hasMap || !!spotListContainer || regCardContainers.some(el => {
+    const spotAttr = (el.getAttribute('data-spot') || el.getAttribute('data-name') || '').trim();
+    return spotAttr === '';
   });
 
-  const halfSize = sonarSettings.sonarSizePx / 2;
-  const sonarIcon = L.divIcon({
-    className: 'sonar-marker-wrapper',
-    html: `
-      <div class="sonar-emitter">
-        <div class="sonar-sweep"></div>
-        <div class="sonar-wave"></div>
-        <div class="sonar-wave delay-1"></div>
-        <div class="sonar-wave delay-2"></div>
-        <div class="sonar-core"></div>
-      </div>
-    `,
-    iconSize: [sonarSettings.sonarSizePx, sonarSettings.sonarSizePx],
-    iconAnchor: [halfSize, halfSize]
-  });
+  const sonarSettings = getSonarSettings(targetFishArray);
+  let map = null;
+  let dotIcon = null;
+  let sonarIcon = null;
+
+  if (hasMap) {
+    injectSonarStyles(sonarSettings.sonarSizePx);
+
+    map = L.map('fish-map', {
+      zoomControl: false,
+      dragging: false,
+      touchZoom: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      boxZoom: false,
+      keyboard: false,
+      zoomSnap: 0.5,
+      zoomDelta: 0.5
+    }).setView([35.6, 140.0], 7);
+
+    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/ort/{z}/{x}/{y}.jpg', {
+      attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">© 国土地理院</a>'
+    }).addTo(map);
+
+    // 既存ソナーPane（背面: 650）と SNSソナーPane（前面: 655）を重ねて配置
+    map.createPane('sonarPane');
+    map.getPane('sonarPane').style.zIndex = 650;
+    map.getPane('sonarPane').style.pointerEvents = 'none';
+
+    map.createPane('snsSonarPane');
+    map.getPane('snsSonarPane').style.zIndex = 655;
+    map.getPane('snsSonarPane').style.pointerEvents = 'none';
+
+    dotIcon = L.divIcon({
+      className: 'fish-dot-marker',
+      html: '',
+      iconSize: [3, 3],
+      iconAnchor: [1.5, 1.5]
+    });
+
+    const halfSize = sonarSettings.sonarSizePx / 2;
+    sonarIcon = L.divIcon({
+      className: 'sonar-marker-wrapper',
+      html: `
+        <div class="sonar-emitter">
+          <div class="sonar-sweep"></div>
+          <div class="sonar-wave"></div>
+          <div class="sonar-wave delay-1"></div>
+          <div class="sonar-wave delay-2"></div>
+          <div class="sonar-core"></div>
+        </div>
+      `,
+      iconSize: [sonarSettings.sonarSizePx, sonarSettings.sonarSizePx],
+      iconAnchor: [halfSize, halfSize]
+    });
+  }
 
   async function loadFishSpots() {
     const regionUrl = `../${targetRegionCode}/${targetRegionCode}_region.csv`;
     const compiledDataUrl = `../data/compiled_data.json`;
 
     try {
-      // 必須の地域CSVと、独立して扱うデータを並行取得
+      // 必須の地域CSVと、必要な補助データのみ並行取得
       const [res, compiledRes, snsJson] = await Promise.all([
         fetch(regionUrl),
-        fetch(compiledDataUrl).catch(() => null),
-        Promise.resolve()
-          .then(() => window.loadSnsCatchData(targetRegionCode))
-          .catch(() => [])
+        needsCompiledData ? fetch(compiledDataUrl).catch(() => null) : Promise.resolve(null),
+        needsSnsData
+          ? Promise.resolve()
+              .then(() => (typeof window.loadSnsCatchData === 'function' ? window.loadSnsCatchData(targetRegionCode) : []))
+              .catch(() => [])
+          : Promise.resolve([])
       ]);
 
       if (!res || !res.ok) throw new Error("Region CSV fetch failed");
 
       window._articleSnsCatches = Array.isArray(snsJson) ? snsJson : [];
 
-      // 1-A. compiled_data.json から対象魚種の既存ソナー座標を抽出
-      // 取得・JSON解析・構造検証に失敗しても、他のスポット描画は継続する
+      // 1-A. compiled_data.json から対象魚種の既存ソナー座標を抽出（マップ表示時のみ）
       const allMatchedCatchPoints = [];
       const displaySonarPoints = [];
 
-      if (compiledRes && compiledRes.ok) {
+      if (hasMap && compiledRes && compiledRes.ok) {
         try {
           const compiledJson = await compiledRes.json();
           if (compiledJson && typeof compiledJson === 'object') {
@@ -940,41 +1125,41 @@ document.addEventListener("DOMContentLoaded", function () {
             const blogData = Array.isArray(compiledJson.blog_data) ? compiledJson.blog_data : [];
             const rawList = [...mapData, ...blogData];
 
-        const uniqueCoords = new Map();
-        rawList.forEach(item => {
-          if (!item || !item.fish || !item.lat || !item.lng) return;
-          if (isTargetFishMatched(item.fish, targetFishArray)) {
-            const key = `${Number(item.lat).toFixed(3)}_${Number(item.lng).toFixed(3)}`;
-            const existing = uniqueCoords.get(key);
-            if (!existing || item.date > existing.date) {
-              uniqueCoords.set(key, {
-                lat: Number(item.lat),
-                lng: Number(item.lng),
-                date: item.date || '',
-                count: (existing ? existing.count : 0) + 1
-              });
-            } else {
-              existing.count += 1;
+            const uniqueCoords = new Map();
+            rawList.forEach(item => {
+              if (!item || !item.fish || !item.lat || !item.lng) return;
+              if (isTargetFishMatched(item.fish, targetFishArray)) {
+                const key = `${Number(item.lat).toFixed(3)}_${Number(item.lng).toFixed(3)}`;
+                const existing = uniqueCoords.get(key);
+                if (!existing || item.date > existing.date) {
+                  uniqueCoords.set(key, {
+                    lat: Number(item.lat),
+                    lng: Number(item.lng),
+                    date: item.date || '',
+                    count: (existing ? existing.count : 0) + 1
+                  });
+                } else {
+                  existing.count += 1;
+                }
+              }
+            });
+
+            allMatchedCatchPoints.push(...uniqueCoords.values());
+
+            const sortedCandidates = [...allMatchedCatchPoints].sort((a, b) => {
+              if (b.count !== a.count) return b.count - a.count;
+              return b.date.localeCompare(a.date);
+            });
+
+            for (const candidate of sortedCandidates) {
+              if (displaySonarPoints.length >= sonarSettings.maxSonars) break;
+              const isTooClose = displaySonarPoints.some(
+                selected => calcDistanceKm(candidate.lat, candidate.lng, selected.lat, selected.lng) < sonarSettings.minDistanceKm
+              );
+              if (!isTooClose) {
+                displaySonarPoints.push(candidate);
+              }
             }
-          }
-        });
-
-        allMatchedCatchPoints.push(...uniqueCoords.values());
-
-        const sortedCandidates = [...allMatchedCatchPoints].sort((a, b) => {
-          if (b.count !== a.count) return b.count - a.count;
-          return b.date.localeCompare(a.date);
-        });
-
-        for (const candidate of sortedCandidates) {
-          if (displaySonarPoints.length >= sonarSettings.maxSonars) break;
-          const isTooClose = displaySonarPoints.some(
-            selected => calcDistanceKm(candidate.lat, candidate.lng, selected.lat, selected.lng) < sonarSettings.minDistanceKm
-          );
-          if (!isTooClose) {
-            displaySonarPoints.push(candidate);
-          }
-        }
           }
         } catch (e) {
           console.warn("compiled_data.json の読み込みに失敗しました。既存ソナーをスキップして続行します:", e);
@@ -983,51 +1168,53 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
 
-      // 1-B. SNSデータから対象魚種のSNSソナーを抽出
-      const snsUniqueCoords = new Map();
-      window._articleSnsCatches.forEach(item => {
-        if (!item || !item.lat || !item.lng || !item.fish) return;
-        if (!isTargetFishMatched(item.fish, targetFishArray)) return;
-
-        const key = `${Number(item.lat).toFixed(3)}_${Number(item.lng).toFixed(3)}`;
-        const existing = snsUniqueCoords.get(key);
-        const itemDate = String(item.date || '');
-
-        if (!existing) {
-          snsUniqueCoords.set(key, {
-            lat: Number(item.lat),
-            lng: Number(item.lng),
-            date: itemDate,
-            fish: item.fish || '',
-            source: item.source || 'SNS',
-            count: 1
-          });
-        } else {
-          existing.count += 1;
-          if (itemDate >= existing.date) {
-            existing.date = itemDate;
-            if (item.fish) existing.fish = item.fish;
-            if (item.source) existing.source = item.source;
-          }
-        }
-      });
-
-      const sortedSnsCandidates = [...snsUniqueCoords.values()].sort((a, b) => {
-        const scaleA = getSonarAgeScale(a.date);
-        const scaleB = getSonarAgeScale(b.date);
-        if (scaleB !== scaleA) return scaleB - scaleA;
-        if (b.count !== a.count) return b.count - a.count;
-        return b.date.localeCompare(a.date);
-      });
-
+      // 1-B. SNSデータから対象魚種のSNSソナーを抽出（マップ表示時のみ）
       const displaySnsSonarPoints = [];
-      for (const candidate of sortedSnsCandidates) {
-        if (displaySnsSonarPoints.length >= sonarSettings.maxSonars) break;
-        const isTooClose = displaySnsSonarPoints.some(
-          selected => calcDistanceKm(candidate.lat, candidate.lng, selected.lat, selected.lng) < sonarSettings.minDistanceKm
-        );
-        if (!isTooClose) {
-          displaySnsSonarPoints.push(candidate);
+      if (hasMap) {
+        const snsUniqueCoords = new Map();
+        window._articleSnsCatches.forEach(item => {
+          if (!item || !item.lat || !item.lng || !item.fish) return;
+          if (!isTargetFishMatched(item.fish, targetFishArray)) return;
+
+          const key = `${Number(item.lat).toFixed(3)}_${Number(item.lng).toFixed(3)}`;
+          const existing = snsUniqueCoords.get(key);
+          const itemDate = String(item.date || '');
+
+          if (!existing) {
+            snsUniqueCoords.set(key, {
+              lat: Number(item.lat),
+              lng: Number(item.lng),
+              date: itemDate,
+              fish: item.fish || '',
+              source: item.source || 'SNS',
+              count: 1
+            });
+          } else {
+            existing.count += 1;
+            if (itemDate >= existing.date) {
+              existing.date = itemDate;
+              if (item.fish) existing.fish = item.fish;
+              if (item.source) existing.source = item.source;
+            }
+          }
+        });
+
+        const sortedSnsCandidates = [...snsUniqueCoords.values()].sort((a, b) => {
+          const scaleA = getSonarAgeScale(a.date);
+          const scaleB = getSonarAgeScale(b.date);
+          if (scaleB !== scaleA) return scaleB - scaleA;
+          if (b.count !== a.count) return b.count - a.count;
+          return b.date.localeCompare(a.date);
+        });
+
+        for (const candidate of sortedSnsCandidates) {
+          if (displaySnsSonarPoints.length >= sonarSettings.maxSonars) break;
+          const isTooClose = displaySnsSonarPoints.some(
+            selected => calcDistanceKm(candidate.lat, candidate.lng, selected.lat, selected.lng) < sonarSettings.minDistanceKm
+          );
+          if (!isTooClose) {
+            displaySnsSonarPoints.push(candidate);
+          }
         }
       }
 
@@ -1035,11 +1222,11 @@ document.addEventListener("DOMContentLoaded", function () {
       const text = await res.text();
       const lines = text.trim().split('\n');
       if (lines.length < 2) return;
-      
+
       const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
       const typeIdx = headers.indexOf('type');
       const urlIdx = headers.indexOf('url');
-      
+
       if (typeIdx === -1 || urlIdx === -1) return;
 
       const prefCodes = [];
@@ -1053,274 +1240,274 @@ document.addEventListener("DOMContentLoaded", function () {
           }
         }
       }
-      
+
       const normalizeArticlePrefLocation = (prefCode, rawData) => {
-          let prefNameJP = prefCode;
-          const areaDict = {};
-          const spots = [];
+        let prefNameJP = prefCode;
+        const areaDict = {};
+        const spots = [];
 
-          // パターンA：location_v2.json（オブジェクト構造 { v: 2, pref, areas, spots }）
-          if (rawData && !Array.isArray(rawData) && typeof rawData === 'object' && rawData.spots && typeof rawData.spots === 'object') {
-              if (rawData.pref && rawData.pref.name) {
-                  prefNameJP = String(rawData.pref.name).trim() || prefCode;
-              }
-              if (rawData.areas && typeof rawData.areas === 'object') {
-                  Object.entries(rawData.areas).forEach(([areaKey, a]) => {
-                      if (!a || typeof a !== 'object') return;
-                      const aName = String(a.name || '').trim();
-                      if (!aName) return;
-                      areaDict[areaKey] = aName;
-                      const indivId = a.id != null
-                          ? String(a.id).trim()
-                          : (areaKey.includes('_') ? areaKey.slice(areaKey.lastIndexOf('_') + 1) : areaKey);
-                      if (indivId) areaDict[indivId] = aName;
-                  });
-              }
-              Object.entries(rawData.spots).forEach(([spotName, s]) => {
-                  if (!s || typeof s !== 'object') return;
-                  spots.push({
-                      name: spotName,
-                      individualId: s.id != null ? String(s.id) : (s.individualId != null ? String(s.individualId) : ''),
-                      lat: s.lat,
-                      lng: s.lng,
-                      zoom: s.zoom,
-                      areaId: s.areaId || '',
-                      icon: s.icon || '',
-                      type: s.type || '',
-                      notes: s.address != null ? String(s.address) : (s.notes != null ? String(s.notes) : ''),
-                      URL: s.URL || s.url || '',
-                      tags: Array.isArray(s.tags) ? s.tags : []
-                  });
-              });
-              return { prefNameJP, areaDict, spots };
+        // パターンA：location_v2.json（オブジェクト構造 { v: 2, pref, areas, spots }）
+        if (rawData && !Array.isArray(rawData) && typeof rawData === 'object' && rawData.spots && typeof rawData.spots === 'object') {
+          if (rawData.pref && rawData.pref.name) {
+            prefNameJP = String(rawData.pref.name).trim() || prefCode;
           }
-
-          // パターンB：旧 location.json（配列構造）フォールバック互換
-          if (Array.isArray(rawData)) {
-              rawData.forEach(s => {
-                  if (!s || typeof s !== 'object') return;
-                  if ((s.name === prefCode || s.individualId === 'parent') && s.individualId === 'parent' && s.notes) {
-                      prefNameJP = String(s.notes).trim() || prefCode;
-                  }
-                  if (s.areaId === prefCode && s.individualId && s.individualId !== 'parent') {
-                      const aName = String(s.name || '').trim();
-                      areaDict[s.individualId] = aName;
-                      areaDict[`${s.areaId}_${s.individualId}`] = aName;
-                  }
-              });
-              rawData.forEach(s => {
-                  if (!s || typeof s !== 'object') return;
-                  if (s.type === 'pref' || s.type === 'area' || s.individualId === 'parent') return;
-                  if (s.areaId === prefCode) return;
-                  spots.push(s);
-              });
+          if (rawData.areas && typeof rawData.areas === 'object') {
+            Object.entries(rawData.areas).forEach(([areaKey, a]) => {
+              if (!a || typeof a !== 'object') return;
+              const aName = String(a.name || '').trim();
+              if (!aName) return;
+              areaDict[areaKey] = aName;
+              const indivId = a.id != null
+                ? String(a.id).trim()
+                : (areaKey.includes('_') ? areaKey.slice(areaKey.lastIndexOf('_') + 1) : areaKey);
+              if (indivId) areaDict[indivId] = aName;
+            });
           }
-
+          Object.entries(rawData.spots).forEach(([spotName, s]) => {
+            if (!s || typeof s !== 'object') return;
+            spots.push({
+              name: spotName,
+              individualId: s.id != null ? String(s.id) : (s.individualId != null ? String(s.individualId) : ''),
+              lat: s.lat,
+              lng: s.lng,
+              zoom: s.zoom,
+              areaId: s.areaId || '',
+              icon: s.icon || '',
+              type: s.type || '',
+              notes: s.address != null ? String(s.address) : (s.notes != null ? String(s.notes) : ''),
+              URL: s.URL || s.url || '',
+              tags: Array.isArray(s.tags) ? s.tags : []
+            });
+          });
           return { prefNameJP, areaDict, spots };
+        }
+
+        // パターンB：旧 location.json（配列構造）フォールバック互換
+        if (Array.isArray(rawData)) {
+          rawData.forEach(s => {
+            if (!s || typeof s !== 'object') return;
+            if ((s.name === prefCode || s.individualId === 'parent') && s.individualId === 'parent' && s.notes) {
+              prefNameJP = String(s.notes).trim() || prefCode;
+            }
+            if (s.areaId === prefCode && s.individualId && s.individualId !== 'parent') {
+              const aName = String(s.name || '').trim();
+              areaDict[s.individualId] = aName;
+              areaDict[`${s.areaId}_${s.individualId}`] = aName;
+            }
+          });
+          rawData.forEach(s => {
+            if (!s || typeof s !== 'object') return;
+            if (s.type === 'pref' || s.type === 'area' || s.individualId === 'parent') return;
+            if (s.areaId === prefCode) return;
+            spots.push(s);
+          });
+        }
+
+        return { prefNameJP, areaDict, spots };
       };
 
       const fetchPrefLocationJson = async (prefCode) => {
-          const v2Url = `../${targetRegionCode}/${prefCode}_location_v2.json`;
-          const legacyUrl = `../${targetRegionCode}/${prefCode}_location.json`;
+        const v2Url = `../${targetRegionCode}/${prefCode}_location_v2.json`;
+        const legacyUrl = `../${targetRegionCode}/${prefCode}_location.json`;
 
-          try {
-              const v2Res = await fetch(v2Url);
-              if (v2Res && v2Res.ok) {
-                  return await v2Res.json();
-              }
-          } catch (e) {
-              // 未移行県のみ旧 location.json へフォールバック
+        try {
+          const v2Res = await fetch(v2Url);
+          if (v2Res && v2Res.ok) {
+            return await v2Res.json();
           }
+        } catch (e) {
+          // 未移行県のみ旧 location.json へフォールバック
+        }
 
-          try {
-              const legacyRes = await fetch(legacyUrl);
-              if (legacyRes && legacyRes.ok) {
-                  return await legacyRes.json();
-              }
-          } catch (e) {
-              console.warn(`${prefCode}_location_v2.json / _location.json の読み込みに失敗しました:`, e);
+        try {
+          const legacyRes = await fetch(legacyUrl);
+          if (legacyRes && legacyRes.ok) {
+            return await legacyRes.json();
           }
-          return null;
+        } catch (e) {
+          console.warn(`${prefCode}_location_v2.json / _location.json の読み込みに失敗しました:`, e);
+        }
+        return null;
       };
 
       const fetchPromises = prefCodes.map(async (prefCode) => {
-          const fishUrl = `../${targetRegionCode}/${prefCode}_fish.json`;
-          
-          const [rawLocData, fishRes] = await Promise.all([
-              fetchPrefLocationJson(prefCode),
-              fetch(fishUrl).catch(() => null)
-          ]);
-          
-          const normalizedLoc = normalizeArticlePrefLocation(prefCode, rawLocData);
-          let fishData = {};
+        const fishUrl = `../${targetRegionCode}/${prefCode}_fish.json`;
 
-          if (fishRes && fishRes.ok) {
-              try {
-                  const json = await fishRes.json();
-                  if (json && typeof json === 'object' && !Array.isArray(json)) fishData = json;
-              } catch (e) {
-                  console.warn(`${prefCode}_fish.json の読み込みに失敗しました:`, e);
-              }
+        const [rawLocData, fishRes] = await Promise.all([
+          fetchPrefLocationJson(prefCode),
+          needsFishJson ? fetch(fishUrl).catch(() => null) : Promise.resolve(null)
+        ]);
+
+        const normalizedLoc = normalizeArticlePrefLocation(prefCode, rawLocData);
+        let fishData = {};
+
+        if (fishRes && fishRes.ok) {
+          try {
+            const json = await fishRes.json();
+            if (json && typeof json === 'object' && !Array.isArray(json)) fishData = json;
+          } catch (e) {
+            console.warn(`${prefCode}_fish.json の読み込みに失敗しました:`, e);
           }
+        }
 
-          return { normalizedLoc, fishData, prefCode };
+        return { normalizedLoc, fishData, prefCode };
       });
-      
+
       const results = await Promise.all(fetchPromises);
-      const bounds = L.latLngBounds();
+      const bounds = hasMap ? L.latLngBounds() : null;
       const fishSpotLinks = [];
       const allZoomSpots = [];
       const registeredFishZoomSpots = [];
       const registeredSpotKeySet = new Set();
 
       results.forEach(({ normalizedLoc, fishData, prefCode }) => {
-          const fishMap = {};
-          const prefNameJP = normalizedLoc.prefNameJP || prefCode;
-          const areaDict = normalizedLoc.areaDict || {};
-          const spotList = Array.isArray(normalizedLoc.spots) ? normalizedLoc.spots : [];
-          
-          if (fishData && typeof fishData === 'object' && !Array.isArray(fishData)) {
-              Object.values(fishData).forEach(areaData => {
-                  if (areaData && typeof areaData === 'object') {
-                      Object.entries(areaData).forEach(([spotName, fishes]) => {
-                          if (fishes && typeof fishes === 'object') {
-                              fishMap[spotName] = Object.keys(fishes).join(',');
-                          }
-                      });
-                  }
+        const fishMap = {};
+        const prefNameJP = normalizedLoc.prefNameJP || prefCode;
+        const areaDict = normalizedLoc.areaDict || {};
+        const spotList = Array.isArray(normalizedLoc.spots) ? normalizedLoc.spots : [];
+
+        if (fishData && typeof fishData === 'object' && !Array.isArray(fishData)) {
+          Object.values(fishData).forEach(areaData => {
+            if (areaData && typeof areaData === 'object') {
+              Object.entries(areaData).forEach(([spotName, fishes]) => {
+                if (fishes && typeof fishes === 'object') {
+                  fishMap[spotName] = Object.keys(fishes).join(',');
+                }
               });
-          }
-          
-          if (spotList.length > 0) {
-              spotList.forEach(spot => {
-                  if (spot.type === 'pref' || spot.type === 'area' || spot.individualId === 'parent') return;
+            }
+          });
+        }
 
-                  const sLat = Number(spot.lat);
-                  const sLng = Number(spot.lng);
-                  const hasValidCoord = Number.isFinite(sLat) && Number.isFinite(sLng);
+        if (spotList.length > 0) {
+          spotList.forEach(spot => {
+            if (spot.type === 'pref' || spot.type === 'area' || spot.individualId === 'parent') return;
 
-                  const spotAreaIdStr = String(spot.areaId || '').trim();
-                  const areaIndividualId = spotAreaIdStr.startsWith(`${prefCode}_`)
-                      ? spotAreaIdStr.slice(prefCode.length + 1)
-                      : spotAreaIdStr.replace(`${prefCode}_`, '');
-                  const areaNameJP = areaDict[spotAreaIdStr] || areaDict[areaIndividualId] || '';
+            const sLat = Number(spot.lat);
+            const sLng = Number(spot.lng);
+            const hasValidCoord = Number.isFinite(sLat) && Number.isFinite(sLng);
 
-                  // JSONから取得した prefNameJP（"茨城県栃木県" 等）をそのままURL・見出し・カードに使用
-                  const spotHref = areaNameJP
-                      ? `https://turiiko-navi.com/?region=${encodeURIComponent(targetRegionNameJP)}&pref=${encodeURIComponent(prefNameJP)}&area=${encodeURIComponent(areaNameJP)}&spot=${encodeURIComponent(spot.name)}`
-                      : '';
+            const spotAreaIdStr = String(spot.areaId || '').trim();
+            const areaIndividualId = spotAreaIdStr.startsWith(`${prefCode}_`)
+              ? spotAreaIdStr.slice(prefCode.length + 1)
+              : spotAreaIdStr.replace(`${prefCode}_`, '');
+            const areaNameJP = areaDict[spotAreaIdStr] || areaDict[areaIndividualId] || '';
 
-                  const fStr = fishMap[spot.name] || fishMap[spot.individualId] || '';
-                  const fishArrayFromJSON = fStr ? fStr.split(',') : [];
-                  
-                  const fishArrayFromURL = [];
-                  if (spot.URL) {
-                      spot.URL.split(',').forEach(item => {
-                          fishArrayFromURL.push(item.split('|')[0]); 
-                      });
-                  }
+            const spotHref = areaNameJP
+              ? `https://turiiko-navi.com/?region=${encodeURIComponent(targetRegionNameJP)}&pref=${encodeURIComponent(prefNameJP)}&area=${encodeURIComponent(areaNameJP)}&spot=${encodeURIComponent(spot.name)}`
+              : '';
 
-                  const otherArray = [spot.notes, spot.name];
-                  const allSearchWordsRaw = [...fishArrayFromJSON, ...fishArrayFromURL, ...otherArray].filter(Boolean);
-                  const mappedSearchWords = allSearchWordsRaw.map(word => normalizeFishName(word));
-                  const uniqueRegisteredFishes = [...new Set(mappedSearchWords)];
-                  
-                  const isMatch = targetFishArray.some(targetFish => uniqueRegisteredFishes.includes(targetFish));
+            const fStr = fishMap[spot.name] || fishMap[spot.individualId] || '';
+            const fishArrayFromJSON = fStr ? fStr.split(',') : [];
 
-                  const hasValidZoom = spot.zoom != null && String(spot.zoom).trim() !== '' && Number.isFinite(Number(spot.zoom));
-                  let zoomSpotEntry = null;
-
-                  if (hasValidCoord && hasValidZoom && spotHref) {
-                      const tileInfo = buildSpotTileData(spot);
-                      const fallbackInfo = buildSpotTileData({ ...spot, type: 'ort' });
-                      if (tileInfo && tileInfo.thumbUrl) {
-                          zoomSpotEntry = {
-                              prefCode: prefCode,
-                              prefName: prefNameJP,
-                              areaName: areaNameJP,
-                              spotName: spot.name,
-                              lat: sLat,
-                              lng: sLng,
-                              zoom: spot.zoom,
-                              type: spot.type || '',
-                              href: spotHref,
-                              thumbUrl: tileInfo.thumbUrl,
-                              fallbackThumbUrl: fallbackInfo ? fallbackInfo.thumbUrl : '',
-                              objectPosition: tileInfo.objectPosition,
-                              preloadUrls: tileInfo.preloadUrls,
-                              registeredFishes: uniqueRegisteredFishes
-                          };
-                          allZoomSpots.push(zoomSpotEntry);
-                      }
-                  }
-                  
-                  if (isMatch) {
-                      if (hasValidCoord) {
-                          L.marker([sLat, sLng], { icon: dotIcon }).addTo(map);
-                          bounds.extend([sLat, sLng]);
-                      }
-
-                      if (spotHref) {
-                          fishSpotLinks.push({
-                              prefName: prefNameJP,
-                              spotName: spot.name,
-                              href: spotHref
-                          });
-                      }
-
-                      if (zoomSpotEntry) {
-                          const regKey = `${prefCode}_${areaNameJP}_${spot.name}`;
-                          if (!registeredSpotKeySet.has(regKey)) {
-                              registeredSpotKeySet.add(regKey);
-                              registeredFishZoomSpots.push(zoomSpotEntry);
-                          }
-                      }
-                  }
+            const fishArrayFromURL = [];
+            if (spot.URL) {
+              spot.URL.split(',').forEach(item => {
+                fishArrayFromURL.push(item.split('|')[0]);
               });
-          }
+            }
+
+            const otherArray = [spot.notes, spot.name];
+            const allSearchWordsRaw = [...fishArrayFromJSON, ...fishArrayFromURL, ...otherArray].filter(Boolean);
+            const mappedSearchWords = allSearchWordsRaw.map(word => normalizeFishName(word));
+            const uniqueRegisteredFishes = [...new Set(mappedSearchWords)];
+
+            const isMatch = targetFishArray.some(targetFish => uniqueRegisteredFishes.includes(targetFish));
+
+            const hasValidZoom = spot.zoom != null && String(spot.zoom).trim() !== '' && Number.isFinite(Number(spot.zoom));
+            let zoomSpotEntry = null;
+
+            if (hasValidCoord && hasValidZoom && spotHref) {
+              const tileInfo = buildSpotTileData(spot);
+              const fallbackInfo = buildSpotTileData({ ...spot, type: 'ort' });
+              if (tileInfo && tileInfo.thumbUrl) {
+                zoomSpotEntry = {
+                  prefCode: prefCode,
+                  prefName: prefNameJP,
+                  areaName: areaNameJP,
+                  spotName: spot.name,
+                  lat: sLat,
+                  lng: sLng,
+                  zoom: spot.zoom,
+                  type: spot.type || '',
+                  href: spotHref,
+                  thumbUrl: tileInfo.thumbUrl,
+                  fallbackThumbUrl: fallbackInfo ? fallbackInfo.thumbUrl : '',
+                  objectPosition: tileInfo.objectPosition,
+                  preloadUrls: tileInfo.preloadUrls,
+                  registeredFishes: uniqueRegisteredFishes
+                };
+                allZoomSpots.push(zoomSpotEntry);
+              }
+            }
+
+            if (isMatch) {
+              if (hasMap && hasValidCoord) {
+                L.marker([sLat, sLng], { icon: dotIcon }).addTo(map);
+                bounds.extend([sLat, sLng]);
+              }
+
+              if (spotHref) {
+                fishSpotLinks.push({
+                  prefName: prefNameJP,
+                  spotName: spot.name,
+                  href: spotHref
+                });
+              }
+
+              if (zoomSpotEntry) {
+                const regKey = `${prefCode}_${areaNameJP}_${spot.name}`;
+                if (!registeredSpotKeySet.has(regKey)) {
+                  registeredSpotKeySet.add(regKey);
+                  registeredFishZoomSpots.push(zoomSpotEntry);
+                }
+              }
+            }
+          });
+        }
       });
 
       window._articleAllZoomSpots = allZoomSpots;
       window._articleRegisteredFishZoomSpots = registeredFishZoomSpots;
 
-      document.querySelectorAll('.sns-nearest-spots').forEach(el => {
-          const countAttr = el.getAttribute('data-count');
-          const indexAttr = el.getAttribute('data-index');
-          const maxKmAttr = el.getAttribute('data-max-km');
-          const count = countAttr != null && countAttr !== '' ? Number(countAttr) : 1;
-          const targetIdx = indexAttr != null && indexAttr !== '' ? Number(indexAttr) : null;
-          const maxKm = maxKmAttr != null && maxKmAttr !== '' ? Number(maxKmAttr) : 15;
-          window.renderSnsNearestSpotCards(el, count, targetIdx, maxKm);
+      snsCardContainers.forEach(el => {
+        const countAttr = el.getAttribute('data-count');
+        const indexAttr = el.getAttribute('data-index');
+        const maxKmAttr = el.getAttribute('data-max-km');
+        const count = countAttr != null && countAttr !== '' ? Number(countAttr) : 1;
+        const targetIdx = indexAttr != null && indexAttr !== '' ? Number(indexAttr) : null;
+        const maxKm = maxKmAttr != null && maxKmAttr !== '' ? Number(maxKmAttr) : 15;
+        window.renderSnsNearestSpotCards(el, count, targetIdx, maxKm);
       });
 
-      document.querySelectorAll('.registered-fish-spots').forEach(el => {
-          const countAttr = el.getAttribute('data-count');
-          const indexAttr = el.getAttribute('data-index');
-          const fishAttr = el.getAttribute('data-fish');
-          const prefAttr = el.getAttribute('data-pref');
-          const spotAttr = el.getAttribute('data-spot') || el.getAttribute('data-name');
-          const count = countAttr != null && countAttr !== '' ? Number(countAttr) : (spotAttr ? null : 1);
-          const targetIdx = indexAttr != null && indexAttr !== '' ? Number(indexAttr) : null;
-          window.renderRegisteredFishSpotCards(el, count, targetIdx, {
-              fish: fishAttr || '',
-              pref: prefAttr || '',
-              spot: spotAttr || ''
-          });
+      regCardContainers.forEach(el => {
+        const countAttr = el.getAttribute('data-count');
+        const indexAttr = el.getAttribute('data-index');
+        const fishAttr = el.getAttribute('data-fish');
+        const prefAttr = el.getAttribute('data-pref');
+        const spotAttr = el.getAttribute('data-spot') || el.getAttribute('data-name');
+        const count = countAttr != null && countAttr !== '' ? Number(countAttr) : (spotAttr ? null : 1);
+        const targetIdx = indexAttr != null && indexAttr !== '' ? Number(indexAttr) : null;
+        window.renderRegisteredFishSpotCards(el, count, targetIdx, {
+          fish: fishAttr || '',
+          pref: prefAttr || '',
+          spot: spotAttr || ''
+        });
       });
 
-      // 3-A. 既存ソナーレーダーを描画
-      displaySonarPoints.forEach(sp => {
+      if (hasMap) {
+        // 3-A. 既存ソナーレーダーを描画
+        displaySonarPoints.forEach(sp => {
           L.marker([sp.lat, sp.lng], {
-              icon: sonarIcon,
-              pane: 'sonarPane',
-              interactive: false
+            icon: sonarIcon,
+            pane: 'sonarPane',
+            interactive: false
           }).addTo(map);
           bounds.extend([sp.lat, sp.lng]);
-      });
+        });
 
-      // 3-B. 既存ソナーの上にSNSデータ由来のソナーを重ねて描画
-      const snsBaseSize = 48;
-      displaySnsSonarPoints.forEach((pt, idx) => {
+        // 3-B. 既存ソナーの上にSNSデータ由来のソナーを重ねて描画
+        const snsBaseSize = 48;
+        displaySnsSonarPoints.forEach((pt, idx) => {
           const ageScale = getSonarAgeScale(pt.date);
           const finalSize = Math.max(6, Math.round(snsBaseSize * ageScale * 10) / 10);
           const offsetSec = ((idx * 0.9) % 3.2).toFixed(2);
@@ -1328,70 +1515,68 @@ document.addEventListener("DOMContentLoaded", function () {
           const snsClass = getSnsColorClass(pt.source);
 
           L.marker([pt.lat, pt.lng], {
-              icon: createSnsSonarDivIcon(finalSize, snsClass, offsetSec, delay2Sec),
-              pane: 'snsSonarPane',
-              interactive: false,
-              keyboard: false
+            icon: createSnsSonarDivIcon(finalSize, snsClass, offsetSec, delay2Sec),
+            pane: 'snsSonarPane',
+            interactive: false,
+            keyboard: false
           }).addTo(map);
           bounds.extend([pt.lat, pt.lng]);
-      });
-      
-      if (bounds.isValid()) {
+        });
+
+        if (bounds && bounds.isValid()) {
           map.fitBounds(bounds, { padding: [15, 15] });
           map.setZoom(map.getZoom() + 0.5);
+        }
       }
 
-      // 4. スポットリストの描画（釣果反応の水色エフェクト廃止・JSONのnotesである「茨城県栃木県」等をそのまま見出しに出力）
-      const listContainer = document.getElementById('fish-spot-list');
-      if (listContainer && fishSpotLinks.length > 0) {
-          listContainer.innerHTML = '';
-          const groupedLinks = {};
-          fishSpotLinks.forEach(link => {
-              if (!groupedLinks[link.prefName]) {
-                  groupedLinks[link.prefName] = [];
-              }
-              groupedLinks[link.prefName].push(link);
+      // 4. スポットリストの描画
+      if (spotListContainer && fishSpotLinks.length > 0) {
+        spotListContainer.innerHTML = '';
+        const groupedLinks = {};
+        fishSpotLinks.forEach(link => {
+          if (!groupedLinks[link.prefName]) {
+            groupedLinks[link.prefName] = [];
+          }
+          groupedLinks[link.prefName].push(link);
+        });
+
+        for (const [pref, links] of Object.entries(groupedLinks)) {
+          const details = document.createElement('details');
+          details.className = 'pref-fold';
+          if (!spotListContainer.querySelector('details')) details.open = true;
+
+          const summary = document.createElement('summary');
+          summary.className = 'pref-link-heading';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = pref;
+          const countSpan = document.createElement('span');
+          countSpan.className = 'pref-count';
+          countSpan.textContent = `${links.length}か所`;
+          summary.appendChild(nameSpan);
+          summary.appendChild(countSpan);
+          details.appendChild(summary);
+
+          const ul = document.createElement('ul');
+          ul.style.listStyleType = 'none';
+          ul.style.paddingLeft = '0';
+          ul.style.display = 'flex';
+          ul.style.flexWrap = 'wrap';
+          ul.style.gap = '8px';
+          ul.style.margin = '12px 0 15px 0';
+
+          links.forEach(link => {
+            const li = document.createElement('li');
+            li.className = 'spot-link-item';
+            li.innerHTML = `<a href="${link.href}" title="${link.prefName} ${link.spotName}の釣り場と天気・潮汐情報を見る">${link.spotName}</a>`;
+            ul.appendChild(li);
           });
 
-          for (const [pref, links] of Object.entries(groupedLinks)) {
-              // 県ごとの折りたたみ（最初の1県だけ開いた状態で出力）
-              const details = document.createElement('details');
-              details.className = 'pref-fold';
-              if (!listContainer.querySelector('details')) details.open = true;
-
-              const summary = document.createElement('summary');
-              summary.className = 'pref-link-heading';
-              const nameSpan = document.createElement('span');
-              nameSpan.textContent = pref;
-              const countSpan = document.createElement('span');
-              countSpan.className = 'pref-count';
-              countSpan.textContent = `${links.length}か所`;
-              summary.appendChild(nameSpan);
-              summary.appendChild(countSpan);
-              details.appendChild(summary);
-
-              const ul = document.createElement('ul');
-              ul.style.listStyleType = 'none';
-              ul.style.paddingLeft = '0';
-              ul.style.display = 'flex';
-              ul.style.flexWrap = 'wrap';
-              ul.style.gap = '8px';
-              ul.style.margin = '12px 0 15px 0';
-
-              links.forEach(link => {
-                  const li = document.createElement('li');
-                  li.className = 'spot-link-item';
-                  li.innerHTML = `<a href="${link.href}" title="${link.prefName} ${link.spotName}の釣り場と天気・潮汐情報を見る">${link.spotName}</a>`;
-                  ul.appendChild(li);
-              });
-              
-              details.appendChild(ul);
-              listContainer.appendChild(details);
-          }
+          details.appendChild(ul);
+          spotListContainer.appendChild(details);
+        }
       }
-      
     } catch (e) {
-      console.error(`${targetFishStr}スポットマップの展開エラー:`, e);
+      console.error(`${targetFishStr}スポットデータの展開エラー:`, e);
     }
   }
 
