@@ -277,6 +277,64 @@ body > header,
 }
 
 /* =========================
+   記事内データ表 (.article-table-wrap / .article-table)
+========================= */
+.article-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 15px 0 20px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.article-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+  line-height: 1.55;
+  background: #fff;
+}
+
+.article-table th,
+.article-table td {
+  border: 1px solid var(--navy-line);
+  padding: 8px 8px;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.article-table th {
+  background-color: var(--navy-soft);
+  color: var(--navy);
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.article-table tr:nth-child(even) td {
+  background-color: #fafcfe;
+}
+
+.article-table th.num-col,
+.article-table td.num-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .article-table {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .article-table th,
+  .article-table td {
+    padding: 6px 6px;
+  }
+}
+
+
+/* =========================
    目次 (.article-toc)
 ========================= */
 .article-toc {
