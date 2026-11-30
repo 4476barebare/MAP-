@@ -3749,3 +3749,225 @@ a.basis-action-pill:active {
 .tide-v2-tt-diff.is-flat {
   color: #59636e;
 }
+
+
+/* =========================================
+   AREA画面専用：下部セクション並び替え＆スポット一覧リニューアル
+   ※ REGION / PREF / SPOT 画面には一切影響しないスコープ限定定義
+========================================= */
+.page-below-map {
+  display: block;
+}
+
+.page-below-map.is-area-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-below-map.is-area-layout > #area-guide {
+  order: 1;
+}
+
+.page-below-map.is-area-layout > #fishing-recommend-section {
+  order: 2;
+}
+
+.page-below-map.is-area-layout > #seo-spot-list {
+  order: 3;
+}
+
+.page-below-map.is-area-layout > #article-list-section {
+  order: 4;
+}
+
+/* AREA画面の単一エリア紹介枠：下ボーダーの余計な二重線を抑えてすっきり見せる */
+#area-guide.is-single-area-guide {
+  padding: 10px 16px 4px 16px;
+}
+
+#area-guide.is-single-area-guide h2 {
+  font-size: 16px;
+  margin: 0 0 8px 0;
+}
+
+#area-guide.is-single-area-guide .area {
+  border-bottom: none;
+  padding: 0 0 6px 0;
+}
+
+#area-guide.is-single-area-guide .area .text {
+  margin-top: 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* AREA画面のスポットリンク一覧：くどくならない2行コンパクトリスト */
+.seo-spot-list.is-area-mode {
+  margin: 10px auto 6px auto;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 12px;
+}
+
+.seo-spot-list.is-area-mode summary {
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.seo-spot-list.is-area-mode #seo-link-container {
+  padding: 6px 4px 10px 4px;
+}
+
+.seo-spot-list.is-area-mode ul.area-seo-spot-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.seo-spot-list.is-area-mode li.area-seo-spot-item {
+  margin: 0;
+  padding: 8px 4px;
+  border-bottom: 1px dashed rgba(25, 25, 112, 0.14);
+  cursor: default;
+}
+
+.seo-spot-list.is-area-mode li.area-seo-spot-item:last-child {
+  border-bottom: none;
+}
+
+.seo-spot-list.is-area-mode .area-seo-spot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seo-spot-list.is-area-mode a.area-seo-spot-link {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #191970;
+  text-decoration: none;
+  position: relative;
+  padding-left: 12px;
+  line-height: 1.35;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.seo-spot-list.is-area-mode a.area-seo-spot-link::before {
+  content: "▶";
+  font-size: 8px;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #191970;
+  opacity: 0.55;
+}
+
+.seo-spot-list.is-area-mode a.area-seo-spot-link:hover {
+  text-decoration: underline;
+  opacity: 0.8;
+}
+
+.seo-spot-list.is-area-mode .area-seo-spot-loc {
+  font-size: 10.5px;
+  color: #5b6782;
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seo-spot-list.is-area-mode .area-seo-spot-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  padding-left: 12px;
+  min-width: 0;
+}
+
+.seo-spot-list.is-area-mode .area-seo-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.seo-spot-list.is-area-mode .area-seo-tag-chip {
+  display: inline-block;
+  padding: 0 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #2f4375;
+  background: #f0f4ff;
+  border: 1px solid rgba(25, 25, 112, 0.16);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.seo-spot-list.is-area-mode .area-seo-spot-desc {
+  font-size: 11px;
+  color: #4f5b73;
+  line-height: 1.35;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 同県内の他エリアリンク（コンパクトなピル群） */
+.seo-spot-list.is-area-mode .area-seo-other-areas {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(25, 25, 112, 0.16);
+}
+
+.seo-spot-list.is-area-mode .area-seo-other-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #191970;
+  margin-bottom: 6px;
+}
+
+.seo-spot-list.is-area-mode .area-seo-other-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seo-spot-list.is-area-mode a.area-seo-other-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #191970;
+  background: #f4f7fd;
+  border: 1px solid rgba(25, 25, 112, 0.22);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.seo-spot-list.is-area-mode a.area-seo-other-pill::before {
+  content: none;
+}
+
+.seo-spot-list.is-area-mode a.area-seo-other-pill:active {
+  background: #191970;
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seo-spot-list.is-area-mode a.area-seo-other-pill:hover {
+    background: #191970;
+    color: #ffffff;
+    text-decoration: none;
+    opacity: 1;
+  }
+}
