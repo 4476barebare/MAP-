@@ -240,7 +240,7 @@ function enableAreaSwipe() {
             }
         }
 
-        // ① 県内隣接エリアがあれば従来どおり県内移動（前処理の重複をスキップして即flyTo）
+        // ① 県内隣接エリアがあれば従来どおり県内移動
         if (nextName) {
             const nextArea = window.areaData.find(a => a.name === nextName);
             if (!nextArea) return;
@@ -265,7 +265,8 @@ function enableAreaSwipe() {
             return;
         }
 
-        // ② 県端の場合は県跨ぎ接続マップから隣県エリアを探索し、カメラ移動(flyTo)を0msで即開始
+        // ② 県端の場合は県跨ぎ接続マップから隣県エリアを探索
+        //    ★ flyTo中は県切替処理を一切走らせず、移動完了(moveend)後に県データ＆UIを切り替える
         const crossTarget = await resolveCrossPrefAreaTarget(currentArea, geoDir);
         if (!crossTarget || !crossTarget.prefCode || !crossTarget.areaObj) return;
         if (window.goBackGuard || window._isCrossPrefSwitching || !window.currentAreaId || window.currentSpotId || window.phase2Initialized) return;
@@ -277,31 +278,6 @@ function enableAreaSwipe() {
 
         const targetPrefCode = String(crossTarget.prefCode).trim();
         const targetAreaObj = crossTarget.areaObj;
-        const needsPrefSwitch = targetPrefCode !== String(window.currentPref || '').trim();
-
-        // flyToの最初のフレーム描画を阻害しないよう、次フレームから県データ切替を裏並列で走らせる
-        const crossPrefPromise = needsPrefSwitch
-            ? new Promise(resolve => {
-                requestAnimationFrame(() => {
-                    switchPrefWithoutCamera(targetPrefCode)
-                        .then(() => {
-                            if (typeof destroyAreaUI === 'function' && window._nearestClickRegistered) {
-                                destroyAreaUI();
-                            }
-                            if (Array.isArray(window.areaData) && window.areaData.length > 0) {
-                                buildAreaGraphFromGrid(window.areaData);
-                                if (window.currentPref) {
-                                    window[`${window.currentPref}_areaGraph`] = window.areaGraph;
-                                }
-                            }
-                        })
-                        .catch(err => {
-                            console.error('県跨ぎエリアスワイプ県切替エラー:', err);
-                        })
-                        .finally(resolve);
-                });
-            })
-            : Promise.resolve();
 
         window.currentAreaId = `${targetAreaObj.areaId}_${targetAreaObj.individualId}`;
         window.currentSpotId = null;
@@ -311,7 +287,6 @@ function enableAreaSwipe() {
 
         selectArea(targetAreaObj, {
             fromAreaSwipe: true,
-            crossPrefPromise,
             crossPrefCode: targetPrefCode,
             crossAreaName: crossTarget.areaName
         });
@@ -614,43 +589,52 @@ function disableAreaFreeZoomClick() {
 window.enableAreaFreeZoomClick = enableAreaFreeZoomClick;
 window.disableAreaFreeZoomClick = disableAreaFreeZoomClick;
 
-// 境界エリア滞在中、接続先となる隣県の釣具店JSONだけアイドル裏先読みしておく
-function preloadCrossPrefAdjacentShops(areaObj) {
+// 境界エリア滞在中のアイドル時に、接続先となる隣県の釣具店JSONだけ裏先読みしておく
+function scheduleCrossPrefAdjacentShopsPreload(areaObj, selectGen) {
+    if (window._crossShopPreloadTimer) {
+        clearTimeout(window._crossShopPreloadTimer);
+        window._crossShopPreloadTimer = null;
+    }
     if (!areaObj || !areaObj.name || !window.markerControl || typeof window.markerControl.preloadShop01 !== 'function') return;
     const links = areaObj.crossLinks || CROSS_PREF_AREA_LINKS[areaObj.name];
     if (!links || typeof links !== 'object') return;
-    const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
-    if (!v2Map) return;
 
-    const currentPref = String(window.currentPref || '').trim();
-    const regionCode = window.currentRegion || 'KANTO';
-    const targetPrefs = new Set();
+    window._crossShopPreloadTimer = setTimeout(() => {
+        window._crossShopPreloadTimer = null;
+        if (window._selectAreaGen !== selectGen || window.currentSpotId || window.phase2Initialized) return;
+        const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
+        if (!v2Map) return;
 
-    Object.values(links).forEach(raw => {
-        if (!raw) return;
-        if (typeof raw === 'object' && raw.pref) {
-            const p = String(raw.pref).trim();
-            if (p && p !== currentPref) targetPrefs.add(p);
-            return;
-        }
-        const targetAreaName = String(typeof raw === 'string' ? raw : (raw.area || '')).trim();
-        if (!targetAreaName) return;
-        for (const [prefCode, entry] of Object.entries(v2Map)) {
-            if (prefCode === currentPref || !entry) continue;
-            if ((entry.areaByName && entry.areaByName[targetAreaName]) ||
-                (Array.isArray(entry.areas) && entry.areas.some(a => a && a.name === targetAreaName))) {
-                targetPrefs.add(prefCode);
-                break;
+        const currentPref = String(window.currentPref || '').trim();
+        const regionCode = window.currentRegion || 'KANTO';
+        const targetPrefs = new Set();
+
+        Object.values(links).forEach(raw => {
+            if (!raw) return;
+            if (typeof raw === 'object' && raw.pref) {
+                const p = String(raw.pref).trim();
+                if (p && p !== currentPref) targetPrefs.add(p);
+                return;
             }
-        }
-    });
+            const targetAreaName = String(typeof raw === 'string' ? raw : (raw.area || '')).trim();
+            if (!targetAreaName) return;
+            for (const [prefCode, entry] of Object.entries(v2Map)) {
+                if (prefCode === currentPref || !entry) continue;
+                if ((entry.areaByName && entry.areaByName[targetAreaName]) ||
+                    (Array.isArray(entry.areas) && entry.areas.some(a => a && a.name === targetAreaName))) {
+                    targetPrefs.add(prefCode);
+                    break;
+                }
+            }
+        });
 
-    targetPrefs.forEach(prefCode => {
-        const shopUrl = `/${regionCode}/${prefCode}_shop.json`;
-        if (!window.markerControl.shop01Cache[shopUrl]) {
-            window.markerControl.preloadShop01(shopUrl).catch(() => {});
-        }
-    });
+        targetPrefs.forEach(prefCode => {
+            const shopUrl = `/${regionCode}/${prefCode}_shop.json`;
+            if (!window.markerControl.shop01Cache[shopUrl]) {
+                window.markerControl.preloadShop01(shopUrl).catch(() => {});
+            }
+        });
+    }, 600);
 }
 
 function selectArea(area, options = {}) {
@@ -667,9 +651,7 @@ function selectArea(area, options = {}) {
     const selectGen = (window._selectAreaGen = (window._selectAreaGen || 0) + 1);
     const fromPhase2Return = !!(options && options.fromPhase2Return);
     const fromAreaSwipe = !!(options && options.fromAreaSwipe);
-    const crossPrefPromise = (options && options.crossPrefPromise && typeof options.crossPrefPromise.then === 'function')
-        ? options.crossPrefPromise
-        : null;
+    const crossPrefCode = options && options.crossPrefCode ? String(options.crossPrefCode).trim() : '';
     const crossAreaName = options && options.crossAreaName ? String(options.crossAreaName) : '';
     const extraPromises = Array.isArray(options && options.extraPromises) ? options.extraPromises : [];
     const navGen = (options && options.navGen != null)
@@ -681,9 +663,19 @@ function selectArea(area, options = {}) {
     }
     window.currentSpotId = null;
 
-    // エリアスワイプ時はカメラ移動(flyTo)の開始を1msも遅らせないため、重いDOM更新は移動完了後(finalizeArea)へ集約する
-    if (!fromAreaSwipe && !fromPhase2Return) {
-        if (typeof showPrefSpots === 'function') showPrefSpots();
+    // Phase1では現在県以外のスポットテキストPaneを即座に非表示化（Phase2からの戻りやスワイプ時の残存＆負荷防止）
+    if (typeof refreshAreaSpotMarkerStyles === 'function') {
+        refreshAreaSpotMarkerStyles({ includeOtherPrefs: false, force: true });
+    }
+
+    // 県跨ぎスワイプ時は移動元のショップドットも先に隠してアニメーション中の負荷を抑える
+    if (crossPrefCode && crossPrefCode !== String(window.currentPref || '').trim()) {
+        if (typeof setActiveShop01Pane === 'function') setActiveShop01Pane('');
+    }
+
+    // エリアスワイプ時・Phase2復帰時はflyTo開始を阻害しないため、広域ドット更新は移動完了後へ回す
+    if (!fromAreaSwipe && !fromPhase2Return && typeof showPrefSpots === 'function') {
+        showPrefSpots();
     }
     
     window.map.stop();
@@ -733,17 +725,30 @@ function selectArea(area, options = {}) {
 
     const finalizeArea = async () => {
         let finalAreaObj = areaObj;
-        if (crossPrefPromise) {
+
+        // 県跨ぎスワイプ時はカメラ停止(moveend)後に県データ切替を単独実行し、flyToのカクつきを防ぐ
+        if (crossPrefCode) {
             try {
-                await crossPrefPromise;
+                if (crossPrefCode !== String(window.currentPref || '').trim()) {
+                    await switchPrefWithoutCamera(crossPrefCode);
+                    if (typeof destroyAreaUI === 'function' && window._nearestClickRegistered) {
+                        destroyAreaUI();
+                    }
+                    if (Array.isArray(window.areaData) && window.areaData.length > 0) {
+                        buildAreaGraphFromGrid(window.areaData);
+                        if (window.currentPref) {
+                            window[`${window.currentPref}_areaGraph`] = window.areaGraph;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error('県跨ぎエリアスワイプ県切替エラー:', err);
             } finally {
                 window._isCrossPrefSwitching = false;
             }
+
             if (window._selectAreaGen !== selectGen || window.currentSpotId || window.phase2Initialized) return;
 
-            if (typeof destroyAreaUI === 'function' && window._nearestClickRegistered) {
-                destroyAreaUI();
-            }
             finalAreaObj = (window.areaData || []).find(a => a.name === (crossAreaName || areaObj.name)) || areaObj;
             if (finalAreaObj && finalAreaObj.areaId && finalAreaObj.individualId != null) {
                 window.currentAreaId = `${finalAreaObj.areaId}_${finalAreaObj.individualId}`;
@@ -760,7 +765,8 @@ function selectArea(area, options = {}) {
         if (window._selectAreaGen !== selectGen || window.currentSpotId || window.phase2Initialized) return;
 
         window.map.invalidateSize(false);
-        showSpotsForArea(window.currentAreaId);
+        // Phase1は自県スポット名のみ表示（他県テキストPaneは完全非表示）
+        showSpotsForArea(window.currentAreaId, { includeOtherPrefs: false });
         // 👇【ここに追加】県スワイプをOFFにしてから、エリアスワイプとフリー座標Phase2タップをONにする
         if (typeof disablePrefSwipe === 'function') disablePrefSwipe();
         enableAreaSwipe();
@@ -787,7 +793,7 @@ function selectArea(area, options = {}) {
 
                 showRoadLayers();
                 saveMapState();
-                preloadCrossPrefAdjacentShops(finalAreaObj);
+                scheduleCrossPrefAdjacentShopsPreload(finalAreaObj, selectGen);
 
                 const waitTasks = [
                     ...extraPromises,
@@ -824,21 +830,63 @@ function saveMapState() {
     };
 }
 
-// テキストマーカーの自県/他県スタイルを最新状態へ同期する（同一県再実行スキップ＋差分書換）
-function refreshAreaSpotMarkerStyles(force = false) {
-    if (!window.areaSpotLayer) return;
+function isPhase2AreaSpotMode() {
+    const mapContainer = (window.map && typeof window.map.getContainer === 'function')
+        ? window.map.getContainer()
+        : null;
+    return !!(
+        window.phase2Initialized ||
+        window._isRestoringSpot ||
+        (mapContainer && mapContainer.classList.contains('is-spot-mode'))
+    );
+}
+
+// 県別スポットテキストPane（markerPane:600 のすぐ上、snsSonarPane:650 の下）を確保
+function ensureAreaSpotPane(prefKey) {
+    if (!window.map || !prefKey) return 'markerPane';
+    const cleanPref = String(prefKey).trim();
+    if (!cleanPref) return 'markerPane';
+    const paneName = `areaSpotPane_${cleanPref}`;
+    if (!window.map.getPane(paneName)) {
+        const pane = window.map.createPane(paneName);
+        pane.style.zIndex = 620;
+    }
+    window._areaSpotPanePrefs = window._areaSpotPanePrefs || new Set();
+    window._areaSpotPanePrefs.add(cleanPref);
+    return paneName;
+}
+
+// テキストマーカーの表示状態を県別Pane単位で0ms同期する
+// Phase1（includeOtherPrefs: false）= 現在県のみ表示（他県Paneはdisplay:noneで完全非表示）
+// Phase2（includeOtherPrefs: true ）= 自県opacity:1 ＋ 他県opacity:0.7で表示
+function refreshAreaSpotMarkerStyles(options = {}) {
+    if (!window.map) return;
     const activePref = String(window.currentPref || '').trim();
-    if (!force && window._areaSpotStyledPref === activePref) return;
-    window.areaSpotLayer.eachLayer(marker => {
-        const el = marker.getElement ? marker.getElement() : null;
-        if (!el) return;
-        const mPref = String(marker._prefCode || '').trim();
-        const nextOpacity = (!activePref || !mPref || mPref === activePref) ? '1' : '0.7';
-        if (el.style.opacity !== nextOpacity) {
-            el.style.opacity = nextOpacity;
-        }
-    });
-    window._areaSpotStyledPref = activePref;
+    const includeOtherPrefs = (options && typeof options.includeOtherPrefs === 'boolean')
+        ? options.includeOtherPrefs
+        : isPhase2AreaSpotMode();
+    const force = !!(options && options.force);
+
+    const stateKey = `${activePref}::${includeOtherPrefs ? 'p2' : 'p1'}`;
+    if (!force && window._areaSpotStyleState === stateKey) return;
+
+    if (window._areaSpotPanePrefs) {
+        window._areaSpotPanePrefs.forEach(pKey => {
+            const pane = window.map.getPane(`areaSpotPane_${pKey}`);
+            if (!pane) return;
+            const isCurrent = (!activePref || pKey === activePref);
+            if (isCurrent) {
+                if (pane.style.display !== '') pane.style.display = '';
+                if (pane.style.opacity !== '1') pane.style.opacity = '1';
+            } else if (includeOtherPrefs) {
+                if (pane.style.display !== '') pane.style.display = '';
+                if (pane.style.opacity !== '0.7') pane.style.opacity = '0.7';
+            } else {
+                if (pane.style.display !== 'none') pane.style.display = 'none';
+            }
+        });
+    }
+    window._areaSpotStyleState = stateKey;
 }
 window.refreshAreaSpotMarkerStyles = refreshAreaSpotMarkerStyles;
 
@@ -862,7 +910,10 @@ function createAreaSpotTextMarker(spot, fallbackPref) {
         ''
     ).trim();
 
+    const paneName = ensureAreaSpotPane(resolvedPref);
+
     const marker = L.marker([lat, lng], {
+        pane: paneName,
         icon: L.divIcon({
             className: 'custom-text-marker',
             html: `<div class="spot-text ${type}">${spot.name}</div>`,
@@ -878,13 +929,6 @@ function createAreaSpotTextMarker(spot, fallbackPref) {
     marker._prefCode = resolvedPref;
     spot.marker = marker;
 
-    marker.on('add', () => {
-        const el = marker.getElement ? marker.getElement() : null;
-        if (!el) return;
-        const activePref = String(window.currentPref || '').trim();
-        el.style.opacity = (!activePref || !resolvedPref || resolvedPref === activePref) ? '1' : '0.7';
-    });
-
     marker.on('click', async function (ev) {
         if (ev && ev.originalEvent && typeof L !== 'undefined' && L.DomEvent) {
             L.DomEvent.stopPropagation(ev.originalEvent);
@@ -893,6 +937,7 @@ function createAreaSpotTextMarker(spot, fallbackPref) {
 
         let targetSpot = spot;
         const spotPref = marker._prefCode;
+        const inPhase2 = isPhase2AreaSpotMode();
 
         // 他県スポット名がタップされた場合：カメラを動かさずに県切替してからそのまま直行
         if (spotPref && spotPref !== String(window.currentPref || '').trim()) {
@@ -910,7 +955,7 @@ function createAreaSpotTextMarker(spot, fallbackPref) {
                         setIdealQuery('area', nextArea.name);
                         setIdealQuery('spot', null);
                     }
-                    showSpotsForArea(window.currentAreaId);
+                    showSpotsForArea(window.currentAreaId, { includeOtherPrefs: inPhase2 });
                     if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
                     if (typeof syncGuideSections === 'function') syncGuideSections();
                 }
@@ -943,26 +988,34 @@ function createAreaSpotTextMarker(spot, fallbackPref) {
     return marker;
 }
 
-function showSpotsForArea(areaKey) {
+function showSpotsForArea(areaKey, options = {}) {
     if (!window.map) return;
 
     const currentPrefKey = String(window.currentPref || '').trim();
+    const includeOtherPrefs = (options && typeof options.includeOtherPrefs === 'boolean')
+        ? options.includeOtherPrefs
+        : isPhase2AreaSpotMode();
+
+    // 進行中の他県テキストスライスがあれば一旦キャンセル
+    window._areaSpotBuildGen = (window._areaSpotBuildGen || 0) + 1;
 
     // =====================================================
-    // ★ 変更点1: 自県全件＋ロード済み他県の全スポット名を地図上に表示（県跨ぎ直行用）
+    // ★ 変更点1: Phase1は自県のみ / Phase2のみロード済み他県のスポット名も表示
     // =====================================================
     const currentPrefSpots = (window.spotData || []).filter(s =>
         s && s.icon && String(s.icon).trim() !== ''
     );
 
     const otherPrefSpots = [];
-    const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
-    if (v2Map) {
-        for (const [prefCode, entry] of Object.entries(v2Map)) {
-            if (prefCode === currentPrefKey || !entry || !Array.isArray(entry.spots)) continue;
-            for (const s of entry.spots) {
-                if (s && s.icon && String(s.icon).trim() !== '') {
-                    otherPrefSpots.push({ spot: s, prefCode });
+    if (includeOtherPrefs) {
+        const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
+        if (v2Map) {
+            for (const [prefCode, entry] of Object.entries(v2Map)) {
+                if (prefCode === currentPrefKey || !entry || !Array.isArray(entry.spots)) continue;
+                for (const s of entry.spots) {
+                    if (s && s.icon && String(s.icon).trim() !== '') {
+                        otherPrefSpots.push({ spot: s, prefCode });
+                    }
                 }
             }
         }
@@ -975,7 +1028,10 @@ function showSpotsForArea(areaKey) {
         s.areaId === areaKey && s.icon && s.icon.trim() !== ''
     );
 
-    if (!currentPrefSpots.length && !otherPrefSpots.length) return;
+    if (!currentPrefSpots.length && !otherPrefSpots.length) {
+        refreshAreaSpotMarkerStyles({ includeOtherPrefs, force: true });
+        return;
+    }
 
     if (!window.areaSpotLayer) {
         window.areaSpotLayer = L.layerGroup().addTo(window.map);
@@ -986,7 +1042,7 @@ function showSpotsForArea(areaKey) {
     // 外部で clearLayers() されていた場合はマーカー管理Mapも確実にリセット
     if (!window._areaSpotMarkerMap || window.areaSpotLayer.getLayers().length === 0) {
         window._areaSpotMarkerMap = new Map();
-        window._areaSpotStyledPref = null;
+        window._areaSpotStyleState = null;
     }
 
     const makeKey = (spot, prefCode) => {
@@ -994,6 +1050,8 @@ function showSpotsForArea(areaKey) {
         const idPart = spot.individualId || spot.id || `${spot.lat}_${spot.lng}`;
         return `${p}::${spot.areaId || ''}::${idPart}::${spot.name || ''}`;
     };
+
+    ensureAreaSpotPane(currentPrefKey);
 
     // 1. 自県スポットは即座に同期追加（未生成分のみ）
     currentPrefSpots.forEach(spot => {
@@ -1010,39 +1068,42 @@ function showSpotsForArea(areaKey) {
         window.areaSpotLayer.addLayer(marker);
     });
 
-    // 2. 他県スポットは未生成分だけ4msスライスで非同期追加（カクつきゼロ＆県跨ぎ時も再利用）
-    const pendingOthers = [];
-    for (const item of otherPrefSpots) {
-        const key = makeKey(item.spot, item.prefCode);
-        if (window._areaSpotMarkerMap.has(key)) continue;
-        pendingOthers.push({ key, spot: item.spot, prefCode: item.prefCode });
-    }
+    // 2. 他県スポットはPhase2時のみ、未生成分だけ4msスライスで非同期追加（県跨ぎ時も再利用）
+    if (includeOtherPrefs && otherPrefSpots.length > 0) {
+        const pendingOthers = [];
+        for (const item of otherPrefSpots) {
+            const key = makeKey(item.spot, item.prefCode);
+            if (window._areaSpotMarkerMap.has(key)) continue;
+            pendingOthers.push({ key, spot: item.spot, prefCode: item.prefCode });
+        }
 
-    if (pendingOthers.length > 0) {
-        const buildGen = (window._areaSpotBuildGen = (window._areaSpotBuildGen || 0) + 1);
-        let idxOther = 0;
-        const addOtherSlice = () => {
-            if (window._areaSpotBuildGen !== buildGen) return;
-            if (!window.map || !window.areaSpotLayer || !window._areaSpotMarkerMap) return;
-            if (!window.currentAreaId && !window.phase2Initialized) return;
-            const start = performance.now();
-            while (idxOther < pendingOthers.length && (performance.now() - start) < 4) {
-                const { key, spot, prefCode } = pendingOthers[idxOther++];
-                if (window._areaSpotMarkerMap.has(key)) continue;
-                const marker = createAreaSpotTextMarker(spot, prefCode);
-                if (!marker) continue;
-                window._areaSpotMarkerMap.set(key, marker);
-                window.areaSpotLayer.addLayer(marker);
-            }
-            if (idxOther < pendingOthers.length) {
-                requestAnimationFrame(addOtherSlice);
-            }
-        };
-        requestAnimationFrame(addOtherSlice);
+        if (pendingOthers.length > 0) {
+            const buildGen = (window._areaSpotBuildGen = (window._areaSpotBuildGen || 0) + 1);
+            let idxOther = 0;
+            const addOtherSlice = () => {
+                if (window._areaSpotBuildGen !== buildGen) return;
+                if (!window.map || !window.areaSpotLayer || !window._areaSpotMarkerMap) return;
+                if (!isPhase2AreaSpotMode() || window.currentSpotId) return;
+                const start = performance.now();
+                while (idxOther < pendingOthers.length && (performance.now() - start) < 4) {
+                    const { key, spot, prefCode } = pendingOthers[idxOther++];
+                    if (window._areaSpotMarkerMap.has(key)) continue;
+                    const marker = createAreaSpotTextMarker(spot, prefCode);
+                    if (!marker) continue;
+                    window._areaSpotMarkerMap.set(key, marker);
+                    window.areaSpotLayer.addLayer(marker);
+                }
+                refreshAreaSpotMarkerStyles({ includeOtherPrefs: true, force: true });
+                if (idxOther < pendingOthers.length) {
+                    requestAnimationFrame(addOtherSlice);
+                }
+            };
+            requestAnimationFrame(addOtherSlice);
+        }
     }
 
     window._areaSpotLayerPref = currentPrefKey;
-    refreshAreaSpotMarkerStyles();
+    refreshAreaSpotMarkerStyles({ includeOtherPrefs, force: true });
 
     let minLat = Infinity, maxLat = -Infinity;
     let minLng = Infinity, maxLng = -Infinity;
@@ -1220,15 +1281,16 @@ async function selectSpot(spotOrCoords) {
 
     const finalizeSelectSpot = () => {
         window.map.invalidateSize(false);
-        if (!window.areaBounds && window.currentAreaId) {
-            showSpotsForArea(window.currentAreaId);
-        }
         requestAnimationFrame(() => {
             // ★ ここで areaBounds の上書きを消し、純粋に県全体 (prefBounds) をセットする
             if (typeof enableDragForArea === 'function') enableDragForArea();
             
             enablePhase2(window.map);
             window.map.getContainer().classList.add('is-spot-mode');
+            // ★ Phase2でのみ隣県スポット名テキストを表示展開する
+            if (window.currentAreaId) {
+                showSpotsForArea(window.currentAreaId, { includeOtherPrefs: true });
+            }
             if (typeof syncGuideSections === 'function') syncGuideSections();
             window._isRestoringSpot = false;
             window._selectSpotCompleted = true;
@@ -1703,7 +1765,7 @@ function enablePhase2(map) {
                             updateAreaBoundsForCurrentArea();
                         }
 
-                        if (typeof showSpotsForArea === 'function') showSpotsForArea(window.currentAreaId);
+                        if (typeof showSpotsForArea === 'function') showSpotsForArea(window.currentAreaId, { includeOtherPrefs: true });
                         if (typeof enableDragForArea === 'function') enableDragForArea();
                         if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
                         if (window.markerControl && typeof markerControl.showShop02 === 'function') {
@@ -2433,7 +2495,6 @@ function preloadShop01(url) {
             markerControl.shop01Cache[url] = true;
 
             // ★ ロード完了時に「現在アクティブな県」と一致する場合だけ画面状態に応じてマーカーを描画
-            //    ※ 隣県先読み完了時の誤発火や、個別スポット詳細（zoom > 13 等）での描画を防止
             const activePrefNow = String(window.currentPref || '').trim();
             if (window.currentAreaId && window.map && (!fallbackPrefCode || fallbackPrefCode === activePrefNow)) {
                 const isSpotMode = window.map.getContainer().classList.contains('is-spot-mode');
@@ -2480,7 +2541,7 @@ function setActiveShop01Pane(activePrefKey) {
 }
 
 // -----------------------
-// phase1（県別Pane瞬間切替＋マーカー再利用＋4ms分割マウントで県跨ぎのカクつきを解消）
+// phase1（県別Pane瞬間切替＋マーカー再利用＋4ms分割マウント）
 // -----------------------
 function showShop01(areaKey) {
     if (!window.map) return;
@@ -2519,13 +2580,11 @@ function showShop01(areaKey) {
     const paneName = ensureShop01Pane(prefKey);
     setActiveShop01Pane(prefKey);
 
-    // すでにphase1Groupへマウント済みの県ならPane表示切替のみ（0ms）で完了
     if (window._mountedShop01Prefs.has(prefKey)) {
         window._shop01Pref = prefKey;
         return;
     }
 
-    // 県別マーカーオブジェクト配列は1度だけ生成して永続再利用
     let markers = markerControl.shop01MarkersByPref[prefKey];
     if (!Array.isArray(markers) || markers.length === 0) {
         markers = [];
@@ -2540,7 +2599,7 @@ function showShop01(areaKey) {
                     iconSize: [0, 0],
                     iconAnchor: [0, 0]
                 }),
-                interactive: false // Phase1ではタップ判定をオフにして超軽量化
+                interactive: false
             });
             marker.options._shop01 = true;
             marker.options._shop01Pref = prefKey;
@@ -2575,7 +2634,7 @@ function showShop01(areaKey) {
 }
 
 // -----------------------
-// phase2（県別マーカー再利用＋4ms分割マウントで県跨ぎドラッグ時のカクつきを防止）
+// phase2（県別マーカー再利用＋4ms分割マウント）
 // -----------------------
 function showShop02(areaKey) {
     if (!window.map) return;
@@ -2589,12 +2648,10 @@ function showShop02(areaKey) {
         ? markerControl.shop01PrefCache[prefKey]
         : (markerControl.shop01AreaCache?.[areaKey] || []);
 
-    // ★ phase2Groupを使う
     if (!window.phase2Group) {
         window.phase2Group = L.layerGroup();
     }
 
-    // 同じ県の店舗マーカーが表示済みなら再利用する
     if (
         shops.length > 0 &&
         window._shop02Pref === prefKey &&
@@ -2610,7 +2667,6 @@ function showShop02(areaKey) {
         return;
     }
 
-    // 表示
     if (!window.map.hasLayer(window.phase2Group)) {
         window.phase2Group.addTo(window.map);
     }
@@ -2618,7 +2674,6 @@ function showShop02(areaKey) {
     let markers = markerControl.shop02MarkersByPref[prefKey];
     if (!Array.isArray(markers) || markers.length === 0) {
         markers = [];
-        // ① 近い座標をグループ化
         const groups = {};
         shops.forEach(shop => {
             if (isNaN(shop.lat) || isNaN(shop.lng)) return;
@@ -2627,7 +2682,6 @@ function showShop02(areaKey) {
             groups[key].push(shop);
         });
 
-        // ② マーカー配列を生成してキャッシュ
         Object.values(groups).forEach(group => {
             const count = group.length;
             group.forEach((shop, i) => {
