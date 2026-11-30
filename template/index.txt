@@ -1954,13 +1954,29 @@ if (tileWrap && tileBtn) {
             requestAnimationFrame(doReturnFade);
         }
 
-        const targetAreaObj = area || (Array.isArray(window.areaData)
+        const returnCenter = window.map ? window.map.getCenter() : null;
+        const resolvedArea = (returnCenter && typeof window.resolveAreaFromLatLng === 'function')
+            ? window.resolveAreaFromLatLng(returnCenter)
+            : null;
+        const targetAreaObj = resolvedArea || area || (Array.isArray(window.areaData)
             ? window.areaData.find(a => String(a.areaId + '_' + a.individualId) === String(window.currentAreaId))
             : null);
 
+        if (targetAreaObj) {
+            const resolvedAreaId = `${targetAreaObj.areaId}_${targetAreaObj.individualId}`;
+            if (resolvedAreaId !== window.currentAreaId) {
+                window.currentAreaId = resolvedAreaId;
+                if (window.prefData && typeof setIdealQuery === 'function') {
+                    setIdealQuery('pref', window.prefData.notes);
+                    setIdealQuery('area', targetAreaObj.name);
+                    setIdealQuery('spot', null);
+                }
+            }
+        }
+
         if (targetAreaObj && typeof selectArea === 'function') {
-            // Phase1のUI復元・雨雲・戻るボタン解禁は selectArea() の finalizeArea() へ一本化
-            selectArea(targetAreaObj, { fromPhase2Return: true, extraPromises: [fadeDonePromise], navGen });
+            // 現在座標のままPhase1ズームへ引き、UI復元・雨雲・戻るボタン解禁は selectArea() の finalizeArea() へ一本化
+            selectArea(targetAreaObj, { fromPhase2Return: true, latLng: returnCenter, extraPromises: [fadeDonePromise], navGen });
         } else {
             unlockBackNavigationWhenReady({
                 gen: navGen,
@@ -1998,8 +2014,11 @@ if (tileWrap && tileBtn) {
     }
 
     if (window.phase1Group) window.phase1Group.clearLayers();
+    if (window.phase2Group) window.phase2Group.clearLayers();
     if (window.areaSpotLayer) window.areaSpotLayer.clearLayers();
     window._areaSpotLayerPref = null;
+    window._shop01Pref = null;
+    window._shop02Pref = null;
 
     if (!window.gsiLayer) {
         window.gsiLayer = L.tileLayer(window.gsiLayers.ort).addTo(window.map);
