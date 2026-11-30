@@ -336,13 +336,13 @@ function initAreaUI() {
         window._nearestClickRegistered = false;
     }
 
-    window.nearestClickHandler = function(e) {
+    window.nearestClickHandler = async function(e) {
 
-        if (!window.nearestClickEnabled || window.goBackGuard) return;
+        if (!window.nearestClickEnabled || window.goBackGuard || window._isCrossPrefSwitching) return;
 
         const origTarget = e && e.originalEvent ? e.originalEvent.target : null;
         if (origTarget && typeof origTarget.closest === 'function') {
-            if (origTarget.closest('#map-menu, #map-tool-bar, .map-ui-top, .leaflet-popup, .sns-sonar-fish-hit')) {
+            if (origTarget.closest('#map-menu, #map-tool-bar, .map-ui-top, .leaflet-popup, .sns-sonar-fish-hit, .pref-dot')) {
                 return;
             }
         }
@@ -361,10 +361,34 @@ function initAreaUI() {
         const tappedLatLng = e && e.latlng ? e.latlng : null;
         if (!tappedLatLng) return;
 
-        // タッチ座標から所属エリアを逆引き（最寄りスポット優先・未存在時のみエリア中心へフォールバック）
-        let nearest = typeof window.resolveAreaFromLatLng === 'function'
-            ? window.resolveAreaFromLatLng(tappedLatLng)
+        // 全県横断でタッチ座標の所属県・所属エリアを逆引き
+        const crossResolved = typeof window.resolvePrefAndAreaFromLatLng === 'function'
+            ? window.resolvePrefAndAreaFromLatLng(tappedLatLng)
             : null;
+
+        if (crossResolved && crossResolved.prefCode && crossResolved.prefCode !== window.currentPref) {
+            window._isCrossPrefSwitching = true;
+            destroyAreaUI();
+            try {
+                if (typeof window.switchPrefWithoutCamera === 'function') {
+                    await window.switchPrefWithoutCamera(crossResolved.prefCode);
+                } else if (typeof window.selectPrefecture === 'function') {
+                    const regionCode = window.currentRegion || 'KANTO';
+                    await window.selectPrefecture(`${regionCode}_${crossResolved.prefCode}`, null, { skipCamera: true });
+                }
+            } finally {
+                window._isCrossPrefSwitching = false;
+            }
+        }
+
+        // 切替後の最新 areaData から所属エリアを確定（最寄りスポット優先・未存在時のみエリア中心へフォールバック）
+        let nearest = (crossResolved && crossResolved.areaId)
+            ? (window.areaData || []).find(a => `${a.areaId}_${a.individualId}` === crossResolved.areaId)
+            : null;
+
+        if (!nearest && typeof window.resolveAreaFromLatLng === 'function') {
+            nearest = window.resolveAreaFromLatLng(tappedLatLng);
+        }
 
         if (!nearest) {
             let minDist = Infinity;
@@ -884,6 +908,9 @@ function refreshPrefGlobals(regionCode, prefCode, prefName) {
     if (window.phase1Group) window.phase1Group.clearLayers();
     if (window.phase2Group) window.phase2Group.clearLayers();
     if (window.areaSpotLayer) window.areaSpotLayer.clearLayers();
+    window._areaSpotMarkerMap = null;
+    window._areaSpotLayerPref = null;
+    window._areaSpotBuildGen = (window._areaSpotBuildGen || 0) + 1;
     window._shop01Pref = null;
     window._shop02Pref = null;
     if (typeof destroyAreaUI === 'function') destroyAreaUI();

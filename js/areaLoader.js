@@ -177,7 +177,7 @@ function prefetchAround(area) {
     });
 }
 
-// 任意座標から所属エリアを逆引きする共通ヘルパー（最寄りスポット優先・未存在時のみエリア中心フォールバック）
+// 任意座標から所属エリアを逆引きする共通ヘルパー（現在県内・最寄りスポット優先）
 function resolveAreaFromLatLng(latLng) {
     if (!latLng) return null;
     const lat = Array.isArray(latLng) ? Number(latLng[0]) : Number(latLng.lat);
@@ -238,18 +238,103 @@ function resolveAreaFromLatLng(latLng) {
 }
 window.resolveAreaFromLatLng = resolveAreaFromLatLng;
 
-// Area(Phase1)画面の任意座標タップでそのままPhase2(ズーム13)へ入るクリック制御
+// 任意座標から「全県横断」で最寄りスポットの所属県・エリアを逆引きする共通ヘルパー
+function resolvePrefAndAreaFromLatLng(latLng) {
+    if (!latLng) return null;
+    const lat = Array.isArray(latLng) ? Number(latLng[0]) : Number(latLng.lat);
+    const lng = Array.isArray(latLng) ? Number(latLng[1]) : Number(latLng.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+    const calcDist = (tLat, tLng) => {
+        if (typeof L !== 'undefined' && L.latLng) {
+            return L.latLng(lat, lng).distanceTo(L.latLng(tLat, tLng));
+        }
+        const dLat = lat - tLat;
+        const dLng = lng - tLng;
+        return dLat * dLat + dLng * dLng;
+    };
+
+    let best = null;
+    let minDist = Infinity;
+
+    const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
+    if (v2Map && Object.keys(v2Map).length > 0) {
+        for (const [prefCode, entry] of Object.entries(v2Map)) {
+            if (!entry || !Array.isArray(entry.spots)) continue;
+            for (const spot of entry.spots) {
+                if (!spot || !spot.areaId || !spot.icon || !String(spot.icon).trim()) continue;
+                const sLat = Number(spot.lat);
+                const sLng = Number(spot.lng);
+                if (!Number.isFinite(sLat) || !Number.isFinite(sLng)) continue;
+                const dist = calcDist(sLat, sLng);
+                if (dist < minDist) {
+                    minDist = dist;
+                    const areaKey = String(spot.areaId).trim();
+                    const areaObj = (entry.areaMap && entry.areaMap[areaKey]) || null;
+                    best = {
+                        prefCode,
+                        areaId: areaKey,
+                        areaObj,
+                        spot
+                    };
+                }
+            }
+        }
+    }
+
+    if (!best) {
+        const localArea = resolveAreaFromLatLng(latLng);
+        if (localArea) {
+            return {
+                prefCode: window.currentPref || localArea.areaId || '',
+                areaId: `${localArea.areaId}_${localArea.individualId}`,
+                areaObj: localArea,
+                spot: null
+            };
+        }
+    }
+
+    return best;
+}
+window.resolvePrefAndAreaFromLatLng = resolvePrefAndAreaFromLatLng;
+
+// 県跨ぎ遷移時にカメラを動かさず selectPrefecture(..., { skipCamera: true }) で県データのみ切り替える共通ヘルパー
+async function switchPrefWithoutCamera(targetPrefCode) {
+    const nextPref = String(targetPrefCode || '').trim();
+    if (!nextPref || nextPref === String(window.currentPref || '').trim()) {
+        return true;
+    }
+    const regionCode = window.currentRegion || 'KANTO';
+    if (typeof window.selectPrefecture === 'function') {
+        await window.selectPrefecture(`${regionCode}_${nextPref}`, null, { skipCamera: true });
+        return String(window.currentPref || '') === nextPref;
+    }
+    return false;
+}
+window.switchPrefWithoutCamera = switchPrefWithoutCamera;
+
+// 県切替後の window.spotData から対象スポットの最新オブジェクトを再取得
+function findLoadedSpot(spot) {
+    if (!spot || !Array.isArray(window.spotData)) return spot;
+    return window.spotData.find(s =>
+        (spot.areaId && String(s.areaId) === String(spot.areaId) && spot.individualId && String(s.individualId) === String(spot.individualId)) ||
+        (spot.name && s.name === spot.name && (!spot.areaId || String(s.areaId) === String(spot.areaId)))
+    ) || spot;
+}
+window.findLoadedSpot = findLoadedSpot;
+
+// Area(Phase1)画面の任意座標タップでそのままPhase2(ズーム13)へ入るクリック制御（県跨ぎ直行対応）
 function enableAreaFreeZoomClick() {
     if (!window.map) return;
     disableAreaFreeZoomClick();
 
-    window._areaPhase1ClickHandler = function(e) {
-        if (window.goBackGuard) return;
+    window._areaPhase1ClickHandler = async function(e) {
+        if (window.goBackGuard || window._isCrossPrefSwitching) return;
         if (!window.currentAreaId || window.currentSpotId || window.phase2Initialized) return;
 
         const origTarget = e && e.originalEvent ? e.originalEvent.target : null;
         if (origTarget && typeof origTarget.closest === 'function') {
-            if (origTarget.closest('#map-menu, #map-tool-bar, .map-ui-top, .leaflet-popup, .sns-sonar-fish-hit')) {
+            if (origTarget.closest('#map-menu, #map-tool-bar, .map-ui-top, .leaflet-popup, .sns-sonar-fish-hit, .custom-text-marker, .pref-dot')) {
                 return;
             }
         }
@@ -267,8 +352,34 @@ function enableAreaFreeZoomClick() {
         const tappedLatLng = e && e.latlng ? e.latlng : null;
         if (!tappedLatLng) return;
 
-        // タップ座標から所属エリアを逆引きし、境界を跨いでいた場合もエリア状態を同期してからPhase2へ
-        const resolvedArea = resolveAreaFromLatLng(tappedLatLng);
+        // 全県横断でタップ座標の所属県・所属エリアを逆引き
+        const resolved = resolvePrefAndAreaFromLatLng(tappedLatLng);
+        if (resolved && resolved.prefCode && resolved.prefCode !== window.currentPref) {
+            window._isCrossPrefSwitching = true;
+            disableAreaFreeZoomClick();
+            try {
+                await switchPrefWithoutCamera(resolved.prefCode);
+                const nextArea = (window.areaData || []).find(a => `${a.areaId}_${a.individualId}` === resolved.areaId)
+                    || resolveAreaFromLatLng(tappedLatLng);
+                if (nextArea) {
+                    window.currentAreaId = `${nextArea.areaId}_${nextArea.individualId}`;
+                    if (window.prefData && typeof setIdealQuery === 'function') {
+                        setIdealQuery('pref', window.prefData.notes);
+                        setIdealQuery('area', nextArea.name);
+                        setIdealQuery('spot', null);
+                    }
+                    showSpotsForArea(window.currentAreaId);
+                    if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                    if (typeof syncGuideSections === 'function') syncGuideSections();
+                }
+            } finally {
+                window._isCrossPrefSwitching = false;
+            }
+            selectSpot(tappedLatLng);
+            return;
+        }
+
+        const resolvedArea = (resolved && resolved.areaObj) || resolveAreaFromLatLng(tappedLatLng);
         if (resolvedArea && resolvedArea.areaId && resolvedArea.individualId != null) {
             const nextAreaId = `${resolvedArea.areaId}_${resolvedArea.individualId}`;
             if (nextAreaId !== window.currentAreaId) {
@@ -431,81 +542,224 @@ function saveMapState() {
     };
 }
 
-function showSpotsForArea(areaKey) {
-    if (!window.map) return;
+// テキストマーカーの自県/他県スタイルを最新状態へ同期する
+function refreshAreaSpotMarkerStyles() {
+    if (!window.areaSpotLayer) return;
+    const activePref = String(window.currentPref || '').trim();
+    window.areaSpotLayer.eachLayer(marker => {
+        const el = marker.getElement ? marker.getElement() : null;
+        if (!el) return;
+        const mPref = String(marker._prefCode || '').trim();
+        el.style.opacity = (!activePref || !mPref || mPref === activePref) ? '1' : '0.7';
+    });
+}
+window.refreshAreaSpotMarkerStyles = refreshAreaSpotMarkerStyles;
 
-    // =====================================================
-    // ★ 変更点1: マーカー表示用（エリア制限を外して県内全件抽出）
-    // =====================================================
-    const allPrefSpots = (window.spotData || []).filter(s => 
-        s.icon && s.icon.trim() !== ''
-    );
-    
-    // =====================================================
-    // ★ 変更点2: ズーム計算用（クリックされたエリアのみ抽出）
-    // =====================================================
-    const targetAreaSpots = (window.spotData || []).filter(s => 
-        s.areaId === areaKey && s.icon && s.icon.trim() !== ''
-    );
+function createAreaSpotTextMarker(spot, fallbackPref) {
+    const lat = Number(spot.lat);
+    const lng = Number(spot.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
 
-    if (!allPrefSpots.length) return;
+    let type = 'spot';
+    if (spot.icon && spot.icon.startsWith('fish')) {
+        const match = spot.icon.match(/fish\d+/);
+        if (match) type = match[0];
+    }
 
-    const currentPrefKey = String(window.currentPref || '');
-    const canReuseMarkers = !!(
-        window.areaSpotLayer &&
-        window.map.hasLayer(window.areaSpotLayer) &&
-        window.areaSpotLayer.getLayers().length === allPrefSpots.length &&
-        window._areaSpotLayerPref === currentPrefKey
-    );
+    const isFish = type.startsWith('fish');
+    const resolvedPref = String(
+        spot._prefCode ||
+        (spot.areaId && String(spot.areaId).includes('_') ? String(spot.areaId).split('_')[0] : '') ||
+        fallbackPref ||
+        window.currentPref ||
+        ''
+    ).trim();
 
-    if (!canReuseMarkers) {
-        if (!window.areaSpotLayer) {
-            window.areaSpotLayer = L.layerGroup().addTo(window.map);
+    const marker = L.marker([lat, lng], {
+        icon: L.divIcon({
+            className: 'custom-text-marker',
+            html: `<div class="spot-text ${type}">${spot.name}</div>`,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+        }),
+        zIndexOffset: isFish
+            ? 600 + Math.floor(Math.random() * 50)
+            : Math.floor(Math.random() * 500)
+    });
+
+    marker._spotData = spot;
+    marker._prefCode = resolvedPref;
+    spot.marker = marker;
+
+    marker.on('add', () => {
+        const el = marker.getElement ? marker.getElement() : null;
+        if (!el) return;
+        const activePref = String(window.currentPref || '').trim();
+        el.style.opacity = (!activePref || !resolvedPref || resolvedPref === activePref) ? '1' : '0.7';
+    });
+
+    marker.on('click', async function (ev) {
+        if (ev && ev.originalEvent && typeof L !== 'undefined' && L.DomEvent) {
+            L.DomEvent.stopPropagation(ev.originalEvent);
+        }
+        if (window.goBackGuard || window._isCrossPrefSwitching) return;
+
+        let targetSpot = spot;
+        const spotPref = marker._prefCode;
+
+        // 他県スポット名がタップされた場合：カメラを動かさずに県切替してからそのまま直行
+        if (spotPref && spotPref !== String(window.currentPref || '').trim()) {
+            window._isCrossPrefSwitching = true;
+            try {
+                await switchPrefWithoutCamera(spotPref);
+                targetSpot = findLoadedSpot(spot);
+                if (targetSpot && targetSpot.areaId) {
+                    window.currentAreaId = targetSpot.areaId;
+                    const nextArea = (window.areaData || []).find(
+                        a => `${a.areaId}_${a.individualId}` === String(targetSpot.areaId).trim()
+                    );
+                    if (nextArea && window.prefData && typeof setIdealQuery === 'function') {
+                        setIdealQuery('pref', window.prefData.notes);
+                        setIdealQuery('area', nextArea.name);
+                        setIdealQuery('spot', null);
+                    }
+                    showSpotsForArea(window.currentAreaId);
+                    if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                    if (typeof syncGuideSections === 'function') syncGuideSections();
+                }
+            } finally {
+                window._isCrossPrefSwitching = false;
+            }
         } else {
-            window.areaSpotLayer.clearLayers();
-            if (!window.map.hasLayer(window.areaSpotLayer)) {
-                window.areaSpotLayer.addTo(window.map);
+            targetSpot = findLoadedSpot(spot);
+            // 自県内の別エリアスポットをPhase1でタップした場合も所属エリアを同期
+            if (!window.phase2Initialized && targetSpot && targetSpot.areaId && String(targetSpot.areaId).trim() !== String(window.currentAreaId || '').trim()) {
+                const nextArea = (window.areaData || []).find(
+                    a => `${a.areaId}_${a.individualId}` === String(targetSpot.areaId).trim()
+                );
+                if (nextArea) {
+                    window.currentAreaId = `${nextArea.areaId}_${nextArea.individualId}`;
+                    if (window.prefData && typeof setIdealQuery === 'function') {
+                        setIdealQuery('pref', window.prefData.notes);
+                        setIdealQuery('area', nextArea.name);
+                        setIdealQuery('spot', null);
+                    }
+                    if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                    if (typeof syncGuideSections === 'function') syncGuideSections();
+                }
             }
         }
 
-        // 1. 県内の【全スポット】に対してテキストマーカーを生成して地図に追加
-        allPrefSpots.forEach(spot => {
-            let type = 'spot';
-            if (spot.icon && spot.icon.startsWith('fish')) {
-                const match = spot.icon.match(/fish\d+/);
-                if (match) type = match[0];
+        selectSpot(targetSpot);
+    });
+
+    return marker;
+}
+
+function showSpotsForArea(areaKey) {
+    if (!window.map) return;
+
+    const currentPrefKey = String(window.currentPref || '').trim();
+
+    // =====================================================
+    // ★ 変更点1: 自県全件＋ロード済み他県の全スポット名を地図上に表示（県跨ぎ直行用）
+    // =====================================================
+    const currentPrefSpots = (window.spotData || []).filter(s =>
+        s && s.icon && String(s.icon).trim() !== ''
+    );
+
+    const otherPrefSpots = [];
+    const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
+    if (v2Map) {
+        for (const [prefCode, entry] of Object.entries(v2Map)) {
+            if (prefCode === currentPrefKey || !entry || !Array.isArray(entry.spots)) continue;
+            for (const s of entry.spots) {
+                if (s && s.icon && String(s.icon).trim() !== '') {
+                    otherPrefSpots.push({ spot: s, prefCode });
+                }
             }
-
-            const isFish = type.startsWith('fish');
-
-            const marker = L.marker([spot.lat, spot.lng], {
-                icon: L.divIcon({
-                    className: 'custom-text-marker',
-                    html: `<div class="spot-text ${type}">${spot.name}</div>`,
-                    iconSize: [0, 0],
-                    iconAnchor: [0, 0]
-                }),
-                zIndexOffset: isFish
-                    ? 600 + Math.floor(Math.random() * 50)
-                    : Math.floor(Math.random() * 500)
-            });
-            
-            spot.marker = marker;
-
-            marker.on('click', function () {
-                selectSpot(spot);
-            });
-
-            window.areaSpotLayer.addLayer(marker);
-        });
-
-        window._areaSpotLayerPref = currentPrefKey;
+        }
     }
+
+    // =====================================================
+    // ★ 変更点2: ズーム計算用（クリックされたエリアのみ抽出）
+    // =====================================================
+    const targetAreaSpots = (window.spotData || []).filter(s =>
+        s.areaId === areaKey && s.icon && s.icon.trim() !== ''
+    );
+
+    if (!currentPrefSpots.length && !otherPrefSpots.length) return;
+
+    if (!window.areaSpotLayer) {
+        window.areaSpotLayer = L.layerGroup().addTo(window.map);
+    } else if (!window.map.hasLayer(window.areaSpotLayer)) {
+        window.areaSpotLayer.addTo(window.map);
+    }
+
+    // 外部で clearLayers() されていた場合はマーカー管理Mapも確実にリセット
+    if (!window._areaSpotMarkerMap || window.areaSpotLayer.getLayers().length === 0) {
+        window._areaSpotMarkerMap = new Map();
+    }
+
+    const makeKey = (spot, prefCode) => {
+        const p = String(prefCode || spot._prefCode || (spot.areaId ? String(spot.areaId).split('_')[0] : '')).trim();
+        const idPart = spot.individualId || spot.id || `${spot.lat}_${spot.lng}`;
+        return `${p}::${spot.areaId || ''}::${idPart}::${spot.name || ''}`;
+    };
+
+    // 1. 自県スポットは即座に同期追加（未生成分のみ）
+    currentPrefSpots.forEach(spot => {
+        const key = makeKey(spot, currentPrefKey);
+        const existing = window._areaSpotMarkerMap.get(key);
+        if (existing) {
+            existing._spotData = spot;
+            spot.marker = existing;
+            return;
+        }
+        const marker = createAreaSpotTextMarker(spot, currentPrefKey);
+        if (!marker) return;
+        window._areaSpotMarkerMap.set(key, marker);
+        window.areaSpotLayer.addLayer(marker);
+    });
+
+    // 2. 他県スポットは未生成分だけ4msスライスで非同期追加（カクつきゼロ＆県跨ぎ時も再利用）
+    const pendingOthers = [];
+    for (const item of otherPrefSpots) {
+        const key = makeKey(item.spot, item.prefCode);
+        if (window._areaSpotMarkerMap.has(key)) continue;
+        pendingOthers.push({ key, spot: item.spot, prefCode: item.prefCode });
+    }
+
+    if (pendingOthers.length > 0) {
+        const buildGen = (window._areaSpotBuildGen = (window._areaSpotBuildGen || 0) + 1);
+        let idxOther = 0;
+        const addOtherSlice = () => {
+            if (window._areaSpotBuildGen !== buildGen) return;
+            if (!window.map || !window.areaSpotLayer || !window._areaSpotMarkerMap) return;
+            if (!window.currentAreaId && !window.phase2Initialized) return;
+            const start = performance.now();
+            while (idxOther < pendingOthers.length && (performance.now() - start) < 4) {
+                const { key, spot, prefCode } = pendingOthers[idxOther++];
+                if (window._areaSpotMarkerMap.has(key)) continue;
+                const marker = createAreaSpotTextMarker(spot, prefCode);
+                if (!marker) continue;
+                window._areaSpotMarkerMap.set(key, marker);
+                window.areaSpotLayer.addLayer(marker);
+            }
+            if (idxOther < pendingOthers.length) {
+                requestAnimationFrame(addOtherSlice);
+            }
+        };
+        requestAnimationFrame(addOtherSlice);
+    }
+
+    window._areaSpotLayerPref = currentPrefKey;
+    refreshAreaSpotMarkerStyles();
 
     let minLat = Infinity, maxLat = -Infinity;
     let minLng = Infinity, maxLng = -Infinity;
 
-    // 2. カメラの枠（Bounds）計算は【対象エリア】の座標だけを使って行う
+    // 3. カメラの枠（Bounds）計算は【対象エリア】の座標だけを使って行う
     if (targetAreaSpots.length > 0) {
         targetAreaSpots.forEach(spot => {
             const lat = Number(spot.lat);
@@ -718,14 +972,73 @@ async function selectSpot(spotOrCoords) {
     }
 }
 
+// ロード済み全県スポット一覧を返す共通ヘルパー（Phase2での県跨ぎ先読み・最寄り・広域Bounds用）
+function getAllLoadedSpotsForPhase2() {
+    const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
+    if (v2Map && Object.keys(v2Map).length > 0) {
+        const result = [];
+        for (const [prefCode, entry] of Object.entries(v2Map)) {
+            if (!entry || !Array.isArray(entry.spots)) continue;
+            for (const s of entry.spots) {
+                if (!s || !s.icon || !String(s.icon).trim()) continue;
+                if (!s._prefCode) s._prefCode = prefCode;
+                result.push(s);
+            }
+        }
+        if (result.length > 0) return result;
+    }
+    return Array.isArray(window.spotData) ? window.spotData : [];
+}
+window.getAllLoadedSpotsForPhase2 = getAllLoadedSpotsForPhase2;
+
+// ロード済み全県スポットを包む広域ドラッグ枠（regionBounds）を計算・キャッシュ
+function computeRegionDragBounds() {
+    if (typeof L === 'undefined' || !L.latLngBounds) return null;
+    const v2Count = (window.prefLocationV2 && typeof window.prefLocationV2 === 'object')
+        ? Object.keys(window.prefLocationV2).length
+        : 0;
+    if (window.regionBounds && window.regionBounds.isValid() && window._regionBoundsPrefCount === v2Count && v2Count > 0) {
+        return window.regionBounds;
+    }
+    const allSpots = getAllLoadedSpotsForPhase2();
+    if (!allSpots.length) return window.prefBounds || null;
+
+    let minLat = Infinity, maxLat = -Infinity;
+    let minLng = Infinity, maxLng = -Infinity;
+    for (const s of allSpots) {
+        const lat = Number(s.lat);
+        const lng = Number(s.lng);
+        if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            if (lat < minLat) minLat = lat;
+            if (lat > maxLat) maxLat = lat;
+            if (lng < minLng) minLng = lng;
+            if (lng > maxLng) maxLng = lng;
+        }
+    }
+    if (!Number.isFinite(minLat) || !Number.isFinite(maxLat) || !Number.isFinite(minLng) || !Number.isFinite(maxLng)) {
+        return window.prefBounds || null;
+    }
+    const latBuffer = Math.max((maxLat - minLat) * 0.08, 0.12);
+    const lngBuffer = Math.max((maxLng - minLng) * 0.08, 0.12);
+    const bounds = L.latLngBounds(
+        [minLat - latBuffer, minLng - lngBuffer],
+        [maxLat + latBuffer, maxLng + lngBuffer]
+    );
+    window.regionBounds = bounds;
+    window._regionBoundsPrefCount = v2Count;
+    return bounds;
+}
+
 function enableDragForArea() {
-    // 他の操作制限はいじらず、計算済みのBounds適用とドラッグ許可のみを行う
-    if (!window.map || !window.prefBounds || !window.prefBounds.isValid()) {
+    // 県境を跨いで自由にドラッグできるよう、全県広域枠（未構築時はprefBounds）を適用する
+    if (!window.map) return;
+    const dragBounds = computeRegionDragBounds() || window.prefBounds;
+    if (!dragBounds || !dragBounds.isValid()) {
         return;
     }
     
     window.map.dragging.enable();
-    window.map.setMaxBounds(window.prefBounds);
+    window.map.setMaxBounds(dragBounds);
     window.map.options.maxBoundsViscosity = 1.0;
 }
 
@@ -923,6 +1236,142 @@ let phase2Timer = null;
 // ★ グローバルで引き戻し中のフラグを管理（無限ループ防止）
 window._isSnappingBack = false;
 
+// ドラッグ視界＋余白に入った他県データ（天気・魚種・釣具店）をバックグラウンド先読み（県切替は行わない）
+function preloadAdjacentPrefsInView(map) {
+    if (!map) return;
+    const currentPref = String(window.currentPref || '').trim();
+    const paddedBounds = map.getBounds().pad(0.5);
+    const allSpots = getAllLoadedSpotsForPhase2();
+    if (!allSpots.length) return;
+
+    window._phase2PreloadedPrefs = window._phase2PreloadedPrefs || new Set();
+    const regionCode = window.currentRegion || 'KANTO';
+    const seenOtherPrefs = new Set();
+
+    for (const s of allSpots) {
+        const lat = Number(s.lat);
+        const lng = Number(s.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        if (!paddedBounds.contains([lat, lng])) continue;
+        const pCode = String(
+            s._prefCode || (s.areaId && String(s.areaId).includes('_') ? String(s.areaId).split('_')[0] : '')
+        ).trim();
+        if (!pCode || pCode === currentPref || window._phase2PreloadedPrefs.has(pCode)) continue;
+        seenOtherPrefs.add(pCode);
+    }
+
+    seenOtherPrefs.forEach(prefCode => {
+        window._phase2PreloadedPrefs.add(prefCode);
+        if (typeof AddWeatherV2 === 'function') {
+            AddWeatherV2(prefCode, 'select').catch(() => {});
+        }
+        if (typeof loadFishDataForPref === 'function') {
+            loadFishDataForPref(prefCode, `/${regionCode}/${prefCode}_fish.json`).catch(() => {});
+        }
+        if (window.markerControl && typeof window.markerControl.preloadShop01 === 'function') {
+            window.markerControl.preloadShop01(`/${regionCode}/${prefCode}_shop.json`).catch(() => {});
+        }
+    });
+}
+
+// Phase2ドラッグ時の県跨ぎ判定（画面内他県スポット比率80%以上 ＆ 距離マージン3km以上 or 自県0件）
+function evaluatePhase2CrossPrefSwitch(map) {
+    if (!map) return null;
+    const currentPref = String(window.currentPref || '').trim();
+    if (!currentPref) return null;
+
+    const viewBounds = map.getBounds();
+    const center = map.getCenter();
+    const allSpots = getAllLoadedSpotsForPhase2();
+    if (!allSpots.length) return null;
+
+    const countsByPref = {};
+    const minDistByPref = {};
+    let totalVisible = 0;
+
+    for (const s of allSpots) {
+        const lat = Number(s.lat);
+        const lng = Number(s.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+        const pCode = String(
+            s._prefCode || (s.areaId && String(s.areaId).includes('_') ? String(s.areaId).split('_')[0] : '')
+        ).trim();
+        if (!pCode) continue;
+
+        const dist = center.distanceTo(L.latLng(lat, lng));
+        if (minDistByPref[pCode] == null || dist < minDistByPref[pCode]) {
+            minDistByPref[pCode] = dist;
+        }
+
+        if (viewBounds.contains([lat, lng])) {
+            countsByPref[pCode] = (countsByPref[pCode] || 0) + 1;
+            totalVisible++;
+        }
+    }
+
+    if (totalVisible === 0) return null;
+
+    let topOtherPref = null;
+    let topOtherCount = 0;
+    for (const [pCode, cnt] of Object.entries(countsByPref)) {
+        if (pCode === currentPref) continue;
+        if (cnt > topOtherCount) {
+            topOtherCount = cnt;
+            topOtherPref = pCode;
+        }
+    }
+
+    if (!topOtherPref || topOtherCount === 0) return null;
+
+    const currentVisibleCount = countsByPref[currentPref] || 0;
+    const otherRatio = topOtherCount / totalVisible;
+
+    // 条件①：画面内スポットの80%以上を移行先他県が占めていること
+    if (otherRatio < 0.8) return null;
+
+    // 条件②：自県スポットが画面内に残っている場合は、距離マージン3km以上踏み込んでいること
+    if (currentVisibleCount > 0) {
+        const currentNearestDist = minDistByPref[currentPref] != null ? minDistByPref[currentPref] : Infinity;
+        const otherNearestDist = minDistByPref[topOtherPref] != null ? minDistByPref[topOtherPref] : Infinity;
+        if ((currentNearestDist - otherNearestDist) < 3000) {
+            return null;
+        }
+    }
+
+    return topOtherPref;
+}
+
+function updateAreaBoundsForCurrentArea() {
+    if (!window.currentAreaId || !Array.isArray(window.spotData)) return;
+    const targetAreaSpots = window.spotData.filter(s => s.areaId === window.currentAreaId);
+    if (!targetAreaSpots.length) return;
+
+    let minLat = Infinity, maxLat = -Infinity;
+    let minLng = Infinity, maxLng = -Infinity;
+
+    targetAreaSpots.forEach(s => {
+        const sLat = Number(s.lat);
+        const sLng = Number(s.lng);
+        if (Number.isFinite(sLat) && Number.isFinite(sLng)) {
+            minLat = Math.min(minLat, sLat);
+            maxLat = Math.max(maxLat, sLat);
+            minLng = Math.min(minLng, sLng);
+            maxLng = Math.max(maxLng, sLng);
+        }
+    });
+
+    if (Number.isFinite(minLat) && Number.isFinite(maxLat) && Number.isFinite(minLng) && Number.isFinite(maxLng)) {
+        const latBuffer = Math.max((maxLat - minLat) * 0.1, 0.02);
+        const lngBuffer = Math.max((maxLng - minLng) * 0.1, 0.02);
+
+        window.areaBounds = L.latLngBounds(
+            [minLat - latBuffer, minLng - lngBuffer],
+            [maxLat + latBuffer, maxLng + lngBuffer]
+        );
+    }
+}
+
 function enablePhase2(map) {
     if (!map) return;
 
@@ -938,10 +1387,51 @@ function enablePhase2(map) {
             clearTimeout(window.phase2Timer);
         }
 
-        window.phase2Timer = setTimeout(() => {
+        window.phase2Timer = setTimeout(async () => {
             if (!window.phase2Initialized) return;
 
-            // ★ 強制引き戻しを廃止し、prefBounds内で自由移動しつつ現在座標から所属エリアをシームレス追従
+            // ① 視界＋余白に入った隣県データ（天気・魚種・釣具店）をバックグラウンドで静かに先読み
+            preloadAdjacentPrefsInView(map);
+
+            // ② 8割ルール＋距離マージン3kmを満たすほど他県へ踏み込んだ場合、カメラを動かさず自動県切替
+            if (window.map && window.map.getZoom() === 13 && !window._isCrossPrefSwitching && !window.goBackGuard) {
+                const nextPrefCode = evaluatePhase2CrossPrefSwitch(map);
+                if (nextPrefCode && nextPrefCode !== String(window.currentPref || '').trim()) {
+                    window._isCrossPrefSwitching = true;
+                    try {
+                        await switchPrefWithoutCamera(nextPrefCode);
+                        if (!window.phase2Initialized || window.currentSpotId) return;
+
+                        const centerAfter = window.map.getCenter();
+                        const resolvedNewArea = resolveAreaFromLatLng(centerAfter);
+                        if (resolvedNewArea) {
+                            window.currentAreaId = `${resolvedNewArea.areaId}_${resolvedNewArea.individualId}`;
+                            window.currentSpotId = null;
+                            if (window.prefData && typeof setIdealQuery === 'function') {
+                                setIdealQuery('pref', window.prefData.notes);
+                                setIdealQuery('area', resolvedNewArea.name);
+                                setIdealQuery('spot', null);
+                            }
+                            updateAreaBoundsForCurrentArea();
+                        }
+
+                        if (typeof showSpotsForArea === 'function') showSpotsForArea(window.currentAreaId);
+                        if (typeof enableDragForArea === 'function') enableDragForArea();
+                        if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                        if (window.markerControl && typeof markerControl.showShop02 === 'function') {
+                            markerControl.showShop02(window.currentAreaId);
+                        }
+                        if (typeof syncGuideSections === 'function') syncGuideSections();
+                        if (typeof updateSeoMeta === 'function') updateSeoMeta();
+                    } finally {
+                        window._isCrossPrefSwitching = false;
+                    }
+                }
+            }
+
+            if (!window.phase2Initialized) return;
+
+            // ③ 現在県内の所属エリア追従（自由移動しつつ現在座標からエリアをシームレス更新）
             if (window.map && window.map.getZoom() === 13 && Array.isArray(window.spotData) && window.spotData.length > 0) {
                 const center = window.map.getCenter();
                 const resolvedArea = resolveAreaFromLatLng(center);
@@ -957,34 +1447,8 @@ function enablePhase2(map) {
                         setIdealQuery('spot', null);
                     }
 
-                    const targetAreaSpots = window.spotData.filter(s => s.areaId === window.currentAreaId);
-                    if (targetAreaSpots.length > 0) {
-                        let minLat = Infinity, maxLat = -Infinity;
-                        let minLng = Infinity, maxLng = -Infinity;
+                    updateAreaBoundsForCurrentArea();
 
-                        targetAreaSpots.forEach(s => {
-                            const sLat = Number(s.lat);
-                            const sLng = Number(s.lng);
-                            if (Number.isFinite(sLat) && Number.isFinite(sLng)) {
-                                minLat = Math.min(minLat, sLat);
-                                maxLat = Math.max(maxLat, sLat);
-                                minLng = Math.min(minLng, sLng);
-                                maxLng = Math.max(maxLng, sLng);
-                            }
-                        });
-
-                        if (Number.isFinite(minLat) && Number.isFinite(maxLat) && Number.isFinite(minLng) && Number.isFinite(maxLng)) {
-                            const latBuffer = Math.max((maxLat - minLat) * 0.1, 0.02);
-                            const lngBuffer = Math.max((maxLng - minLng) * 0.1, 0.02);
-
-                            window.areaBounds = L.latLngBounds(
-                                [minLat - latBuffer, minLng - lngBuffer],
-                                [maxLat + latBuffer, maxLng + lngBuffer]
-                            );
-                        }
-                    }
-
-                    // ドラッグ範囲は常に県全体 (prefBounds) を維持する
                     if (typeof enableDragForArea === 'function') {
                         enableDragForArea();
                     }
@@ -1057,17 +1521,21 @@ function processSpotUtils(map) {
 
     const bounds = map.getBounds().pad(0.5);
 
-    // 画面内であり、ズームが設定されているスポットを抽出
-    const visibleSpots = window.spotData.filter(s =>
-        bounds.contains([s.lat, s.lng]) && s.zoom && s.zoom !== ''
-    );
+    // 画面内であり、ズームが設定されているスポットを全県対象で抽出（県境手前から先読み）
+    const sourceSpots = getAllLoadedSpotsForPhase2();
+    const visibleSpots = sourceSpots.filter(s => {
+        const lat = Number(s.lat);
+        const lng = Number(s.lng);
+        return Number.isFinite(lat) && Number.isFinite(lng) && bounds.contains([lat, lng]) && s.zoom && s.zoom !== '';
+    });
 
     if (!visibleSpots.length) return;
 
     // ★ トップ3に絞る制限を削除し、視界内の全スポットをプリロード対象にします
 
     for (const s of visibleSpots) {
-        const spotKey = s.individualId || s.name;
+        const prefPrefix = s._prefCode || (s.areaId ? String(s.areaId).split('_')[0] : '');
+        const spotKey = `${prefPrefix}_${s.individualId || s.name}`;
         if (window._preloadedSpots.has(spotKey)) {
             continue; // 処理済みのものはスキップ
         }
@@ -1120,7 +1588,8 @@ function processSpotUtils(map) {
             }
         }
 
-        if (typeof swapWithSubstitute === 'function') {
+        // メニュー入替は自県スポットのみ対象にする
+        if (typeof swapWithSubstitute === 'function' && (!s._prefCode || s._prefCode === window.currentPref)) {
             swapWithSubstitute(s);
         }
     }
@@ -1158,9 +1627,12 @@ function showNearestSpotName(map) {
     const bounds = map.getBounds();
     const center = map.getCenter();
 
-    const visible = window.spotData.filter(s =>
-        bounds.contains([s.lat, s.lng])
-    );
+    const sourceSpots = getAllLoadedSpotsForPhase2();
+    const visible = sourceSpots.filter(s => {
+        const lat = Number(s.lat);
+        const lng = Number(s.lng);
+        return Number.isFinite(lat) && Number.isFinite(lng) && bounds.contains([lat, lng]);
+    });
 
     if (!visible.length) return;
 

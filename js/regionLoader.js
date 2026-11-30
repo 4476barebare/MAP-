@@ -588,31 +588,86 @@ function createRegionSpotDotMarker(spot, fallbackPrefCode = '') {
     marker._spotData = spot;
     marker._prefCode = resolvedPref;
 
-    marker._spotClickHandler = function () {
-        if (window.goBackGuard) return;
+    marker._spotClickHandler = async function (ev) {
+        if (ev && ev.originalEvent && typeof L !== 'undefined' && L.DomEvent) {
+            L.DomEvent.stopPropagation(ev.originalEvent);
+        }
+        if (window.goBackGuard || window._isCrossPrefSwitching) return;
 
-        // AREA(Phase1)またはPhase2でドットをタップした場合はその座標でPhase2/スポット詳細へ進む
+        const tappedLatLng = marker.getLatLng();
+        const markerPref = String(marker._prefCode || spot._prefCode || '').trim();
+        const isOtherPref = !!(markerPref && markerPref !== String(window.currentPref || '').trim());
+
+        // AREA(Phase1)またはPhase2でドットをタップした場合は、他県なら無移動切替した上でそのままPhase2/スポット詳細へ進む
         if (window.currentAreaId || window.phase2Initialized) {
-            if (!window.phase2Initialized && spot.areaId && String(spot.areaId).trim() !== String(window.currentAreaId)) {
-                const nextArea = (window.areaData || []).find(
-                    a => `${a.areaId}_${a.individualId}` === String(spot.areaId).trim()
-                );
-                if (nextArea) {
-                    window.currentAreaId = `${nextArea.areaId}_${nextArea.individualId}`;
-                    if (window.prefData && typeof setIdealQuery === 'function') {
-                        setIdealQuery('pref', window.prefData.notes);
-                        setIdealQuery('area', nextArea.name);
-                        setIdealQuery('spot', null);
+            let targetSpot = spot;
+            if (isOtherPref) {
+                window._isCrossPrefSwitching = true;
+                try {
+                    if (typeof window.switchPrefWithoutCamera === 'function') {
+                        await window.switchPrefWithoutCamera(markerPref);
+                    } else if (typeof window.selectPrefecture === 'function') {
+                        const regionCode = window.currentRegion || 'KANTO';
+                        await window.selectPrefecture(`${regionCode}_${markerPref}`, null, { skipCamera: true });
                     }
-                    if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
-                    if (typeof syncGuideSections === 'function') syncGuideSections();
+                    targetSpot = typeof window.findLoadedSpot === 'function' ? window.findLoadedSpot(spot) : spot;
+                    if (targetSpot && targetSpot.areaId) {
+                        window.currentAreaId = targetSpot.areaId;
+                        const nextArea = (window.areaData || []).find(
+                            a => `${a.areaId}_${a.individualId}` === String(targetSpot.areaId).trim()
+                        );
+                        if (nextArea && window.prefData && typeof setIdealQuery === 'function') {
+                            setIdealQuery('pref', window.prefData.notes);
+                            setIdealQuery('area', nextArea.name);
+                            setIdealQuery('spot', null);
+                        }
+                        if (typeof showSpotsForArea === 'function') showSpotsForArea(window.currentAreaId);
+                        if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                        if (typeof syncGuideSections === 'function') syncGuideSections();
+                    }
+                } finally {
+                    window._isCrossPrefSwitching = false;
+                }
+            } else {
+                targetSpot = typeof window.findLoadedSpot === 'function' ? window.findLoadedSpot(spot) : spot;
+                if (!window.phase2Initialized && targetSpot && targetSpot.areaId && String(targetSpot.areaId).trim() !== String(window.currentAreaId)) {
+                    const nextArea = (window.areaData || []).find(
+                        a => `${a.areaId}_${a.individualId}` === String(targetSpot.areaId).trim()
+                    );
+                    if (nextArea) {
+                        window.currentAreaId = `${nextArea.areaId}_${nextArea.individualId}`;
+                        if (window.prefData && typeof setIdealQuery === 'function') {
+                            setIdealQuery('pref', window.prefData.notes);
+                            setIdealQuery('area', nextArea.name);
+                            setIdealQuery('spot', null);
+                        }
+                        if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                        if (typeof syncGuideSections === 'function') syncGuideSections();
+                    }
                 }
             }
-            if (typeof selectSpot === 'function') selectSpot(spot);
+            if (typeof selectSpot === 'function') selectSpot(targetSpot);
             return;
         }
 
-        const tappedLatLng = marker.getLatLng();
+        // PREF画面で他県ドットをタップした場合もカメラを動かさずに県切替し、そのまま隣県AREAへ直行ズーム
+        if (isOtherPref) {
+            window._isCrossPrefSwitching = true;
+            if (typeof destroyAreaUI === 'function' && window._nearestClickRegistered) {
+                destroyAreaUI();
+            }
+            try {
+                if (typeof window.switchPrefWithoutCamera === 'function') {
+                    await window.switchPrefWithoutCamera(markerPref);
+                } else if (typeof window.selectPrefecture === 'function') {
+                    const regionCode = window.currentRegion || 'KANTO';
+                    await window.selectPrefecture(`${regionCode}_${markerPref}`, null, { skipCamera: true });
+                }
+            } finally {
+                window._isCrossPrefSwitching = false;
+            }
+        }
+
         const spotAreaId = String(spot.areaId || '').trim();
         let area = (window.areaData || []).find(
             a => `${a.areaId}_${a.individualId}` === spotAreaId
@@ -820,8 +875,10 @@ function showPrefSpots() {
             el.style.pointerEvents = 'auto';
             marker.on('click', marker._spotClickHandler);
         } else {
-            el.style.opacity = '0.35';
-            el.style.pointerEvents = 'none';
+            // 他県ドットも薄く表示しつつタップ可能にして、そのまま隣県へ直行できるようにする
+            el.style.opacity = '0.45';
+            el.style.pointerEvents = 'auto';
+            marker.on('click', marker._spotClickHandler);
         }
         marker._regionRepresentative = false;
     });
