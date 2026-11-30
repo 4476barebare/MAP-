@@ -39,22 +39,161 @@ function buildAreaGraphFromGrid(areas) {
     window.areaGraph = graph;
 }
 
+// ==========================================
+// ★ 県跨ぎエリアスワイプ接続定義（案1：往復対称6ペア・地理方角ベース）
+//    ※将来 location_v2.json のエリアに crossLinks を持たせた場合はそちらを優先
+// ==========================================
+const CROSS_PREF_AREA_LINKS = {
+    '臨海都心エリア': {
+        east:  '東京湾内房エリア',
+        south: '川崎横浜エリア'
+    },
+    '東京湾内房エリア': {
+        west:  '臨海都心エリア',
+        north: 'つくばエリア'
+    },
+    '三浦半島エリア': {
+        east:  '南房総エリア'
+    },
+    '南房総エリア': {
+        west:  '三浦半島エリア'
+    },
+    '川崎横浜エリア': {
+        north: '臨海都心エリア'
+    },
+    '奥多摩八王子エリア': {
+        south: '湘南西湘エリア'
+    },
+    '湘南西湘エリア': {
+        north: '奥多摩八王子エリア'
+    },
+    'つくばエリア': {
+        south: '東京湾内房エリア'
+    },
+    '銚子九十九里エリア': {
+        north: '霞ヶ浦エリア'
+    },
+    '霞ヶ浦エリア': {
+        south: '銚子九十九里エリア'
+    }
+};
+
+// 既存グリッドの squareY 軸と緯度(lat)の向きを自動判定し、県内上下スワイプと県跨ぎ上下スワイプの向きを完全一致させる
+function inferAreaSwipeNorthIsPositiveY() {
+    const checkAreas = (areas) => {
+        if (!Array.isArray(areas) || areas.length < 2) return null;
+        let votesNorthPos = 0;
+        let votesNorthNeg = 0;
+        for (let i = 0; i < areas.length; i++) {
+            const a = areas[i];
+            if (!a || a.squareY == null || !Number.isFinite(Number(a.lat))) continue;
+            for (let j = i + 1; j < areas.length; j++) {
+                const b = areas[j];
+                if (!b || b.squareY == null || !Number.isFinite(Number(b.lat))) continue;
+                const dY = Number(b.squareY) - Number(a.squareY);
+                const dLat = Number(b.lat) - Number(a.lat);
+                if (dY === 0 || Math.abs(dLat) < 0.02) continue;
+                if ((dY > 0 && dLat > 0) || (dY < 0 && dLat < 0)) {
+                    votesNorthPos++;
+                } else {
+                    votesNorthNeg++;
+                }
+            }
+        }
+        if (votesNorthPos > votesNorthNeg) return true;
+        if (votesNorthNeg > votesNorthPos) return false;
+        return null;
+    };
+
+    const localRes = checkAreas(window.areaData);
+    if (localRes !== null) return localRes;
+
+    const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
+    if (v2Map) {
+        for (const entry of Object.values(v2Map)) {
+            const res = checkAreas(entry && entry.areas);
+            if (res !== null) return res;
+        }
+    }
+    return true;
+}
+
+// 県跨ぎ遷移先の { prefCode, areaName, areaObj } を全県キャッシュから解決（未ロード時は他県を遅延取得）
+async function resolveCrossPrefAreaTarget(currentArea, geoDir) {
+    if (!currentArea || !geoDir) return null;
+
+    const rawLink = (currentArea.crossLinks && currentArea.crossLinks[geoDir])
+        || (CROSS_PREF_AREA_LINKS[currentArea.name] && CROSS_PREF_AREA_LINKS[currentArea.name][geoDir])
+        || null;
+    if (!rawLink) return null;
+
+    const targetPrefHint = (typeof rawLink === 'object' && rawLink.pref) ? String(rawLink.pref).trim() : '';
+    const targetAreaName = (typeof rawLink === 'string') ? rawLink.trim() : String(rawLink.area || '').trim();
+    if (!targetAreaName) return null;
+
+    const findInCache = () => {
+        const v2Map = window.prefLocationV2 && typeof window.prefLocationV2 === 'object' ? window.prefLocationV2 : null;
+        if (!v2Map) return null;
+        if (targetPrefHint && v2Map[targetPrefHint]) {
+            const entry = v2Map[targetPrefHint];
+            const areaObj = (entry.areaByName && entry.areaByName[targetAreaName])
+                || (Array.isArray(entry.areas) ? entry.areas.find(a => a && a.name === targetAreaName) : null);
+            if (areaObj) {
+                return { prefCode: targetPrefHint, areaName: targetAreaName, areaObj };
+            }
+        }
+        for (const [prefCode, entry] of Object.entries(v2Map)) {
+            if (!entry) continue;
+            const areaObj = (entry.areaByName && entry.areaByName[targetAreaName])
+                || (Array.isArray(entry.areas) ? entry.areas.find(a => a && a.name === targetAreaName) : null);
+            if (areaObj) {
+                return { prefCode, areaName: targetAreaName, areaObj };
+            }
+        }
+        return null;
+    };
+
+    let matched = findInCache();
+    if (!matched && typeof window.loadPrefectureSpots === 'function') {
+        try {
+            await window.loadPrefectureSpots(window.currentPref, 'other');
+            matched = findInCache();
+        } catch (err) {
+            console.warn('他県エリアデータの読み込みスキップ:', err);
+        }
+    }
+    return matched;
+}
+
 function enableAreaSwipe() {
 
     if (window._areaSwipeEnabled) return;
 
     let startX = 0;
     let startY = 0;
+    let isMultiTouch = false;
 
     const el = window.map.getContainer();
 
     function onStart(e) {
+        if (!e.touches || e.touches.length !== 1) {
+            isMultiTouch = true;
+            return;
+        }
+        isMultiTouch = false;
         const t = e.touches[0];
         startX = t.clientX;
         startY = t.clientY;
     }
 
-    function onEnd(e) {
+    async function onEnd(e) {
+        if (isMultiTouch) {
+            if (!e.touches || e.touches.length === 0) isMultiTouch = false;
+            return;
+        }
+        if (window.goBackGuard || window._isCrossPrefSwitching) return;
+        if (!window.currentAreaId || window.currentSpotId || window.phase2Initialized) return;
+        if (!e.changedTouches || !e.changedTouches.length) return;
 
         const t = e.changedTouches[0];
 
@@ -78,39 +217,110 @@ function enableAreaSwipe() {
             }
         }
         const graph = window.areaGraph && window.areaGraph[currentArea.name];
-        if (!graph) return;
 
         let nextName = null;
+        let geoDir = null;
 
         if (Math.abs(dx) > Math.abs(dy)) {
-            nextName = dx > 0 ? graph.left : graph.right;
+            if (dx > 0) {
+                nextName = graph ? graph.left : null;
+                geoDir = 'west';
+            } else {
+                nextName = graph ? graph.right : null;
+                geoDir = 'east';
+            }
         } else {
-            nextName = dy > 0 ? graph.down : graph.up;
+            const northIsPositiveY = inferAreaSwipeNorthIsPositiveY();
+            if (dy > 0) {
+                nextName = graph ? graph.down : null;
+                geoDir = northIsPositiveY ? 'north' : 'south';
+            } else {
+                nextName = graph ? graph.up : null;
+                geoDir = northIsPositiveY ? 'south' : 'north';
+            }
         }
 
-        if (!nextName) return;
+        // ① 県内隣接エリアがあれば従来どおり県内移動
+        if (nextName) {
+            const nextArea = window.areaData.find(a => a.name === nextName);
+            if (!nextArea) return;
 
-        const nextArea = window.areaData.find(a => a.name === nextName);
-        if (!nextArea) return;
+            disableAreaSwipe();
+            disableAreaFreeZoomClick();
+
+            // 1. クエリを更新（日本語名notesを使用）
+            if (window.prefData) setIdealQuery('pref', window.prefData.notes);
+            setIdealQuery('area', nextArea.name);
+            setIdealQuery('spot', null);
+
+            // 2. システム変数を直接更新
+            window.currentAreaId = nextArea.areaId + '_' + nextArea.individualId;
+            window.currentSpotId = null;
+
+            window.map.setMaxBounds(null);
+            window.map.options.maxBoundsViscosity = 0;
+            window.areaBounds = null;
+            window.goBackGuard = true;
+            selectArea(nextArea.name);
+            return;
+        }
+
+        // ② 県端の場合は県跨ぎ接続マップから隣県エリアを探索してシームレス切替
+        const crossTarget = await resolveCrossPrefAreaTarget(currentArea, geoDir);
+        if (!crossTarget || !crossTarget.prefCode) return;
+        if (window.goBackGuard || window._isCrossPrefSwitching || !window.currentAreaId || window.currentSpotId || window.phase2Initialized) return;
 
         disableAreaSwipe();
         disableAreaFreeZoomClick();
-        
-        // 1. クエリを更新（日本語名notesを使用）
-        if (window.prefData) setIdealQuery('pref', window.prefData.notes);
-        setIdealQuery('area', nextArea.name);
-        setIdealQuery('spot', null);
-
-        // 2. システム変数を直接更新
-        window.currentAreaId = nextArea.areaId + '_' + nextArea.individualId;
-        window.currentSpotId = null;
-        
-        window.map.setMaxBounds(null);
-        window.map.options.maxBoundsViscosity = 0;
-        window.areaBounds = null;
+        window._isCrossPrefSwitching = true;
         window.goBackGuard = true;
-        selectArea(nextArea.name);
-        
+
+        try {
+            if (crossTarget.prefCode !== String(window.currentPref || '').trim()) {
+                await switchPrefWithoutCamera(crossTarget.prefCode);
+                if (typeof destroyAreaUI === 'function' && window._nearestClickRegistered) {
+                    destroyAreaUI();
+                }
+            }
+
+            if (Array.isArray(window.areaData) && window.areaData.length > 0) {
+                buildAreaGraphFromGrid(window.areaData);
+                if (window.currentPref) {
+                    window[`${window.currentPref}_areaGraph`] = window.areaGraph;
+                }
+            }
+
+            const nextArea = (window.areaData || []).find(a => a.name === crossTarget.areaName) || crossTarget.areaObj;
+            if (!nextArea) {
+                window.goBackGuard = false;
+                enableAreaSwipe();
+                enableAreaFreeZoomClick();
+                return;
+            }
+
+            if (window.prefData && typeof setIdealQuery === 'function') {
+                setIdealQuery('pref', window.prefData.notes);
+            }
+            if (typeof setIdealQuery === 'function') {
+                setIdealQuery('area', nextArea.name);
+                setIdealQuery('spot', null);
+            }
+
+            window.currentAreaId = nextArea.areaId + '_' + nextArea.individualId;
+            window.currentSpotId = null;
+
+            window.map.setMaxBounds(null);
+            window.map.options.maxBoundsViscosity = 0;
+            window.areaBounds = null;
+            selectArea(nextArea);
+        } catch (err) {
+            console.error('県跨ぎエリアスワイプエラー:', err);
+            window.goBackGuard = false;
+            enableAreaSwipe();
+            enableAreaFreeZoomClick();
+        } finally {
+            window._isCrossPrefSwitching = false;
+        }
     }
 
     el.addEventListener('touchstart', onStart, { passive: true });
