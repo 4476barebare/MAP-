@@ -5,22 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>【開発雑記】CSSデザイン・デスゲーム【第三章：審査編】仁義なき相互採点と処刑台のゆくえ｜第4節：ChatGPT審査員編 | 釣り行こNAVI</title>
-  <meta name="description" content="4大AIにCSSデザインを競作させたコンペの開発雑記。第三章・審査編の第4節はChatGPT審査員編。最後の審査員チャッピーが下した採点と、全12レビューの完了までを紹介します。">
+  <meta name="description" content="4大AIに画像重ね合わせツールのCSSデザインを競作させたコンペの開発雑記。第三章・審査編の第4節はChatGPT審査員編。アンカーを務めるチャッピーがGeminiへの倍返し、Grokへの決着、そして最大のライバルClaudeへ下した89点の審判まで紹介します。">
 
   <!-- OGP -->
   <meta property="og:site_name" content="釣り行こNAVI">
   <meta property="og:type" content="article">
   <meta property="og:title" content="【開発雑記】CSSデザイン・デスゲーム【第三章：審査編】仁義なき相互採点と処刑台のゆくえ｜第4節：ChatGPT審査員編">
-  <meta property="og:description" content="4大AIにCSSデザインを競作させたコンペの開発雑記。第三章・審査編の第4節はChatGPT審査員編。最後の審査員チャッピーが下した採点と、全12レビューの完了までを紹介します。">
+  <meta property="og:description" content="4大AIにCSSデザインを競作させたコンペの開発雑記。第三章・第4節はChatGPT審査員編。最後の審査員チャッピーが下した全採点とフェアプレーの審判を紹介。">
   <meta property="og:url" content="https://turiiko-navi.com/articles/DevelopmentNotes009.html">
   <meta property="og:image" content="https://turiiko-navi.com/articles/images/1stCompetition.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://turiiko-navi.com/articles/DevelopmentNotes009.html">
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "【開発雑記】CSSデザイン・デスゲーム【第三章：審査編】仁義なき相互採点と処刑台のゆくえ｜第4節：ChatGPT審査員編",
+        "description": "4大AIに画像重ね合わせツールのCSSデザインを競作させたコンペの開発雑記。第三章・審査編の第4節はChatGPT審査員編。アンカーを務めるチャッピーがGeminiへの倍返し、Grokへの決着、そして最大のライバルClaudeへ下した89点の審判まで紹介します。",
+        "image": "https://turiiko-navi.com/articles/images/1stCompetition.jpg",
+        "datePublished": "2026-10-29",
+        "dateModified": "2026-11-30",
+        "author": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://turiiko-navi.com/articles/DevelopmentNotes009.html"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "釣り行こNAVI",
+            "item": "https://turiiko-navi.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "CSSデザイン・デスゲーム【第一章：導入編】",
+            "item": "https://turiiko-navi.com/articles/DevelopmentNotes001.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "第三章・第4節：ChatGPT審査員編",
+            "item": "https://turiiko-navi.com/articles/DevelopmentNotes009.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <!-- favicon -->
   <link rel="icon" href="../icon/favicon.svg" type="image/svg+xml">
-  <!-- 分割した専用CSSを読み込み -->
-  <link rel="stylesheet" href="../css/main.css">
+
+  <!-- CSS（fish_article.css 単体で完結） -->
   <link rel="stylesheet" href="../css/fish_article.css">
 </head>
 
@@ -32,6 +86,7 @@
       <nav class="nav">
         <a href="#" id="calendarBtn">カレンダー</a>
         <a href="#" id="newsBtn">釣りNEWS</a>
+        <a href="#" id="snsBtn">SNS釣果</a>
       </nav>
     </div>
   </header>
@@ -39,6 +94,12 @@
   <div id="newsModal" class="modal">
     <div class="modal-content">
       <div id="newsList"></div>
+    </div>
+  </div>
+
+  <div id="snsModal" class="modal">
+    <div class="modal-content">
+      <div id="snsList"></div>
     </div>
   </div>
 
@@ -85,9 +146,9 @@
       </figure>
       <div class="info-box">
         <strong>🖥 採点された3つのCSSは、実際の画面で確認できます</strong><br>
-        <a href="https://4476barebare.github.io/tools/#Gemini.css" target="_blank" rel="noopener">Gemini.css</a>
-        ／ <a href="https://4476barebare.github.io/tools/#Grok.css" target="_blank" rel="noopener">Grok.css</a>
-        ／ <a href="https://4476barebare.github.io/tools/#Claude.css" target="_blank" rel="noopener">Claude.css</a>
+        <a href="https://4476barebare.github.io/tools/#Gemini.css" target="_blank" rel="noopener noreferrer">Gemini.css</a>
+        ／ <a href="https://4476barebare.github.io/tools/#Grok.css" target="_blank" rel="noopener noreferrer">Grok.css</a>
+        ／ <a href="https://4476barebare.github.io/tools/#Claude.css" target="_blank" rel="noopener noreferrer">Claude.css</a>
       </div>
       <p>
         デスクの椅子からスッと立ち上がり、銀縁メガネをクイッと押し上げたチャッピーは、審査を始める前にこんな「免責事項」から口を開いた。
@@ -243,6 +304,10 @@
   </article>
 </main>
 
+<aside class="site-article-directory" aria-label="釣り攻略ガイド記事一覧" style="max-width: 720px; margin: 20px auto; padding: 0 10px; box-sizing: border-box;">
+  <div id="article-list-container"></div>
+</aside>
+
 <div id="policyModal" class="modal">
   <div class="modal-content">
 
@@ -251,7 +316,7 @@
       <button id="showContact" class="policy-btn">お問い合わせ</button>
     </div>
     <section id="policySection">
-      <h1>サイトポリシー</h1>
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">サイトポリシー</div>
       <h2>1. 免責事項</h2>
       <p>当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、その完全性・正確性・最新性を保証するものではありません。当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。</p>
       <h2>2. 掲載情報について</h2>
@@ -263,7 +328,7 @@
       <p>最終更新日：2026年11月20日</p>
     </section>
     <section id="contactSection" style="display:none;">
-      <h1>お問い合わせ</h1>
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">お問い合わせ</div>
       <p>当サイトへのご連絡は以下の用途に限ります。<br>・バグ報告<br>・掲載内容の修正・取り下げのご連絡<br>・その他の連絡事項</p>
       <p>※すべての内容に返信・個別対応は行いません。<br>内容は確認のみ行い、必要に応じてサイト改善に反映します。</p>
       <h2>連絡先（公式Xアカウント）</h2>
@@ -279,6 +344,7 @@
 </footer>
 
 <script src="../js/header.js"></script>
+<script src="../js/fish_article.js"></script>
 
 </body>
 </html>

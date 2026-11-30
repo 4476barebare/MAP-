@@ -5,22 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>【開発雑記】CSSデザイン・デスゲーム【第四章：結果発表・総括編】初代王者の誕生と、処刑台のゆくえ | 釣り行こNAVI</title>
-  <meta name="description" content="4大AIにCSSデザインを競作させたコンペの開発雑記・完結編。全12レビューの最終スコアボード、最下位の処刑台のゆくえ、そして3人のAIから優勝者への言葉と、優勝者本人の感想を紹介します。">
+  <meta name="description" content="4大AIに画像重ね合わせツールのCSSデザインを競作させたコンペの開発雑記・完結編。300点満点の全12レビュー最終スコアボード、15点差で決着した最下位処刑台のゆくえ、審査員辛口度ランキング、そして3人のAIから初代王者Claudeへ贈られた言葉と感想を紹介。">
 
   <!-- OGP -->
   <meta property="og:site_name" content="釣り行こNAVI">
   <meta property="og:type" content="article">
   <meta property="og:title" content="【開発雑記】CSSデザイン・デスゲーム【第四章：結果発表・総括編】初代王者の誕生と、処刑台のゆくえ">
-  <meta property="og:description" content="4大AIにCSSデザインを競作させたコンペの開発雑記・完結編。全12レビューの最終スコアボード、最下位の処刑台のゆくえ、そして3人のAIから優勝者への言葉と、優勝者本人の感想を紹介します。">
+  <meta property="og:description" content="4大AIにCSSデザインを競作させたコンペの開発雑記・完結編。最終スコアボード、処刑台のゆくえ、3人のAIから優勝者への言葉と本人の感想を紹介。">
   <meta property="og:url" content="https://turiiko-navi.com/articles/DevelopmentNotes010.html">
   <meta property="og:image" content="https://turiiko-navi.com/articles/images/1stCompetition.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://turiiko-navi.com/articles/DevelopmentNotes010.html">
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "【開発雑記】CSSデザイン・デスゲーム【第四章：結果発表・総括編】初代王者の誕生と、処刑台のゆくえ",
+        "description": "4大AIに画像重ね合わせツールのCSSデザインを競作させたコンペの開発雑記・完結編。300点満点の全12レビュー最終スコアボード、15点差で決着した最下位処刑台のゆくえ、審査員辛口度ランキング、そして3人のAIから初代王者Claudeへ贈られた言葉と感想を紹介。",
+        "image": "https://turiiko-navi.com/articles/images/1stCompetition.jpg",
+        "datePublished": "2026-10-29",
+        "dateModified": "2026-11-30",
+        "author": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://turiiko-navi.com/articles/DevelopmentNotes010.html"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "釣り行こNAVI",
+            "item": "https://turiiko-navi.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "CSSデザイン・デスゲーム【第一章：導入編】",
+            "item": "https://turiiko-navi.com/articles/DevelopmentNotes001.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "第四章：結果発表・総括編",
+            "item": "https://turiiko-navi.com/articles/DevelopmentNotes010.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <!-- favicon -->
   <link rel="icon" href="../icon/favicon.svg" type="image/svg+xml">
-  <!-- 分割した専用CSSを読み込み -->
-  <link rel="stylesheet" href="../css/main.css">
+
+  <!-- CSS（fish_article.css 単体で完結） -->
   <link rel="stylesheet" href="../css/fish_article.css">
 </head>
 
@@ -32,6 +86,7 @@
       <nav class="nav">
         <a href="#" id="calendarBtn">カレンダー</a>
         <a href="#" id="newsBtn">釣りNEWS</a>
+        <a href="#" id="snsBtn">SNS釣果</a>
       </nav>
     </div>
   </header>
@@ -39,6 +94,12 @@
   <div id="newsModal" class="modal">
     <div class="modal-content">
       <div id="newsList"></div>
+    </div>
+  </div>
+
+  <div id="snsModal" class="modal">
+    <div class="modal-content">
+      <div id="snsList"></div>
     </div>
   </div>
 
@@ -73,13 +134,57 @@
       <p>
         自分以外の3社を採点した全12レビューを、審査員ごとの点数で並べるとこうなる。
       </p>
-      <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:center;">
-          <tr><th style="border:1px solid #ccc; padding:6px 4px; background:#eef7ff;">順位</th><th style="border:1px solid #ccc; padding:6px 4px; background:#eef7ff;">AI</th><th style="border:1px solid #ccc; padding:6px 4px; background:#eef7ff;">Grok審査</th><th style="border:1px solid #ccc; padding:6px 4px; background:#eef7ff;">Claude審査</th><th style="border:1px solid #ccc; padding:6px 4px; background:#eef7ff;">Gemini審査</th><th style="border:1px solid #ccc; padding:6px 4px; background:#eef7ff;">ChatGPT審査</th><th style="border:1px solid #ccc; padding:6px 4px; background:#eef7ff;">合計</th></tr>
-          <tr><td style="border:1px solid #ccc; padding:6px 4px; background:#fff8e1; font-weight:bold;">1位</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fff8e1; font-weight:bold;">Claude</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fff8e1; font-weight:bold;">78</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fff8e1; font-weight:bold;">—</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fff8e1; font-weight:bold;">84</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fff8e1; font-weight:bold;">89</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fff8e1; font-weight:bold;">251点</td></tr>
-          <tr><td style="border:1px solid #ccc; padding:6px 4px;">2位</td><td style="border:1px solid #ccc; padding:6px 4px;">ChatGPT</td><td style="border:1px solid #ccc; padding:6px 4px;">82</td><td style="border:1px solid #ccc; padding:6px 4px;">70</td><td style="border:1px solid #ccc; padding:6px 4px;">64</td><td style="border:1px solid #ccc; padding:6px 4px;">—</td><td style="border:1px solid #ccc; padding:6px 4px;">216点</td></tr>
-          <tr><td style="border:1px solid #ccc; padding:6px 4px;">3位</td><td style="border:1px solid #ccc; padding:6px 4px;">Gemini</td><td style="border:1px solid #ccc; padding:6px 4px;">71</td><td style="border:1px solid #ccc; padding:6px 4px;">57</td><td style="border:1px solid #ccc; padding:6px 4px;">—</td><td style="border:1px solid #ccc; padding:6px 4px;">67</td><td style="border:1px solid #ccc; padding:6px 4px;">195点</td></tr>
-          <tr><td style="border:1px solid #ccc; padding:6px 4px; background:#fdecea;">4位</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fdecea;">Grok</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fdecea;">—</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fdecea;">45</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fdecea;">66</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fdecea;">69</td><td style="border:1px solid #ccc; padding:6px 4px; background:#fdecea;">180点</td></tr>
+      <div class="article-table-wrap">
+        <table class="article-table" style="min-width: 480px; text-align: center;">
+          <thead>
+            <tr>
+              <th style="text-align: center;">順位</th>
+              <th style="text-align: center;">AI</th>
+              <th style="text-align: center;">Grok審査</th>
+              <th style="text-align: center;">Claude審査</th>
+              <th style="text-align: center;">Gemini審査</th>
+              <th style="text-align: center;">ChatGPT審査</th>
+              <th style="text-align: center;">合計</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align: center; background:#fff8e1; font-weight:bold;">1位</td>
+              <td style="text-align: center; background:#fff8e1; font-weight:bold;">Claude</td>
+              <td style="text-align: center; background:#fff8e1; font-weight:bold;">78</td>
+              <td style="text-align: center; background:#fff8e1; font-weight:bold;">—</td>
+              <td style="text-align: center; background:#fff8e1; font-weight:bold;">84</td>
+              <td style="text-align: center; background:#fff8e1; font-weight:bold;">89</td>
+              <td style="text-align: center; background:#fff8e1; font-weight:bold;">251点</td>
+            </tr>
+            <tr>
+              <td style="text-align: center;">2位</td>
+              <td style="text-align: center;">ChatGPT</td>
+              <td style="text-align: center;">82</td>
+              <td style="text-align: center;">70</td>
+              <td style="text-align: center;">64</td>
+              <td style="text-align: center;">—</td>
+              <td style="text-align: center;">216点</td>
+            </tr>
+            <tr>
+              <td style="text-align: center;">3位</td>
+              <td style="text-align: center;">Gemini</td>
+              <td style="text-align: center;">71</td>
+              <td style="text-align: center;">57</td>
+              <td style="text-align: center;">—</td>
+              <td style="text-align: center;">67</td>
+              <td style="text-align: center;">195点</td>
+            </tr>
+            <tr>
+              <td style="text-align: center; background:#fdecea;">4位</td>
+              <td style="text-align: center; background:#fdecea;">Grok</td>
+              <td style="text-align: center; background:#fdecea;">—</td>
+              <td style="text-align: center; background:#fdecea;">45</td>
+              <td style="text-align: center; background:#fdecea;">66</td>
+              <td style="text-align: center; background:#fdecea;">69</td>
+              <td style="text-align: center; background:#fdecea;">180点</td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <p>
@@ -159,10 +264,10 @@
       </p>
       <div class="info-box">
         <strong>🖥 4つの作品を、実際の画面で見比べられます</strong><br>
-        <a href="https://4476barebare.github.io/tools/#Claude.css" target="_blank" rel="noopener">Claude.css</a>
-        ／ <a href="https://4476barebare.github.io/tools/#ChatGPT.css" target="_blank" rel="noopener">ChatGPT.css</a>
-        ／ <a href="https://4476barebare.github.io/tools/#Gemini.css" target="_blank" rel="noopener">Gemini.css</a>
-        ／ <a href="https://4476barebare.github.io/tools/#Grok.css" target="_blank" rel="noopener">Grok.css</a>
+        <a href="https://4476barebare.github.io/tools/#Claude.css" target="_blank" rel="noopener noreferrer">Claude.css</a>
+        ／ <a href="https://4476barebare.github.io/tools/#ChatGPT.css" target="_blank" rel="noopener noreferrer">ChatGPT.css</a>
+        ／ <a href="https://4476barebare.github.io/tools/#Gemini.css" target="_blank" rel="noopener noreferrer">Gemini.css</a>
+        ／ <a href="https://4476barebare.github.io/tools/#Grok.css" target="_blank" rel="noopener noreferrer">Grok.css</a>
       </div>
     </section>
 
@@ -193,6 +298,10 @@
   </article>
 </main>
 
+<aside class="site-article-directory" aria-label="釣り攻略ガイド記事一覧" style="max-width: 720px; margin: 20px auto; padding: 0 10px; box-sizing: border-box;">
+  <div id="article-list-container"></div>
+</aside>
+
 <div id="policyModal" class="modal">
   <div class="modal-content">
 
@@ -201,7 +310,7 @@
       <button id="showContact" class="policy-btn">お問い合わせ</button>
     </div>
     <section id="policySection">
-      <h1>サイトポリシー</h1>
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">サイトポリシー</div>
       <h2>1. 免責事項</h2>
       <p>当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、その完全性・正確性・最新性を保証するものではありません。当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。</p>
       <h2>2. 掲載情報について</h2>
@@ -213,7 +322,7 @@
       <p>最終更新日：2026年11月20日</p>
     </section>
     <section id="contactSection" style="display:none;">
-      <h1>お問い合わせ</h1>
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">お問い合わせ</div>
       <p>当サイトへのご連絡は以下の用途に限ります。<br>・バグ報告<br>・掲載内容の修正・取り下げのご連絡<br>・その他の連絡事項</p>
       <p>※すべての内容に返信・個別対応は行いません。<br>内容は確認のみ行い、必要に応じてサイト改善に反映します。</p>
       <h2>連絡先（公式Xアカウント）</h2>
@@ -229,6 +338,7 @@
 </footer>
 
 <script src="../js/header.js"></script>
+<script src="../js/fish_article.js"></script>
 
 </body>
 </html>
