@@ -5,22 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>【開発雑記】CSSデザイン・デスゲーム【第二章：制作編】4大AIの試行錯誤とリテイク3回の死闘｜第4節：ChatGPT編 | 釣り行こNAVI</title>
-  <meta name="description" content="4大AIにCSSデザインを競作させたコンペの開発雑記。第二章・第4節はChatGPT編。自己採点87点のファイナル宣言、主催者の「スクショ取り違え」事件を論破した冷静さ、そして1362行に肥大化した継ぎ接ぎCSSを紹介します。">
+  <meta name="description" content="4大AIに画像重ね合わせツールのCSSデザインを競作させたコンペの開発雑記。第二章・第4節はChatGPT編。自己採点87点のファイナル宣言、主催者の「スクショ取り違え」誤爆事件を論理で論破した冷静さ、そして1362行に肥大化した継ぎ接ぎCSSの全貌を紹介。">
 
   <!-- OGP -->
   <meta property="og:site_name" content="釣り行こNAVI">
   <meta property="og:type" content="article">
   <meta property="og:title" content="【開発雑記】CSSデザイン・デスゲーム【第二章：制作編】4大AIの試行錯誤とリテイク3回の死闘｜第4節：ChatGPT編">
-  <meta property="og:description" content="4大AIにCSSデザインを競作させたコンペの開発雑記。第二章・第4節はChatGPT編。自己採点87点のファイナル宣言、主催者の「スクショ取り違え」事件を論破した冷静さ、そして1362行に肥大化した継ぎ接ぎCSSを紹介します。">
+  <meta property="og:description" content="4大AIにCSSデザインを競作させたコンペの開発雑記。第二章・第4節はChatGPT編。スクショ取り違え論破事件と自己採点87点のファイナル宣言を紹介。">
   <meta property="og:url" content="https://turiiko-navi.com/articles/DevelopmentNotes005.html">
   <meta property="og:image" content="https://turiiko-navi.com/articles/images/1stCompetition.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://turiiko-navi.com/articles/DevelopmentNotes005.html">
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "【開発雑記】CSSデザイン・デスゲーム【第二章：制作編】4大AIの試行錯誤とリテイク3回の死闘｜第4節：ChatGPT編",
+        "description": "4大AIに画像重ね合わせツールのCSSデザインを競作させたコンペの開発雑記。第二章・第4節はChatGPT編。自己採点87点のファイナル宣言、主催者の「スクショ取り違え」誤爆事件を論理で論破した冷静さ、そして1362行に肥大化した継ぎ接ぎCSSの全貌を紹介。",
+        "image": "https://turiiko-navi.com/articles/images/1stCompetition.jpg",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-11-30",
+        "author": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://turiiko-navi.com/articles/DevelopmentNotes005.html"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "釣り行こNAVI",
+            "item": "https://turiiko-navi.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "CSSデザイン・デスゲーム【第一章：導入編】",
+            "item": "https://turiiko-navi.com/articles/DevelopmentNotes001.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "第二章・第4節：ChatGPT編",
+            "item": "https://turiiko-navi.com/articles/DevelopmentNotes005.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <!-- favicon -->
   <link rel="icon" href="../icon/favicon.svg" type="image/svg+xml">
-  <!-- 分割した専用CSSを読み込み -->
-  <link rel="stylesheet" href="../css/main.css">
+
+  <!-- CSS（fish_article.css 単体で完結） -->
   <link rel="stylesheet" href="../css/fish_article.css">
 </head>
 
@@ -32,6 +86,7 @@
       <nav class="nav">
         <a href="#" id="calendarBtn">カレンダー</a>
         <a href="#" id="newsBtn">釣りNEWS</a>
+        <a href="#" id="snsBtn">SNS釣果</a>
       </nav>
     </div>
   </header>
@@ -39,6 +94,12 @@
   <div id="newsModal" class="modal">
     <div class="modal-content">
       <div id="newsList"></div>
+    </div>
+  </div>
+
+  <div id="snsModal" class="modal">
+    <div class="modal-content">
+      <div id="snsList"></div>
     </div>
   </div>
 
@@ -71,7 +132,7 @@
       <div class="info-box">
         <strong>🖥 実際の画面で確認できます</strong><br>
         チャッピーのCSS（Precision Studio）を適用した「画像重ね合わせツール」はこちら。スマホ幅でヘッダーが2段に折り返す様子を確かめてみてください。<br>
-        <a href="https://4476barebare.github.io/tools/#ChatGPT.css" target="_blank" rel="noopener">https://4476barebare.github.io/tools/#ChatGPT.css</a>
+        <a href="https://4476barebare.github.io/tools/#ChatGPT.css" target="_blank" rel="noopener noreferrer">https://4476barebare.github.io/tools/#ChatGPT.css</a>
       </div>
       <p>
         制作編のトリを飾るのは、そもそもこのコンペの共通プロンプトと100点満点の評価基準を自ら設計した張本人、ChatGPT（通称：チャッピー）だ。
@@ -178,6 +239,10 @@
   </article>
 </main>
 
+<aside class="site-article-directory" aria-label="釣り攻略ガイド記事一覧" style="max-width: 720px; margin: 20px auto; padding: 0 10px; box-sizing: border-box;">
+  <div id="article-list-container"></div>
+</aside>
+
 <div id="policyModal" class="modal">
   <div class="modal-content">
 
@@ -186,7 +251,7 @@
       <button id="showContact" class="policy-btn">お問い合わせ</button>
     </div>
     <section id="policySection">
-      <h1>サイトポリシー</h1>
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">サイトポリシー</div>
       <h2>1. 免責事項</h2>
       <p>当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、その完全性・正確性・最新性を保証するものではありません。当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。</p>
       <h2>2. 掲載情報について</h2>
@@ -198,7 +263,7 @@
       <p>最終更新日：2026年11月20日</p>
     </section>
     <section id="contactSection" style="display:none;">
-      <h1>お問い合わせ</h1>
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">お問い合わせ</div>
       <p>当サイトへのご連絡は以下の用途に限ります。<br>・バグ報告<br>・掲載内容の修正・取り下げのご連絡<br>・その他の連絡事項</p>
       <p>※すべての内容に返信・個別対応は行いません。<br>内容は確認のみ行い、必要に応じてサイト改善に反映します。</p>
       <h2>連絡先（公式Xアカウント）</h2>
@@ -214,6 +279,7 @@
 </footer>
 
 <script src="../js/header.js"></script>
+<script src="../js/fish_article.js"></script>
 
 </body>
 </html>

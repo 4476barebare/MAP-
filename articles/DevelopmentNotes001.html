@@ -5,22 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>【開発雑記】釣果写真の加工ツールを作るため、4大AIに「CSSデザイン・デスゲーム」をさせてみた【第一章：導入編】 | 釣り行こNAVI</title>
-  <meta name="description" content="釣果写真の加工に使える「画像重ね合わせツール」のCSSを、ChatGPT・Gemini・Claude・Grokの4大AIに競作させたコンペの開発雑記。第一章では、ChatGPTの早とちりから始まった経緯とレギュレーション、4人のプレイヤーを紹介します。">
+  <meta name="description" content="釣果写真の加工に使える「画像重ね合わせツール」のCSSを、ChatGPT・Gemini・Claude・Grokの4大AIに競作させたコンペの開発雑記。第一章では、ChatGPTの早とちりから始まった企画の経緯と確定ルール、出場4プレイヤーの個性を紹介します。">
 
   <!-- OGP -->
   <meta property="og:site_name" content="釣り行こNAVI">
   <meta property="og:type" content="article">
   <meta property="og:title" content="【開発雑記】釣果写真の加工ツールを作るため、4大AIに「CSSデザイン・デスゲーム」をさせてみた【第一章：導入編】">
-  <meta property="og:description" content="釣果写真の加工に使える「画像重ね合わせツール」のCSSを、ChatGPT・Gemini・Claude・Grokの4大AIに競作させたコンペの開発雑記。第一章では、ChatGPTの早とちりから始まった経緯とレギュレーション、4人のプレイヤーを紹介します。">
+  <meta property="og:description" content="釣果写真の加工にも使える画像重ね合わせツールのCSSを、4大AIに競作させたコンペの開発雑記。第一章は導入編。">
   <meta property="og:url" content="https://turiiko-navi.com/articles/DevelopmentNotes001.html">
   <meta property="og:image" content="https://turiiko-navi.com/articles/images/1stCompetition.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://turiiko-navi.com/articles/DevelopmentNotes001.html">
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "【開発雑記】釣果写真の加工ツールを作るため、4大AIに「CSSデザイン・デスゲーム」をさせてみた【第一章：導入編】",
+        "description": "釣果写真の加工に使える「画像重ね合わせツール」のCSSを、ChatGPT・Gemini・Claude・Grokの4大AIに競作させたコンペの開発雑記。第一章では、ChatGPTの早とちりから始まった企画の経緯と確定ルール、出場4プレイヤーの個性を紹介します。",
+        "image": "https://turiiko-navi.com/articles/images/1stCompetition.jpg",
+        "datePublished": "2026-10-28",
+        "dateModified": "2026-11-30",
+        "author": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://turiiko-navi.com/articles/DevelopmentNotes001.html"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "釣り行こNAVI",
+            "item": "https://turiiko-navi.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "CSSデザイン・デスゲーム【第一章：導入編】",
+            "item": "https://turiiko-navi.com/articles/DevelopmentNotes001.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <!-- favicon -->
   <link rel="icon" href="../icon/favicon.svg" type="image/svg+xml">
-  <!-- 分割した専用CSSを読み込み -->
-  <link rel="stylesheet" href="../css/main.css">
+
+  <!-- CSS（fish_article.css 単体で完結） -->
   <link rel="stylesheet" href="../css/fish_article.css">
 </head>
 
@@ -32,6 +80,7 @@
       <nav class="nav">
         <a href="#" id="calendarBtn">カレンダー</a>
         <a href="#" id="newsBtn">釣りNEWS</a>
+        <a href="#" id="snsBtn">SNS釣果</a>
       </nav>
     </div>
   </header>
@@ -39,6 +88,12 @@
   <div id="newsModal" class="modal">
     <div class="modal-content">
       <div id="newsList"></div>
+    </div>
+  </div>
+
+  <div id="snsModal" class="modal">
+    <div class="modal-content">
+      <div id="snsList"></div>
     </div>
   </div>
 
@@ -95,12 +150,12 @@
         ChatGPT：「なるほど、複数のAIにCSSを競作させて、最も優れたデザインを選ぶという企画だな。意図を理解した。この条件なら、単に整ったCSSを出すだけでは不十分だ。ほかのAIと並べたときに、なぜこのCSSが優れているのかを証明してみせる」
       </blockquote>
       <p>
-        なんかめちゃくちゃスイッチが入ってしまった。 ちなみに今回のお題となる別サイトとは、釣った魚の写真にサイズや日付を入れたり、SNS投稿用に背景や顔をスタンプ画像で隠したりするのにも使える「<a href="https://4476barebare.github.io/tools/" target="_blank" rel="noopener">画像重ね合わせツール</a>」だ。機能は一通り動くのだが、デザインがどうにも味気ないため、AIたちの力で最高に使いやすいツールへと魔改造してもらおうという算段である。
+        なんかめちゃくちゃスイッチが入ってしまった。 ちなみに今回のお題となる別サイトとは、釣った魚の写真にサイズや日付を入れたり、SNS投稿用に背景や顔をスタンプ画像で隠したりするのにも使える「<a href="https://4476barebare.github.io/tools/" target="_blank" rel="noopener noreferrer">画像重ね合わせツール</a>」だ。機能は一通り動くのだが、デザインがどうにも味気ないため、AIたちの力で最高に使いやすいツールへと魔改造してもらおうという算段である。
       </p>
       <div class="info-box">
         <strong>🛠 今回のお題「画像重ね合わせツール」</strong><br>
         実際のツールはこちらから使えます（スマホ対応）。<br>
-        <a href="https://4476barebare.github.io/tools/" target="_blank" rel="noopener">https://4476barebare.github.io/tools/</a>
+        <a href="https://4476barebare.github.io/tools/" target="_blank" rel="noopener noreferrer">https://4476barebare.github.io/tools/</a>
       </div>
     </section>
 
@@ -221,76 +276,36 @@
   </article>
 </main>
 
+<aside class="site-article-directory" aria-label="釣り攻略ガイド記事一覧" style="max-width: 720px; margin: 20px auto; padding: 0 10px; box-sizing: border-box;">
+  <div id="article-list-container"></div>
+</aside>
+
 <div id="policyModal" class="modal">
   <div class="modal-content">
-    <!-- タブ切替 -->
+
     <div class="policy-toggle">
       <button id="showPolicy" class="policy-btn active">サイトポリシー</button>
       <button id="showContact" class="policy-btn">お問い合わせ</button>
     </div>
-
-    <!-- サイトポリシー -->
     <section id="policySection">
-      <h1>サイトポリシー</h1>
-
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">サイトポリシー</div>
       <h2>1. 免責事項</h2>
-      <p>
-        当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、
-        その完全性・正確性・最新性を保証するものではありません。
-        当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。
-      </p>
-
+      <p>当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、その完全性・正確性・最新性を保証するものではありません。当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。</p>
       <h2>2. 掲載情報について</h2>
-      <p>
-        掲載している釣りスポット情報は、公開情報および独自調査に基づくものであり、
-        現地の状況（立入可否・規制・安全性・工事等）により変更される場合があります。
-        利用前に必ず現地の最新情報をご確認ください。
-      </p>
-
+      <p>掲載している釣りスポット情報は、公開情報および独自調査に基づくものであり、現地の状況（立入可否・規制・安全性・工事等）により変更される場合があります。利用前に必ず現地の最新情報をご確認ください。</p>
       <h2>3. 釣行データについて</h2>
-      <p>
-        当サイトの釣行データは過去の記録に基づくものであり、
-        現在の釣果や釣りの可否を保証するものではありません。
-        また海洋環境や生態系の状態を保証するものではありません。
-      </p>
-
+      <p>当サイトの釣行データは過去の記録に基づくものであり、現在の釣果や釣りの可否を保証するものではありません。また海洋環境や生態系の状態を保証するものではありません。</p>
       <h2>4. 安全について</h2>
-      <p>
-        釣りを行う際は安全に十分配慮してください。
-        釣り場所によっては管理者の許可が必要な場合があります。
-        必ず現地のルールに従ってください。
-      </p>
-
+      <p>釣りを行う際は安全に十分配慮してください。釣り場所によっては管理者の許可が必要な場合があります。必ず現地のルールに従ってください。</p>
       <p>最終更新日：2026年11月20日</p>
     </section>
-
-    <!-- お問い合わせ -->
     <section id="contactSection" style="display:none;">
-      <h1>お問い合わせ</h1>
-
-      <p>
-        当サイトへのご連絡は以下の用途に限ります。<br>
-        ・バグ報告<br>
-        ・掲載内容の修正・取り下げのご連絡<br>
-        ・その他の連絡事項
-      </p>
-
-      <p>
-        ※すべての内容に返信・個別対応は行いません。<br>
-        内容は確認のみ行い、必要に応じてサイト改善に反映します。
-      </p>
-
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">お問い合わせ</div>
+      <p>当サイトへのご連絡は以下の用途に限ります。<br>・バグ報告<br>・掲載内容の修正・取り下げのご連絡<br>・その他の連絡事項</p>
+      <p>※すべての内容に返信・個別対応は行いません。<br>内容は確認のみ行い、必要に応じてサイト改善に反映します。</p>
       <h2>連絡先（公式Xアカウント）</h2>
-
-      <p>
-        公式Xアカウント（@TsuriikoNAVI）のリプライまたはDMよりご連絡ください。
-      </p>
-
-      <p>
-        <a href="https://x.com/TsuriikoNAVI" target="_blank" rel="noopener noreferrer" class="contact-x-btn">
-          X（@TsuriikoNAVI）へ連絡する ↗
-        </a>
-      </p>
+      <p>公式Xアカウント（@TsuriikoNAVI）のリプライまたはDMよりご連絡ください。</p>
+      <p><a href="https://x.com/TsuriikoNAVI" target="_blank" rel="noopener noreferrer" class="contact-x-btn">X（@TsuriikoNAVI）へ連絡する ↗</a></p>
     </section>
   </div>
 </div>
@@ -301,6 +316,7 @@
 </footer>
 
 <script src="../js/header.js"></script>
+<script src="../js/fish_article.js"></script>
 
 </body>
 </html>
