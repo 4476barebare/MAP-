@@ -100,37 +100,6 @@
   <!-- CSS（自前Leaflet＋fish_article.css） -->
   <link rel="stylesheet" href="../lib/leaflet/leaflet.css?v=1.9.4">
   <link rel="stylesheet" href="../css/fish_article.css">
-
-  <style>
-    .article-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      margin: 15px 0 20px 0;
-    }
-    .article-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      line-height: 1.5;
-      background: #fff;
-    }
-    .article-table th,
-    .article-table td {
-      border: 1px solid #dce4ee;
-      padding: 8px 10px;
-      text-align: left;
-      vertical-align: top;
-    }
-    .article-table th {
-      background-color: #eef3f8;
-      color: #191970;
-      font-weight: bold;
-      white-space: nowrap;
-    }
-    .article-table tr:nth-child(even) td {
-      background-color: #fafcfe;
-    }
-  </style>
 </head>
 
 <body>
@@ -226,6 +195,11 @@
 
       <div class="article-table-wrap">
         <table class="article-table">
+          <colgroup>
+            <col style="width: 23%;">
+            <col style="width: 33%;">
+            <col style="width: 44%;">
+          </colgroup>
           <thead>
             <tr>
               <th>役割</th>
@@ -327,32 +301,38 @@
 
       <div class="article-table-wrap">
         <table class="article-table">
+          <colgroup>
+            <col style="width: 22%;">
+            <col style="width: 38%;">
+            <col style="width: 20%;">
+            <col style="width: 20%;">
+          </colgroup>
           <thead>
             <tr>
               <th>素材</th>
               <th>調査時の商品・内容量</th>
-              <th>確認価格</th>
-              <th>1kgあたり単価</th>
+              <th class="num-col">確認価格</th>
+              <th class="num-col">1kg単価</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>ドッグフード</strong></td>
               <td>LIFELEX ドッグタイムス 10kg</td>
-              <td>2,790円</td>
-              <td>279円</td>
+              <td class="num-col">2,790円</td>
+              <td class="num-col">279円</td>
             </tr>
             <tr>
               <td><strong>パン粉</strong></td>
               <td>スターフーズ 純生パン粉 1kg</td>
-              <td>539円</td>
-              <td>539円</td>
+              <td class="num-col">539円</td>
+              <td class="num-col">539円</td>
             </tr>
             <tr>
               <td><strong>米ぬか</strong></td>
               <td>国内産 米ぬか 15kg</td>
-              <td>2,080円</td>
-              <td>約139円</td>
+              <td class="num-col">2,080円</td>
+              <td class="num-col">約139円</td>
             </tr>
           </tbody>
         </table>
