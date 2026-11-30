@@ -94,6 +94,7 @@ function enableAreaSwipe() {
         if (!nextArea) return;
 
         disableAreaSwipe();
+        disableAreaFreeZoomClick();
         
         // 1. クエリを更新（日本語名notesを使用）
         if (window.prefData) setIdealQuery('pref', window.prefData.notes);
@@ -237,6 +238,67 @@ function resolveAreaFromLatLng(latLng) {
 }
 window.resolveAreaFromLatLng = resolveAreaFromLatLng;
 
+// Area(Phase1)画面の任意座標タップでそのままPhase2(ズーム13)へ入るクリック制御
+function enableAreaFreeZoomClick() {
+    if (!window.map) return;
+    disableAreaFreeZoomClick();
+
+    window._areaPhase1ClickHandler = function(e) {
+        if (window.goBackGuard) return;
+        if (!window.currentAreaId || window.currentSpotId || window.phase2Initialized) return;
+
+        const origTarget = e && e.originalEvent ? e.originalEvent.target : null;
+        if (origTarget && typeof origTarget.closest === 'function') {
+            if (origTarget.closest('#map-menu, #map-tool-bar, .map-ui-top, .leaflet-popup, .sns-sonar-fish-hit')) {
+                return;
+            }
+        }
+
+        const menu = document.getElementById('map-menu');
+        if (menu && menu.style.display !== 'none' && e && e.originalEvent) {
+            const rect = menu.getBoundingClientRect();
+            const x = e.originalEvent.clientX;
+            const y = e.originalEvent.clientY;
+            if (rect.width > 0 && rect.height > 0 && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                return;
+            }
+        }
+
+        const tappedLatLng = e && e.latlng ? e.latlng : null;
+        if (!tappedLatLng) return;
+
+        // タップ座標から所属エリアを逆引きし、境界を跨いでいた場合もエリア状態を同期してからPhase2へ
+        const resolvedArea = resolveAreaFromLatLng(tappedLatLng);
+        if (resolvedArea && resolvedArea.areaId && resolvedArea.individualId != null) {
+            const nextAreaId = `${resolvedArea.areaId}_${resolvedArea.individualId}`;
+            if (nextAreaId !== window.currentAreaId) {
+                window.currentAreaId = nextAreaId;
+                if (window.prefData && typeof setIdealQuery === 'function') {
+                    setIdealQuery('pref', window.prefData.notes);
+                    setIdealQuery('area', resolvedArea.name);
+                    setIdealQuery('spot', null);
+                }
+                if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                if (typeof syncGuideSections === 'function') syncGuideSections();
+            }
+        }
+
+        disableAreaFreeZoomClick();
+        selectSpot(tappedLatLng);
+    };
+
+    window.map.on('click', window._areaPhase1ClickHandler);
+}
+
+function disableAreaFreeZoomClick() {
+    if (window.map && window._areaPhase1ClickHandler) {
+        window.map.off('click', window._areaPhase1ClickHandler);
+    }
+    window._areaPhase1ClickHandler = null;
+}
+window.enableAreaFreeZoomClick = enableAreaFreeZoomClick;
+window.disableAreaFreeZoomClick = disableAreaFreeZoomClick;
+
 function selectArea(area, options = {}) {
     let areaObj = typeof area === 'string'
         ? window.areaData.find(a => a.name === area)
@@ -247,6 +309,7 @@ function selectArea(area, options = {}) {
     }
 
     if (!areaObj) return;
+    disableAreaFreeZoomClick();
     const fromPhase2Return = !!(options && options.fromPhase2Return);
     const extraPromises = Array.isArray(options && options.extraPromises) ? options.extraPromises : [];
     const navGen = (options && options.navGen != null)
@@ -275,9 +338,10 @@ function selectArea(area, options = {}) {
         markerControl.shop01Layer = null;
     }
     
+    // PREFからのフリー座標ズーム時のみ options.latLng を使用し、戻る時やメニュー選択時はエリア固定座標を使用
     let targetLat = Number(areaObj.lat);
     let targetLng = Number(areaObj.lng);
-    if (options && options.latLng) {
+    if (!fromPhase2Return && options && options.latLng) {
         const optLat = Array.isArray(options.latLng) ? Number(options.latLng[0]) : Number(options.latLng.lat);
         const optLng = Array.isArray(options.latLng) ? Number(options.latLng[1]) : Number(options.latLng.lng);
         if (Number.isFinite(optLat) && Number.isFinite(optLng)) {
@@ -313,9 +377,10 @@ function selectArea(area, options = {}) {
             openArea(areaObj.individualId);
         }
         showSpotsForArea(window.currentAreaId);
-        // 👇【ここに追加】県スワイプをOFFにしてから、エリアスワイプをONにする
+        // 👇【ここに追加】県スワイプをOFFにしてから、エリアスワイプとフリー座標Phase2タップをONにする
         if (typeof disablePrefSwipe === 'function') disablePrefSwipe();
         enableAreaSwipe();
+        enableAreaFreeZoomClick();
         phase1menu(window.currentAreaId);
 
         requestAnimationFrame(() => {
@@ -598,7 +663,8 @@ async function selectSpot(spotOrCoords) {
     window.map.setMaxBounds(null);
     window.map.options.maxBoundsViscosity = 0;
 
-    // 👇【ここに追加】スポット詳細では両方のスワイプをOFFにする
+    // 👇【ここに追加】Phase2・スポット詳細ではエリアフリータップと両方のスワイプをOFFにする
+    disableAreaFreeZoomClick();
     disableAreaSwipe();
     if (typeof disablePrefSwipe === 'function') disablePrefSwipe();
 

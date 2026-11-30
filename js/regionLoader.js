@@ -589,11 +589,29 @@ function createRegionSpotDotMarker(spot, fallbackPrefCode = '') {
     marker._prefCode = resolvedPref;
 
     marker._spotClickHandler = function () {
-        // Phase2（ズーム13・OSM）表示中にドットをタップした場合はスポット選択へ繋ぐ
-        if (window.phase2Initialized) {
+        if (window.goBackGuard) return;
+
+        // AREA(Phase1)またはPhase2でドットをタップした場合はその座標でPhase2/スポット詳細へ進む
+        if (window.currentAreaId || window.phase2Initialized) {
+            if (!window.phase2Initialized && spot.areaId && String(spot.areaId).trim() !== String(window.currentAreaId)) {
+                const nextArea = (window.areaData || []).find(
+                    a => `${a.areaId}_${a.individualId}` === String(spot.areaId).trim()
+                );
+                if (nextArea) {
+                    window.currentAreaId = `${nextArea.areaId}_${nextArea.individualId}`;
+                    if (window.prefData && typeof setIdealQuery === 'function') {
+                        setIdealQuery('pref', window.prefData.notes);
+                        setIdealQuery('area', nextArea.name);
+                        setIdealQuery('spot', null);
+                    }
+                    if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                    if (typeof syncGuideSections === 'function') syncGuideSections();
+                }
+            }
             if (typeof selectSpot === 'function') selectSpot(spot);
             return;
         }
+
         const tappedLatLng = marker.getLatLng();
         const spotAreaId = String(spot.areaId || '').trim();
         let area = (window.areaData || []).find(
@@ -619,7 +637,7 @@ function createRegionSpotDotMarker(spot, fallbackPrefCode = '') {
         if (typeof destroyAreaUI === 'function' && window._nearestClickRegistered) {
             destroyAreaUI();
         }
-        // ドット座標へそのままズームし、逆引きした所属エリアを展開する
+        // PREF→AREAはドット座標へそのままフリー座標ズームし、所属エリアを展開する
         if (typeof selectArea === 'function') selectArea(area, { latLng: tappedLatLng });
     };
 
@@ -1337,6 +1355,9 @@ async function region_management() {
         window.map.touchZoom.enable();
         window.map.stop();
 
+        if (typeof window.disableAreaFreeZoomClick === 'function') {
+            window.disableAreaFreeZoomClick();
+        }
         if (window.nearestClickHandler) {
             window.map.off('click', window.nearestClickHandler);
             window.nearestClickEnabled = false;

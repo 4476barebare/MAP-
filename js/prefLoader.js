@@ -58,6 +58,9 @@ async function pref_management(prefCode = window.currentPref) {
     window.currentPref = prefCode;
     window.prefLocationUrl = `/${regionCode}/${prefCode}_location.json`;
     window._prefMarkersReady = false;
+    if (typeof window.disableAreaFreeZoomClick === 'function') {
+        window.disableAreaFreeZoomClick();
+    }
     if (window.nearestClickHandler && window.map) {
         window.map.off('click', window.nearestClickHandler);
     }
@@ -335,7 +338,14 @@ function initAreaUI() {
 
     window.nearestClickHandler = function(e) {
 
-        if (!window.nearestClickEnabled) return;
+        if (!window.nearestClickEnabled || window.goBackGuard) return;
+
+        const origTarget = e && e.originalEvent ? e.originalEvent.target : null;
+        if (origTarget && typeof origTarget.closest === 'function') {
+            if (origTarget.closest('#map-menu, #map-tool-bar, .map-ui-top, .leaflet-popup, .sns-sonar-fish-hit')) {
+                return;
+            }
+        }
 
         const rect = menu.getBoundingClientRect();
         const x = e.originalEvent.clientX;
@@ -351,7 +361,7 @@ function initAreaUI() {
         const tappedLatLng = e && e.latlng ? e.latlng : null;
         if (!tappedLatLng) return;
 
-        // タッチ座標から所属エリアを逆引き（最寄りスポット優先・未定義時のみエリア中心へフォールバック）
+        // タッチ座標から所属エリアを逆引き（最寄りスポット優先・未存在時のみエリア中心へフォールバック）
         let nearest = typeof window.resolveAreaFromLatLng === 'function'
             ? window.resolveAreaFromLatLng(tappedLatLng)
             : null;
@@ -382,7 +392,7 @@ function initAreaUI() {
 
         destroyAreaUI();
         
-        // 3. タッチ座標へそのままズームし、逆引きした所属エリアのUIを展開する
+        // 3. PREF→AREAはタッチ座標へフリー座標ズームし、逆引きした所属エリアを展開する
         selectArea(nearest, { latLng: tappedLatLng });
     };
 
@@ -870,6 +880,7 @@ function refreshPrefGlobals(regionCode, prefCode, prefName) {
     window.fishData = null; 
     
     if (typeof clearSpotUI === 'function') clearSpotUI();
+    if (typeof window.disableAreaFreeZoomClick === 'function') window.disableAreaFreeZoomClick();
     if (window.phase1Group) window.phase1Group.clearLayers();
     if (window.phase2Group) window.phase2Group.clearLayers();
     if (window.areaSpotLayer) window.areaSpotLayer.clearLayers();
