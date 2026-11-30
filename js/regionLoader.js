@@ -589,11 +589,25 @@ function createRegionSpotDotMarker(spot, fallbackPrefCode = '') {
     marker._prefCode = resolvedPref;
 
     marker._spotClickHandler = function () {
+        // Phase2（ズーム13・OSM）表示中にドットをタップした場合はスポット選択へ繋ぐ
+        if (window.phase2Initialized) {
+            if (typeof selectSpot === 'function') selectSpot(spot);
+            return;
+        }
+        const tappedLatLng = marker.getLatLng();
         const spotAreaId = String(spot.areaId || '').trim();
-        const areaIndividualId = spotAreaId.replace(`${window.currentPref}_`, '');
-        const area = (window.areaData || []).find(
-            a => String(a.individualId || '').trim() === areaIndividualId
+        let area = (window.areaData || []).find(
+            a => `${a.areaId}_${a.individualId}` === spotAreaId
         );
+        if (!area) {
+            const areaIndividualId = spotAreaId.replace(`${window.currentPref}_`, '');
+            area = (window.areaData || []).find(
+                a => String(a.individualId || '').trim() === areaIndividualId
+            );
+        }
+        if (!area && typeof window.resolveAreaFromLatLng === 'function') {
+            area = window.resolveAreaFromLatLng(tappedLatLng);
+        }
         if (!area) return;
         if (window.prefData && typeof setIdealQuery === 'function') {
             setIdealQuery('pref', window.prefData.notes);
@@ -602,7 +616,11 @@ function createRegionSpotDotMarker(spot, fallbackPrefCode = '') {
         }
         window.currentAreaId = `${area.areaId}_${area.individualId}`;
         window.currentSpotId = null;
-        if (typeof selectArea === 'function') selectArea(area);
+        if (typeof destroyAreaUI === 'function' && window._nearestClickRegistered) {
+            destroyAreaUI();
+        }
+        // ドット座標へそのままズームし、逆引きした所属エリアを展開する
+        if (typeof selectArea === 'function') selectArea(area, { latLng: tappedLatLng });
     };
 
     marker._regionClickHandler = function () {

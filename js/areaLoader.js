@@ -176,10 +176,75 @@ function prefetchAround(area) {
     });
 }
 
+// 任意座標から所属エリアを逆引きする共通ヘルパー（最寄りスポット優先・未存在時のみエリア中心フォールバック）
+function resolveAreaFromLatLng(latLng) {
+    if (!latLng) return null;
+    const lat = Array.isArray(latLng) ? Number(latLng[0]) : Number(latLng.lat);
+    const lng = Array.isArray(latLng) ? Number(latLng[1]) : Number(latLng.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+    const areas = Array.isArray(window.areaData) ? window.areaData : [];
+    if (!areas.length) return null;
+
+    const areaByKey = new Map();
+    for (const a of areas) {
+        if (a && a.areaId && a.individualId != null) {
+            areaByKey.set(`${a.areaId}_${a.individualId}`, a);
+        }
+    }
+
+    const calcDist = (tLat, tLng) => {
+        if (typeof L !== 'undefined' && L.latLng) {
+            return L.latLng(lat, lng).distanceTo(L.latLng(tLat, tLng));
+        }
+        const dLat = lat - tLat;
+        const dLng = lng - tLng;
+        return dLat * dLat + dLng * dLng;
+    };
+
+    const spots = Array.isArray(window.spotData) ? window.spotData : [];
+    let nearestArea = null;
+    let minDist = Infinity;
+
+    for (const spot of spots) {
+        if (!spot || !spot.areaId) continue;
+        const matchedArea = areaByKey.get(String(spot.areaId).trim());
+        if (!matchedArea) continue;
+        const sLat = Number(spot.lat);
+        const sLng = Number(spot.lng);
+        if (!Number.isFinite(sLat) || !Number.isFinite(sLng)) continue;
+        const dist = calcDist(sLat, sLng);
+        if (dist < minDist) {
+            minDist = dist;
+            nearestArea = matchedArea;
+        }
+    }
+
+    if (nearestArea) return nearestArea;
+
+    minDist = Infinity;
+    for (const area of areas) {
+        const aLat = Number(area.lat);
+        const aLng = Number(area.lng);
+        if (!Number.isFinite(aLat) || !Number.isFinite(aLng)) continue;
+        const dist = calcDist(aLat, aLng);
+        if (dist < minDist) {
+            minDist = dist;
+            nearestArea = area;
+        }
+    }
+    return nearestArea;
+}
+window.resolveAreaFromLatLng = resolveAreaFromLatLng;
+
 function selectArea(area, options = {}) {
-    const areaObj = typeof area === 'string'
+    let areaObj = typeof area === 'string'
         ? window.areaData.find(a => a.name === area)
         : area;
+
+    if (!areaObj && options && options.latLng) {
+        areaObj = resolveAreaFromLatLng(options.latLng);
+    }
 
     if (!areaObj) return;
     const fromPhase2Return = !!(options && options.fromPhase2Return);
@@ -210,16 +275,27 @@ function selectArea(area, options = {}) {
         markerControl.shop01Layer = null;
     }
     
+    let targetLat = Number(areaObj.lat);
+    let targetLng = Number(areaObj.lng);
+    if (options && options.latLng) {
+        const optLat = Array.isArray(options.latLng) ? Number(options.latLng[0]) : Number(options.latLng.lat);
+        const optLng = Array.isArray(options.latLng) ? Number(options.latLng[1]) : Number(options.latLng.lng);
+        if (Number.isFinite(optLat) && Number.isFinite(optLng)) {
+            targetLat = optLat;
+            targetLng = optLng;
+        }
+    }
+
     const targetZoom = areaObj.zoom || (window.prefData && window.prefData.zoom) || 11;
     const center = window.map.getCenter();
-    const isSameLoc = center && Math.abs(center.lat - areaObj.lat) < 0.0001 && 
-                      Math.abs(center.lng - areaObj.lng) < 0.0001 && 
+    const isSameLoc = center && Math.abs(center.lat - targetLat) < 0.0001 && 
+                      Math.abs(center.lng - targetLng) < 0.0001 && 
                       window.map.getZoom() === targetZoom;
 
     drawLocation(
         areaObj.name,
-        areaObj.lat,
-        areaObj.lng,
+        targetLat,
+        targetLng,
         targetZoom
     );
     
@@ -790,122 +866,74 @@ function enablePhase2(map) {
     }
     
     const runPhase2 = () => {
-        //clearSpotUI();
-        if (!window.phase2Initialized || window._isSnappingBack) return;
+        if (!window.phase2Initialized) return;
 
         if (window.phase2Timer) {
             clearTimeout(window.phase2Timer);
         }
 
         window.phase2Timer = setTimeout(() => {
-            if (!window.phase2Initialized || window._isSnappingBack) return;
+            if (!window.phase2Initialized) return;
+
+            // ★ 強制引き戻しを廃止し、prefBounds内で自由移動しつつ現在座標から所属エリアをシームレス追従
+            if (window.map && window.map.getZoom() === 13 && Array.isArray(window.spotData) && window.spotData.length > 0) {
+                const center = window.map.getCenter();
+                const resolvedArea = resolveAreaFromLatLng(center);
+                const nextAreaId = resolvedArea ? `${resolvedArea.areaId}_${resolvedArea.individualId}` : null;
+
+                if (nextAreaId && nextAreaId !== window.currentAreaId) {
+                    window.currentAreaId = nextAreaId;
+                    window.currentSpotId = null;
+
+                    if (window.prefData && typeof setIdealQuery === 'function') {
+                        setIdealQuery('pref', window.prefData.notes);
+                        setIdealQuery('area', resolvedArea.name);
+                        setIdealQuery('spot', null);
+                    }
+
+                    const targetAreaSpots = window.spotData.filter(s => s.areaId === window.currentAreaId);
+                    if (targetAreaSpots.length > 0) {
+                        let minLat = Infinity, maxLat = -Infinity;
+                        let minLng = Infinity, maxLng = -Infinity;
+
+                        targetAreaSpots.forEach(s => {
+                            const sLat = Number(s.lat);
+                            const sLng = Number(s.lng);
+                            if (Number.isFinite(sLat) && Number.isFinite(sLng)) {
+                                minLat = Math.min(minLat, sLat);
+                                maxLat = Math.max(maxLat, sLat);
+                                minLng = Math.min(minLng, sLng);
+                                maxLng = Math.max(maxLng, sLng);
+                            }
+                        });
+
+                        if (Number.isFinite(minLat) && Number.isFinite(maxLat) && Number.isFinite(minLng) && Number.isFinite(maxLng)) {
+                            const latBuffer = Math.max((maxLat - minLat) * 0.1, 0.02);
+                            const lngBuffer = Math.max((maxLng - minLng) * 0.1, 0.02);
+
+                            window.areaBounds = L.latLngBounds(
+                                [minLat - latBuffer, minLng - lngBuffer],
+                                [maxLat + latBuffer, maxLng + lngBuffer]
+                            );
+                        }
+                    }
+
+                    // ドラッグ範囲は常に県全体 (prefBounds) を維持する
+                    if (typeof enableDragForArea === 'function') {
+                        enableDragForArea();
+                    }
+
+                    if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
+                    if (window.markerControl && typeof markerControl.showShop02 === 'function') {
+                        markerControl.showShop02(window.currentAreaId);
+                    }
+                    if (typeof syncGuideSections === 'function') syncGuideSections();
+                    if (typeof updateSeoMeta === 'function') updateSeoMeta();
+                }
+            }
 
             processSpotUtils(map);
             showNearestSpotName(map);
-
-            if (window.map.getZoom() === 13 && window.spotData && window.currentAreaId) {
-                const center = window.map.getCenter();
-                const isInsideArea = window.areaBounds ? window.areaBounds.contains(center) : true;
-
-                if (!isInsideArea) {
-                    let nearestSpot = null;
-                    let minDistance = Infinity;
-
-                    window.spotData.forEach(spot => {
-                        const lat = Number(spot.lat);
-                        const lng = Number(spot.lng);
-                        if (Number.isFinite(lat) && Number.isFinite(lng)) {
-                            const distance = center.distanceTo(L.latLng(lat, lng));
-                            if (distance < minDistance) {
-                                minDistance = distance;
-                                nearestSpot = spot;
-                            }
-                        }
-                    });
-
-                    if (nearestSpot) {
-                        // C. 最寄りスポットが同エリアなら強制引き戻し
-                        if (nearestSpot.areaId === window.currentAreaId) {
-                            window._isSnappingBack = true;
-                            
-                            map.setMaxBounds(null);
-                            map.options.maxBoundsViscosity = 0;
-                            
-                            map.flyTo([nearestSpot.lat, nearestSpot.lng], 13, { duration: 0.5 });
-                            
-                            map.once('moveend', () => {
-                                map.invalidateSize(false);
-                                
-                                if (!window.areaBounds) {
-                                    showSpotsForArea(window.currentAreaId);
-                                }
-                                
-                                // ★ 修正: areaBounds で上書きせず、県全体 (prefBounds) を再セットする
-                                if (typeof enableDragForArea === 'function') {
-                                    enableDragForArea();
-                                }
-                                
-                                setTimeout(() => {
-                                    window._isSnappingBack = false;
-                                }, 100);
-                            });
-                            return;
-                        } 
-                        // D. 別のエリアに所属している場合はシームレスなエリア更新
-                        else {
-                            console.log(`エリア変更: ${window.currentAreaId} -> ${nearestSpot.areaId}`);
-                            
-                            window.currentAreaId = nearestSpot.areaId;
-                            window.currentSpotId = null; 
-
-                            const newArea = window.areaData.find(a => String(a.areaId + '_' + a.individualId) === window.currentAreaId);
-                            if (newArea && window.prefData && typeof setIdealQuery === 'function') {
-                                setIdealQuery('pref', window.prefData.notes);
-                                setIdealQuery('area', newArea.name);
-                                setIdealQuery('spot', null);
-                            }
-
-                            if (typeof clearSpotUI === 'function') clearSpotUI();
-                            const nsEl = document.getElementById("nearest-spot");
-                            if (nsEl) nsEl.textContent = "";
-
-                            const targetAreaSpots = window.spotData.filter(s => s.areaId === window.currentAreaId);
-                            if (targetAreaSpots.length > 0) {
-                                let minLat = Infinity, maxLat = -Infinity;
-                                let minLng = Infinity, maxLng = -Infinity;
-                                
-                                targetAreaSpots.forEach(s => {
-                                    minLat = Math.min(minLat, s.lat);
-                                    maxLat = Math.max(maxLat, s.lat);
-                                    minLng = Math.min(minLng, s.lng);
-                                    maxLng = Math.max(maxLng, s.lng);
-                                });
-                                
-                                const latBuffer = Math.max((maxLat - minLat) * 0.1, 0.02);
-                                const lngBuffer = Math.max((maxLng - minLng) * 0.1, 0.02);
-                                
-                                window.areaBounds = L.latLngBounds(
-                                    [minLat - latBuffer, minLng - lngBuffer],
-                                    [maxLat + latBuffer, maxLng + lngBuffer]
-                                );
-                                
-                                // ★ 修正: areaBounds で上書きせず、県全体 (prefBounds) のドラッグ範囲を維持する
-                                if (typeof enableDragForArea === 'function') {
-                                    enableDragForArea();
-                                }
-                            }
-
-                            if (typeof phase1menu === 'function') phase1menu(window.currentAreaId);
-                            if (window.markerControl && typeof markerControl.showShop02 === 'function') {
-                                markerControl.showShop02(window.currentAreaId);
-                            }
-                            if (typeof syncGuideSections === 'function') syncGuideSections();
-
-                            if (typeof updateSeoMeta === 'function') updateSeoMeta();
-                        }
-                    }
-                }
-            }
         }, 80);
     };
 
@@ -1526,11 +1554,15 @@ window.hideRoadLayers = function() {
 window.markerControl = {
     shop01Cache: {},
     shop01AreaCache: {},
+    shop01PrefCache: {},
     allShops: [] // ★ 距離計算用に全店舗をここにプールする
 };
 
 function preloadShop01(url) {
     if (markerControl.shop01Cache[url]) return Promise.resolve();
+
+    const urlPrefMatch = String(url || '').match(/\/([A-Za-z0-9-]+)_shop\.json/i);
+    const fallbackPrefCode = urlPrefMatch ? urlPrefMatch[1] : String(window.currentPref || '').trim();
 
     return fetch(url)
         .then(res => {
@@ -1559,8 +1591,15 @@ function preloadShop01(url) {
                 if (!markerControl.shop01AreaCache[key]) {
                     markerControl.shop01AreaCache[key] = [];
                 }
-
                 markerControl.shop01AreaCache[key].push(r);
+
+                const prefKey = (key && key.includes('_') ? key.split('_')[0] : '') || fallbackPrefCode;
+                if (prefKey) {
+                    if (!markerControl.shop01PrefCache[prefKey]) {
+                        markerControl.shop01PrefCache[prefKey] = [];
+                    }
+                    markerControl.shop01PrefCache[prefKey].push(r);
+                }
             });
 
             markerControl.shop01Cache[url] = true;
@@ -1576,7 +1615,7 @@ function preloadShop01(url) {
                     // スポット詳細画面ではショップマーカーを表示しない（アクセス枠の最寄り店舗計算用データのみ保持）
                 } else if (zoom === 13 && (isSpotMode || window.phase2Initialized)) {
                     showShop02(window.currentAreaId);
-                } else if (!isSpotMode && !window.currentSpotId && zoom >= 11) {
+                } else if (!isSpotMode && !window.currentSpotId && zoom >= 9.5) {
                     showShop01(window.currentAreaId);
                 }
             }
@@ -1587,12 +1626,19 @@ function preloadShop01(url) {
 }
 
 // -----------------------
-// phase1
+// phase1（県内全店舗ドットを一括表示して境界タップ時の欠けを防止）
 // -----------------------
 function showShop01(areaKey) {
     if (!window.map) return;
 
-    const shops = markerControl.shop01AreaCache[areaKey] || [];
+    const prefKey = String(
+        window.currentPref ||
+        (areaKey && String(areaKey).includes('_') ? String(areaKey).split('_')[0] : '')
+    ).trim();
+
+    const shops = (prefKey && markerControl.shop01PrefCache?.[prefKey]?.length)
+        ? markerControl.shop01PrefCache[prefKey]
+        : (markerControl.shop01AreaCache[areaKey] || []);
     if (!shops.length) return;
 
     // -------------------------
@@ -1600,6 +1646,16 @@ function showShop01(areaKey) {
     // -------------------------
     if (!window.phase1Group) {
         window.phase1Group = L.layerGroup().addTo(window.map);
+    } else if (!window.map.hasLayer(window.phase1Group)) {
+        window.phase1Group.addTo(window.map);
+    }
+
+    let existingShopCount = 0;
+    window.phase1Group.eachLayer(layer => {
+        if (layer.options && layer.options._shop01) existingShopCount++;
+    });
+    if (existingShopCount > 0 && window._shop01Pref === prefKey) {
+        return;
     }
 
     // 既存shop01だけ消す
@@ -1633,23 +1689,44 @@ function showShop01(areaKey) {
 
         window.phase1Group.addLayer(marker);
     }
+    window._shop01Pref = prefKey;
 }
 
 // -----------------------
-// phase2
+// phase2（県内全店舗を一括表示し、エリア跨ぎドラッグ時のちらつきを防止）
 // -----------------------
 function showShop02(areaKey) {
     if (!window.map) return;
+
+    const prefKey = String(
+        window.currentPref ||
+        (areaKey && String(areaKey).includes('_') ? String(areaKey).split('_')[0] : '')
+    ).trim();
+
+    const shops = (prefKey && markerControl.shop01PrefCache?.[prefKey]?.length)
+        ? markerControl.shop01PrefCache[prefKey]
+        : (markerControl.shop01AreaCache?.[areaKey] || []);
 
     // ★ phase2Groupを使う
     if (!window.phase2Group) {
         window.phase2Group = L.layerGroup();
     }
 
-    window.phase2Group.clearLayers();
+    // 同じ県の店舗マーカーが表示済みなら再利用する
+    if (
+        shops.length > 0 &&
+        window._shop02Pref === prefKey &&
+        window.map.hasLayer(window.phase2Group) &&
+        window.phase2Group.getLayers().length > 0
+    ) {
+        return;
+    }
 
-    const shops = markerControl.shop01AreaCache?.[areaKey] || [];
-    if (!shops.length) return;
+    window.phase2Group.clearLayers();
+    if (!shops.length) {
+        window._shop02Pref = null;
+        return;
+    }
 
     // 表示
     window.phase2Group.addTo(window.map);
@@ -1756,6 +1833,7 @@ const routeUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURI
             window.phase2Group.addLayer(marker);
         });
     });
+    window._shop02Pref = prefKey;
 }
 
 // -----------------------

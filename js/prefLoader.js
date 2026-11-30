@@ -348,18 +348,24 @@ function initAreaUI() {
             y <= rect.bottom
         ) return;
 
-        let nearest = null;
-        let minDist = Infinity;
+        const tappedLatLng = e && e.latlng ? e.latlng : null;
+        if (!tappedLatLng) return;
 
-        for (const area of window.areaData) {
+        // タッチ座標から所属エリアを逆引き（最寄りスポット優先・未定義時のみエリア中心へフォールバック）
+        let nearest = typeof window.resolveAreaFromLatLng === 'function'
+            ? window.resolveAreaFromLatLng(tappedLatLng)
+            : null;
 
-            const dLat = e.latlng.lat - area.lat;
-            const dLng = e.latlng.lng - area.lng;
-            const dist = dLat * dLat + dLng * dLng;
-
-            if (dist < minDist) {
-                minDist = dist;
-                nearest = area;
+        if (!nearest) {
+            let minDist = Infinity;
+            for (const area of (window.areaData || [])) {
+                const dLat = tappedLatLng.lat - area.lat;
+                const dLng = tappedLatLng.lng - area.lng;
+                const dist = dLat * dLat + dLng * dLng;
+                if (dist < minDist) {
+                    minDist = dist;
+                    nearest = area;
+                }
             }
         }
 
@@ -376,8 +382,8 @@ function initAreaUI() {
 
         destroyAreaUI();
         
-        // 3. 直接個別描画関数を呼び出して即座にマーカーを描画する
-        selectArea(nearest);
+        // 3. タッチ座標へそのままズームし、逆引きした所属エリアのUIを展開する
+        selectArea(nearest, { latLng: tappedLatLng });
     };
 
     window._prefAreaUIReady = true;
@@ -865,7 +871,10 @@ function refreshPrefGlobals(regionCode, prefCode, prefName) {
     
     if (typeof clearSpotUI === 'function') clearSpotUI();
     if (window.phase1Group) window.phase1Group.clearLayers();
+    if (window.phase2Group) window.phase2Group.clearLayers();
     if (window.areaSpotLayer) window.areaSpotLayer.clearLayers();
+    window._shop01Pref = null;
+    window._shop02Pref = null;
     if (typeof destroyAreaUI === 'function') destroyAreaUI();
 
 
