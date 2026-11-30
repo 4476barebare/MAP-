@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-29T18:04:42+09:00",
-  "count": 316,
+  "generated": "2026-11-30T06:04:34+09:00",
+  "count": 320,
   "items": [
     {
       "date": "2026-12-27",
@@ -100,6 +100,15 @@
       "source_name": "PR TIMES",
       "source_url": "https://prtimes.jp/main/html/rd/p/000000377.000049154.html",
       "category": "ビーチクリーンイベント"
+    },
+    {
+      "date": "2026-11-30",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
+      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/11/zaico_pamphlet_about_services-1.jpg?resize=1024%2C234&ssl=1",
+      "title": "釣具店の在庫管理をAIで効率化、クラウド型システム『zaico』を紹介",
+      "source_name": "釣具新聞",
+      "source_url": "https://tsurigu-np.jp/news/33677/",
+      "category": "釣りニュース"
     },
     {
       "date": "2026-11-29",
@@ -262,6 +271,78 @@
       "source_name": "釣具新聞",
       "source_url": "https://tsurigu-np.jp/news/33207/",
       "category": "釣りニュース"
+    },
+    {
+      "date": "2026-11-29",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/eb50698bfde81d02629bbd02850abecc-2.jpg?resize=1024%2C722&ssl=1",
+      "title": "オクマの新ロッド『ワイルドトリック』、アースカラーとグラス特有のモチッとした粘りが持ち味",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/457324/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-11-29",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/8.png?resize=1024%2C1024&ssl=1",
+      "title": "ガンクラフトの2027福袋、干支カラーのジョインテッドクローなど限定6アイテム入りで1万円",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/457716/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-11-29",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/4c85c234076325c638e2c305400f29d6-124.jpg?fit=1024%2C722&ssl=1",
+      "title": "明邦化学工業のタイラバヘッドケース6／7、ウエイト別にヘッドを整理できる専用ケース",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/457005/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-11-29",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/4572fab2025cdb44bd658f4d64321a7e-1.jpg?resize=1024%2C683&ssl=1",
+      "title": "天龍の『TRロゴキャップ』、コーデュラ生地のタフさと撥水性を備えた釣行向けキャップ",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/457282/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-11-29",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
+      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/11/image-57.png?resize=980%2C281&ssl=1",
+      "title": "エギCOMで『エギチャレXmas2026』開催中、初投稿ならエギを全員にプレゼント",
+      "source_name": "釣具新聞",
+      "source_url": "https://tsurigu-np.jp/news/33764/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-11-29",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
+      "thumbnail": "",
+      "title": "今年度の秋サケ漁獲量、10月末時点で7800トン余りと前年のほぼ半減で記録的不漁",
+      "source_name": "NHKニュース",
+      "source_url": "https://news.web.nhk/newsweb/na/nd-20261129de83221",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-11-29",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.jp&sz=128",
+      "thumbnail": "",
+      "title": "埼玉・本庄市児玉町太駄でクマが出没、29日午前8時20分ごろに目撃",
+      "source_name": "NEWSjp",
+      "source_url": "https://news.jp/i/1499619878595297627",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-11-29",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "ダイワの電動リール『レオブリッツ500J』登場、自重750g・最大ドラグ20kgで落とし込みから中深場まで対応",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/leobritz-500j/",
+      "category": "釣具新製品"
     },
     {
       "date": "2026-11-28",
@@ -514,6 +595,15 @@
       "source_name": "TSURINEWS",
       "source_url": "https://tsurinews.jp/418146/",
       "category": "釣りニュース"
+    },
+    {
+      "date": "2026-11-28",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "メジャークラフトのスロージグ『ジグパラ バーチカル ロングスロー』登場、100〜500gの10サイズで入門にも対応",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/jigpara-vertical-long-slow/",
+      "category": "釣具新製品"
     },
     {
       "date": "2026-11-27",
@@ -1332,60 +1422,6 @@
       "title": "寒波で鈍ったデカバスを狙う今江克隆の毛モノ・骨モノ最新シークレットリグ",
       "source_name": "ルアーニュース",
       "source_url": "https://www.lurenewsr.com/457003/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-25",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/56e1d29f0fb015fc3779b0ebe55d55c0.jpg?fit=1024%2C722&ssl=1",
-      "title": "入手困難なハンドメイドのチャビング専用ルアーと専用ネットを実釣レビュー",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/457211/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-25",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/5a497226e54ffd4d3a77fdc9f34d91c9-1.jpg?fit=1024%2C722&ssl=1",
-      "title": "ヤマガブランクスのライトゲームロッド「ブルーカレントⅢ」全13機種を総ざらい",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/456952/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-25",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/11/TOP-1.jpg",
-      "title": "「ボウズ逃れ」だけではもったいない、カサゴをライトゲームの主役にする楽しみ方",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/417803/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-25",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/11/20261120cb0401.jpg",
-      "title": "晩秋から初冬のチヌカカリ釣り入門、数釣りのためのタックルとダンゴ選び",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/417870/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-25",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
-      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/11/a11b4bb3ba448d1fa402ac3dc62cc91f-48.jpg?fit=1920%2C1440&ssl=1",
-      "title": "結ぶだけですぐ始められるささめ針の「堤防ライトカゴ釣りセット」、夜釣りにも対応",
-      "source_name": "釣具新聞",
-      "source_url": "https://tsurigu-np.jp/products/33676/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-25",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/1789423606940.jpg?resize=1024%2C636&ssl=1",
-      "title": "50cm超のテラアジに挑むバチコンアジングの新リグと注目ロッドを紹介",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/456762/",
       "category": "釣りニュース"
     },
     {
