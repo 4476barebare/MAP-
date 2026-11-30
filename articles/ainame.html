@@ -11,9 +11,10 @@
   <meta property="og:site_name" content="釣り行こNAVI">
   <meta property="og:type" content="article">
   <meta property="og:title" content="【アイナメの釣り方】ルアーより「生き餌」が圧倒的に強い！仕掛け・ポイント・クジメとの違いと別格の旨さを徹底解説">
-  <meta property="og:description" content="堤防の足元や岩礁帯から大型「ビール瓶サイズ」も狙えるアイナメの完全攻略ガイド。ルアーより生き餌が圧倒的に強い理由、ポイント選び、ブラクリ・投げ釣り仕掛け、クジメとの見分け方と別格の旨さを徹底解説。">
+  <meta property="og:description" content="堤防や岩礁帯で大型「ビール瓶サイズ」も狙えるアイナメの完全攻略ガイド。ルアーより生き餌（イワイソメ・アオイソメ・カニ）が圧倒的に強い理由、ポイント選び、ブラクリ・投げ釣り仕掛け、クジメとの見分け方と別格の食味まで徹底解説。">
   <meta property="og:url" content="https://turiiko-navi.com/articles/ainame.html">
   <meta property="og:image" content="https://turiiko-navi.com/articles/images/ainame.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://turiiko-navi.com/articles/ainame.html">
 
@@ -27,15 +28,66 @@
         "description": "堤防の足元や岩礁帯から大型「ビール瓶サイズ」も狙えるアイナメの完全攻略ガイド。ルアーより生き餌（イワイソメ・アオイソメ・カニ）が圧倒的に強い理由、基礎石や沈み根のポイント選び、ブラクリ・胴突き・投げ釣りの仕掛け、クジメとの見分け方と別格の食味まで徹底解説。関東の最新釣果マップ付き。",
         "image": "https://turiiko-navi.com/articles/images/ainame.jpg",
         "datePublished": "2026-11-24",
-        "author": { "@type": "Organization", "name": "釣り行こNAVI" },
-        "publisher": { "@type": "Organization", "name": "釣り行こNAVI" },
-        "mainEntityOfPage": "https://turiiko-navi.com/articles/ainame.html"
+        "dateModified": "2026-11-30",
+        "author": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "釣り行こNAVI",
+          "url": "https://turiiko-navi.com/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://turiiko-navi.com/articles/ainame.html"
+        }
       },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "釣り行こNAVI", "item": "https://turiiko-navi.com/" },
-          { "@type": "ListItem", "position": 2, "name": "アイナメの釣り方・生き餌攻略完全ガイド", "item": "https://turiiko-navi.com/articles/ainame.html" }
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "釣り行こNAVI",
+            "item": "https://turiiko-navi.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "アイナメの釣り方・生き餌攻略完全ガイド",
+            "item": "https://turiiko-navi.com/articles/ainame.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "なぜアイナメ釣りはルアーより「生き餌」の方が釣れやすいのですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "アイナメは岩の隙間や基礎石の陰で待ち伏せしてカニやイソメ類を捕食するため、プレッシャーの高い堤防ではワームを見切りやすい一方、イワイソメやアオイソメ・イソガニなど生き餌の自然な動きと匂いには強く反応するためです。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "そっくりなアイナメとクジメはどう見分ければいいですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "体色には個体差があるため色ではなく「側線の数」と「尾びれの形」で判別します。アイナメは側線が5本で尾びれの後縁が直線的ですが、クジメは側線が1本で尾びれの後縁が丸みを帯びています。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "アイナメは夜釣りと昼間のどちらが狙いやすいですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "カサゴやメバルとは異なりアイナメは「昼行性」の根魚です。朝マズメから日中にかけて視界が効く時間帯に、潮が動くタイミングで堤防の基礎石や沈み根をブラクリや投げ釣りで丁寧に探るのが有効です。"
+            }
+          }
         ]
       }
     ]
@@ -45,8 +97,8 @@
   <!-- favicon -->
   <link rel="icon" href="../icon/favicon.svg" type="image/svg+xml">
 
-  <!-- CSS（fish_article.css 単体で完結） -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- CSS（自前Leaflet＋fish_article.css） -->
+  <link rel="stylesheet" href="../lib/leaflet/leaflet.css?v=1.9.4">
   <link rel="stylesheet" href="../css/fish_article.css">
 </head>
 
@@ -87,7 +139,7 @@
     <header class="article-header">
       <h1>【アイナメの釣り方】ルアーより「生き餌」が圧倒的に強い！仕掛け・ポイント・クジメとの違いと別格の旨さを徹底解説</h1>
       <div class="article-meta">
-        <time datetime="2026-11-24">2026.11.24</time>
+        <time datetime="2026-11-30">2026.11.30</time>
       </div>
     </header>
 
@@ -156,38 +208,42 @@
         アイナメは北海道から九州まで広く分布し、ごく浅場から水深30m付近までの岩礁帯・藻場・港湾部に生息する底生魚です。主なシーズンは<strong>秋から春先</strong>で、他の根魚と違って<strong>昼間でも十分に釣れる「昼行性」</strong>である点が大きな特徴となります。
       </p>
 
-      <div style="overflow-x:auto; margin:15px 0;">
-        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+      <div class="article-table-wrap">
+        <table class="article-table">
+          <colgroup>
+            <col style="width: 28%;">
+            <col style="width: 72%;">
+          </colgroup>
           <thead>
-            <tr style="background:#eef3f8; color:#191970;">
-              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:30%;">項目</th>
-              <th style="border:1px solid #d0d7de; padding:8px; text-align:left;">特徴・目安</th>
+            <tr>
+              <th>項目</th>
+              <th>特徴・目安</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">分類</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">アイナメ科の海水魚</td>
+              <td><strong>分類</strong></td>
+              <td>アイナメ科の海水魚</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">分布・水深</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">北海道〜九州沿岸、水深1〜30m付近</td>
+              <td><strong>分布・水深</strong></td>
+              <td>北海道〜九州沿岸、水深1〜30m付近</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">主な生息環境</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">岩礁帯、藻場、砂礫底、堤防の捨て石・基礎石周り</td>
+              <td><strong>主な生息環境</strong></td>
+              <td>岩礁帯、藻場、砂礫底、堤防の捨て石・基礎石周り</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">食性</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">甲殻類（カニ・エビ）、多毛類（ゴカイ・イソメ）、貝類、小魚</td>
+              <td><strong>食性</strong></td>
+              <td>甲殻類（カニ・エビ）、多毛類（ゴカイ・イソメ）、貝類、小魚</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">体長目安</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">25〜40cmが代表的（大型は50cm超、最大60cm）</td>
+              <td><strong>体長目安</strong></td>
+              <td>25〜40cmが代表的（大型は50cm超、最大60cm）</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">産卵期</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">秋から冬</td>
+              <td><strong>産卵期</strong></td>
+              <td>秋から冬</td>
             </tr>
           </tbody>
         </table>
@@ -275,34 +331,38 @@
         昔ながらの投げ釣り師たちは、40cm〜50cmを超える極太の大型アイナメを立派なビール瓶に見立て、瓶を「1本、2本」と数えることから<strong>「ポン級」</strong>と呼ぶようになったとされています。
       </p>
 
-      <div style="overflow-x:auto; margin:15px 0;">
-        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+      <div class="article-table-wrap">
+        <table class="article-table">
+          <colgroup>
+            <col style="width: 34%;">
+            <col style="width: 66%;">
+          </colgroup>
           <thead>
-            <tr style="background:#eef3f8; color:#191970;">
-              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:35%;">サイズ目安</th>
-              <th style="border:1px solid #d0d7de; padding:8px; text-align:left;">呼び方の目安</th>
+            <tr>
+              <th>サイズ目安</th>
+              <th>呼び方の目安</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">20cm前後</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">小型</td>
+              <td><strong>20cm前後</strong></td>
+              <td>小型</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">30cm前後</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">良型</td>
+              <td><strong>30cm前後</strong></td>
+              <td>良型</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">35cm前後</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">ポン級と呼ぶ場合もある</td>
+              <td><strong>35cm前後</strong></td>
+              <td>ポン級と呼ぶ場合もある</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">40cm以上</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">ビール瓶サイズ・ポン級</td>
+              <td><strong>40cm以上</strong></td>
+              <td>ビール瓶サイズ・ポン級</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">50cm以上</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">大型・特大級（50cm超をビール瓶と呼ぶことも）</td>
+              <td><strong>50cm以上</strong></td>
+              <td>大型・特大級（50cm超をビール瓶と呼ぶことも）</td>
             </tr>
           </tbody>
         </table>
@@ -323,35 +383,40 @@
         <li><strong>尾びれの形（パッと見で分かりやすい）：</strong>尾びれの後ろのフチが、<strong>アイナメはまっすぐ直線的</strong>なのに対し、<strong>クジメは丸みを帯びています</strong>。</li>
       </ul>
 
-      <div style="overflow-x:auto; margin:15px 0;">
-        <table style="width:100%; border-collapse:collapse; font-size:14px;">
+      <div class="article-table-wrap">
+        <table class="article-table">
+          <colgroup>
+            <col style="width: 26%;">
+            <col style="width: 37%;">
+            <col style="width: 37%;">
+          </colgroup>
           <thead>
-            <tr style="background:#eef3f8; color:#191970;">
-              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:26%;">比較項目</th>
-              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:37%;">アイナメ</th>
-              <th style="border:1px solid #d0d7de; padding:8px; text-align:left; width:37%;">クジメ</th>
+            <tr>
+              <th>比較項目</th>
+              <th>アイナメ</th>
+              <th>クジメ</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">側線の数</td>
-              <td style="border:1px solid #d0d7de; padding:8px;"><strong>5本</strong></td>
-              <td style="border:1px solid #d0d7de; padding:8px;"><strong>1本</strong></td>
+              <td><strong>側線の数</strong></td>
+              <td><strong>5本</strong></td>
+              <td><strong>1本</strong></td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">尾びれの形</td>
-              <td style="border:1px solid #d0d7de; padding:8px;"><strong>後縁がまっすぐ（直線的）</strong></td>
-              <td style="border:1px solid #d0d7de; padding:8px;"><strong>後縁が丸い</strong></td>
+              <td><strong>尾びれの形</strong></td>
+              <td><strong>後縁がまっすぐ（直線的）</strong></td>
+              <td><strong>後縁が丸い</strong></td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">大きさの目安</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">30〜40cm以上（50cm超も）</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">20〜25cm程度と小型</td>
+              <td><strong>大きさの目安</strong></td>
+              <td>30〜40cm以上（50cm超も）</td>
+              <td>20〜25cm程度と小型</td>
             </tr>
             <tr>
-              <td style="border:1px solid #d0d7de; padding:8px; font-weight:bold;">生息場所</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">岩礁帯・砂礫底・港湾部など</td>
-              <td style="border:1px solid #d0d7de; padding:8px;">浅場の岩礁・藻場など</td>
+              <td><strong>生息場所</strong></td>
+              <td>岩礁帯・砂礫底・港湾部など</td>
+              <td>浅場の岩礁・藻場など</td>
             </tr>
           </tbody>
         </table>
@@ -399,9 +464,29 @@
       </p>
     </section>
 
-    <section class="article-section" style="background:#f9f9f9; padding:10px; border-radius:8px;">
-      <h3 style="margin-top:0; border-left: 4px solid #191970; padding-left:8px;">📍 関東のアイナメ・クジメ生息・釣果スポット</h3>
-      <p style="font-size:12px; margin-bottom:5px; color:#666;">※マップ上の赤いドットが釣れるポイントです。</p>
+    <h2 class="category-heading">あわせて読みたい</h2>
+    <div class="menu-list">
+      <a href="mebaru.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/mebaru.jpg" alt="メバル完全攻略ガイド">
+        </div>
+        <div class="menu-text">
+          <h2>春を告げる好敵手・メバル完全攻略ガイド：生態から見極めるポイント選び、釣り方、未来へつなぐリリース基準</h2>
+        </div>
+      </a>
+      <a href="tide-timing.html" class="menu-card">
+        <div class="menu-thumb">
+          <img src="images/TaideAndMoon.jpg" alt="大潮は本当に一番釣れるのか？潮周り・上げ下げ・潮止まりの真実">
+        </div>
+        <div class="menu-text">
+          <h2>【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実</h2>
+        </div>
+      </a>
+    </div>
+
+    <section class="article-section map-section">
+      <h3>📍 関東のアイナメ・クジメ生息・釣果スポット</h3>
+      <p class="map-note">※マップ上の赤いドットが釣れるポイントです。</p>
 
       <div id="fish-map" role="region"></div>
 
@@ -411,31 +496,37 @@
   </article>
 </main>
 
-<section class="article-list">
-  <a href="beginner-fishing.html" class="article-card">
-    <img src="images/beginner-fishing.jpg" alt="初心者釣り">
-    <h2>初心者でも迷わない釣りの始め方</h2>
-  </a>
-  <a href="rod-selection.html" class="article-card">
-    <img src="images/rod-selection.jpg" alt="竿選び">
-    <h2>初心者向け失敗しない竿の選び方</h2>
-  </a>
-  <a href="gofishing.html" class="article-card">
-    <img src="images/gofishing.jpg" alt="潮と時間帯の解説">
-    <h2>いつ釣りに出掛けるべきか</h2>
-  </a>
-  <a href="firstfishing.html" class="article-card">
-    <img src="images/firstfishing.jpg" alt="場所選び">
-    <h2>失敗しない場所選び</h2>
-  </a>
-</section>
+<aside class="site-article-directory" aria-label="釣り攻略ガイド記事一覧" style="max-width: 720px; margin: 20px auto; padding: 0 10px; box-sizing: border-box;">
+  <div id="article-list-container"></div>
+</aside>
 
 <div id="policyModal" class="modal">
   <div class="modal-content">
+
     <div class="policy-toggle">
       <button id="showPolicy" class="policy-btn active">サイトポリシー</button>
       <button id="showContact" class="policy-btn">お問い合わせ</button>
     </div>
+    <section id="policySection">
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">サイトポリシー</div>
+      <h2>1. 免責事項</h2>
+      <p>当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、その完全性・正確性・最新性を保証するものではありません。当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。</p>
+      <h2>2. 掲載情報について</h2>
+      <p>掲載している釣りスポット情報は、公開情報および独自調査に基づくものであり、現地の状況（立入可否・規制・安全性・工事等）により変更される場合があります。利用前に必ず現地の最新情報をご確認ください。</p>
+      <h2>3. 釣行データについて</h2>
+      <p>当サイトの釣行データは過去の記録に基づくものであり、現在の釣果や釣りの可否を保証するものではありません。また海洋環境や生態系の状態を保証するものではありません。</p>
+      <h2>4. 安全について</h2>
+      <p>釣りを行う際は安全に十分配慮してください。釣り場所によっては管理者の許可が必要な場合があります。必ず現地のルールに従ってください。</p>
+      <p>最終更新日：2026年11月20日</p>
+    </section>
+    <section id="contactSection" style="display:none;">
+      <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">お問い合わせ</div>
+      <p>当サイトへのご連絡は以下の用途に限ります。<br>・バグ報告<br>・掲載内容の修正・取り下げのご連絡<br>・その他の連絡事項</p>
+      <p>※すべての内容に返信・個別対応は行いません。<br>内容は確認のみ行い、必要に応じてサイト改善に反映します。</p>
+      <h2>連絡先（公式Xアカウント）</h2>
+      <p>公式Xアカウント（@TsuriikoNAVI）のリプライまたはDMよりご連絡ください。</p>
+      <p><a href="https://x.com/TsuriikoNAVI" target="_blank" rel="noopener noreferrer" class="contact-x-btn">X（@TsuriikoNAVI）へ連絡する ↗</a></p>
+    </section>
   </div>
 </div>
 
@@ -445,16 +536,14 @@
 </footer>
 
 <script src="../js/header.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="../lib/leaflet/leaflet.js?v=1.9.4"></script>
 
-<!-- 記事固有の設定（外部JSでこの変数を読み取ってマップ＆SNS最寄りスポットカードを生成） -->
 <script>
   window.TARGET_FISH = 'アイナメ,クジメ';
   window.TARGET_REGION_CODE = 'KANTO';
   window.TARGET_REGION_NAME_JP = '関東地方';
 </script>
 
-<!-- 汎用化された分割JSを読み込み -->
 <script src="../js/fish_article.js"></script>
 
 </body>
