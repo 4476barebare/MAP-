@@ -31,7 +31,8 @@
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/aji.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【完全版】堤防から船まで！アジ（マアジ）の生態と実践的釣り方ガイド", "description":"アジの生態と実践的な釣り方解説", "image":"articles/images/aji.jpg", "category":"サビキで釣れる魚", "style":"compact"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【完全版】堤防から船まで！アジ（マアジ）の生態と実践的釣り方ガイド", "description": "堤防から船まで人気のアジ（マアジ）の生態・黒アジと金アジの違い・常夜灯やタナの考え方から、サビキ・ウキ釣り・アジング・ビシ釣り攻略、関東釣果マップまで解説。", "image": "articles/images/aji.jpg", "category": "サビキで釣れる魚", "style": "compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/tide-timing.html</loc>
@@ -50,11 +51,13 @@
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/saba.html</loc>
-    <!-- ARTICLE_DATA: {"title":"ただの「大衆魚」じゃない！堤防から沖まで熱くさせるサバの釣り方・生態ガイド", "description":"サバの生態と堤防・沖釣り攻略法", "image":"articles/images/saba.jpg", "category":"サビキで釣れる魚", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "ただの「大衆魚」じゃない！堤防から沖まで熱くさせるサバの釣り方・生態ガイド", "description": "マサバ・ゴマサバの生態から、サビキ釣り・メタルジグのナブラ撃ち・ビシ釣り攻略、安全に美味しく食べる鮮度管理、関東のサバ釣果マップまで解説。", "image": "articles/images/saba.jpg", "category": "サビキで釣れる魚", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/iwashi.html</loc>
-    <!-- ARTICLE_DATA: {"title":"堤防サビキの定番から奥深き食文化まで！イワシの生態と実践的釣り方ガイド", "description":"イワシの生態とサビキ釣り解説", "image":"articles/images/iwashi.jpg", "category":"サビキで釣れる魚", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "堤防サビキの定番から奥深き食文化まで！イワシの生態と実践的釣り方ガイド", "description": "マイワシ・カタクチイワシ・ウルメイワシの見分け方から、上層攻略のサビキ釣り・泳がせ釣り、奥深い郷土料理、関東のイワシ釣果マップまで解説。", "image": "articles/images/iwashi.jpg", "category": "サビキで釣れる魚", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/komase.html</loc>
@@ -63,15 +66,18 @@
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/shirogisu.html</loc>
-    <!-- ARTICLE_DATA: {"title":"「海の女王」シロギス（キス）釣り完全攻略！ちょい投げ・投げ釣りの仕掛けとポイントの探し方", "description":"「海の女王」シロギス（キス）のちょい投げ・投げ釣り仕掛けとポイント攻略ガイド", "image":"articles/images/shirogisu.jpg", "category":"投げ釣りちょい投げ", "style":"compact"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "「海の女王」シロギス（キス）釣り完全攻略！ちょい投げ・投げ釣りの仕掛けとポイントの探し方", "description": "シロギス（キス）の堤防ちょい投げから砂浜の本格投げ釣りまで、仕掛け・エサ付け・引き釣り（サビキ）のコツと関東の最新釣果マップを徹底解説。", "image": "articles/images/shirogisu.jpg", "category": "投げ釣りちょい投げ", "style": "compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/karei.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【カレイ釣り完全攻略】海底の「座布団カレイ」を狙い撃つ！堤防の投げ釣り・船釣り攻略法", "description":"座布団カレイを狙う海底地形の見極め方と、堤防の投げ釣り・ちょい投げ仕掛け攻略", "image":"articles/images/karei.jpg", "category":"投げ釣りちょい投げ", "style":"compact"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【カレイ釣り完全攻略】海底の「座布団カレイ」を狙い撃つ！堤防の投げ釣り・船釣り攻略法", "description": "座布団カレイを狙う海底地形の見極め方から、堤防の投げ釣り・ちょい投げ仕掛け、房掛けエサと誘いの極意、関東の最新釣果スポットマップまで解説。", "image": "articles/images/karei.jpg", "category": "投げ釣りちょい投げ", "style": "compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/haze.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【江戸川ハゼ釣り完全攻略】ポイント選びと江戸前の主役・マハゼの釣り方ガイド", "description":"マハゼの生態と江戸川ハゼ釣り完全攻略", "image":"articles/images/haze.jpg", "category":"投げ釣りちょい投げ", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【江戸川ハゼ釣り完全攻略】ポイント選びと江戸前の主役・マハゼの釣り方ガイド", "description": "江戸川・旧江戸川・江戸川放水路など東京湾奥の一級ポイント選びから、ミャク釣り・ウキ釣り・ちょい投げのコツ、関東のハゼ釣果マップまで徹底解説。", "image": "articles/images/haze.jpg", "category": "投げ釣りちょい投げ", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/haze-crank.html</loc>
@@ -100,51 +106,63 @@
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/hirame.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【ヒラメ釣り完全攻略】70cm超「座布団ヒラメ」を狙うサーフ＆堤防のルアー・泳がせ釣り", "description":"サーフや堤防から狙う高級魚ヒラメの完全攻略ガイド。70cmを超える憧れの「座布団ヒラメ」をはじめ、離岸流・カケアガリなど海底地形の読み方、ミノーやメタルジグの使い分け、活きエサの泳がせ釣りまで徹底解説。", "image":"articles/images/hirame.jpg", "category":"シーズン本番いま熱い釣り", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【ヒラメ釣り完全攻略】70cm超「座布団ヒラメ」を狙うサーフ＆堤防のルアー・泳がせ釣り", "description": "サーフや堤防から70cm超の座布団ヒラメを狙う完全攻略ガイド。離岸流・カケアガリの読み方、5大ルアー戦略、活きエサの泳がせ釣り、関東釣果マップまで解説。", "image": "articles/images/hirame.jpg", "category": "シーズン本番いま熱い釣り", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/mebaru.html</loc>
-    <!-- ARTICLE_DATA: {"title":"春を告げる好敵手・メバル完全攻略ガイド：生態から見極めるポイント選び、釣り方、未来へつなぐリリース基準", "description":"晩秋から春に最盛期を迎えるメバルの生態・3種の見分け方・常夜灯や藻場のポイント選び・メバリング＆エサ釣り・20cm未満のリリース基準を解説。", "image":"articles/images/mebaru.jpg", "category":"シーズン本番いま熱い釣り", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "春を告げる好敵手・メバル完全攻略ガイド：生態から見極めるポイント選び、釣り方、未来へつなぐリリース基準", "description": "晩秋から春に最盛期を迎えるメバルの生態・3種の見分け方・常夜灯や藻場のポイント選び・メバリング＆エサ釣り・20cm未満のリリース基準・関東釣果マップを解説。", "image": "articles/images/mebaru.jpg", "category": "シーズン本番いま熱い釣り", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/ainame.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【アイナメの釣り方】ルアーより「生き餌」が圧倒的に強い！仕掛け・ポイント・クジメとの違いと別格の旨さを徹底解説", "description":"堤防や岩礁帯で大型「ビール瓶サイズ」も狙えるアイナメの完全攻略ガイド。ルアーより生き餌（イワイソメ・アオイソメ・カニ）が圧倒的に強い理由、ポイント選び、ブラクリ・投げ釣り仕掛け、クジメとの見分け方と別格の食味まで徹底解説。", "image":"articles/images/ainame.jpg", "category":"シーズン本番いま熱い釣り", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【アイナメの釣り方】ルアーより「生き餌」が圧倒的に強い！仕掛け・ポイント・クジメとの違いと別格の旨さを徹底解説", "description": "堤防や岩礁帯で大型「ビール瓶サイズ」も狙えるアイナメの完全攻略ガイド。ルアーより生き餌（イワイソメ・アオイソメ・カニ）が圧倒的に強い理由、ポイント選び、ブラクリ・投げ釣り仕掛け、クジメとの見分け方と別格の食味まで徹底解説。", "image": "articles/images/ainame.jpg", "category": "シーズン本番いま熱い釣り", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/mejina.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【徹底解説】強烈な引きと知的な駆け引き！磯・堤防の人気ターゲット「メジナ（グレ）」を釣る", "description":"メジナ（グレ）の生態と磯・堤防釣り解説", "image":"articles/images/mejina.jpg", "category":"対象魚別ガイド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【徹底解説】強烈な引きと知的な駆け引き！磯・堤防の人気ターゲット「メジナ（グレ）」を釣る", "description": "磯・堤防の人気ターゲット「メジナ（グレ）」の口太・尾長の見分け方から、サラシ・潮のヨレ攻略、ウキフカセの同調術、関東の最新釣果マップまで解説。", "image": "articles/images/mejina.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/kurodai.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【堤防釣りの絶対的王道】「クロダイ（チヌ）」を陸から仕留める最強メソッド", "description":"クロダイ（チヌ）の堤防釣り攻略メソッド", "image":"articles/images/kurodai.jpg", "category":"対象魚別ガイド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【クロダイ（チヌ）釣り完全攻略】堤防からの釣り方4選（フカセ・落とし込み・紀州・チニング）", "description": "堤防からクロダイ（チヌ）を仕留める最強メソッド。生態と四季の動き、ウキフカセ・落とし込み・紀州ダンゴ・チニングの4大釣法と関東釣果マップを解説。", "image": "articles/images/kurodai.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/madai.html</loc>
-    <!-- ARTICLE_DATA: {"title":"陸っぱりで狙うマダイ釣り完全ガイド。防波堤から「魚の王様」を仕留める", "description":"防波堤から狙うマダイの釣り方と、タイノエなど驚きの生態まで解説。", "image":"articles/images/tai.jpg", "category":"対象魚別ガイド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "陸っぱりで狙うマダイ釣り完全ガイド。防波堤から「魚の王様」を仕留める", "description": "防波堤から狙うマダイの釣り方完全ガイド。見分け方、カゴ釣り・ぶっ込み釣り・ショアラバの仕掛け目安、三段引き対策、タイノエの小話、関東釣果マップまで解説。", "image": "articles/images/tai.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/suzuki.html</loc>
-    <!-- ARTICLE_DATA: {"title":"身近な海に潜む銀鱗のハンター。スズキ（シーバス）を仕留めるための総合メソッド", "description":"スズキ（シーバス）の生態とエサ釣り・ルアー攻略メソッド", "image":"articles/images/suzuki.jpg", "category":"対象魚別ガイド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "身近な海に潜む銀鱗のハンター。スズキ（シーバス）を仕留めるための総合メソッド", "description": "スズキ（シーバス）の生態と四季の攻略、流れのヨレ・明暗境界の見極め、電気ウキ・泳がせ釣り・ルアー・ヒラスズキ攻略、関東の最新釣果マップまで解説。", "image": "articles/images/suzuki.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/tachiuo.html</loc>
-    <!-- ARTICLE_DATA: {"title":"夜の防波堤で狙うタチウオ釣り完全ガイド。レンジを探し、ルアーとエサを使い分ける", "description":"タチウオの生態とルアー・ウキ釣りのレンジ攻略メソッド", "image":"articles/images/tachiuo.jpg", "category":"対象魚別ガイド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "夜の防波堤で狙うタチウオ釣り完全ガイド。レンジを探し、ルアーとエサを使い分ける", "description": "夜の防波堤で狙うタチウオ釣りのレンジ攻略から、ワインド・ただ巻き・メタルジグ・電気ウキ仕掛け、鋭い歯の対策、関東の最新釣果マップまで徹底解説。", "image": "articles/images/tachiuo.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/inada.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【陸っぱり青物】強烈な引きを味わう！堤防・サーフからの「イナダ」釣り完全攻略ガイド", "description":"堤防や砂浜から手軽に狙える身近な青物「イナダ」の生態から3つの釣り方までを徹底解説。", "image":"articles/images/inada.jpg", "category":"対象魚別ガイド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【陸っぱり青物】強烈な引きを味わう！堤防・サーフからの「イナダ」釣り完全攻略ガイド", "description": "堤防や砂浜から狙う青物「イナダ（ワカシ・ワラサ・ブリ）」の生態・出世魚の呼び名から、ルアー・弓角＆カゴ釣り・泳がせ釣りの3釣法と関東釣果マップまで徹底解説。", "image": "articles/images/inada.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/katsuo.html</loc>
-    <!-- ARTICLE_DATA: {"title":"堤防から弾丸青物を撃ち落とせ！「カツオ」の釣り方・ルアー＆弓角ショア攻略完全ガイド", "description":"堤防やサーフからカツオ（本ガツオ・ソウダガツオ）を狙うショアジギング・弓角の釣り方と青物攻略法を解説。", "image":"articles/images/katsuo.jpg", "category":"対象魚別ガイド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "堤防から弾丸青物を撃ち落とせ！「カツオ」の釣り方・ルアー＆弓角ショア攻略完全ガイド", "description": "堤防やサーフからカツオ（本ガツオ・ソウダガツオ）を狙うショアジギング・弓角の釣り方、ナブラ撃ち、潮氷の鮮度管理、関東の最新釣果マップまで解説。", "image": "articles/images/katsuo.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/sawara.html</loc>
-    <!-- ARTICLE_DATA: {"title":"サワラ・サゴシのルアー釣り攻略ガイド：食わせるまでは大胆に、掛けたら主導権を渡さない", "description":"ショアから狙うサワラ・サゴシの攻略法。掛けるまでは大胆に、掛けたら主導権を渡さないファイトのコツを解説。", "image":"articles/images/sawara.jpg", "category":"対象魚別ガイド", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "サワラ・サゴシのルアー釣り攻略ガイド：食わせるまでは大胆に、掛けたら主導権を渡さない", "description": "ショアから狙うサワラ・サゴシの攻略法。高速リトリーブ、ダイソールアー活用、そして歯切れを防ぐ「首を振らせず巻き続ける」ファイト術を解説。", "image": "articles/images/sawara.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/DevelopmentNotes001.html</loc>
-    <!-- ARTICLE_DATA: {"title":"【開発雑記】釣果写真の加工ツールを作るため、4大AIに「CSSデザイン・デスゲーム」をさせてみた【第一章：導入編】", "description":"釣果写真の加工にも使える画像重ね合わせツールのCSSを、4大AIに競作させたコンペの開発雑記。第一章は導入編。", "image":"articles/images/1stCompetition.jpg", "category":"開発雑記", "style":"list"} -->
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【開発雑記】釣果写真の加工ツールを作るため、4大AIに「CSSデザイン・デスゲーム」をさせてみた【第一章：導入編】", "description": "釣果写真の加工にも使える画像重ね合わせツールのCSSを、4大AIに競作させたコンペの開発雑記。第一章は導入編。", "image": "articles/images/1stCompetition.jpg", "category": "開発雑記", "style": "list"} -->
   </url>
 
 
