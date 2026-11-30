@@ -1726,8 +1726,11 @@ if (tileWrap && tileBtn) {
         // ★ 県の裏ロード（天気・魚種の付与）を中断する
         window._prefBgGen = (window._prefBgGen || 0) + 1;
 
+        if (typeof window.disableAreaFreeZoomClick === 'function') window.disableAreaFreeZoomClick();
         if (typeof destroyAreaUI === 'function') destroyAreaUI();
         if (typeof disablePrefSwipe === 'function') disablePrefSwipe();
+        window._shop01Pref = null;
+        window._shop02Pref = null;
         if (typeof syncGuideSections === 'function') syncGuideSections();
         // ★ renderSpotRanking() は region_management 側で描画するため、ここでは呼ばない
         
@@ -1972,29 +1975,15 @@ if (tileWrap && tileBtn) {
             requestAnimationFrame(doReturnFade);
         }
 
-        const returnCenter = window.map ? window.map.getCenter() : null;
-        const resolvedArea = (returnCenter && typeof window.resolveAreaFromLatLng === 'function')
-            ? window.resolveAreaFromLatLng(returnCenter)
-            : null;
-        const targetAreaObj = resolvedArea || area || (Array.isArray(window.areaData)
+        const targetAreaObj = area || (Array.isArray(window.areaData)
             ? window.areaData.find(a => String(a.areaId + '_' + a.individualId) === String(window.currentAreaId))
+            : null) || (window.map && typeof window.resolveAreaFromLatLng === 'function'
+            ? window.resolveAreaFromLatLng(window.map.getCenter())
             : null);
 
-        if (targetAreaObj) {
-            const resolvedAreaId = `${targetAreaObj.areaId}_${targetAreaObj.individualId}`;
-            if (resolvedAreaId !== window.currentAreaId) {
-                window.currentAreaId = resolvedAreaId;
-                if (window.prefData && typeof setIdealQuery === 'function') {
-                    setIdealQuery('pref', window.prefData.notes);
-                    setIdealQuery('area', targetAreaObj.name);
-                    setIdealQuery('spot', null);
-                }
-            }
-        }
-
         if (targetAreaObj && typeof selectArea === 'function') {
-            // 現在座標のままPhase1ズームへ引き、UI復元・雨雲・戻るボタン解禁は selectArea() の finalizeArea() へ一本化
-            selectArea(targetAreaObj, { fromPhase2Return: true, latLng: returnCenter, extraPromises: [fadeDonePromise], navGen });
+            // Phase2→Area(Phase1)の復帰はエリア固定座標へ戻す（fromPhase2Return: true・latLng指定なし）
+            selectArea(targetAreaObj, { fromPhase2Return: true, extraPromises: [fadeDonePromise], navGen });
         } else {
             unlockBackNavigationWhenReady({
                 gen: navGen,
@@ -2012,7 +2001,8 @@ if (tileWrap && tileBtn) {
     // =====================================================
     lockAndHideUI();
     const navGen = (window._navUnlockGen = (window._navUnlockGen || 0) + 1);
-    // ★ 遷移中にエリアスワイプが入らないよう、先に無効化する
+    // ★ 遷移中にエリアフリータップ・エリアスワイプが入らないよう、先に無効化する
+    if (typeof window.disableAreaFreeZoomClick === 'function') window.disableAreaFreeZoomClick();
     if (typeof disableAreaSwipe === 'function') disableAreaSwipe();
 
     window._tileFadeGen = (window._tileFadeGen || 0) + 1;
