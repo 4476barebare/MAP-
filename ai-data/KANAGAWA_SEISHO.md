@@ -5,7 +5,7 @@ pref_name: "神奈川県"
 area_id: "KANAGAWA_SEISHO"
 area_name: "湘南西湘エリア"
 spot_count: 33
-last_updated: "2026-11-29"
+last_updated: "2026-11-30"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

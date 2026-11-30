@@ -3,7 +3,7 @@ title: "茨城県栃木県の釣りスポット情報"
 pref_code: "IBARAKI"
 pref_name: "茨城県栃木県"
 split_by_area: true
-last_updated: "2026-11-29"
+last_updated: "2026-11-30"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
