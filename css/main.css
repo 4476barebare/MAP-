@@ -3940,7 +3940,7 @@ a.basis-action-pill:active {
   gap: 6px;
 }
 
-.seo-spot-list.is-area-mode a.area-seo-other-pill {
+.seo-spot-list.is-area-mode #seo-link-container a.area-seo-other-pill {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
@@ -3954,17 +3954,18 @@ a.basis-action-pill:active {
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.seo-spot-list.is-area-mode a.area-seo-other-pill::before {
+.seo-spot-list.is-area-mode #seo-link-container a.area-seo-other-pill::before {
   content: none;
+  display: none;
 }
 
-.seo-spot-list.is-area-mode a.area-seo-other-pill:active {
+.seo-spot-list.is-area-mode #seo-link-container a.area-seo-other-pill:active {
   background: #191970;
   color: #ffffff;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .seo-spot-list.is-area-mode a.area-seo-other-pill:hover {
+  .seo-spot-list.is-area-mode #seo-link-container a.area-seo-other-pill:hover {
     background: #191970;
     color: #ffffff;
     text-decoration: none;
@@ -4134,7 +4135,7 @@ a.basis-action-pill:active {
   gap: 6px;
 }
 
-.seo-spot-list.is-pref-mode a.pref-other-link-pill {
+.seo-spot-list.is-pref-mode #seo-link-container a.pref-other-link-pill {
   display: inline-flex;
   align-items: center;
   padding: 5px 12px;
@@ -4148,22 +4149,18 @@ a.basis-action-pill:active {
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.seo-spot-list.is-pref-mode a.pref-other-link-pill::before {
+.seo-spot-list.is-pref-mode #seo-link-container a.pref-other-link-pill::before {
   content: none;
+  display: none;
 }
 
-.seo-spot-list.is-pref-mode a.pref-other-link-pill.is-region-top {
-  background: #ffffff;
-  border-style: dashed;
-}
-
-.seo-spot-list.is-pref-mode a.pref-other-link-pill:active {
+.seo-spot-list.is-pref-mode #seo-link-container a.pref-other-link-pill:active {
   background: #191970;
   color: #ffffff;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .seo-spot-list.is-pref-mode a.pref-other-link-pill:hover {
+  .seo-spot-list.is-pref-mode #seo-link-container a.pref-other-link-pill:hover {
     background: #191970;
     color: #ffffff;
     text-decoration: none;
