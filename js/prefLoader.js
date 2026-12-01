@@ -1079,12 +1079,52 @@ function shortenFishingCoopName(rawName) {
         .replace(/漁業共同組合$/g, '漁協');
 }
 
-// 指定スポット配列から水系・海域（waterName）と関係漁協（fishingCooperative）を件数順に集計
+// 水系・海域のカテゴリ優先順位（0: 末尾が沖/湾/灘 → 1: その他 → 2: 末尾が系 → 3: 末尾が川）
+function getWaterSortGroup(name) {
+    const s = String(name || '').trim();
+    if (!s) return 1;
+    if (/[沖湾灘]$/.test(s)) return 0;
+    if (/系$/.test(s)) return 2;
+    if (/川$/.test(s)) return 3;
+    return 1;
+}
+
+// 水系・海域の重複統合（親が存在する場合のみ子を除外し、新中川/旧中川などの別河川は保持）
+function deduplicateWaterMap(waterCounts) {
+    const names = [...waterCounts.keys()];
+    const nameSet = new Set(names);
+    const merged = new Map(waterCounts);
+
+    for (const name of names) {
+        if (!merged.has(name)) continue;
+
+        // ① 「〇〇水系」が存在する場合、単体側「〇〇」を水系側へ統合（例：鬼怒川 → 鬼怒川水系）
+        if (!/水系$/.test(name) && nameSet.has(`${name}水系`)) {
+            const parentKey = `${name}水系`;
+            merged.set(parentKey, (merged.get(parentKey) || 0) + (merged.get(name) || 0));
+            merged.delete(name);
+            continue;
+        }
+
+        // ② 海域の細分化接尾語を外した親が存在する場合、細分化側を除外（例：東京湾奥 → 東京湾）
+        const seaSubMatch = name.match(/^(.+[湾沖灘])(奥|口|岸|沖合|北部|南部|東部|西部)$/);
+        if (seaSubMatch && nameSet.has(seaSubMatch[1])) {
+            const parentKey = seaSubMatch[1];
+            merged.set(parentKey, (merged.get(parentKey) || 0) + (merged.get(name) || 0));
+            merged.delete(name);
+            continue;
+        }
+    }
+
+    return merged;
+}
+
+// 指定スポット配列から水系・海域（waterName）と関係漁協（fishingCooperative）を重複整理＆カテゴリ別・五十音順で集計
 function collectWatersAndCoopsFromSpots(spots) {
     const getDict = typeof window.getSpotDictionaryEntry === 'function' ? window.getSpotDictionaryEntry : () => null;
     const list = Array.isArray(spots) ? spots : [];
     const waterCounts = new Map();
-    const coopCounts = new Map();
+    const coopByShort = new Map();
     const invalidTokens = new Set(['', '-', '―', 'なし', '無し', '不明', 'null', 'undefined']);
 
     list.forEach(spot => {
@@ -1108,20 +1148,41 @@ function collectWatersAndCoopsFromSpots(spots) {
                 rawCoop.split(/[・、,/／]/).forEach(part => {
                     const c = part.trim();
                     if (!c || invalidTokens.has(c.toLowerCase())) return;
-                    coopCounts.set(c, (coopCounts.get(c) || 0) + 1);
+                    const shortName = shortenFishingCoopName(c);
+                    const dedupeKey = shortName.replace(/\s+/g, '');
+                    const existing = coopByShort.get(dedupeKey);
+                    if (!existing) {
+                        coopByShort.set(dedupeKey, { name: c, shortName, count: 1 });
+                    } else {
+                        existing.count += 1;
+                        // 正式名称（より長い表記）を優先保持
+                        if (c.length > existing.name.length) {
+                            existing.name = c;
+                        }
+                    }
                 });
             }
         }
     });
 
-    const sortByCountThenJa = (a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'ja');
+    // 水系：重複統合 → カテゴリ別（沖/湾/灘 → その他 → 系 → 川）＋各カテゴリ内五十音順
+    const dedupedWaters = deduplicateWaterMap(waterCounts);
+    const waters = [...dedupedWaters.entries()]
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => {
+            const ga = getWaterSortGroup(a.name);
+            const gb = getWaterSortGroup(b.name);
+            if (ga !== gb) return ga - gb;
+            return a.name.localeCompare(b.name, 'ja');
+        });
+
+    // 漁協：短縮名ベースで重複排除済み → 五十音順ソート
+    const coops = [...coopByShort.values()]
+        .sort((a, b) => a.shortName.localeCompare(b.shortName, 'ja'));
+
     return {
-        waters: [...waterCounts.entries()].sort(sortByCountThenJa).map(([name, count]) => ({ name, count })),
-        coops: [...coopCounts.entries()].sort(sortByCountThenJa).map(([name, count]) => ({
-            name,
-            shortName: shortenFishingCoopName(name),
-            count
-        })),
+        waters,
+        coops,
         totalSpots: list.length
     };
 }
@@ -1247,7 +1308,7 @@ function renderPrefHubGuide(options = {}) {
     const areas = Array.isArray(window.areaData) ? window.areaData : [];
     const zoomedSpots = getPrefZoomedSpots(window.spotData);
 
-    const renderKey = `pref-hub-v2::${prefCode}::${areas.length}::${zoomedSpots.length}::${hasDict ? 'd1' : 'd0'}`;
+    const renderKey = `pref-hub-v3::${prefCode}::${areas.length}::${zoomedSpots.length}::${hasDict ? 'd1' : 'd0'}`;
     container.style.display = 'block';
     container.classList.remove('is-single-area-guide', 'collapsed-mode', 'active-mode');
     container.classList.add('is-pref-hub');
