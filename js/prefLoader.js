@@ -1068,15 +1068,26 @@ function getPrefZoomedSpots(spotsData = window.spotData) {
     );
 }
 
-// 県内の逆引き辞書から水系・海域（waterName）と関係漁協（fishingCooperative）を件数順に集計
-function collectPrefWatersAndCoops(spotsData = window.spotData) {
+// 漁協名の画面表示用短縮ヘルパー（例：「那珂湊漁業協同組合」→「那珂湊漁協」）
+// ※ JSON-LD / meta description には正式名称を残し、画面表示のみコンパクトに短縮する
+function shortenFishingCoopName(rawName) {
+    const s = String(rawName || '').trim();
+    if (!s) return '';
+    return s
+        .replace(/漁業協同組合連合会$/g, '漁連')
+        .replace(/漁業協同組合$/g, '漁協')
+        .replace(/漁業共同組合$/g, '漁協');
+}
+
+// 指定スポット配列から水系・海域（waterName）と関係漁協（fishingCooperative）を件数順に集計
+function collectWatersAndCoopsFromSpots(spots) {
     const getDict = typeof window.getSpotDictionaryEntry === 'function' ? window.getSpotDictionaryEntry : () => null;
-    const spots = getPrefZoomedSpots(spotsData);
+    const list = Array.isArray(spots) ? spots : [];
     const waterCounts = new Map();
     const coopCounts = new Map();
     const invalidTokens = new Set(['', '-', '―', 'なし', '無し', '不明', 'null', 'undefined']);
 
-    spots.forEach(spot => {
+    list.forEach(spot => {
         const entry = getDict(spot);
         if (!entry || typeof entry !== 'object') return;
 
@@ -1106,12 +1117,28 @@ function collectPrefWatersAndCoops(spotsData = window.spotData) {
     const sortByCountThenJa = (a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'ja');
     return {
         waters: [...waterCounts.entries()].sort(sortByCountThenJa).map(([name, count]) => ({ name, count })),
-        coops: [...coopCounts.entries()].sort(sortByCountThenJa).map(([name, count]) => ({ name, count })),
-        totalSpots: spots.length
+        coops: [...coopCounts.entries()].sort(sortByCountThenJa).map(([name, count]) => ({
+            name,
+            shortName: shortenFishingCoopName(name),
+            count
+        })),
+        totalSpots: list.length
     };
 }
 
-// PREF画面の title / meta description / CollectionPage + エリアItemList JSON-LD を構築
+// 県全体の水系・海域・関係漁協を集計
+function collectPrefWatersAndCoops(spotsData = window.spotData) {
+    return collectWatersAndCoopsFromSpots(getPrefZoomedSpots(spotsData));
+}
+
+// 指定エリア単位の水系・海域・関係漁協を集計
+function collectAreaWatersAndCoops(areaKey, spotsData = window.spotData) {
+    const keyStr = String(areaKey || '').trim();
+    const areaSpots = getPrefZoomedSpots(spotsData).filter(s => String(s.areaId || '').trim() === keyStr);
+    return collectWatersAndCoopsFromSpots(areaSpots);
+}
+
+// PREF画面の title / meta description / CollectionPage + エリア別水系・漁協紐付きItemList JSON-LD を構築
 function buildPrefSeoMeta(prefName, currentUrl) {
     const areas = Array.isArray(window.areaData) ? window.areaData : [];
     const zoomedSpots = getPrefZoomedSpots(window.spotData);
@@ -1143,13 +1170,24 @@ function buildPrefSeoMeta(prefName, currentUrl) {
     const itemListElements = areas.map((areaObj, idxPos) => {
         const areaUrl = `${siteOrigin}/?region=${encRegion}&pref=${encPref}&area=${encodeURIComponent(areaObj.name)}`;
         const areaKey = `${areaObj.areaId}_${areaObj.individualId}`;
-        const areaSpotCount = zoomedSpots.filter(s => String(s.areaId || '').trim() === areaKey).length;
+        const areaSummary = collectAreaWatersAndCoops(areaKey, zoomedSpots);
+        const areaWaters = areaSummary.waters.map(w => w.name);
+        const areaCoops = areaSummary.coops.map(c => c.name);
+
+        const descParts = [`${prefName}${areaObj.name}の釣り場マップ（全${areaSummary.totalSpots}スポット）`];
+        if (areaWaters.length > 0) descParts.push(`水系・海域：${areaWaters.join('・')}`);
+        if (areaCoops.length > 0) descParts.push(`関係漁協：${areaCoops.join('・')}`);
+
         const placeItem = {
             "@type": "Place",
             "name": areaObj.name,
             "url": areaUrl,
-            "description": `${prefName}${areaObj.name}の釣り場マップ（全${areaSpotCount}スポット）`
+            "description": descParts.join('。')
         };
+        const areaKeywords = [...areaWaters, ...areaCoops];
+        if (areaKeywords.length > 0) {
+            placeItem.keywords = areaKeywords.join(', ');
+        }
         if (areaObj.lat != null && areaObj.lng != null) {
             placeItem.geo = {
                 "@type": "GeoCoordinates",
@@ -1190,7 +1228,7 @@ function buildPrefSeoMeta(prefName, currentUrl) {
 }
 window.buildPrefSeoMeta = buildPrefSeoMeta;
 
-// PREF画面の最上部ブロック：県内エリアリンク（タイトル＋件数のみ）＆水系・海域・漁協のコンパクトまとめ
+// PREF画面の最上部ブロック：エリアごとに水系・海域と短縮漁協名を紐づけたコンパクト一覧
 function renderPrefHubGuide(options = {}) {
     const container = document.getElementById('area-guide');
     if (!container) return;
@@ -1209,7 +1247,7 @@ function renderPrefHubGuide(options = {}) {
     const areas = Array.isArray(window.areaData) ? window.areaData : [];
     const zoomedSpots = getPrefZoomedSpots(window.spotData);
 
-    const renderKey = `pref-hub::${prefCode}::${areas.length}::${zoomedSpots.length}::${hasDict ? 'd1' : 'd0'}`;
+    const renderKey = `pref-hub-v2::${prefCode}::${areas.length}::${zoomedSpots.length}::${hasDict ? 'd1' : 'd0'}`;
     container.style.display = 'block';
     container.classList.remove('is-single-area-guide', 'collapsed-mode', 'active-mode');
     container.classList.add('is-pref-hub');
@@ -1225,46 +1263,42 @@ function renderPrefHubGuide(options = {}) {
 
     let html = `<h2>${safePrefEscapeHtml(prefName)}の釣りエリア・水系ガイド</h2>`;
 
-    // ① 県内エリアタイトルリンク（紹介文なし・コンパクトピル）
+    // エリア別に「エリアリンク（件数）＋水系・海域＋短縮漁協（中黒テキスト）」をコンパクトに紐付け表示
     if (areas.length > 0) {
-        html += '<div class="pref-hub-areas" aria-label="県内エリア一覧">';
+        html += '<ul class="pref-hub-area-list" aria-label="県内エリア別水系・漁協一覧">';
         areas.forEach(area => {
             const areaKey = `${area.areaId}_${area.individualId}`;
-            const count = zoomedSpots.filter(s => String(s.areaId || '').trim() === areaKey).length;
+            const areaSpots = zoomedSpots.filter(s => String(s.areaId || '').trim() === areaKey);
+            const areaSummary = hasDict ? collectWatersAndCoopsFromSpots(areaSpots) : { waters: [], coops: [] };
             const areaUrl = `/?region=${encRegion}&pref=${encPref}&area=${encodeURIComponent(area.name)}`;
+
+            const waterListText = areaSummary.waters.map(w => w.name).join('・');
+            const shortCoopsUnique = [...new Set(areaSummary.coops.map(c => c.shortName).filter(Boolean))];
+            const coopListText = shortCoopsUnique.join('・');
+
+            html += '<li class="pref-hub-area-item">';
+            html += '<div class="pref-hub-area-head">';
             html += `<a href="${areaUrl}" class="pref-hub-area-link" data-area-indiv-id="${safePrefEscapeHtml(area.individualId)}">`;
             html += `<span class="pref-hub-area-name">${safePrefEscapeHtml(area.name)}</span>`;
-            if (count > 0) {
-                html += `<span class="pref-hub-area-count">${count}</span>`;
-            }
             html += '</a>';
-        });
-        html += '</div>';
-    }
+            if (areaSpots.length > 0) {
+                html += `<span class="pref-hub-area-count">${areaSpots.length}件</span>`;
+            }
+            html += '</div>';
 
-    // ② 水系・海域 ＆ 関係漁協のコンパクトまとめ（逆引き辞書から自動生成）
-    const summary = hasDict ? collectPrefWatersAndCoops(window.spotData) : { waters: [], coops: [] };
-    if (summary.waters.length > 0 || summary.coops.length > 0) {
-        html += '<div class="pref-hub-meta-box">';
-        if (summary.waters.length > 0) {
-            html += '<div class="pref-hub-meta-row">';
-            html += '<span class="pref-hub-meta-label">主な水系・海域</span>';
-            html += '<div class="pref-hub-meta-chips">';
-            summary.waters.forEach(w => {
-                html += `<span class="pref-hub-chip">${safePrefEscapeHtml(w.name)}<em>${w.count}</em></span>`;
-            });
-            html += '</div></div>';
-        }
-        if (summary.coops.length > 0) {
-            html += '<div class="pref-hub-meta-row">';
-            html += '<span class="pref-hub-meta-label">関係漁協</span>';
-            html += '<div class="pref-hub-meta-chips">';
-            summary.coops.forEach(c => {
-                html += `<span class="pref-hub-chip is-coop">${safePrefEscapeHtml(c.name)}</span>`;
-            });
-            html += '</div></div>';
-        }
-        html += '</div>';
+            if (waterListText || coopListText) {
+                html += '<div class="pref-hub-area-meta">';
+                if (waterListText) {
+                    html += `<div class="pref-hub-area-meta-row"><span class="pref-hub-area-label">水系</span><span class="pref-hub-area-text">${safePrefEscapeHtml(waterListText)}</span></div>`;
+                }
+                if (coopListText) {
+                    html += `<div class="pref-hub-area-meta-row"><span class="pref-hub-area-label">漁協</span><span class="pref-hub-area-text">${safePrefEscapeHtml(coopListText)}</span></div>`;
+                }
+                html += '</div>';
+            }
+            html += '</li>';
+        });
+        html += '</ul>';
     }
 
     container.innerHTML = html;
