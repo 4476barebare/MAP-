@@ -199,7 +199,7 @@
 </aside>
 <!-- 👇 スポット詳細・アクセス情報表示エリア（SPOT画面のみ表示） -->
 <aside class="access-info" id="accessInfoBox" aria-label="スポット詳細・アクセス情報" style="display: none;"></aside>
-<!-- 👇 マップ下部コンテンツ（AREA画面のみ .is-area-layout で 1.エリア紹介文 → 2.明日ランキング → 3.スポット一覧 → 4.記事一覧 へ並替） -->
+<!-- 👇 マップ下部コンテンツ（PREF画面は .is-pref-layout、AREA画面は .is-area-layout で並び替え。REGION/SPOTは現行維持） -->
 <div id="page-below-map" class="page-below-map">
 <!-- 👇 明日のオススメ釣り場ランキングセクション -->
 <aside id="fishing-recommend-section" style="margin: 10px; padding: 15px; background-color: #eef3f8; border-radius: 8px; border: 1px solid #dce4ee;">
@@ -568,8 +568,12 @@ function buildPageMainH1Text(params) {
     siteGuideBoxEl.style.display = 'none';
   }
   const belowMapEl = document.getElementById('page-below-map');
-  if (belowMapEl && initialParams.get('pref') && initialParams.get('area') && !initialParams.get('spot')) {
-    belowMapEl.classList.add('is-area-layout');
+  if (belowMapEl && initialParams.get('pref') && !initialParams.get('spot')) {
+    if (initialParams.get('area')) {
+      belowMapEl.classList.add('is-area-layout');
+    } else {
+      belowMapEl.classList.add('is-pref-layout');
+    }
   }
   const mainH1El = document.getElementById('page-main-h1');
   if (mainH1El) {
@@ -926,9 +930,20 @@ function updateSeoMeta() {
             window._pendingAreaJsonLd = null;
         }
     } else if (pref) {
-        newTitle = `${pref}の釣り場マップ・最新SNS釣果＆天気・潮見表｜明日行ける釣りスポット【釣り行こNAVI】`;
-        newDesc  = `「明日${pref}で釣りに行くんだけどいい場所ある？」と思ったら釣り行こNAVI。${pref}の海釣り・堤防・河川スポットを空撮さかな地図と等深線で一覧表示。リアルタイムSNS釣果、ピンポイント天気・風速・波高・タイドグラフ（潮見表）を簡単に検索できます。`;
-        mapAltText = `${pref}の釣りスポット・最新釣果さかな地図`;
+        const prefMeta = typeof window.buildPrefSeoMeta === 'function'
+            ? window.buildPrefSeoMeta(pref, currentUrl)
+            : null;
+        if (prefMeta) {
+            newTitle = prefMeta.title;
+            newDesc = prefMeta.desc;
+            mapAltText = prefMeta.mapAltText;
+            window._pendingPrefJsonLd = prefMeta.jsonLd || null;
+        } else {
+            newTitle = `${pref}の釣り場マップ・最新SNS釣果＆天気・潮見表｜明日行ける釣りスポット【釣り行こNAVI】`;
+            newDesc  = `「明日${pref}で釣りに行くんだけどいい場所ある？」と思ったら釣り行こNAVI。${pref}の海釣り・堤防・河川スポットを空撮さかな地図と等深線で一覧表示。リアルタイムSNS釣果、ピンポイント天気・風速・波高・タイドグラフ（潮見表）を簡単に検索できます。`;
+            mapAltText = `${pref}の釣りスポット・最新釣果さかな地図`;
+            window._pendingPrefJsonLd = null;
+        }
     } else if (params.get('region') || window.regionData) {
         const regionName = window.regionData?.name || params.get('region') || getRegionDisplayName();
         const prefNames = (window.regionPrefData || []).map(item => item.prefName).filter(Boolean);
@@ -1039,6 +1054,12 @@ function updateSeoMeta() {
         script.setAttribute('type', 'application/ld+json');
         script.setAttribute('id', 'seo-json-ld');
         script.textContent = JSON.stringify(window._pendingAreaJsonLd);
+        document.head.appendChild(script);
+    } else if (pref && !area && !spotName && window._pendingPrefJsonLd) {
+        const script = document.createElement('script');
+        script.setAttribute('type', 'application/ld+json');
+        script.setAttribute('id', 'seo-json-ld');
+        script.textContent = JSON.stringify(window._pendingPrefJsonLd);
         document.head.appendChild(script);
     }
 
@@ -1318,8 +1339,9 @@ window.buildSeoHtmlString = buildSeoHtmlString;
 // buildAreaSeoHtmlString / renderAreaSeoSpotList / buildAreaSeoMeta は areaLoader.js へ移設済み
 
 // ★ 全画面共通：#seo-spot-list の中身と開閉を画面種別に合わせて同期
-//   - AREA画面             : areaLoader.js の renderAreaSeoSpotList() へ委譲
-//   - REGION / PREF / SPOT : 従来の表示・折りたたみ状態を完全維持（重複書換スキップ付き）
+//   - AREA画面      : areaLoader.js の renderAreaSeoSpotList() へ委譲（自エリアスポット＋他エリアリンク）
+//   - PREF画面      : prefLoader.js の renderPrefOtherLinksList() へ委譲（他県へのリンク）
+//   - REGION / SPOT : 従来の表示・折りたたみ状態を完全維持（重複書換スキップ付き）
 function syncSeoSpotList(options = {}) {
     const detailsEl = document.getElementById('seo-spot-list') || document.querySelector('.seo-spot-list');
     const titleSpan = document.getElementById('seo-list-title');
@@ -1331,19 +1353,28 @@ function syncSeoSpotList(options = {}) {
     const hasSpot = !!(window.currentSpotId || params.get('spot'));
     const hasArea = !!window.currentAreaId;
     const isAreaScreen = hasPref && hasArea && !hasSpot;
+    const isPrefScreen = hasPref && !hasArea && !hasSpot;
 
     if (isAreaScreen) {
+        detailsEl.classList.remove('is-pref-mode');
         if (typeof window.renderAreaSeoSpotList === 'function') {
             window.renderAreaSeoSpotList(options);
         }
         return;
     }
 
-    // AREA画面以外（REGION / PREF / SPOT）：従来の表示・折りたたみ状態を完全復元
-    detailsEl.classList.remove('is-area-mode');
-    if (detailsEl.dataset.autoOpenedByArea === 'true') {
+    if (isPrefScreen && typeof window.renderPrefOtherLinksList === 'function') {
+        detailsEl.classList.remove('is-area-mode');
+        window.renderPrefOtherLinksList(options);
+        return;
+    }
+
+    // REGION / SPOT画面：従来の表示・折りたたみ状態を完全復元
+    detailsEl.classList.remove('is-area-mode', 'is-pref-mode');
+    if (detailsEl.dataset.autoOpenedByArea === 'true' || detailsEl.dataset.autoOpenedByPref === 'true') {
         detailsEl.open = false;
         detailsEl.dataset.autoOpenedByArea = '';
+        detailsEl.dataset.autoOpenedByPref = '';
     }
 
     if (!hasPref) {
@@ -1414,7 +1445,7 @@ async function loadLocationJSON() {
             window[`${pref}_areaGraph`] = window.areaGraph;
         }
 
-        if (!window._isAreaBooting && typeof syncSeoSpotList === 'function') {
+        if (!window._isAreaBooting && !window._isPrefBooting && typeof syncSeoSpotList === 'function') {
             syncSeoSpotList();
         } else {
             const container = document.getElementById('seo-link-container');
@@ -1529,7 +1560,7 @@ async function loadLocationJSON() {
         const seoHtml = buildSeoHtmlString(main, areas, spots);
         window[`${pref}_seoHtml`] = seoHtml;
 
-        if (!window._isAreaBooting && typeof syncSeoSpotList === 'function') {
+        if (!window._isAreaBooting && !window._isPrefBooting && typeof syncSeoSpotList === 'function') {
             syncSeoSpotList();
         } else {
             const container = document.getElementById('seo-link-container');
@@ -4179,11 +4210,14 @@ function syncGuideSections(options = {}) {
     const hasSpot = !!(window.currentSpotId || params.get('spot'));
     const hasArea = !!window.currentAreaId;
     const isAreaScreen = hasPref && hasArea && !hasSpot;
+    const isPrefScreen = hasPref && !hasArea && !hasSpot;
 
-    // 0. AREA画面のみ下部レイアウト順を「1.エリア紹介文 → 2.明日ランキング → 3.スポット一覧 → 4.記事一覧」へ切替
-    //    （REGION / PREF / SPOT画面は現行レイアウトを完全維持）
+    // 0. 下部レイアウト順を画面種別で切替（REGION / SPOT画面は現行レイアウトを完全維持）
+    //    PREF : 1.エリアリンク＆水系・漁協 → 2.明日ランキング → 3.他県へのリンク → 4.記事一覧
+    //    AREA : 1.エリア紹介文             → 2.明日ランキング → 3.スポット一覧   → 4.記事一覧
     if (belowMap) {
         belowMap.classList.toggle('is-area-layout', isAreaScreen);
+        belowMap.classList.toggle('is-pref-layout', isPrefScreen);
     }
 
     // 1. 「特徴と使い方」：REGION画面のみ表示
@@ -4201,12 +4235,11 @@ function syncGuideSections(options = {}) {
         }
     }
 
-    // 3. 「◯◯県の釣りエリアガイド」／「◯◯エリアの釣り場ガイド」
+    // 3. ガイド枠（PREF＝エリアリンク＆水系・漁協ハブ / AREA＝自エリア紹介文）
     if (areaGuide) {
-        // REGION または SPOT 画面では非表示（REGION時は中身もクリア）
         if (!hasPref || hasSpot) {
             areaGuide.style.display = 'none';
-            areaGuide.classList.remove('is-single-area-guide');
+            areaGuide.classList.remove('is-single-area-guide', 'is-pref-hub');
             if (!hasPref) {
                 areaGuide.innerHTML = '';
                 areaGuide.classList.remove('active-mode');
@@ -4217,7 +4250,7 @@ function syncGuideSections(options = {}) {
         } else if (!window.prefData) {
             areaGuide.style.display = 'none';
         } else if (isAreaScreen) {
-            // AREA画面：自エリア紹介文のみを表示（他エリア長文のDOM重複を排除）
+            areaGuide.classList.remove('is-pref-hub');
             const areaIndivId = getCurrentAreaIndividualId();
             const activeArea = (window.areaData || []).find(a =>
                 String(a.areaId + '_' + a.individualId) === String(window.currentAreaId) ||
@@ -4235,202 +4268,25 @@ function syncGuideSections(options = {}) {
                 }
             }
         } else {
-            // PREF画面：現行どおり全エリアを折りたたみ状態（collapsed-mode）で表示
-            areaGuide.classList.remove('is-single-area-guide');
-            const prefKey = String(window.currentPref || window.prefData.name || '');
-            const needsRender =
-                areaGuide.dataset.renderedPref !== prefKey ||
-                areaGuide.dataset.renderedMode !== 'pref' ||
-                !areaGuide.querySelector('.area') ||
-                areaGuide.classList.contains('active-mode');
-
-            if (needsRender) {
+            // PREF画面：prefLoader.js のエリアハブ（エリアリンク＋水系・漁協まとめ）を描画
+            if (typeof window.renderPrefHubGuide === 'function') {
+                window.renderPrefHubGuide(options);
+            } else if (typeof renderAreaGuide === 'function') {
                 renderAreaGuide();
-            } else {
-                areaGuide.style.display = 'block';
             }
-
-            areaGuide.classList.remove('active-mode');
-            areaGuide.classList.add('collapsed-mode');
-            areaGuide.querySelectorAll('.area').forEach(areaEl => {
-                areaEl.classList.remove('active');
-                const text = areaEl.querySelector('.text');
-                if (text) text.classList.remove('open');
-            });
         }
     }
 
-    // 4. スポットリンク一覧枠の同期（AREA画面＝自エリア逆引き＋tags＋他エリアリンク / 他画面＝現行維持）
+    // 4. 下部リンク枠の同期（PREF＝他県リンク / AREA＝自エリアスポット＋他エリアリンク / REGION・SPOT＝現行維持）
     if (typeof syncSeoSpotList === 'function') {
-        syncSeoSpotList();
+        syncSeoSpotList(options);
     }
 }
 window.syncGuideSections = syncGuideSections;
 
 // openArea は areaLoader.js へ移設済み
 
-// ================================
-// ■ エリアガイドの描画（グローバル関数として復活）
-// ================================
-function renderAreaGuide() {
-    const container = document.getElementById('area-guide');
-    if (!container) return; // コンテナがない場合はスキップ
-
-    // REGION画面・SPOT画面では表示しない
-    if (!window.prefData || !window.currentPref || (typeof window.isSpotScreen === 'function' && window.isSpotScreen())) {
-        container.style.display = 'none';
-        return;
-    }
-
-    container.style.display = 'block';
-    container.classList.remove('is-single-area-guide');
-    container.dataset.renderedPref = String(window.currentPref || window.prefData.name || '');
-    container.dataset.renderedMode = 'pref';
-    container.innerHTML = `<h2>${window.prefData.notes}の釣りエリアガイド</h2>`;
-
-    if (!window.areaData) return;
-
-    window.areaData.forEach(area => {
-        const div = document.createElement('div');
-        div.className = 'area';
-        div.id = area.individualId; // ←ここ重要
-
-        div.innerHTML = `
-            <h3>${area.name}</h3>
-            <div class="text">${area.notes}</div>
-        `;
-
-        div.querySelector('h3').addEventListener('click', async () => {
-            if (typeof selectArea !== 'function' && typeof window.ensureAreaLoader === 'function') {
-                await window.ensureAreaLoader();
-            }
-            
-            // =====================================================
-            // ★ Phase2（ズーム13固定 ＆ OSMタイル）状態の判定
-            // =====================================================
-            let isPhase2OSM = false;
-            if (window.map && window.map.getZoom() === 13) {
-                window.map.eachLayer(layer => {
-                    if (layer instanceof L.TileLayer) {
-                        const url = layer._url || '';
-                        if (url.includes('openstreetmap')) {
-                            isPhase2OSM = true;
-                        }
-                    }
-                });
-            }
-
-            // =====================================================
-            // ★ スポット画面 または Phase2状態から別のエリアへ飛ぶ時のクリーンアップ処理
-            // =====================================================
-            if (window.currentSpotId || isPhase2OSM) {
-                
-                // 1. ズーム・移動制限の解除
-                if (typeof stopZoomGuard === 'function') stopZoomGuard();
-                if (window.map) {
-                    window.map.dragging.enable();
-                    window.map.scrollWheelZoom.enable();
-                    window.map.doubleClickZoom.enable();
-                    window.map.touchZoom.enable();
-                    window.map.setMinZoom(0);
-                    window.map.setMaxZoom(18);
-                    window.map.setMaxBounds(null);
-                    if (window.map.options) window.map.options.maxBoundsViscosity = 0;
-
-                    // 2. 特殊レイヤー（魚・マーカー等）の消去
-                    if (window.fishLayer) window.map.removeLayer(window.fishLayer);
-                    if (window.phase2Group) window.phase2Group.clearLayers();
-                    if (window.phase1Group) window.phase1Group.clearLayers();
-                    if (window.areaSpotLayer) window.areaSpotLayer.clearLayers();
-        window._areaSpotMarkerMap = null;
-        window._areaSpotLayerPref = null;
-        window._areaSpotBuildGen = (window._areaSpotBuildGen || 0) + 1;
-
-                    // 3. 拡大用タイルの剥離と基本タイル（ort）への切り替え
-                    window.map.eachLayer(layer => {
-                        if (layer === window.gsiLayer) return;
-                        if (layer instanceof L.TileLayer) {
-                            const url = layer._url || '';
-                            if (url.includes('seamlessphoto') || url.includes('openstreetmap')) {
-                                window.map.removeLayer(layer);
-                            }
-                        }
-                    });
-                    
-                    window._tileFadeGen = (window._tileFadeGen || 0) + 1;
-                    if (!window.gsiLayer) {
-                        window.gsiLayer = L.tileLayer(window.gsiLayers.ort).addTo(window.map);
-                    } else {
-                        if (window.gsiLayer._url !== window.gsiLayers.ort) {
-                            window.gsiLayer.setUrl(window.gsiLayers.ort);
-                        }
-                        if (!window.map.hasLayer(window.gsiLayer)) {
-                            window.gsiLayer.addTo(window.map);
-                        }
-                        window.gsiLayer.setZIndex(100);
-                        window.gsiLayer.setOpacity(1);
-                    }
-                    
-                    // Phase2の無効化処理があれば呼ぶ
-                    if (typeof disablePhase2 === 'function') disablePhase2(window.map);
-                }
-
-                // 4. UI（DOM）の完全クリア
-                if (typeof clearSpotWeatherV2 === 'function') clearSpotWeatherV2();
-                if (typeof toggleTideGraphMode === 'function') toggleTideGraphMode(false);
-                if (typeof removeWeekItem === 'function') removeWeekItem();
-                if (typeof resetWeatherUI === 'function') resetWeatherUI();
-                if (typeof clearSub2Weather === 'function') clearSub2Weather();
-                
-                // 👇 【ここに追加】エリア移動時にアクセス情報を必ず閉じる
-                if (typeof clearAccessInfo === 'function') clearAccessInfo();
-
-                
-                const nearest = document.getElementById("nearest-spot");
-                if (nearest) nearest.textContent = "";
-
-                // 5. 状態のリセット
-                window.currentSpotId = null;
-            }
-
-            // =====================================================
-            // ★ 新しいエリアへのジャンプ処理（routeUpdateは直打ち専用なので呼ばない）
-            // =====================================================
-            
-            // クエリをセット
-            if (window.prefData) setIdealQuery('pref', window.prefData.notes);
-            setIdealQuery('area', area.name);
-            setIdealQuery('spot', null);
-
-            // システム変数の更新
-            window.currentAreaId = area.areaId + '_' + area.individualId;
-            window.currentSpotId = null;
-
-            // routeUpdateを完全に排除し、直接selectAreaを呼ぶ
-            if (typeof selectArea === 'function') selectArea(area);
-            
-            syncGuideSections({ scrollToArea: true });
-        });
-
-        container.appendChild(div);
-    });
-}
-
-function resetAreaGuide() {
-  const container = document.getElementById('area-guide');
-  if (!container) return;
-
-  if (!window.currentPref || !window.prefData) {
-    syncGuideSections();
-    return;
-  }
-
-  container.classList.remove('active-mode');
-  container.classList.add('collapsed-mode');
-
-  // ★ DOMを初期状態（元のエリア順・折りたたみ）に戻す
-  renderAreaGuide();
-}
+// renderAreaGuide / resetAreaGuide / renderPrefHubGuide / renderPrefOtherLinksList / buildPrefSeoMeta は prefLoader.js へ移設済み
 
 // ==========================================
 // 2. 県域UIの初期化関数
