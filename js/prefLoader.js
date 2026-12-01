@@ -85,9 +85,14 @@ async function pref_management(prefCode = window.currentPref) {
     const isRegionReady = await loadRegionCSV();       // キャッシュがあれば再利用
     if (!isRegionReady) return false;
 
-    await loadPrefectureSpots(prefCode, 'select');      // 選択県だけ先行取得
-    if (typeof loadLocationJSON === 'function') {
-        await loadLocationJSON();                      // areaData / spotData を先に確実に展開
+    window._isPrefBooting = true;
+    try {
+        await loadPrefectureSpots(prefCode, 'select');      // 選択県だけ先行取得
+        if (typeof loadLocationJSON === 'function') {
+            await loadLocationJSON();                      // areaData / spotData を先に確実に展開
+        }
+    } finally {
+        window._isPrefBooting = false;
     }
     const parent = getPrefParentRow(prefCode);
     const target = toDrawTarget(parent, prefCode);     // zoom は必ず location.json から
@@ -98,18 +103,31 @@ async function pref_management(prefCode = window.currentPref) {
     window.prefData = parent;
 
     // ---------- 2. 地図描画を開始し、他県取得・選択県の付帯データを並行開始 ----------
+    const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+    const isPrefOnlyRoute = !window.currentAreaId && !window.currentSpotId;
     const drawPromise = drawLocation(target.name, target.lat, target.lng, target.zoom);
-    const otherPromise = loadPrefectureSpots(prefCode, 'other');
+
+    // ボット時のみ逆引き辞書を drawLocation と並列最優先取得して水系・漁協・JSON-LDまで確定させる
+    const botDictPromise = (isBot && isPrefOnlyRoute && typeof window.loadPrefDictionaryJson === 'function')
+        ? window.loadPrefDictionaryJson(prefCode, { priority: 'high' })
+        : Promise.resolve(null);
+
+    const otherPromise = isBot ? Promise.resolve([]) : loadPrefectureSpots(prefCode, 'other');
 
     const bgGen = (window._prefBgGen = (window._prefBgGen || 0) + 1);
     const selectedBgPromise = window._prefBgDone
         ? Promise.resolve()
         : applyPrefWeatherAndFish(prefCode, regionCode);
 
-    // ---------- 3. 地図描画だけを待って呼び出し元へ戻す ----------
-    await drawPromise;
+    // ---------- 3. 地図描画（ボット時は辞書も）を待って呼び出し元へ戻す ----------
+    await Promise.all([drawPromise, botDictPromise]);
     if (mapExistedBefore && !window.isInitialMapLoad) {
         await waitMapSettled();
+    }
+
+    if (isPrefOnlyRoute) {
+        if (typeof syncGuideSections === 'function') syncGuideSections();
+        if (typeof updateSeoMeta === 'function') updateSeoMeta();
     }
 
     // 他県データの集約・マーカー生成・他県の天気魚種付与は裏で継続する。
@@ -1025,3 +1043,370 @@ function disablePrefSwipe() {
     window._prefSwipeEnabled = false;
 }
 
+
+// ==========================================
+// ★ PREF画面専用：水系・海域・漁協の逆引き集計 ＆ SEO・ハブUI描画
+//   - エリア紹介文は出さず（AREA画面との重複排除）、エリアタイトルリンク＋水系・漁協まとめに特化
+//   - 通常ブラウザは location_v2.json のみで0ms先行描画し、逆引き辞書はベースタイル後に低優先差し込み
+// ==========================================
+function safePrefEscapeHtml(str) {
+    if (typeof window.escapeSeoHtml === 'function') return window.escapeSeoHtml(str);
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function getPrefZoomedSpots(spotsData = window.spotData) {
+    if (!Array.isArray(spotsData)) return [];
+    return spotsData.filter(s =>
+        s &&
+        s.icon && String(s.icon).trim() !== '' &&
+        s.zoom != null && String(s.zoom).trim() !== ''
+    );
+}
+
+// 県内の逆引き辞書から水系・海域（waterName）と関係漁協（fishingCooperative）を件数順に集計
+function collectPrefWatersAndCoops(spotsData = window.spotData) {
+    const getDict = typeof window.getSpotDictionaryEntry === 'function' ? window.getSpotDictionaryEntry : () => null;
+    const spots = getPrefZoomedSpots(spotsData);
+    const waterCounts = new Map();
+    const coopCounts = new Map();
+    const invalidTokens = new Set(['', '-', '―', 'なし', '無し', '不明', 'null', 'undefined']);
+
+    spots.forEach(spot => {
+        const entry = getDict(spot);
+        if (!entry || typeof entry !== 'object') return;
+
+        if (entry.waterName) {
+            const rawWater = String(entry.waterName).trim();
+            if (rawWater && !invalidTokens.has(rawWater.toLowerCase())) {
+                rawWater.split(/[・、,/／]/).forEach(part => {
+                    const w = part.trim();
+                    if (!w || invalidTokens.has(w.toLowerCase())) return;
+                    waterCounts.set(w, (waterCounts.get(w) || 0) + 1);
+                });
+            }
+        }
+
+        if (entry.fishingCooperative) {
+            const rawCoop = String(entry.fishingCooperative).trim();
+            if (rawCoop && !invalidTokens.has(rawCoop.toLowerCase())) {
+                rawCoop.split(/[・、,/／]/).forEach(part => {
+                    const c = part.trim();
+                    if (!c || invalidTokens.has(c.toLowerCase())) return;
+                    coopCounts.set(c, (coopCounts.get(c) || 0) + 1);
+                });
+            }
+        }
+    });
+
+    const sortByCountThenJa = (a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'ja');
+    return {
+        waters: [...waterCounts.entries()].sort(sortByCountThenJa).map(([name, count]) => ({ name, count })),
+        coops: [...coopCounts.entries()].sort(sortByCountThenJa).map(([name, count]) => ({ name, count })),
+        totalSpots: spots.length
+    };
+}
+
+// PREF画面の title / meta description / CollectionPage + エリアItemList JSON-LD を構築
+function buildPrefSeoMeta(prefName, currentUrl) {
+    const areas = Array.isArray(window.areaData) ? window.areaData : [];
+    const zoomedSpots = getPrefZoomedSpots(window.spotData);
+    const summary = collectPrefWatersAndCoops(window.spotData);
+
+    const areaNames = areas.map(a => a && a.name).filter(Boolean);
+    const topWaters = summary.waters.slice(0, 5).map(w => w.name);
+    const topCoops = summary.coops.slice(0, 3).map(c => c.name);
+
+    const countBadge = (areas.length > 0 && zoomedSpots.length > 0)
+        ? `（全${areas.length}エリア・${zoomedSpots.length}スポット）`
+        : '';
+
+    const title = `${prefName}の釣り場マップ${countBadge}・最新SNS釣果＆天気・潮見表【釣り行こNAVI】`;
+
+    const areaPart = areaNames.length > 0 ? `${areaNames.join('・')}の全${zoomedSpots.length}釣りスポットを網羅。` : '';
+    const waterPart = topWaters.length > 0 ? `主な水系・海域：${topWaters.join('・')}。` : '';
+    const coopPart = topCoops.length > 0 ? `関係漁協：${topCoops.join('・')}など。` : '';
+    const desc = `「明日${prefName}で釣りに行くんだけどいい場所ある？」に答える${prefName}のリアルタイム釣果さかな地図。${areaPart}${waterPart}${coopPart}ピンポイント天気・風向・波高・タイドグラフ（潮見表）を写真地図で確認できます。`;
+    const mapAltText = `${prefName}の釣りスポット・最新釣果さかな地図`;
+
+    const siteOrigin = (window.location.origin && /^https?:/i.test(window.location.origin))
+        ? window.location.origin
+        : 'https://turiiko-navi.com';
+    const regionLabel = typeof getRegionDisplayName === 'function' ? getRegionDisplayName() : '関東地方';
+    const encRegion = encodeURIComponent(regionLabel);
+    const encPref = encodeURIComponent(prefName || (window.prefData && window.prefData.notes) || '');
+
+    const itemListElements = areas.map((areaObj, idxPos) => {
+        const areaUrl = `${siteOrigin}/?region=${encRegion}&pref=${encPref}&area=${encodeURIComponent(areaObj.name)}`;
+        const areaKey = `${areaObj.areaId}_${areaObj.individualId}`;
+        const areaSpotCount = zoomedSpots.filter(s => String(s.areaId || '').trim() === areaKey).length;
+        const placeItem = {
+            "@type": "Place",
+            "name": areaObj.name,
+            "url": areaUrl,
+            "description": `${prefName}${areaObj.name}の釣り場マップ（全${areaSpotCount}スポット）`
+        };
+        if (areaObj.lat != null && areaObj.lng != null) {
+            placeItem.geo = {
+                "@type": "GeoCoordinates",
+                "latitude": parseFloat(areaObj.lat),
+                "longitude": parseFloat(areaObj.lng)
+            };
+        }
+        return {
+            "@type": "ListItem",
+            "position": idxPos + 1,
+            "url": areaUrl,
+            "name": areaObj.name,
+            "item": placeItem
+        };
+    });
+
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": title,
+        "description": desc,
+        "url": currentUrl
+    };
+    const prefKeywords = [...areaNames, ...topWaters, ...topCoops];
+    if (prefKeywords.length > 0) {
+        jsonLd.keywords = prefKeywords.join(', ');
+    }
+    if (itemListElements.length > 0) {
+        jsonLd.mainEntity = {
+            "@type": "ItemList",
+            "name": `${prefName}の釣りエリア一覧`,
+            "numberOfItems": itemListElements.length,
+            "itemListElement": itemListElements
+        };
+    }
+
+    return { title, desc, mapAltText, jsonLd };
+}
+window.buildPrefSeoMeta = buildPrefSeoMeta;
+
+// PREF画面の最上部ブロック：県内エリアリンク（タイトル＋件数のみ）＆水系・海域・漁協のコンパクトまとめ
+function renderPrefHubGuide(options = {}) {
+    const container = document.getElementById('area-guide');
+    if (!container) return;
+
+    if (!window.prefData || !window.currentPref || (typeof window.isSpotScreen === 'function' && window.isSpotScreen())) {
+        container.style.display = 'none';
+        return;
+    }
+
+    const prefCode = String(window.currentPref || window.prefData.name || '').trim();
+    const prefName = String(window.prefData.notes || prefCode);
+    const regionCode = window.currentRegion || 'KANTO';
+    const regionName = typeof getRegionDisplayName === 'function' ? getRegionDisplayName() : '関東地方';
+    const dictKey = `${regionCode}_${prefCode}`;
+    const hasDict = !!(window.prefDictionaryCache && window.prefDictionaryCache[dictKey]);
+    const areas = Array.isArray(window.areaData) ? window.areaData : [];
+    const zoomedSpots = getPrefZoomedSpots(window.spotData);
+
+    const renderKey = `pref-hub::${prefCode}::${areas.length}::${zoomedSpots.length}::${hasDict ? 'd1' : 'd0'}`;
+    container.style.display = 'block';
+    container.classList.remove('is-single-area-guide', 'collapsed-mode', 'active-mode');
+    container.classList.add('is-pref-hub');
+    container.dataset.renderedPref = prefCode;
+    container.dataset.renderedMode = 'pref';
+
+    if (!options.force && container.dataset.prefHubKey === renderKey && container.innerHTML) {
+        return;
+    }
+
+    const encRegion = encodeURIComponent(regionName);
+    const encPref = encodeURIComponent(prefName);
+
+    let html = `<h2>${safePrefEscapeHtml(prefName)}の釣りエリア・水系ガイド</h2>`;
+
+    // ① 県内エリアタイトルリンク（紹介文なし・コンパクトピル）
+    if (areas.length > 0) {
+        html += '<div class="pref-hub-areas" aria-label="県内エリア一覧">';
+        areas.forEach(area => {
+            const areaKey = `${area.areaId}_${area.individualId}`;
+            const count = zoomedSpots.filter(s => String(s.areaId || '').trim() === areaKey).length;
+            const areaUrl = `/?region=${encRegion}&pref=${encPref}&area=${encodeURIComponent(area.name)}`;
+            html += `<a href="${areaUrl}" class="pref-hub-area-link" data-area-indiv-id="${safePrefEscapeHtml(area.individualId)}">`;
+            html += `<span class="pref-hub-area-name">${safePrefEscapeHtml(area.name)}</span>`;
+            if (count > 0) {
+                html += `<span class="pref-hub-area-count">${count}</span>`;
+            }
+            html += '</a>';
+        });
+        html += '</div>';
+    }
+
+    // ② 水系・海域 ＆ 関係漁協のコンパクトまとめ（逆引き辞書から自動生成）
+    const summary = hasDict ? collectPrefWatersAndCoops(window.spotData) : { waters: [], coops: [] };
+    if (summary.waters.length > 0 || summary.coops.length > 0) {
+        html += '<div class="pref-hub-meta-box">';
+        if (summary.waters.length > 0) {
+            html += '<div class="pref-hub-meta-row">';
+            html += '<span class="pref-hub-meta-label">主な水系・海域</span>';
+            html += '<div class="pref-hub-meta-chips">';
+            summary.waters.forEach(w => {
+                html += `<span class="pref-hub-chip">${safePrefEscapeHtml(w.name)}<em>${w.count}</em></span>`;
+            });
+            html += '</div></div>';
+        }
+        if (summary.coops.length > 0) {
+            html += '<div class="pref-hub-meta-row">';
+            html += '<span class="pref-hub-meta-label">関係漁協</span>';
+            html += '<div class="pref-hub-meta-chips">';
+            summary.coops.forEach(c => {
+                html += `<span class="pref-hub-chip is-coop">${safePrefEscapeHtml(c.name)}</span>`;
+            });
+            html += '</div></div>';
+        }
+        html += '</div>';
+    }
+
+    container.innerHTML = html;
+    container.dataset.prefHubKey = renderKey;
+
+    // エリアリンクのSPA遷移バインド（右クリック・新規タブ・クローラーはhrefそのまま有効）
+    container.querySelectorAll('.pref-hub-area-link').forEach(linkEl => {
+        linkEl.addEventListener('click', async (ev) => {
+            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            ev.preventDefault();
+            const targetIndivId = linkEl.dataset.areaIndivId;
+            const targetArea = (window.areaData || []).find(a => String(a.individualId) === String(targetIndivId));
+            if (!targetArea) return;
+
+            if (typeof selectArea !== 'function' && typeof window.ensureAreaLoader === 'function') {
+                await window.ensureAreaLoader();
+            }
+            if (typeof destroyAreaUI === 'function' && window._nearestClickRegistered) {
+                destroyAreaUI();
+            }
+            if (window.prefData && typeof setIdealQuery === 'function') setIdealQuery('pref', window.prefData.notes);
+            if (typeof setIdealQuery === 'function') {
+                setIdealQuery('area', targetArea.name);
+                setIdealQuery('spot', null);
+            }
+            window.currentAreaId = `${targetArea.areaId}_${targetArea.individualId}`;
+            window.currentSpotId = null;
+
+            if (typeof selectArea === 'function') selectArea(targetArea);
+            if (typeof syncGuideSections === 'function') syncGuideSections();
+        });
+    });
+
+    // 逆引き辞書が未取得なら、通常ブラウザはベースタイル完了後に低優先で取得し、水系・漁協＋SEOメタを差し込む
+    if (!options.skipDictFetch && prefCode && !hasDict && typeof window.loadPrefDictionaryJson === 'function') {
+        const triggerPrefDictFetch = () => {
+            if (window.prefDictionaryCache && window.prefDictionaryCache[dictKey]) return;
+            const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+            window.loadPrefDictionaryJson(prefCode, { priority: isBot ? 'high' : 'low' }).then(dict => {
+                if (!dict) return;
+                const stillSamePref =
+                    String(window.currentPref || '').trim() === prefCode &&
+                    !window.currentAreaId &&
+                    !window.currentSpotId;
+                if (stillSamePref) {
+                    renderPrefHubGuide({ force: true, skipDictFetch: true });
+                    if (typeof updateSeoMeta === 'function') updateSeoMeta();
+                }
+            });
+        };
+
+        const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+        if (isBot || window._firstTileLoaded || typeof window.runAfterTileLoad !== 'function') {
+            triggerPrefDictFetch();
+        } else {
+            window.runAfterTileLoad(triggerPrefDictFetch);
+        }
+    }
+}
+window.renderPrefHubGuide = renderPrefHubGuide;
+
+// 旧呼び出し互換（renderAreaGuide / resetAreaGuide）
+function renderAreaGuide() {
+    renderPrefHubGuide({ force: true });
+}
+window.renderAreaGuide = renderAreaGuide;
+
+function resetAreaGuide() {
+    const container = document.getElementById('area-guide');
+    if (!container) return;
+    if (!window.currentPref || !window.prefData) {
+        if (typeof syncGuideSections === 'function') syncGuideSections();
+        return;
+    }
+    renderPrefHubGuide({ force: true });
+}
+window.resetAreaGuide = resetAreaGuide;
+
+// PREF画面の3番目ブロック（ランキング直下）：他県へのリンク（ピル群＋SPA遷移）
+function renderPrefOtherLinksList(options = {}) {
+    const detailsEl = document.getElementById('seo-spot-list') || document.querySelector('.seo-spot-list');
+    const titleSpan = document.getElementById('seo-list-title');
+    const container = document.getElementById('seo-link-container');
+    if (!detailsEl || !titleSpan || !container) return;
+
+    const currentPrefCode = String(window.currentPref || '').trim();
+    const regionName = typeof getRegionDisplayName === 'function' ? getRegionDisplayName() : '関東地方';
+    const prefList = Array.isArray(window.regionPrefData) ? window.regionPrefData : [];
+
+    // regionPrefData が未取得の場合は裏で取得してから再描画
+    if (prefList.length === 0 && !options.retried && typeof loadRegionCSV === 'function') {
+        loadRegionCSV().then(ok => {
+            if (ok && !window.currentAreaId && !window.currentSpotId && String(window.currentPref || '').trim() === currentPrefCode) {
+                renderPrefOtherLinksList({ force: true, retried: true });
+            }
+        });
+        return;
+    }
+
+    const otherPrefs = prefList.filter(p => p && p.prefCode && String(p.prefCode).trim() !== currentPrefCode);
+    const renderKey = `pref-others::${currentPrefCode}::${otherPrefs.length}`;
+
+    detailsEl.classList.add('is-pref-mode');
+    if (!detailsEl.open) {
+        detailsEl.open = true;
+        detailsEl.dataset.autoOpenedByPref = 'true';
+    }
+
+    if (!options.force && container.dataset.seoListKey === renderKey && container.innerHTML) {
+        return;
+    }
+
+    titleSpan.textContent = `${regionName}の他の都道府県から釣り場を探す`;
+
+    const encRegion = encodeURIComponent(regionName);
+    let html = '<div class="pref-other-links-wrap">';
+    otherPrefs.forEach(p => {
+        const prefUrl = `/?region=${encRegion}&pref=${encodeURIComponent(p.prefName)}`;
+        html += `<a href="${prefUrl}" class="pref-other-link-pill" data-region-code="${safePrefEscapeHtml(p.regionCode || window.currentRegion || 'KANTO')}" data-pref-code="${safePrefEscapeHtml(p.prefCode)}" data-pref-name="${safePrefEscapeHtml(p.prefName)}">${safePrefEscapeHtml(p.prefName)}</a>`;
+    });
+    html += `<a href="/" class="pref-other-link-pill is-region-top" data-go-region-top="true">${safePrefEscapeHtml(regionName)}トップ</a>`;
+    html += '</div>';
+
+    container.innerHTML = html;
+    container.dataset.seoListKey = renderKey;
+
+    container.querySelectorAll('.pref-other-link-pill').forEach(linkEl => {
+        linkEl.addEventListener('click', (ev) => {
+            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+            ev.preventDefault();
+            if (linkEl.dataset.goRegionTop === 'true') {
+                if (typeof goBack === 'function') goBack();
+                return;
+            }
+            const rCode = linkEl.dataset.regionCode || window.currentRegion || 'KANTO';
+            const pCode = linkEl.dataset.prefCode;
+            const pName = linkEl.dataset.prefName;
+            if (!pCode) return;
+            if (typeof window.selectPrefecture === 'function') {
+                window.selectPrefecture(`${rCode}_${pCode}`, pName);
+            }
+        });
+    });
+}
+window.renderPrefOtherLinksList = renderPrefOtherLinksList;
