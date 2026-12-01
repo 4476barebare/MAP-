@@ -3999,137 +3999,116 @@ a.basis-action-pill:active {
   order: 4;
 }
 
-/* PREF画面のエリアリンク＆水系・漁協コンパクトハブ */
+/* PREF画面のエリア別水系・漁協コンパクトハブ（中黒細字テキスト版） */
 #area-guide.is-pref-hub {
-  padding: 10px 14px 4px 14px;
+  padding: 8px 14px 2px 14px;
   background: #fff;
 }
 
 #area-guide.is-pref-hub h2 {
   font-size: 15px;
-  margin: 0 0 8px 0;
+  margin: 0 0 6px 0;
   padding-left: 8px;
   border-left: 4px solid #191970;
   color: #191970;
   line-height: 1.3;
 }
 
-.pref-hub-areas {
+#area-guide.is-pref-hub ul.pref-hub-area-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#area-guide.is-pref-hub li.pref-hub-area-item {
+  margin: 0;
+  padding: 6px 2px;
+  border-bottom: 1px dashed rgba(25, 25, 112, 0.16);
+  cursor: default;
+}
+
+#area-guide.is-pref-hub li.pref-hub-area-item:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+#area-guide.is-pref-hub .pref-hub-area-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-a.pref-hub-area-link {
+#area-guide.is-pref-hub a.pref-hub-area-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  font-size: 12.5px;
+  padding-left: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #191970;
-  background: #f0f4ff;
-  border: 1px solid rgba(25, 25, 112, 0.24);
-  border-radius: 999px;
   text-decoration: none;
-  line-height: 1.25;
-  transition: background 0.15s ease, color 0.15s ease;
+  line-height: 1.3;
 }
 
-a.pref-hub-area-link:active {
-  background: #191970;
-  color: #ffffff;
-}
-
-.pref-hub-area-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  padding: 0 4px;
-  font-size: 10px;
-  font-weight: 700;
+#area-guide.is-pref-hub a.pref-hub-area-link::before {
+  content: "▶";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 8px;
   color: #191970;
-  background: #ffffff;
-  border-radius: 999px;
-  line-height: 1.5;
+  opacity: 0.6;
 }
 
-a.pref-hub-area-link:active .pref-hub-area-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+#area-guide.is-pref-hub a.pref-hub-area-link:active,
+#area-guide.is-pref-hub a.pref-hub-area-link:hover {
+  text-decoration: underline;
+  opacity: 0.8;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  a.pref-hub-area-link:hover {
-    background: #191970;
-    color: #ffffff;
-  }
-  a.pref-hub-area-link:hover .pref-hub-area-count {
-    background: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
-  }
+#area-guide.is-pref-hub .pref-hub-area-count {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #5b6782;
+  white-space: nowrap;
 }
 
-/* 水系・海域・関係漁協のコンパクトまとめ枠 */
-.pref-hub-meta-box {
+#area-guide.is-pref-hub .pref-hub-area-meta {
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  margin-top: 3px;
+  padding-left: 12px;
+}
+
+#area-guide.is-pref-hub .pref-hub-area-meta-row {
+  display: flex;
+  align-items: baseline;
   gap: 5px;
-  padding: 7px 9px;
-  background: #f8faff;
-  border: 1px solid rgba(25, 25, 112, 0.12);
-  border-radius: 8px;
-}
-
-.pref-hub-meta-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-
-.pref-hub-meta-label {
-  flex: 0 0 auto;
-  font-size: 10px;
-  font-weight: 700;
-  color: #191970;
-  opacity: 0.78;
-  line-height: 1.75;
-  white-space: nowrap;
-}
-
-.pref-hub-meta-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-width: 0;
-}
-
-.pref-hub-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 6px;
-  font-size: 10px;
-  font-weight: 600;
   line-height: 1.45;
+}
+
+#area-guide.is-pref-hub .pref-hub-area-label {
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  font-weight: 700;
   color: #2f4375;
-  background: #ffffff;
-  border: 1px solid rgba(25, 25, 112, 0.15);
-  border-radius: 999px;
+  background: #f0f4ff;
+  border-radius: 3px;
+  padding: 0 4px;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
-.pref-hub-chip em {
-  font-style: normal;
-  font-size: 9px;
-  opacity: 0.65;
-}
-
-.pref-hub-chip.is-coop {
-  background: #f4f6fa;
-  color: #42506b;
+#area-guide.is-pref-hub .pref-hub-area-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  color: #4a556e;
+  word-break: break-word;
 }
 
 /* PREF画面の「他県へのリンク」枠（ランキング直下・コンパクト） */
