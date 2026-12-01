@@ -531,7 +531,7 @@ function buildPageMainH1Text(params) {
     return '週間天気・アクセス情報から釣り場解説・最新釣果';
   }
   if (area) {
-    return '天気・タイドグラフ・釣果・最寄りの釣具店まで完全収録';
+    return `${area}の釣り場マップ・天気・最新釣果`;
   }
   if (pref) {
     return `${pref}の天気と最新釣果で明日のおすすめランキング`;
@@ -556,6 +556,26 @@ function buildPageMainH1Text(params) {
     } else {
       belowMapEl.classList.add('is-pref-layout');
     }
+  }
+  // AREA直打ち時はPREF/REGIONとの重複テキスト排除のため、県ランキング＆選出根拠モーダルを即座に空化・非表示にする（SPOT画面は触らない）
+  if (initialParams.get('pref') && initialParams.get('area') && !initialParams.get('spot')) {
+    const recSec = document.getElementById('fishing-recommend-section');
+    const recTitle = document.getElementById('spot-ranking-title');
+    const recContainer = document.getElementById('spot-ranking-container');
+    const basisTitle = document.getElementById('rankingBasisModalTitle');
+    const basisBody = document.getElementById('rankingBasisBody');
+    window._initialSsgRanking = {
+      title: recTitle ? recTitle.textContent : '',
+      html: recContainer ? recContainer.innerHTML : '',
+      basisTitle: basisTitle ? basisTitle.textContent : '',
+      basisHtml: basisBody ? basisBody.innerHTML : ''
+    };
+    window._rankingClearedByArea = true;
+    if (recSec) recSec.style.display = 'none';
+    if (recTitle) recTitle.textContent = '';
+    if (recContainer) recContainer.innerHTML = '';
+    if (basisTitle) basisTitle.textContent = '';
+    if (basisBody) basisBody.innerHTML = '';
   }
   const mainH1El = document.getElementById('page-main-h1');
   if (mainH1El) {
@@ -600,13 +620,34 @@ if ('serviceWorker' in navigator) {
 }
 
 // ==========================================
+// ★ AREA画面単独判定ヘルパー（PREF/REGION/SPOTとは明確に分離）
+// ==========================================
+function isAreaOnlyScreen() {
+    const params = new URLSearchParams(window.location.search);
+    const hasPref = !!(window.currentPref || params.get('pref'));
+    const hasSpot = !!(window.currentSpotId || params.get('spot'));
+    const hasArea = !!window.currentAreaId || (!!window.isInitialMapLoad && !!params.get('area'));
+    return hasPref && hasArea && !hasSpot;
+}
+window.isAreaOnlyScreen = isAreaOnlyScreen;
+
+// ==========================================
 // ★ オススメ釣り場ランキング：クリア＆非表示関数
 // ==========================================
-function clearSpotRanking() {
+function clearSpotRanking(options = {}) {
     const section = document.getElementById('fishing-recommend-section');
     const container = document.getElementById('spot-ranking-container');
     if (section) section.style.display = 'none';
     if (container) container.innerHTML = '';
+    if (options && options.clearBasis) {
+        window._rankingClearedByArea = true;
+        const titleEl = document.getElementById('spot-ranking-title');
+        const basisTitleEl = document.getElementById('rankingBasisModalTitle');
+        const basisBodyEl = document.getElementById('rankingBasisBody');
+        if (titleEl) titleEl.textContent = '';
+        if (basisTitleEl) basisTitleEl.textContent = '';
+        if (basisBodyEl) basisBodyEl.innerHTML = '';
+    }
 }
 
 // ==========================================
@@ -647,6 +688,12 @@ async function renderSpotRanking() {
     const section = document.getElementById('fishing-recommend-section');
     if (!container || !section) return;
 
+    // AREA画面ではPREFページとの重複回避のため県ランキング・根拠モーダルを出さない（SPOT画面は現行維持）
+    if (isAreaOnlyScreen()) {
+        clearSpotRanking({ clearBasis: true });
+        return;
+    }
+
     const targetPrefCode = window.currentPref ? String(window.currentPref).trim().toUpperCase() : null;
     const titleEl = section.querySelector('h2');
 
@@ -654,6 +701,7 @@ async function renderSpotRanking() {
     if (!targetPrefCode) {
         const embeddedList = container.querySelector('ul[data-ssg-ranking="REGION"]');
         if (embeddedList) {
+            window._rankingClearedByArea = false;
             section.style.display = 'block';
             return;
         }
@@ -661,7 +709,23 @@ async function renderSpotRanking() {
 
     // 事前生成された /ai-data/ranking_cache.json から県別／関東版へ即時差し替え
     const cache = await loadRankingCache();
-    if (!cache) return;
+    if (isAreaOnlyScreen()) {
+        clearSpotRanking({ clearBasis: true });
+        return;
+    }
+    if (!cache) {
+        if (!targetPrefCode && window._initialSsgRanking && window._initialSsgRanking.html) {
+            window._rankingClearedByArea = false;
+            section.style.display = 'block';
+            if (titleEl && window._initialSsgRanking.title) titleEl.textContent = window._initialSsgRanking.title;
+            container.innerHTML = window._initialSsgRanking.html;
+            const fbBasisTitle = document.getElementById('rankingBasisModalTitle');
+            const fbBasisBody = document.getElementById('rankingBasisBody');
+            if (fbBasisTitle && window._initialSsgRanking.basisTitle) fbBasisTitle.textContent = window._initialSsgRanking.basisTitle;
+            if (fbBasisBody && window._initialSsgRanking.basisHtml) fbBasisBody.innerHTML = window._initialSsgRanking.basisHtml;
+        }
+        return;
+    }
 
     // 非同期fetch中に別画面へ遷移していた場合は上書きしない
     const latestPrefCode = window.currentPref ? String(window.currentPref).trim().toUpperCase() : null;
@@ -673,6 +737,7 @@ async function renderSpotRanking() {
 
     if (!entry || !entry.html) return;
 
+    window._rankingClearedByArea = false;
     section.style.display = 'block';
     if (titleEl && entry.title) {
         titleEl.textContent = entry.title;
@@ -2296,6 +2361,7 @@ if (tileWrap && tileBtn) {
         if (typeof renderPrefWeather === 'function') renderPrefWeather();
         if (typeof resetAreaGuide === 'function') resetAreaGuide();
         if (typeof syncGuideSections === 'function') syncGuideSections();
+        if (typeof renderSpotRanking === 'function') renderSpotRanking();
         if (typeof renderCrowdImage === 'function') renderCrowdImage();
 
         // エリアスワイプをOFFにし、県スワイプをONにする
@@ -4268,6 +4334,14 @@ function syncGuideSections(options = {}) {
     // 4. 下部リンク枠の同期（PREF＝他県リンク / AREA＝自エリアスポット＋他エリアリンク / REGION・SPOT＝現行維持）
     if (typeof syncSeoSpotList === 'function') {
         syncSeoSpotList(options);
+    }
+
+    // 5. AREA画面のみ県ランキング＆選出根拠モーダルを非表示・空化（AREAから他画面へ移った場合は元の表示を復元、SPOT直打ちは触らない）
+    if (isAreaScreen) {
+        clearSpotRanking({ clearBasis: true });
+    } else if (window._rankingClearedByArea) {
+        window._rankingClearedByArea = false;
+        if (typeof renderSpotRanking === 'function') renderSpotRanking();
     }
 }
 window.syncGuideSections = syncGuideSections;
