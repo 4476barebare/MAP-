@@ -1427,14 +1427,17 @@ async function loadLocationJSON() {
             window[`${pref}_areaGraph`] = window.areaGraph;
         }
 
-        if (!window._isAreaBooting && !window._isPrefBooting && typeof syncSeoSpotList === 'function') {
-            syncSeoSpotList();
-        } else {
-            const container = document.getElementById('seo-link-container');
-            const titleSpan = document.getElementById('seo-list-title');
-            if (container && titleSpan && window.prefData) {
-                titleSpan.textContent = `${window.prefData.notes}の釣りスポット一覧を見る`;
-                container.innerHTML = window[`${pref}_seoHtml`] || '';
+        if (!window._isAreaBooting && !window._isPrefBooting) {
+            if (typeof syncSeoSpotList === 'function') {
+                syncSeoSpotList();
+            } else {
+                const container = document.getElementById('seo-link-container');
+                const titleSpan = document.getElementById('seo-list-title');
+                if (container && titleSpan && window.prefData) {
+                    titleSpan.textContent = `${window.prefData.notes}の釣りスポット一覧を見る`;
+                    container.innerHTML = window[`${pref}_seoHtml`] || '';
+                    container.dataset.seoListKey = '';
+                }
             }
         }
 
@@ -1542,14 +1545,17 @@ async function loadLocationJSON() {
         const seoHtml = buildSeoHtmlString(main, areas, spots);
         window[`${pref}_seoHtml`] = seoHtml;
 
-        if (!window._isAreaBooting && !window._isPrefBooting && typeof syncSeoSpotList === 'function') {
-            syncSeoSpotList();
-        } else {
-            const container = document.getElementById('seo-link-container');
-            const titleSpan = document.getElementById('seo-list-title');
-            if (container && titleSpan && main) {
-                titleSpan.textContent = `${main.notes}の釣りスポット一覧を見る`;
-                container.innerHTML = seoHtml;
+        if (!window._isAreaBooting && !window._isPrefBooting) {
+            if (typeof syncSeoSpotList === 'function') {
+                syncSeoSpotList();
+            } else {
+                const container = document.getElementById('seo-link-container');
+                const titleSpan = document.getElementById('seo-list-title');
+                if (container && titleSpan && main) {
+                    titleSpan.textContent = `${main.notes}の釣りスポット一覧を見る`;
+                    container.innerHTML = seoHtml;
+                    container.dataset.seoListKey = '';
+                }
             }
         }
     }
