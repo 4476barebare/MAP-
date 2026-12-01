@@ -1468,7 +1468,11 @@ function renderPrefOtherLinksList(options = {}) {
         detailsEl.dataset.autoOpenedByPref = 'true';
     }
 
-    if (!options.force && container.dataset.seoListKey === renderKey && container.innerHTML) {
+    if (
+        !options.force &&
+        container.dataset.seoListKey === renderKey &&
+        container.querySelector('.pref-other-links-wrap')
+    ) {
         return;
     }
 
