@@ -11,7 +11,6 @@
   <title>関東の釣り場マップ・最新釣果さかな地図｜明日行ける釣りスポット探し【釣り行こNAVI】</title>
   <meta name="description" content="「明日釣り行くんだけどいい場所ある？」と迷ったら釣り行こNAVI！関東全域（千葉・神奈川・茨城・東京・埼玉・群馬・栃木）の海釣り・堤防スポットを網羅したリアルタイム釣果さかな地図。SNS最新釣果ソナー、海底地形（等深線）、ピンポイント天気・風向・波予報・タイドグラフ（潮見表）から今日・明日釣れる場所がひと目でわかります。">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://turiiko-navi.com/">
   <link rel="describedby" type="text/markdown" title="釣り行こNAVI AI向けデータ目次" href="https://turiiko-navi.com/llms.txt">
   <link id="ai-md-link" rel="alternate" type="text/markdown" title="釣り行こNAVI AI向けMarkdownデータ" href="https://turiiko-navi.com/llms.txt">
 
@@ -74,6 +73,86 @@
   <meta name="twitter:title" content="関東の釣り場マップ・最新釣果さかな地図【釣り行こNAVI】">
   <meta name="twitter:description" content="「明日釣り行くんだけどいい場所ある？」と迷ったら釣り行こNAVI！関東全域の釣り場から最新SNS釣果、等深線、天気・波予報、風向き、タイドグラフが写真地図から確認できます。">
   <meta name="twitter:image" content="https://turiiko-navi.com/ogp.jpg">
+
+  <!-- 0ms同期SEOブートストラップ（生HTMLの静的canonical="/"を廃止し、外部通信ゼロで正規URL・基本メタを即時確定） -->
+  <script>
+    (function() {
+      var SITE_ORIGIN = 'https://turiiko-navi.com';
+      var REGION_ALIAS = { KANTO: '関東地方' };
+
+      window.buildCanonicalUrl = function(searchStr) {
+        var sp = new URLSearchParams(searchStr != null ? searchStr : window.location.search);
+        var origin = (window.location.origin && /^https?:/i.test(window.location.origin))
+          ? window.location.origin
+          : SITE_ORIGIN;
+        var pathname = window.location.pathname || '/';
+        if (pathname === '/index.html') pathname = '/';
+
+        var rawRegion = (sp.get('region') || '').trim();
+        var pref = (sp.get('pref') || '').trim();
+        var area = (sp.get('area') || '').trim();
+        var spot = (sp.get('spot') || '').trim();
+        var region = REGION_ALIAS[rawRegion.toUpperCase()] || rawRegion;
+
+        if (!pref && !area && !spot) {
+          if (!region || region === '関東地方') return origin + pathname;
+          return origin + pathname + '?region=' + encodeURIComponent(region);
+        }
+
+        var ordered = new URLSearchParams();
+        ordered.set('region', region || '関東地方');
+        if (pref) ordered.set('pref', pref);
+        if (area) ordered.set('area', area);
+        if (spot) ordered.set('spot', spot);
+        return origin + pathname + '?' + ordered.toString();
+      };
+
+      var canonicalHref = window.buildCanonicalUrl();
+      var canonicalEl = document.querySelector('link[rel="canonical"]');
+      if (!canonicalEl) {
+        canonicalEl = document.createElement('link');
+        canonicalEl.setAttribute('rel', 'canonical');
+        canonicalEl.setAttribute('id', 'seo-canonical');
+        document.head.appendChild(canonicalEl);
+      }
+      canonicalEl.setAttribute('href', canonicalHref);
+
+      var setMetaHead = function(selector, attr, val) {
+        var el = document.querySelector(selector);
+        if (el) el.setAttribute(attr, val);
+      };
+      setMetaHead('meta[property="og:url"]', 'content', canonicalHref);
+
+      var sp0 = new URLSearchParams(window.location.search);
+      var p0 = (sp0.get('pref') || '').trim();
+      var a0 = (sp0.get('area') || '').trim();
+      var s0 = (sp0.get('spot') || '').trim();
+
+      if (p0 || a0 || s0) {
+        var instantTitle = '';
+        var instantDesc = '';
+        if (s0) {
+          instantTitle = s0 + 'の釣り場・天気・潮汐情報 | 釣り行こNAVI';
+          instantDesc = p0 + a0 + 'にある「' + s0 + '」の釣りポイント、対象魚、最新の天気予報、潮汐データ（タイドグラフ）、アクセス情報を空撮マップで詳しく解説します。';
+        } else if (a0) {
+          instantTitle = a0 + (p0 ? '（' + p0 + '）' : '') + 'の釣り場マップ・最新釣果・潮見表｜釣り行こNAVI';
+          instantDesc = p0 + '「' + a0 + '」の釣り場・堤防ポイント一覧マップ。' + a0 + '周辺の最新SNS釣果、海底地形（等深線）、2時間ごとの天気・風向・波予報・タイドグラフ（潮見表）を写真地図で確認できます。';
+        } else {
+          instantTitle = p0 + 'の釣り場マップ・最新SNS釣果＆天気・潮見表【釣り行こNAVI】';
+          instantDesc = '「明日' + p0 + 'で釣りに行くんだけどいい場所ある？」に答える' + p0 + 'のリアルタイム釣果さかな地図。海釣り・堤防・河川スポットとピンポイント天気・風向・波高・タイドグラフを一覧確認できます。';
+        }
+        document.title = instantTitle;
+        setMetaHead('meta[name="description"]', 'content', instantDesc);
+        setMetaHead('meta[property="og:title"]', 'content', instantTitle);
+        setMetaHead('meta[property="og:description"]', 'content', instantDesc);
+        setMetaHead('meta[name="twitter:title"]', 'content', instantTitle);
+        setMetaHead('meta[name="twitter:description"]', 'content', instantDesc);
+
+        var baseLd = document.getElementById('base-json-ld');
+        if (baseLd) baseLd.remove();
+      }
+    })();
+  </script>
 
   <!-- favicon -->
   <link rel="icon" href="/icon/favicon.svg" type="image/svg+xml">
@@ -907,11 +986,11 @@ function updateSeoMeta() {
     let newTitle = "関東の釣り場マップ・最新釣果さかな地図｜明日行ける釣りスポット探し【釣り行こNAVI】";
     let newDesc  = "「明日釣り行くんだけどいい場所ある？」と迷ったら釣り行こNAVI！関東全域（千葉・神奈川・茨城・東京・埼玉・群馬・栃木）の海釣り・堤防スポットを網羅したリアルタイム釣果さかな地図。SNS最新釣果ソナー、海底地形（等深線）、ピンポイント天気・風向・波予報・タイドグラフ（潮見表）から今日・明日釣れる場所がひと目でわかります。";
 
-    const regionParam = params.get('region');
-    const isRegionTop = !pref && !area && !spotName;
-    const currentUrl = isRegionTop && (window.currentRegion || 'KANTO') === 'KANTO'
-        ? window.location.origin + window.location.pathname
-        : window.location.origin + window.location.pathname + window.location.search;
+    const currentUrl = typeof window.buildCanonicalUrl === 'function'
+        ? window.buildCanonicalUrl(window.location.search)
+        : ((!pref && !area && !spotName && (window.currentRegion || 'KANTO') === 'KANTO')
+            ? window.location.origin + window.location.pathname
+            : window.location.origin + window.location.pathname + window.location.search);
     
     let mapAltText = "関東地方の釣り場・最新釣果さかな地図（空撮＆等深線マップ）";
     let targetSpot = null;
@@ -1017,7 +1096,14 @@ function updateSeoMeta() {
     };
 
     setMeta('meta[name="description"]', 'content', newDesc);
-    setMeta('link[rel="canonical"]', 'href', currentUrl);
+    let canonicalLinkEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLinkEl) {
+        canonicalLinkEl = document.createElement('link');
+        canonicalLinkEl.setAttribute('rel', 'canonical');
+        canonicalLinkEl.setAttribute('id', 'seo-canonical');
+        document.head.appendChild(canonicalLinkEl);
+    }
+    canonicalLinkEl.setAttribute('href', currentUrl);
     setMeta('meta[property="og:url"]', 'content', currentUrl);
     setMeta('meta[property="og:title"]', 'content', newTitle);
     setMeta('meta[property="og:description"]', 'content', newDesc);
@@ -1679,13 +1765,18 @@ async function drawLocation(name, lat, lng, zoom, options = {}) {
     });
 
     // 初期ロード時は、ベースタイルの読み込みと画面反映が終わるまで呼び出し元を待機させる。
+    // （検索ボット時は外部タイル詰まりによる描画・SEO反映の停止を防ぎ、通常ブラウザも最大3秒の安全保険を設ける）
+    const isBotInitial = typeof window.isSearchBot === 'function' && window.isSearchBot();
     let resolveInitialTileLoad;
-    const initialTileLoadPromise = window.isInitialMapLoad
-        ? new Promise(resolve => { resolveInitialTileLoad = resolve; })
-        : null;
-
-    // ベースタイルの読み込み完了イベントで keepBuffer を 2 / updateWhenIdle を false / fadeAnimation を true に戻し、後続キューを順次スタート
-    window.gsiLayer.once('load', () => {
+    let initialTileDone = false;
+    let initialTileSafetyTimer = null;
+    const finishInitialTileLoad = () => {
+        if (initialTileDone) return;
+        initialTileDone = true;
+        if (initialTileSafetyTimer) {
+            clearTimeout(initialTileSafetyTimer);
+            initialTileSafetyTimer = null;
+        }
         window.gsiLayer.options.keepBuffer = 2;
         window.gsiLayer.options.updateWhenIdle = false;
         if (window.map && window.map.options) {
@@ -1699,9 +1790,22 @@ async function drawLocation(name, lat, lng, zoom, options = {}) {
                 requestAnimationFrame(resolveInitialTileLoad);
             }
         });
-    });
+    };
+
+    const initialTileLoadPromise = window.isInitialMapLoad
+        ? new Promise(resolve => { resolveInitialTileLoad = resolve; })
+        : null;
+
+    // ベースタイルの読み込み完了イベントで keepBuffer を 2 / updateWhenIdle を false / fadeAnimation を true に戻し、後続キューを順次スタート
+    window.gsiLayer.once('load', finishInitialTileLoad);
 
     window.gsiLayer.addTo(window.map);
+
+    if (isBotInitial) {
+        requestAnimationFrame(finishInitialTileLoad);
+    } else if (window.isInitialMapLoad) {
+        initialTileSafetyTimer = setTimeout(finishInitialTileLoad, 3000);
+    }
 
     // ★ 等深線レイヤー：通常画面はベースタイル完了後のキューで開始。
     //    SPOT画面の初期表示時は天気・魚種・ボタン・裏JS完了後の最後尾まで後ろ倒しにする。
@@ -1730,14 +1834,20 @@ async function drawLocation(name, lat, lng, zoom, options = {}) {
           Math.abs(currentCenter.lng - lng) < 0.000001 &&
           currentZoom === zoom;
 
-      if (isSameView) {
+      const isBotMove = typeof window.isSearchBot === 'function' && window.isSearchBot();
+      if (isSameView || isBotMove) {
           initialMoveTilePromise = Promise.resolve();
       } else {
           initialMoveTilePromise = new Promise(resolve => {
+              let settled = false;
+              const finishAfterPaint = () => {
+                  if (settled) return;
+                  settled = true;
+                  clearTimeout(moveSafetyTimer);
+                  requestAnimationFrame(() => requestAnimationFrame(resolve));
+              };
+              const moveSafetyTimer = setTimeout(finishAfterPaint, 3000);
               window.map.once('moveend', () => {
-                  const finishAfterPaint = () => {
-                      requestAnimationFrame(() => requestAnimationFrame(resolve));
-                  };
                   // GridLayer自身のmoveend処理が終わってから、最終表示範囲のタイル状態を確認する。
                   requestAnimationFrame(() => {
                       if (window.gsiLayer._loading) {
@@ -2871,6 +2981,30 @@ if (typeof window.spot_management !== 'function') {
 }
 window.registerWrsFallbacks = registerWrsFallbacks;
 
+// 県名→県コード静的マップ（KANTO_region.csv 通信待ちや一時失敗でTOP画面へ落ちるのを防止）
+const PREF_NAME_TO_CODE = {
+    '千葉県': 'CHIBA', '千葉': 'CHIBA', 'CHIBA': 'CHIBA',
+    '神奈川県': 'KANAGAWA', '神奈川': 'KANAGAWA', 'KANAGAWA': 'KANAGAWA',
+    '東京都': 'TOKYO', '東京': 'TOKYO', 'TOKYO': 'TOKYO',
+    '茨城県': 'IBARAKI', '茨城': 'IBARAKI', 'IBARAKI': 'IBARAKI',
+    '栃木県': 'IBARAKI', '栃木': 'IBARAKI', '茨城県栃木県': 'IBARAKI', 'TOCHIGI': 'IBARAKI',
+    '埼玉県': 'SAITAMA', '埼玉': 'SAITAMA', 'SAITAMA': 'SAITAMA',
+    '群馬県': 'GUNMA', '群馬': 'GUNMA', 'GUNMA': 'GUNMA'
+};
+
+function resolvePrefCodeFast(rawPref) {
+    if (!rawPref) return '';
+    const trimmed = String(rawPref).trim();
+    if (PREF_NAME_TO_CODE[trimmed]) return PREF_NAME_TO_CODE[trimmed];
+    const upper = trimmed.toUpperCase();
+    if (PREF_NAME_TO_CODE[upper]) return PREF_NAME_TO_CODE[upper];
+    for (const [k, code] of Object.entries(PREF_NAME_TO_CODE)) {
+        if (trimmed.includes(k) || k.includes(trimmed)) return code;
+    }
+    return '';
+}
+window.resolvePrefCodeFast = resolvePrefCodeFast;
+
 // ==========================================
 // ★ 4. URLクエリから直接システム変数をセットする関数
 // ==========================================
@@ -2882,7 +3016,11 @@ async function applyQueryToStateFromCsv() {
 
     if (!qPref) return;
 
-    if (window.regionUrl) {
+    const fastPrefCode = resolvePrefCodeFast(qPref);
+    if (fastPrefCode) {
+        window.currentPref = fastPrefCode;
+        window.prefLocationUrl = `/${window.currentRegion}/${window.currentPref}_location.json`;
+    } else if (window.regionUrl) {
         try {
             const csvData = await loadRegionCsvData();
 
@@ -3039,21 +3177,33 @@ async function routeUpdate() {
     const regionName = regionParam && Object.keys(REGION_MAP).find(name => REGION_MAP[name] === regionParam && name !== regionParam);
     if (regionName) setIdealQuery('region', regionName);
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const qPrefName = urlParams.get('pref');
+    const qAreaName = urlParams.get('area');
+    const qSpotName = urlParams.get('spot');
+
+    // URLにprefクエリがあるのに未解決のままなら1回だけ再解決し、それでも不可ならTOP画面(region_management)へ誤遷移しない
+    if (qPrefName && !window.currentPref) {
+        await applyQueryToStateFromCsv();
+        if (!window.currentPref) {
+            if (typeof updateSeoMeta === 'function') updateSeoMeta();
+            return;
+        }
+    }
+
     if (!window.currentPref) {
         await window.ensureRouteScripts('region');
         if (typeof region_management === 'function') await region_management();
     } else {
-        // ★ URLにspotクエリがあるのに初回fetch失敗等でcurrentSpotIdが未確定なら、県画面へ落ちる前に1回だけ再解決する
-        const urlParams = new URLSearchParams(window.location.search);
-        const qSpotName = urlParams.get('spot');
+        // ★ URLにspot/areaクエリがあるのに初回fetch失敗等でIDが未確定なら、親階層へ落ちる前に1回だけ再解決する
         if (qSpotName || window.currentSpotId) {
             await window.ensureRouteScripts('spot');
         } else {
             // PREF / AREA画面では最初から regionLoader + prefLoader + areaLoader を必須ロード
-            await window.ensureRouteScripts(window.currentAreaId ? 'area' : 'pref');
+            await window.ensureRouteScripts((qAreaName || window.currentAreaId) ? 'area' : 'pref');
         }
 
-        if (qSpotName && !window.currentSpotId) {
+        if ((qSpotName && !window.currentSpotId) || (qAreaName && !qSpotName && !window.currentAreaId)) {
             await applyQueryToStateFromCsv();
         }
 
@@ -3067,8 +3217,13 @@ async function routeUpdate() {
             }
         }
 
-        // ★ URLにspotクエリがあるのにデータ取得不可でスポット未確定のままなら、県画面への誤遷移（?spot消去や道路取得）を止める
+        // ★ URLにspot/areaクエリがあるのにデータ取得不可で未確定のままなら、県画面への誤遷移（?spot/?area消去）を止める
         if (qSpotName && !window.currentSpotId) {
+            if (typeof updateSeoMeta === 'function') updateSeoMeta();
+            return;
+        }
+        if (qAreaName && !qSpotName && !window.currentAreaId) {
+            if (typeof updateSeoMeta === 'function') updateSeoMeta();
             return;
         }
 
