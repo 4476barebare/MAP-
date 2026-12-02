@@ -11,6 +11,7 @@
   <title>関東の釣り場マップ・最新釣果さかな地図｜明日行ける釣りスポット探し【釣り行こNAVI】</title>
   <meta name="description" content="「明日釣り行くんだけどいい場所ある？」と迷ったら釣り行こNAVI！関東全域（千葉・神奈川・茨城・東京・埼玉・群馬・栃木）の海釣り・堤防スポットを網羅したリアルタイム釣果さかな地図。SNS最新釣果ソナー、海底地形（等深線）、ピンポイント天気・風向・波予報・タイドグラフ（潮見表）から今日・明日釣れる場所がひと目でわかります。">
   <meta name="robots" content="index, follow, max-image-preview:large">
+  <link id="seo-canonical" rel="canonical">
   <link rel="describedby" type="text/markdown" title="釣り行こNAVI AI向けデータ目次" href="https://turiiko-navi.com/llms.txt">
   <link id="ai-md-link" rel="alternate" type="text/markdown" title="釣り行こNAVI AI向けMarkdownデータ" href="https://turiiko-navi.com/llms.txt">
 
@@ -639,12 +640,113 @@ function buildPageMainH1Text(params) {
   return `${shortRegion}の釣り場マップ・天気と最新釣果で明日のおすすめランキング`;
 }
 
-// PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」の非表示とH1テキストの反映を即座に行う
+// ==========================================
+// ★ 下層ページ重複DOMの物理退避・復元ヘルパー（通常操作・イベントリスナー完全維持）
+// ==========================================
+window._detachedSiteGuideBox = null;
+window._detachedPolicyContent = null;
+window._detachedCalendarFragment = null;
+window._detachedRankingSection = null;
+window._detachedRankingBasisContent = null;
+
+window.detachSiteGuideBox = function() {
+  const el = document.getElementById('siteGuideBox');
+  if (el && el.parentNode) {
+    window._detachedSiteGuideBox = el;
+    el.remove();
+  }
+};
+
+window.restoreSiteGuideBoxIfDetached = function() {
+  let el = document.getElementById('siteGuideBox');
+  if (!el && window._detachedSiteGuideBox) {
+    const accessBox = document.getElementById('accessInfoBox');
+    const belowMap = document.getElementById('page-below-map');
+    const anchor = accessBox || belowMap;
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(window._detachedSiteGuideBox, anchor);
+      el = window._detachedSiteGuideBox;
+    }
+  }
+  return el;
+};
+
+window.detachRankingDomForArea = function() {
+  const recSec = document.getElementById('fishing-recommend-section');
+  if (recSec && recSec.parentNode) {
+    window._detachedRankingSection = recSec;
+    recSec.remove();
+  }
+  const basisModal = document.getElementById('rankingBasisModal');
+  if (basisModal) {
+    const content = basisModal.querySelector('.modal-content');
+    if (content && content.parentNode) {
+      window._detachedRankingBasisContent = content;
+      content.remove();
+    }
+  }
+};
+
+window.restoreRankingDomIfDetached = function() {
+  const belowMap = document.getElementById('page-below-map');
+  if (!document.getElementById('fishing-recommend-section') && window._detachedRankingSection && belowMap) {
+    belowMap.insertBefore(window._detachedRankingSection, belowMap.firstChild);
+  }
+  const basisModal = document.getElementById('rankingBasisModal');
+  if (basisModal && !basisModal.querySelector('.modal-content') && window._detachedRankingBasisContent) {
+    basisModal.appendChild(window._detachedRankingBasisContent);
+  }
+};
+
+window.detachCommonModalDomForSubpage = function() {
+  // 1. サイトポリシー＆お問い合わせモーダルの中身を退避（header.js のクリック・タブ切替リスナー付きのまま保持）
+  const policyModal = document.getElementById('policyModal');
+  const policyLink = document.getElementById('policyLink');
+  if (policyModal && !window._detachedPolicyContent) {
+    const pContent = policyModal.querySelector('.modal-content');
+    if (pContent && pContent.parentNode) {
+      window._detachedPolicyContent = pContent;
+      pContent.remove();
+    }
+  }
+  if (policyLink && !policyLink.dataset.restoreBound) {
+    policyLink.dataset.restoreBound = 'true';
+    policyLink.addEventListener('click', () => {
+      const pm = document.getElementById('policyModal');
+      if (pm && !pm.querySelector('.modal-content') && window._detachedPolicyContent) {
+        pm.appendChild(window._detachedPolicyContent);
+        window._detachedPolicyContent = null;
+      }
+    }, true);
+  }
+
+  // 2. カレンダー3か月分DOMを退避（todayTide / tideWeek は header.js の DOMContentLoaded で計算済み）
+  const calWrapper = document.getElementById('calendarWrapper');
+  const calBtn = document.getElementById('calendarBtn');
+  if (calWrapper && calWrapper.childNodes.length > 0 && !window._detachedCalendarFragment) {
+    const frag = document.createDocumentFragment();
+    while (calWrapper.firstChild) {
+      frag.appendChild(calWrapper.firstChild);
+    }
+    window._detachedCalendarFragment = frag;
+  }
+  if (calBtn && !calBtn.dataset.restoreBound) {
+    calBtn.dataset.restoreBound = 'true';
+    calBtn.addEventListener('click', () => {
+      const cw = document.getElementById('calendarWrapper');
+      if (cw && cw.childNodes.length === 0 && window._detachedCalendarFragment) {
+        cw.appendChild(window._detachedCalendarFragment);
+        window._detachedCalendarFragment = null;
+      }
+    }, true);
+  }
+};
+
+// PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」の物理退避とH1テキストの反映を即座に行う
 (function() {
   const initialParams = new URLSearchParams(window.location.search);
-  const siteGuideBoxEl = document.getElementById('siteGuideBox');
-  if (siteGuideBoxEl && (initialParams.get('pref') || initialParams.get('area') || initialParams.get('spot'))) {
-    siteGuideBoxEl.style.display = 'none';
+  if (initialParams.get('pref') || initialParams.get('area') || initialParams.get('spot')) {
+    window.detachSiteGuideBox();
   }
   const belowMapEl = document.getElementById('page-below-map');
   if (belowMapEl && initialParams.get('pref') && !initialParams.get('spot')) {
@@ -744,6 +846,9 @@ function clearSpotRanking(options = {}) {
         if (titleEl) titleEl.textContent = '';
         if (basisTitleEl) basisTitleEl.textContent = '';
         if (basisBodyEl) basisBodyEl.innerHTML = '';
+        if (window._headerDomListenersReady && typeof window.detachRankingDomForArea === 'function') {
+            window.detachRankingDomForArea();
+        }
     }
 }
 
@@ -781,15 +886,19 @@ function loadRankingCache() {
 // ★ 明日のオススメ釣り場ランキング差し替え関数（事前生成キャッシュ専用）
 // ==========================================
 async function renderSpotRanking() {
-    const container = document.getElementById('spot-ranking-container');
-    const section = document.getElementById('fishing-recommend-section');
-    if (!container || !section) return;
-
     // AREA画面ではPREFページとの重複回避のため県ランキング・根拠モーダルを出さない（SPOT画面は現行維持）
     if (isAreaOnlyScreen()) {
         clearSpotRanking({ clearBasis: true });
         return;
     }
+
+    if (typeof window.restoreRankingDomIfDetached === 'function') {
+        window.restoreRankingDomIfDetached();
+    }
+
+    const container = document.getElementById('spot-ranking-container');
+    const section = document.getElementById('fishing-recommend-section');
+    if (!container || !section) return;
 
     const targetPrefCode = window.currentPref ? String(window.currentPref).trim().toUpperCase() : null;
     const titleEl = section.querySelector('h2');
@@ -3129,8 +3238,18 @@ async function applyQueryToStateFromCsv() {
 // ★ ページ初期ロード時のメインフロー（LCPタイル描画最優先版）
 // ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
-
+    window._headerDomListenersReady = true;
     const params = new URLSearchParams(window.location.search);
+
+    // header.js のDOMContentLoaded登録完了直後に、下層ページで不要な共通モーダルDOMを退避（クリック時に自動復元）
+    if (params.get('pref') || params.get('area') || params.get('spot')) {
+        if (typeof window.detachCommonModalDomForSubpage === 'function') {
+            window.detachCommonModalDomForSubpage();
+        }
+        if (params.get('pref') && params.get('area') && !params.get('spot') && typeof window.detachRankingDomForArea === 'function') {
+            window.detachRankingDomForArea();
+        }
+    }
 
     // トップページ(/)ではURLへ?region=関東地方を強制付与しない（クエリ有無どちらでも同じ動作に統一）
     window.currentRegion = getRegionCode();
@@ -4447,9 +4566,18 @@ function syncGuideSections(options = {}) {
         belowMap.classList.toggle('is-pref-layout', isPrefScreen);
     }
 
-    // 1. 「特徴と使い方」：REGION画面のみ表示
-    if (siteGuideBox) {
-        siteGuideBox.style.display = hasPref ? 'none' : 'block';
+    // 1. 「特徴と使い方」：REGION画面のみ表示（下層ページではDOMから物理退避してトップとの重複を排除）
+    if (hasPref) {
+        if (typeof window.detachSiteGuideBox === 'function') {
+            window.detachSiteGuideBox();
+        } else if (siteGuideBox) {
+            siteGuideBox.style.display = 'none';
+        }
+    } else {
+        const restoredGuide = typeof window.restoreSiteGuideBoxIfDetached === 'function'
+            ? window.restoreSiteGuideBoxIfDetached()
+            : siteGuideBox;
+        if (restoredGuide) restoredGuide.style.display = 'block';
     }
 
     // 2. スポット詳細枠：SPOT画面以外ではクリアして非表示
@@ -4509,10 +4637,13 @@ function syncGuideSections(options = {}) {
         syncSeoSpotList(options);
     }
 
-    // 5. AREA画面のみ県ランキング＆選出根拠モーダルを非表示・空化（AREAから他画面へ移った場合は元の表示を復元、SPOT直打ちは触らない）
+    // 5. AREA画面のみ県ランキング＆選出根拠モーダルを物理退避（AREAから他画面へ移った場合は元の位置へ復元、SPOT直打ちは触らない）
     if (isAreaScreen) {
         clearSpotRanking({ clearBasis: true });
-    } else if (window._rankingClearedByArea) {
+    } else if (window._rankingClearedByArea || window._detachedRankingSection || window._detachedRankingBasisContent) {
+        if (typeof window.restoreRankingDomIfDetached === 'function') {
+            window.restoreRankingDomIfDetached();
+        }
         window._rankingClearedByArea = false;
         if (typeof renderSpotRanking === 'function') renderSpotRanking();
     }
