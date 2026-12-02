@@ -160,6 +160,16 @@
     <!-- ARTICLE_DATA: {"title": "サワラ・サゴシのルアー釣り攻略ガイド：食わせるまでは大胆に、掛けたら主導権を渡さない", "description": "ショアから狙うサワラ・サゴシの攻略法。高速リトリーブ、ダイソールアー活用、そして歯切れを防ぐ「首を振らせず巻き続ける」ファイト術を解説。", "image": "articles/images/sawara.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
+    <loc>https://turiiko-navi.com/articles/unagi.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【ウナギ釣り完全攻略】河川・河口の夜ブッコミ入門！ポイント選び・ドバミミズ・仕掛け・採捕規制まで徹底解説", "description": "河川や河口の夜ブッコミで狙うウナギ釣りの完全攻略ガイド。ポイント選び・仕掛け・ドバミミズ・潜り込み対策・最新の採捕規制・関東釣果マップまで徹底解説。", "image": "articles/images/unagi.jpg", "category": "対象魚別ガイド", "style": "list"} -->
+  </url>
+  <url>
+    <loc>https://turiiko-navi.com/articles/anago.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【アナゴ釣り完全攻略】堤防の夜投げ釣り入門！仕掛け・光モノ誘い・絡み防止術・ウナギとの違いまで徹底解説", "description": "身近な漁港や防波堤の夜釣りで狙うマアナゴの完全攻略ガイド。ポイント理論・光モノ仕掛け・さびき誘い・仕掛け絡み防止術・ウナギとの違い・関東釣果マップまで徹底解説。", "image": "articles/images/anago.jpg", "category": "対象魚別ガイド", "style": "list"} -->
+  </url>
+  <url>
     <loc>https://turiiko-navi.com/articles/DevelopmentNotes001.html</loc>
     <lastmod>2026-11-30</lastmod>
     <!-- ARTICLE_DATA: {"title": "【開発雑記】釣果写真の加工ツールを作るため、4大AIに「CSSデザイン・デスゲーム」をさせてみた【第一章：導入編】", "description": "釣果写真の加工にも使える画像重ね合わせツールのCSSを、4大AIに競作させたコンペの開発雑記。第一章は導入編。", "image": "articles/images/1stCompetition.jpg", "category": "開発雑記", "style": "list"} -->
