@@ -73,51 +73,51 @@ source: "釣り行こNAVI"
 
 #### 1. 浦安市墓地公園（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 55点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
+- **総合スコア**: 57点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: 🌤→☀️ 主に晴れのち快晴 / 気温 10〜18°C / 最大降水確率 0% / 最大風速 5m/s / 最大波高 0.9m / 平均水温 15°C
 - **時間帯別の予報詳細**: 6時: 🌤主に晴れ / 10°C / 降水0% / 風北西1m/s / 波0.1m ｜ 12時: 🌤主に晴れ / 15°C / 降水0% / 風南2m/s / 波0.1m ｜ 18時: ☀️快晴 / 17°C / 降水0% / 風南西5m/s / 波0.9m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-11-30 シーバス（投稿地: 東京湾 / 約5.6km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約5.6km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-29 コノシロ（投稿地: 若洲海浜公園 / 約9.6km / [X](https://x.com/JsFishingDiary/status/2126977879800258784)）； 2026-11-28 シーバス（投稿地: 東京湾奥 / 約4.4km / [Instagram](https://www.instagram.com/p/DgJ4L_pzDYr/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-01 シーバス（投稿地: 東京湾 / 約5.6km / [Instagram](https://www.instagram.com/p/DgY1ltwE4xn/)）； 2026-11-30 シーバス（投稿地: 東京湾 / 約5.6km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約5.6km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-29 コノシロ（投稿地: 若洲海浜公園 / 約9.6km / [X](https://x.com/JsFishingDiary/status/2126977879800258784)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B5%A6%E5%AE%89%E5%B8%82%E5%A2%93%E5%9C%B0%E5%85%AC%E5%9C%92)
 
 #### 2. 猫実川・入船海岸（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 55点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
+- **総合スコア**: 57点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: 🌤→☀️ 主に晴れのち快晴 / 気温 10〜18°C / 最大降水確率 0% / 最大風速 5m/s / 最大波高 0.9m / 平均水温 15°C
 - **時間帯別の予報詳細**: 6時: 🌤主に晴れ / 10°C / 降水0% / 風北西1m/s / 波0.1m ｜ 12時: 🌤主に晴れ / 15°C / 降水0% / 風南2m/s / 波0.1m ｜ 18時: ☀️快晴 / 17°C / 降水0% / 風南西5m/s / 波0.9m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-11-30 シーバス（投稿地: 東京湾 / 約6.4km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約6.4km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-29 コノシロ（投稿地: 若洲海浜公園 / 約8.6km / [X](https://x.com/JsFishingDiary/status/2126977879800258784)）； 2026-11-28 シーバス（投稿地: 東京湾奥 / 約3.4km / [Instagram](https://www.instagram.com/p/DgJ4L_pzDYr/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-01 シーバス（投稿地: 東京湾 / 約6.4km / [Instagram](https://www.instagram.com/p/DgY1ltwE4xn/)）； 2026-11-30 シーバス（投稿地: 東京湾 / 約6.4km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約6.4km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-29 コノシロ（投稿地: 若洲海浜公園 / 約8.6km / [X](https://x.com/JsFishingDiary/status/2126977879800258784)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E7%8C%AB%E5%AE%9F%E5%B7%9D%E3%83%BB%E5%85%A5%E8%88%B9%E6%B5%B7%E5%B2%B8)
 
 #### 3. 今井橋周辺（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 55点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
+- **総合スコア**: 57点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: 🌤→☀️ 主に晴れのち快晴 / 気温 10〜18°C / 最大降水確率 0% / 最大風速 5m/s / 最大波高 0.9m / 平均水温 15°C
 - **時間帯別の予報詳細**: 6時: 🌤主に晴れ / 10°C / 降水0% / 風北西1m/s / 波0.1m ｜ 12時: 🌤主に晴れ / 15°C / 降水0% / 風南2m/s / 波0.1m ｜ 18時: ☀️快晴 / 17°C / 降水0% / 風南西5m/s / 波0.8m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-11-30 シーバス（投稿地: 東京湾 / 約8.7km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 ブラックバス（投稿地: 荒川 / 約4.8km / [Instagram](https://www.instagram.com/p/DgUp_lFn_5M/)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約8.7km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-28 シーバス（投稿地: 東京湾奥 / 約4.8km / [Instagram](https://www.instagram.com/p/DgJ4L_pzDYr/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-01 シーバス（投稿地: 東京湾 / 約8.7km / [Instagram](https://www.instagram.com/p/DgY1ltwE4xn/)）； 2026-11-30 シーバス（投稿地: 東京湾 / 約8.7km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 ブラックバス（投稿地: 荒川 / 約4.8km / [Instagram](https://www.instagram.com/p/DgUp_lFn_5M/)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約8.7km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E4%BB%8A%E4%BA%95%E6%A9%8B%E5%91%A8%E8%BE%BA)
 
 #### 4. 行徳海岸（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 55点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
+- **総合スコア**: 57点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: 🌤→☀️ 主に晴れのち快晴 / 気温 10〜18°C / 最大降水確率 0% / 最大風速 5m/s / 最大波高 0.9m / 平均水温 15°C
 - **時間帯別の予報詳細**: 6時: 🌤主に晴れ / 10°C / 降水0% / 風北西1m/s / 波0.1m ｜ 12時: 🌤主に晴れ / 15°C / 降水0% / 風南2m/s / 波0.1m ｜ 18時: ☀️快晴 / 17°C / 降水0% / 風南西5m/s / 波0.9m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-11-30 シーバス（投稿地: 東京湾 / 約8.1km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約8.1km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-28 シーバス（投稿地: 東京湾奥 / 約5.4km / [Instagram](https://www.instagram.com/p/DgJ4L_pzDYr/)）； 2026-11-28 シーバス（投稿地: 東京湾 / 約8.1km / [Instagram](https://www.instagram.com/reel/DgRU2qwzIKT/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-01 シーバス（投稿地: 東京湾 / 約8.1km / [Instagram](https://www.instagram.com/p/DgY1ltwE4xn/)）； 2026-11-30 シーバス（投稿地: 東京湾 / 約8.1km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約8.1km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-28 シーバス（投稿地: 東京湾奥 / 約5.4km / [Instagram](https://www.instagram.com/p/DgJ4L_pzDYr/)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%A1%8C%E5%BE%B3%E6%B5%B7%E5%B2%B8)
 
-#### 5. 常夜灯公園（千葉県 / 東京湾内房エリア）
+#### 5. 高洲海浜公園（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 55点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: 🌤→☀️ 主に晴れのち快晴 / 気温 10〜18°C / 最大降水確率 0% / 最大風速 5m/s / 最大波高 0.9m / 平均水温 15°C
-- **時間帯別の予報詳細**: 6時: 🌤主に晴れ / 10°C / 降水0% / 風北西1m/s / 波0.1m ｜ 12時: 🌤主に晴れ / 15°C / 降水0% / 風南2m/s / 波0.1m ｜ 18時: ☀️快晴 / 17°C / 降水0% / 風南西5m/s / 波0.8m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-11-29 ブラックバス（投稿地: 荒川 / 約7.4km / [Instagram](https://www.instagram.com/p/DgUp_lFn_5M/)）； 2026-11-28 シーバス（投稿地: 東京湾奥 / 約6.7km / [Instagram](https://www.instagram.com/p/DgJ4L_pzDYr/)）； 2026-11-27 シーバス（投稿地: 旧江戸川河口 / 約6.7km / [X](https://x.com/turigunogyoutok/status/2127154264766329178)）； 2026-11-20 ハゼ（投稿地: 江戸川 / 約1.5km / [X](https://x.com/Maruya_Yusen/status/2123691280098271510)）
-- **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%B8%B8%E5%A4%9C%E7%81%AF%E5%85%AC%E5%9C%92)
-
-#### 6. 高洲海浜公園（千葉県 / 東京湾内房エリア）
-
-- **総合スコア**: 55点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
+- **総合スコア**: 57点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: 🌤→☀️ 主に晴れのち快晴 / 気温 10〜18°C / 最大降水確率 0% / 最大風速 5m/s / 最大波高 0.9m / 平均水温 15°C
 - **時間帯別の予報詳細**: 6時: 🌤主に晴れ / 10°C / 降水0% / 風北西1m/s / 波0.1m ｜ 12時: 🌤主に晴れ / 15°C / 降水0% / 風南2m/s / 波0.1m ｜ 18時: ☀️快晴 / 17°C / 降水0% / 風南西5m/s / 波0.9m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-11-30 シーバス（投稿地: 東京湾 / 約4.3km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約4.3km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-29 コノシロ（投稿地: 若洲海浜公園 / 約8.2km / [X](https://x.com/JsFishingDiary/status/2126977879800258784)）； 2026-11-28 シーバス（投稿地: 東京湾奥 / 約3.1km / [Instagram](https://www.instagram.com/p/DgJ4L_pzDYr/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-01 シーバス（投稿地: 東京湾 / 約4.3km / [Instagram](https://www.instagram.com/p/DgY1ltwE4xn/)）； 2026-11-30 シーバス（投稿地: 東京湾 / 約4.3km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約4.3km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）； 2026-11-29 コノシロ（投稿地: 若洲海浜公園 / 約8.2km / [X](https://x.com/JsFishingDiary/status/2126977879800258784)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%AB%98%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92)
+
+#### 6. 境川しおかぜ歩道橋（千葉県 / 東京湾内房エリア）
+
+- **総合スコア**: 57点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-0% × 風速減点-51%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: 🌤→☀️ 主に晴れのち快晴 / 気温 10〜18°C / 最大降水確率 0% / 最大風速 5m/s / 最大波高 0.9m / 平均水温 15°C
+- **時間帯別の予報詳細**: 6時: 🌤主に晴れ / 10°C / 降水0% / 風北西1m/s / 波0.1m ｜ 12時: 🌤主に晴れ / 15°C / 降水0% / 風南2m/s / 波0.1m ｜ 18時: ☀️快晴 / 17°C / 降水0% / 風南西5m/s / 波0.9m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-01 シーバス（投稿地: 東京湾 / 約6.3km / [Instagram](https://www.instagram.com/p/DgY1ltwE4xn/)）； 2026-11-30 シーバス（投稿地: 東京湾 / 約6.3km / [Threads](https://www.threads.com/@glory_fishing/post/DgWUxnRkhV0)）； 2026-11-29 ブラックバス（投稿地: 荒川 / 約4.5km / [Instagram](https://www.instagram.com/p/DgUp_lFn_5M/)）； 2026-11-29 シーバス（投稿地: 東京湾 / 約6.3km / [Instagram](https://www.instagram.com/reel/DgUftGAKXCL/)）
+- **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A2%83%E5%B7%9D%E3%81%97%E3%81%8A%E3%81%8B%E3%81%9C%E6%AD%A9%E9%81%93%E6%A9%8B)
 
 ### 神奈川県（6件）
 
@@ -267,13 +267,13 @@ source: "釣り行こNAVI"
 - **備考（周辺10km圏内の直近SNS釣果）**: 周辺10km圏内に直近SNS釣果報告なし（明日の天候条件により上位選出）
 - **スポット詳細MD / 地図**: [栃木鬼怒川エリア詳細（IBARAKI_TOCHIGI.md）](IBARAKI_TOCHIGI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E6%A0%83%E6%9C%A8%E9%AC%BC%E6%80%92%E5%B7%9D%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%A7%E5%86%85%E5%B7%9D)
 
-#### 6. 大利根飛行場周辺（茨城県栃木県 / 霞ヶ浦エリア）
+#### 6. 北浦中部（茨城県栃木県 / 霞ヶ浦エリア）
 
 - **総合スコア**: 48点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-1% × 風速減点-56%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: 🌤→☀️ 主に晴れのち快晴 / 気温 12〜19°C / 最大降水確率 0% / 最大風速 8m/s / 最大波高 1.2m / 平均水温 18°C
 - **時間帯別の予報詳細**: 6時: ⛅薄曇り / 12°C / 降水2% / 風西2m/s / 波1.1m ｜ 12時: ☀️快晴 / 17°C / 降水0% / 風南西4m/s / 波0.9m ｜ 18時: ☀️快晴 / 17°C / 降水0% / 風南西8m/s / 波1.0m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-11-28 ブラックバス（投稿地: 印旛沼水系 / 約6.9km / [Instagram](https://www.instagram.com/p/DgR3dNDn9Af/)）
-- **スポット詳細MD / 地図**: [霞ヶ浦エリア詳細（IBARAKI_KASUMIGAURA.md）](IBARAKI_KASUMIGAURA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E9%9C%9E%E3%83%B6%E6%B5%A6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%A7%E5%88%A9%E6%A0%B9%E9%A3%9B%E8%A1%8C%E5%A0%B4%E5%91%A8%E8%BE%BA)
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-11-28 ブラックバス（投稿地: 霞ヶ浦 / 約8.2km / [Instagram](https://www.instagram.com/p/DgaJNa6I3Nv/)）； 2026-11-20 ブラックバス（投稿地: 霞ヶ浦水系 / 約6.6km / [Facebook](https://www.facebook.com/fishing.shimano/posts/pfbid0j9ZQrkNED8R1k24zvF2uEfsk3tLMo5gPzVbGJy5M4g6scMXAy4fjuEFYZh1ephcJl)）； 2026-11-20 コイ（投稿地: 霞ヶ浦 / 約8.2km / [Facebook](https://www.facebook.com/toshinobu.sakai.1/posts/pfbid0FNVUHksq4fi4SiNjkREwwUmiM1jkD6nKoMTJ8C2YBNrGYS3D3Cs6hXX38V6PjkJ3l)）； 2026-11-20 ブラックバス（投稿地: 霞ヶ浦 / 約8.2km / [Instagram](https://www.instagram.com/p/Df90v3AEjQG/)）
+- **スポット詳細MD / 地図**: [霞ヶ浦エリア詳細（IBARAKI_KASUMIGAURA.md）](IBARAKI_KASUMIGAURA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E9%9C%9E%E3%83%B6%E6%B5%A6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%8C%97%E6%B5%A6%E4%B8%AD%E9%83%A8)
 
 ---
 
