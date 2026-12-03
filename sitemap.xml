@@ -183,6 +183,10 @@
     <loc>https://turiiko-navi.com/</loc>
     <lastmod>2026-11-28</lastmod>
   </url>
+  <url>
+    <loc>https://turiiko-navi.com/sitemap.html</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
 
   <url>
     <loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C</loc>
@@ -205,19 +209,19 @@
   <!-- ======================== -->
   <!-- エリアトップ -->
   <!-- ======================== -->
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E5%8D%97%E6%88%BF%E7%B7%8F%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E5%A4%96%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E9%8A%9A%E5%AD%90%E4%B9%9D%E5%8D%81%E4%B9%9D%E9%87%8C%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E6%B9%98%E5%8D%97%E8%A5%BF%E6%B9%98%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E5%A5%A5%E5%A4%9A%E6%91%A9%E5%85%AB%E7%8E%8B%E5%AD%90%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E9%9C%9E%E3%83%B6%E6%B5%A6%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E3%81%A4%E3%81%8F%E3%81%B0%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E6%A0%83%E6%9C%A8%E9%AC%BC%E6%80%92%E5%B7%9D%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E5%8D%97%E6%88%BF%E7%B7%8F%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E5%A4%96%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E9%8A%9A%E5%AD%90%E4%B9%9D%E5%8D%81%E4%B9%9D%E9%87%8C%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E6%B9%98%E5%8D%97%E8%A5%BF%E6%B9%98%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E5%A5%A5%E5%A4%9A%E6%91%A9%E5%85%AB%E7%8E%8B%E5%AD%90%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E9%9C%9E%E3%83%B6%E6%B5%A6%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E3%81%A4%E3%81%8F%E3%81%B0%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E6%A0%83%E6%9C%A8%E9%AC%BC%E6%80%92%E5%B7%9D%E3%82%A8%E3%83%AA%E3%82%A2</loc><lastmod>2026-12-03</lastmod></url>
 
   <!-- ======================== -->
   <!-- 千葉県 / 東京湾内房エリア -->
