@@ -301,6 +301,8 @@
 
 <aside id="area-guide" class="guide-collapse collapsed-mode" style="display: none;"></aside>
 
+<aside id="area-pickup-section" class="area-pickup-section" aria-label="おすすめ管理釣り場・釣り堀" style="display: none;"></aside>
+
 <aside id="article-list-section" class="article-list" aria-label="釣り攻略ガイド記事一覧">
     <div id="article-list-container"></div>
 </aside>
@@ -944,13 +946,14 @@ async function renderSpotRanking() {
 // ==========================================
 // ★ スポット環境・地形タグ（v2 tags）共通SEOヘルパー
 // ==========================================
+const INTERNAL_CONTROL_TAGS = new Set(['ピックアップ']);
 function getSpotTagsList(spot) {
     if (!spot || !Array.isArray(spot.tags)) return [];
     const seen = new Set();
     const out = [];
     for (let i = 0; i < spot.tags.length; i++) {
         const t = String(spot.tags[i] || '').trim();
-        if (!t || seen.has(t)) continue;
+        if (!t || INTERNAL_CONTROL_TAGS.has(t) || seen.has(t)) continue;
         seen.add(t);
         out.push(t);
     }
@@ -3053,6 +3056,12 @@ if (typeof window.renderAccessInfo !== 'function') {
         if (siteGuideBox) siteGuideBox.style.display = 'none';
         const areaGuide = document.getElementById('area-guide');
         if (areaGuide) areaGuide.style.display = 'none';
+        const areaPickup = document.getElementById('area-pickup-section');
+        if (areaPickup) {
+            areaPickup.style.display = 'none';
+            areaPickup.innerHTML = '';
+            areaPickup.dataset.pickupKey = '';
+        }
     };
 }
 
@@ -4542,7 +4551,7 @@ function syncGuideSections(options = {}) {
 
     // 0. 下部レイアウト順を画面種別で切替（REGION / SPOT画面は現行レイアウトを完全維持）
     //    PREF : 1.エリアリンク＆水系・漁協 → 2.明日ランキング → 3.他県へのリンク → 4.記事一覧
-    //    AREA : 1.エリア紹介文             → 2.明日ランキング → 3.スポット一覧   → 4.記事一覧
+    //    AREA : 1.エリア紹介文             → 2.ピックアップ   → 3.スポット一覧   → 4.記事一覧
     if (belowMap) {
         belowMap.classList.toggle('is-area-layout', isAreaScreen);
         belowMap.classList.toggle('is-pref-layout', isPrefScreen);
@@ -4612,6 +4621,18 @@ function syncGuideSections(options = {}) {
                 renderAreaGuide();
             }
         }
+    }
+
+    // 3.5. AREA画面専用：おすすめ管理釣り場・釣り堀（ピックアップカード）の同期
+    const areaPickupEl = document.getElementById('area-pickup-section');
+    if (isAreaScreen && window.prefData) {
+        if (typeof window.renderAreaPickupSection === 'function') {
+            window.renderAreaPickupSection(options);
+        }
+    } else if (areaPickupEl) {
+        areaPickupEl.style.display = 'none';
+        if (areaPickupEl.innerHTML) areaPickupEl.innerHTML = '';
+        areaPickupEl.dataset.pickupKey = '';
     }
 
     // 4. 下部リンク枠の同期（PREF＝他県リンク / AREA＝自エリアスポット＋他エリアリンク / REGION・SPOT＝現行維持）
