@@ -494,7 +494,6 @@ function buildAreaSeoHtmlString(mainData, currentArea, areasData, spotsData) {
             const locText = dictEntry && dictEntry.addressLocality ? String(dictEntry.addressLocality).trim() : '';
             const waterText = dictEntry && dictEntry.waterName ? String(dictEntry.waterName).trim() : '';
             const subLoc = [locText, waterText && waterText !== spot.name ? waterText : ''].filter(Boolean).join('・');
-            const descText = dictEntry && dictEntry.description ? String(dictEntry.description).trim() : '';
 
             html += '<li class="area-seo-spot-item">';
             html += '<div class="area-seo-spot-head">';
@@ -504,18 +503,13 @@ function buildAreaSeoHtmlString(mainData, currentArea, areasData, spotsData) {
             }
             html += '</div>';
 
-            if (spotTags.length > 0 || descText) {
+            if (spotTags.length > 0) {
                 html += '<div class="area-seo-spot-sub">';
-                if (spotTags.length > 0) {
-                    html += '<span class="area-seo-tags">';
-                    spotTags.forEach(t => {
-                        html += `<span class="area-seo-tag-chip">${safeAreaEscapeHtml(t)}</span>`;
-                    });
-                    html += '</span>';
-                }
-                if (descText) {
-                    html += `<span class="area-seo-spot-desc">${safeAreaEscapeHtml(descText)}</span>`;
-                }
+                html += '<span class="area-seo-tags">';
+                spotTags.forEach(t => {
+                    html += `<span class="area-seo-tag-chip">${safeAreaEscapeHtml(t)}</span>`;
+                });
+                html += '</span>';
                 html += '</div>';
             }
             html += '</li>';
