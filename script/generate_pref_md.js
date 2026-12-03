@@ -12,7 +12,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 //   node script/generate_pref_md.js IBARAKI KANTO
 //   node script/generate_pref_md.js CHIBA,TOKYO,KANAGAWA,IBARAKI KANTO
 //   node script/generate_pref_md.js ALL KANTO
-//   node script/generate_pref_md.js LLMS KANTO   ※ai-data/*.mdから /llms.txt のみ再生成
+//   node script/generate_pref_md.js LLMS KANTO    ※ai-data/*.mdから /llms.txt のみ再生成
+//   node script/generate_pref_md.js SITEMAP KANTO ※/sitemap.html のみ再生成
 // ==========================================
 const TARGET_ARG = (process.argv[2] || process.env.PREF_CODE || "CHIBA").trim().toUpperCase();
 const REGION_CODE = (process.argv[3] || process.env.REGION_CODE || "KANTO").trim().toUpperCase();
@@ -39,6 +40,8 @@ const REGION_DIR = path.join(ROOT, REGION_CODE);
 const GEO_PATH = path.join(ROOT, "data", `${REGION_CODE}_geo.json`);
 const OUTPUT_DIR = path.join(ROOT, "ai-data");
 const LLMS_OUTPUT_PATH = path.join(ROOT, "llms.txt");
+const SITEMAP_HTML_OUTPUT_PATH = path.join(ROOT, "sitemap.html");
+const SITEMAP_XML_PATH = path.join(ROOT, "sitemap.xml");
 
 const PREF_DISPLAY_ORDER = [
     "CHIBA",
@@ -126,7 +129,7 @@ function loadPrefLocationInfo(prefCode) {
                     ...s,
                     name: spotName,
                     individualId: s.id ?? s.individualId ?? "",
-                    tags: Array.isArray(s.tags) ? s.tags.map(cleanText).filter(Boolean) : []
+                    tags: Array.isArray(s.tags) ? s.tags.map(cleanText).filter(t => t && t !== "ピックアップ") : []
                 });
             }
         }
@@ -177,7 +180,7 @@ function loadPrefLocationInfo(prefCode) {
         )
         .map(row => ({
             ...row,
-            tags: Array.isArray(row.tags) ? row.tags.map(cleanText).filter(Boolean) : []
+            tags: Array.isArray(row.tags) ? row.tags.map(cleanText).filter(t => t && t !== "ピックアップ") : []
         }));
 
     return {
@@ -1065,13 +1068,399 @@ function buildLlmsTxt(aiDataDir, updatedDate) {
 }
 
 // ==========================================
+// /sitemap.html 自動生成（全県・全エリア・全正規スポット＋記事の静的HTMLサイトマップ）
+// ==========================================
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function makeCanonicalRelativeUrl({ region, pref, area, spot } = {}) {
+    const params = new URLSearchParams();
+    params.set("region", region || REGION_NAME);
+    if (pref) params.set("pref", pref);
+    if (area) params.set("area", area);
+    if (spot) params.set("spot", spot);
+    return "/?" + params.toString();
+}
+
+function parseArticlesFromSitemapXml(sitemapXmlPath) {
+    if (!fs.existsSync(sitemapXmlPath)) return [];
+    let xmlText = "";
+    try {
+        xmlText = fs.readFileSync(sitemapXmlPath, "utf8");
+    } catch (err) {
+        console.warn(`[WARN] sitemap.xml の読み込みに失敗したため記事一覧をスキップします: ${err.message}`);
+        return [];
+    }
+
+    const categoryOrder = [];
+    const grouped = new Map();
+    const blocks = xmlText.split("<url>");
+
+    for (let i = 1; i < blocks.length; i++) {
+        const block = blocks[i];
+        if (!block.includes("ARTICLE_DATA:")) continue;
+        const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
+        const dataMatch = block.match(/<!--\s*ARTICLE_DATA:\s*(\{[\s\S]*?\})\s*-->/);
+        if (!locMatch || !dataMatch) continue;
+
+        try {
+            const parsed = JSON.parse(dataMatch[1]);
+            const rawUrl = cleanText(locMatch[1]);
+            const title = cleanText(parsed.title);
+            if (!rawUrl || !title) continue;
+            const relUrl = rawUrl.startsWith(SITE_URL) ? (rawUrl.slice(SITE_URL.length) || "/") : rawUrl;
+            const category = cleanText(parsed.category) || "その他の記事";
+            if (!grouped.has(category)) {
+                categoryOrder.push(category);
+                grouped.set(category, []);
+            }
+            grouped.get(category).push({ title, url: relUrl });
+        } catch (err) {
+            // 不正JSONコメント行はスキップ
+        }
+    }
+
+    return categoryOrder.map(category => ({
+        category,
+        articles: grouped.get(category)
+    }));
+}
+
+function buildHtmlSitemap(regionDir, updatedDate) {
+    const prefCodes = discoverPrefCodes(regionDir).sort((a, b) => {
+        const oa = getPrefOrderIndex(a);
+        const ob = getPrefOrderIndex(b);
+        if (oa !== ob) return oa - ob;
+        return a.localeCompare(b, "en");
+    });
+
+    const prefSections = [];
+    let totalAreas = 0;
+    let totalSpots = 0;
+
+    for (const prefCode of prefCodes) {
+        const info = loadPrefLocationInfo(prefCode);
+        const activeAreas = [];
+        for (const areaInfo of info.areaMap.values()) {
+            const areaSpots = info.spots.filter(s => s.areaId === areaInfo.areaKey);
+            if (areaSpots.length === 0) continue;
+            activeAreas.push({
+                areaKey: areaInfo.areaKey,
+                name: areaInfo.name,
+                url: makeCanonicalRelativeUrl({ region: REGION_NAME, pref: info.prefName, area: areaInfo.name }),
+                spots: areaSpots.map(s => ({
+                    name: cleanText(s.name),
+                    url: makeCanonicalRelativeUrl({
+                        region: REGION_NAME,
+                        pref: info.prefName,
+                        area: areaInfo.name,
+                        spot: s.name
+                    })
+                }))
+            });
+        }
+        if (activeAreas.length === 0) continue;
+
+        const prefSpotCount = activeAreas.reduce((sum, a) => sum + a.spots.length, 0);
+        totalAreas += activeAreas.length;
+        totalSpots += prefSpotCount;
+
+        prefSections.push({
+            prefCode,
+            prefName: info.prefName,
+            url: makeCanonicalRelativeUrl({ region: REGION_NAME, pref: info.prefName }),
+            areaCount: activeAreas.length,
+            spotCount: prefSpotCount,
+            areas: activeAreas
+        });
+    }
+
+    const articleCategories = parseArticlesFromSitemapXml(SITEMAP_XML_PATH);
+    const totalArticles = articleCategories.reduce((sum, c) => sum + c.articles.length, 0);
+
+    const shortRegion = REGION_NAME.replace(/地方$/, "") || REGION_NAME;
+    const prefNamesJoined = prefSections.map(p => p.prefName).join("・");
+    const pageTitle = `${shortRegion}の釣り場一覧（サイトマップ）｜釣り行こNAVI`;
+    const pageDesc = `${prefNamesJoined}の全${totalAreas}エリア・${totalSpots}スポットの釣り場マップ${totalArticles > 0 ? `と釣り攻略ガイド記事${totalArticles}本` : ""}を一覧で探せる釣り行こNAVIのHTMLサイトマップです。`;
+
+    const navPillsHtml = [
+        `<a href="/" class="sm-pill is-home">${escapeHtml(shortRegion)}トップ地図</a>`,
+        ...prefSections.map(p => `<a href="#pref-${escapeHtml(p.prefCode)}" class="sm-pill">${escapeHtml(p.prefName)}（${p.spotCount}）</a>`),
+        ...(totalArticles > 0 ? [`<a href="#articles" class="sm-pill">攻略ガイド記事（${totalArticles}）</a>`] : [])
+    ].join("");
+
+    const prefBlocksHtml = prefSections.map(pref => {
+        const areasHtml = pref.areas.map(area => {
+            const spotItemsHtml = area.spots
+                .map(sp => `<li><a href="${escapeHtml(sp.url)}">${escapeHtml(sp.name)}</a></li>`)
+                .join("");
+            return `
+      <div class="sm-area-block">
+        <h3 class="sm-area-title"><a href="${escapeHtml(area.url)}">${escapeHtml(area.name)}</a><span class="sm-count">（${area.spots.length}スポット）</span></h3>
+        <ul class="sm-spot-list">${spotItemsHtml}</ul>
+      </div>`;
+        }).join("");
+
+        return `
+    <section id="pref-${escapeHtml(pref.prefCode)}" class="sm-section">
+      <h2 class="sm-pref-title"><a href="${escapeHtml(pref.url)}">${escapeHtml(pref.prefName)}の釣り場マップ</a><span class="sm-count">（${pref.areaCount}エリア / ${pref.spotCount}スポット）</span></h2>${areasHtml}
+    </section>`;
+    }).join("");
+
+    let articlesHtml = "";
+    if (totalArticles > 0) {
+        const catBlocks = articleCategories.map(cat => {
+            const items = cat.articles
+                .map(art => `<li><a href="${escapeHtml(art.url)}">${escapeHtml(art.title)}</a></li>`)
+                .join("");
+            return `
+      <div class="sm-area-block">
+        <h3 class="sm-area-title">${escapeHtml(cat.category)}<span class="sm-count">（${cat.articles.length}記事）</span></h3>
+        <ul class="sm-article-list">${items}</ul>
+      </div>`;
+        }).join("");
+
+        articlesHtml = `
+    <section id="articles" class="sm-section">
+      <h2 class="sm-pref-title">釣り攻略ガイド・特集記事一覧<span class="sm-count">（全${totalArticles}記事）</span></h2>${catBlocks}
+    </section>`;
+    }
+
+    const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(pageTitle)}</title>
+  <meta name="description" content="${escapeHtml(pageDesc)}">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="${SITE_URL}/sitemap.html">
+  <link rel="icon" href="/icon/favicon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: #f7f9fc;
+      color: #191970;
+      line-height: 1.6;
+    }
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #191970;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 14px;
+      color: #191970;
+      text-decoration: none;
+    }
+    .header-back {
+      font-size: 12px;
+      color: #191970;
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid rgba(25, 25, 112, 0.25);
+      border-radius: 999px;
+      background: #f0f4ff;
+      white-space: nowrap;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .sm-hero {
+      background: #ffffff;
+      border: 1px solid rgba(25, 25, 112, 0.14);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(25, 25, 112, 0.05);
+    }
+    .sm-hero h1 {
+      font-size: 18px;
+      margin: 0 0 6px 0;
+      padding-left: 10px;
+      border-left: 4px solid #191970;
+      line-height: 1.35;
+    }
+    .sm-summary {
+      font-size: 12.5px;
+      color: #3f4b66;
+      margin: 0 0 10px 0;
+    }
+    .sm-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sm-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #191970;
+      background: #f0f4ff;
+      border: 1px solid rgba(25, 25, 112, 0.22);
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    .sm-pill.is-home {
+      background: #191970;
+      color: #ffffff;
+      border-color: #191970;
+    }
+    .sm-pill:hover { opacity: 0.82; }
+    .sm-section {
+      background: #ffffff;
+      border: 1px solid rgba(25, 25, 112, 0.14);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(25, 25, 112, 0.05);
+    }
+    .sm-pref-title {
+      font-size: 16px;
+      margin: 0 0 12px 0;
+      padding-left: 10px;
+      border-left: 4px solid #191970;
+      line-height: 1.35;
+    }
+    .sm-pref-title a {
+      color: #191970;
+      text-decoration: none;
+    }
+    .sm-pref-title a:hover { text-decoration: underline; }
+    .sm-count {
+      font-size: 12px;
+      font-weight: 500;
+      color: #5b6782;
+      margin-left: 4px;
+    }
+    .sm-area-block {
+      padding: 10px 0;
+      border-top: 1px dashed rgba(25, 25, 112, 0.16);
+    }
+    .sm-area-block:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+    .sm-area-title {
+      font-size: 14px;
+      margin: 0 0 8px 0;
+      line-height: 1.35;
+    }
+    .sm-area-title a {
+      color: #191970;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .sm-spot-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .sm-spot-list li {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .sm-spot-list a {
+      color: #24345c;
+      text-decoration: none;
+    }
+    .sm-spot-list a:hover {
+      color: #191970;
+      text-decoration: underline;
+    }
+    .sm-article-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sm-article-list li {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .sm-article-list a {
+      color: #24345c;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    footer {
+      text-align: center;
+      padding: 14px 16px 24px 16px;
+      font-size: 12px;
+      color: #5b6782;
+    }
+    footer a {
+      color: #191970;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo">釣り行こNAVI</a>
+      <a href="/" class="header-back">さかな地図トップへ</a>
+    </div>
+  </header>
+  <main>
+    <div class="sm-hero">
+      <h1>${escapeHtml(shortRegion)}の釣り場一覧（サイトマップ）</h1>
+      <p class="sm-summary">都道府県別・エリア別の釣り場マップ（全${prefSections.length}県・${totalAreas}エリア・${totalSpots}スポット${totalArticles > 0 ? ` / 攻略ガイド${totalArticles}記事` : ""}）への一覧ページです。最終更新：${escapeHtml(updatedDate)}</p>
+      <nav class="sm-nav" aria-label="都道府県・記事メニュー">${navPillsHtml}</nav>
+    </div>${prefBlocksHtml}${articlesHtml}
+  </main>
+  <footer>
+    <div>© 釣り行こNAVI / <a href="/">トップページ（さかな地図）へ戻る</a></div>
+  </footer>
+</body>
+</html>
+`;
+
+    return {
+        html,
+        prefCount: prefSections.length,
+        areaCount: totalAreas,
+        spotCount: totalSpots,
+        articleCount: totalArticles
+    };
+}
+
+// ==========================================
 // メイン実行（単県 / 複数県 / ALL / LLMS 対応）
 // ==========================================
 try {
     const updatedDate = getJstDate();
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-    if (TARGET_ARG !== "LLMS") {
+    if (TARGET_ARG !== "LLMS" && TARGET_ARG !== "SITEMAP") {
         const availablePrefCodes = discoverPrefCodes(REGION_DIR);
         if (availablePrefCodes.length === 0) {
             throw new Error(`*_location_v2.json / *_location.json が見つかりません: ${REGION_DIR}`);
@@ -1136,10 +1525,19 @@ try {
         }
     }
 
-    // 実在する ai-data/*.md をスキャンしてルート直下の /llms.txt を自動更新
-    const llmsResult = buildLlmsTxt(OUTPUT_DIR, updatedDate);
-    fs.writeFileSync(LLMS_OUTPUT_PATH, llmsResult.content, "utf8");
-    console.log(`[LLMS] 生成完了: ${LLMS_OUTPUT_PATH}（${llmsResult.prefGroupCount}都道府県グループ / 計${llmsResult.fileCount}ファイル収録）`);
+    // 実在する ai-data/*.md をスキャンしてルート直下の /llms.txt を自動更新（SITEMAP単独指定時はスキップ）
+    if (TARGET_ARG !== "SITEMAP") {
+        const llmsResult = buildLlmsTxt(OUTPUT_DIR, updatedDate);
+        fs.writeFileSync(LLMS_OUTPUT_PATH, llmsResult.content, "utf8");
+        console.log(`[LLMS] 生成完了: ${LLMS_OUTPUT_PATH}（${llmsResult.prefGroupCount}都道府県グループ / 計${llmsResult.fileCount}ファイル収録）`);
+    }
+
+    // ルート直下の静的HTMLサイトマップ /sitemap.html を自動更新（日次ワークフローの LLMS 単独実行時はスキップ）
+    if (TARGET_ARG !== "LLMS") {
+        const sitemapResult = buildHtmlSitemap(REGION_DIR, updatedDate);
+        fs.writeFileSync(SITEMAP_HTML_OUTPUT_PATH, sitemapResult.html, "utf8");
+        console.log(`[SITEMAP] 生成完了: ${SITEMAP_HTML_OUTPUT_PATH}（${sitemapResult.prefCount}県 / ${sitemapResult.areaCount}エリア / ${sitemapResult.spotCount}スポット / ${sitemapResult.articleCount}記事）`);
+    }
 } catch (error) {
     console.error("スポットAI向けMarkdown生成エラー:", error);
     process.exit(1);
