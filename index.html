@@ -125,6 +125,14 @@
       setMetaHead('meta[property="og:url"]', 'content', canonicalHref);
 
       var sp0 = new URLSearchParams(window.location.search);
+      var rawRegion0 = (sp0.get('region') || '').trim();
+      if (rawRegion0 && REGION_ALIAS[rawRegion0.toUpperCase()]) {
+        var currentHref0 = window.location.origin + window.location.pathname + window.location.search;
+        if (canonicalHref && canonicalHref !== currentHref0 && /^https?:/i.test(window.location.protocol || '')) {
+          window.location.replace(canonicalHref);
+          return;
+        }
+      }
       var p0 = (sp0.get('pref') || '').trim();
       var a0 = (sp0.get('area') || '').trim();
       var s0 = (sp0.get('spot') || '').trim();
@@ -444,9 +452,13 @@
   </div>
 </div>
 
-<footer class="site-footer" id="policyLink">
+<footer class="site-footer" style="cursor: default;">
   <div>© 釣り行こNAVI</div>
-  <div class="footer-policy">サイトポリシー</div>
+  <div class="footer-links" style="margin-top: 4px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
+    <a href="/sitemap.html" class="footer-sitemap-link" style="color: #191970; text-decoration: underline; text-underline-offset: 2px;">釣り場一覧（サイトマップ）</a>
+    <span aria-hidden="true" style="opacity: 0.4;">|</span>
+    <span class="footer-policy" id="policyLink" role="button" tabindex="0" style="cursor: pointer; text-decoration: underline; text-underline-offset: 2px;">サイトポリシー</span>
+  </div>
 </footer>
 
 <!-- ★ deferを付けず実行順序を100%維持（Leaflet・polyline-encodedは自前配信） -->
