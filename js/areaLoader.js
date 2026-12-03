@@ -74,6 +74,231 @@ function getZoomedSpotsForArea(areaKey, spotsData = window.spotData) {
 }
 window.getZoomedSpotsForArea = getZoomedSpotsForArea;
 
+function getPickupSpotsForArea(areaKey, spotsData = window.spotData) {
+    if (!areaKey || !Array.isArray(spotsData)) return [];
+    const keyStr = String(areaKey).trim();
+    return spotsData.filter(s =>
+        s &&
+        String(s.areaId || '').trim() === keyStr &&
+        Array.isArray(s.tags) &&
+        s.tags.some(t => String(t || '').trim() === 'ピックアップ')
+    );
+}
+window.getPickupSpotsForArea = getPickupSpotsForArea;
+
+function formatPickupSnsLinkInfo(rawUrl) {
+    const cleanUrl = String(rawUrl || '').trim();
+    if (!/^https?:\/\//i.test(cleanUrl)) return null;
+    try {
+        const u = new URL(cleanUrl);
+        const host = u.hostname.toLowerCase().replace(/^www\./, '');
+        const segs = u.pathname.split('/').filter(Boolean);
+        const handle = segs[0] ? segs[0].replace(/^@/, '') : '';
+        if (host === 'x.com' || host === 'twitter.com') {
+            return {
+                service: 'X',
+                cls: 'is-x',
+                label: handle ? `X (@${handle})` : cleanUrl,
+                url: cleanUrl
+            };
+        }
+        if (host === 'instagram.com' || host.endsWith('.instagram.com')) {
+            return {
+                service: 'Instagram',
+                cls: 'is-instagram',
+                label: handle ? `Instagram (@${handle})` : cleanUrl,
+                url: cleanUrl
+            };
+        }
+        if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtu.be') {
+            return {
+                service: 'YouTube',
+                cls: 'is-youtube',
+                label: handle ? `YouTube (${segs[0]})` : 'YouTube',
+                url: cleanUrl
+            };
+        }
+        if (host === 'facebook.com' || host === 'm.facebook.com') {
+            return {
+                service: 'Facebook',
+                cls: 'is-facebook',
+                label: 'Facebook',
+                url: cleanUrl
+            };
+        }
+        if (host === 'threads.net' || host === 'threads.com') {
+            return {
+                service: 'Threads',
+                cls: 'is-threads',
+                label: handle ? `Threads (@${handle})` : 'Threads',
+                url: cleanUrl
+            };
+        }
+        if (host === 'line.me' || host.endsWith('.line.me')) {
+            return {
+                service: 'LINE',
+                cls: 'is-line',
+                label: 'LINE公式',
+                url: cleanUrl
+            };
+        }
+        return {
+            service: 'SNS',
+            cls: 'is-other',
+            label: cleanUrl,
+            url: cleanUrl
+        };
+    } catch (e) {
+        return {
+            service: 'SNS',
+            cls: 'is-other',
+            label: cleanUrl,
+            url: cleanUrl
+        };
+    }
+}
+
+function buildAreaPickupHtmlString(pickupSpots) {
+    if (!Array.isArray(pickupSpots) || pickupSpots.length === 0) return '';
+    const getDict = typeof window.getSpotDictionaryEntry === 'function' ? window.getSpotDictionaryEntry : () => null;
+
+    let cardsHtml = '';
+    pickupSpots.forEach(spot => {
+        const dictEntry = getDict(spot);
+        const descText = dictEntry && dictEntry.description ? String(dictEntry.description).trim() : '';
+        const rawOfficialUrl = dictEntry && dictEntry.url ? String(dictEntry.url).trim() : '';
+        const officialUrl = /^https?:\/\//i.test(rawOfficialUrl) ? rawOfficialUrl : '';
+
+        let snsList = [];
+        if (dictEntry && dictEntry.sns) {
+            const rawSns = Array.isArray(dictEntry.sns) ? dictEntry.sns : [dictEntry.sns];
+            rawSns.forEach(item => {
+                const info = formatPickupSnsLinkInfo(item);
+                if (info) snsList.push(info);
+            });
+        }
+
+        cardsHtml += '<article class="area-pickup-card">';
+        cardsHtml += `<h3 class="area-pickup-name">${safeAreaEscapeHtml(spot.name)}</h3>`;
+        if (descText) {
+            cardsHtml += `<div class="area-pickup-desc">${safeAreaEscapeHtml(descText)}</div>`;
+        }
+        if (officialUrl || snsList.length > 0) {
+            cardsHtml += '<div class="area-pickup-links">';
+            if (officialUrl) {
+                cardsHtml += '<div class="area-pickup-link-row area-pickup-url-row">';
+                cardsHtml += '<span class="area-pickup-link-label">公式</span>';
+                cardsHtml += `<a href="${safeAreaEscapeHtml(officialUrl)}" class="area-pickup-link" target="_blank" rel="noopener noreferrer">${safeAreaEscapeHtml(officialUrl)}</a>`;
+                cardsHtml += '</div>';
+            }
+            if (snsList.length > 0) {
+                cardsHtml += '<div class="area-pickup-link-row area-pickup-sns-row">';
+                cardsHtml += '<span class="area-pickup-link-label">SNS</span>';
+                cardsHtml += '<span class="area-pickup-sns-list">';
+                snsList.forEach(sns => {
+                    cardsHtml += `<a href="${safeAreaEscapeHtml(sns.url)}" class="area-pickup-link area-pickup-sns-link ${sns.cls}" target="_blank" rel="noopener noreferrer">${safeAreaEscapeHtml(sns.label)}</a>`;
+                });
+                cardsHtml += '</span>';
+                cardsHtml += '</div>';
+            }
+            cardsHtml += '</div>';
+        }
+        cardsHtml += '</article>';
+    });
+
+    if (!cardsHtml) return '';
+    return `
+        <h2 class="area-pickup-heading">おすすめ管理釣り場・釣り堀</h2>
+        <div class="area-pickup-grid">${cardsHtml}</div>
+    `;
+}
+window.buildAreaPickupHtmlString = buildAreaPickupHtmlString;
+
+function renderAreaPickupSection(options = {}) {
+    const container = document.getElementById('area-pickup-section');
+    if (!container) return;
+
+    const isAreaOnly = typeof window.isAreaOnlyScreen === 'function'
+        ? window.isAreaOnlyScreen()
+        : !!(window.currentPref && window.currentAreaId && !window.currentSpotId);
+
+    if (!isAreaOnly || !window.prefData || !Array.isArray(window.areaData)) {
+        container.style.display = 'none';
+        if (container.innerHTML) container.innerHTML = '';
+        container.dataset.pickupKey = '';
+        return;
+    }
+
+    const indivId = typeof window.getCurrentAreaIndividualId === 'function'
+        ? window.getCurrentAreaIndividualId()
+        : (window.currentAreaId ? String(window.currentAreaId).split('_').pop() : null);
+
+    const activeArea = window.areaData.find(a =>
+        String(a.areaId + '_' + a.individualId) === String(window.currentAreaId) ||
+        (indivId && String(a.individualId) === String(indivId))
+    );
+    if (!activeArea) {
+        container.style.display = 'none';
+        if (container.innerHTML) container.innerHTML = '';
+        container.dataset.pickupKey = '';
+        return;
+    }
+
+    const prefCode = String(window.currentPref || '').trim();
+    const regionCode = window.currentRegion || 'KANTO';
+    const dictKey = `${regionCode}_${prefCode}`;
+    const hasDict = !!(window.prefDictionaryCache && window.prefDictionaryCache[dictKey]);
+    const areaKey = `${activeArea.areaId}_${activeArea.individualId}`;
+    const pickupSpots = getPickupSpotsForArea(areaKey, window.spotData);
+
+    if (pickupSpots.length === 0) {
+        container.style.display = 'none';
+        if (container.innerHTML) container.innerHTML = '';
+        container.dataset.pickupKey = `empty::${prefCode}::${areaKey}`;
+        return;
+    }
+
+    const renderKey = `pickup::${prefCode}::${areaKey}::${pickupSpots.length}::${hasDict ? 'd1' : 'd0'}`;
+    if (!options.force && container.dataset.pickupKey === renderKey && container.innerHTML) {
+        container.style.display = 'block';
+        return;
+    }
+
+    container.innerHTML = buildAreaPickupHtmlString(pickupSpots);
+    container.dataset.pickupKey = renderKey;
+    container.style.display = 'block';
+
+    // 逆引き辞書が未取得なら、ボット時は即時・通常ブラウザ時はタイル完了後に取得して紹介文・URL・SNSを差し替え
+    if (!options.skipDictFetch && prefCode && !hasDict && typeof window.loadPrefDictionaryJson === 'function') {
+        const triggerPickupDictFetch = () => {
+            if (window.prefDictionaryCache && window.prefDictionaryCache[dictKey]) return;
+            const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+            window.loadPrefDictionaryJson(prefCode, { priority: isBot ? 'high' : 'low' }).then(dict => {
+                if (!dict) return;
+                const stillSameArea =
+                    String(window.currentPref || '').trim() === prefCode &&
+                    !window.currentSpotId &&
+                    String(window.currentAreaId || '').trim() === areaKey;
+                if (stillSameArea) {
+                    renderAreaPickupSection({ force: true, skipDictFetch: true });
+                    if (typeof renderAreaSeoSpotList === 'function') {
+                        renderAreaSeoSpotList({ force: true, skipDictFetch: true });
+                    }
+                    if (typeof updateSeoMeta === 'function') updateSeoMeta();
+                }
+            });
+        };
+
+        const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+        if (isBot || window._firstTileLoaded || typeof window.runAfterTileLoad !== 'function') {
+            triggerPickupDictFetch();
+        } else {
+            window.runAfterTileLoad(triggerPickupDictFetch);
+        }
+    }
+}
+window.renderAreaPickupSection = renderAreaPickupSection;
+
 function renderSingleAreaGuide(areaObj) {
     const container = document.getElementById('area-guide');
     if (!container || !areaObj) return;
@@ -389,6 +614,7 @@ function renderAreaSeoSpotList(options = {}) {
                     !window.currentSpotId &&
                     String(window.currentAreaId || '').trim() === areaKey;
                 if (stillSameArea) {
+                    renderAreaPickupSection({ force: true, skipDictFetch: true });
                     renderAreaSeoSpotList({ force: true, skipDictFetch: true });
                     if (typeof updateSeoMeta === 'function') updateSeoMeta();
                 }
@@ -492,6 +718,7 @@ async function area_management(prefCode = window.currentPref, areaId = window.cu
     const botDictPromise = (isBot && typeof window.loadPrefDictionaryJson === 'function')
         ? window.loadPrefDictionaryJson(prefCode, { priority: 'high' }).then(dict => {
             if (dict && !window.currentSpotId && String(window.currentAreaId || '') === `${area.areaId}_${area.individualId}`) {
+                renderAreaPickupSection({ force: true, skipDictFetch: true });
                 renderAreaSeoSpotList({ force: true, skipDictFetch: true });
                 if (typeof updateSeoMeta === 'function') updateSeoMeta();
             }
@@ -550,6 +777,7 @@ async function area_management(prefCode = window.currentPref, areaId = window.cu
         if (!isBot && !(window.prefDictionaryCache && window.prefDictionaryCache[dictKey]) && typeof window.loadPrefDictionaryJson === 'function') {
             window.loadPrefDictionaryJson(prefCode, { priority: 'low' }).then(dict => {
                 if (dict && isStillActiveArea()) {
+                    renderAreaPickupSection({ force: true, skipDictFetch: true });
                     renderAreaSeoSpotList({ force: true, skipDictFetch: true });
                     if (typeof updateSeoMeta === 'function') updateSeoMeta();
                 }
