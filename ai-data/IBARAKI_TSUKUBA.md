@@ -5,7 +5,7 @@ pref_name: "茨城県栃木県"
 area_id: "IBARAKI_TSUKUBA"
 area_name: "つくばエリア"
 spot_count: 7
-last_updated: "2026-11-30"
+last_updated: "2026-12-03"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

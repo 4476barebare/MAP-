@@ -3,7 +3,7 @@ title: "東京都の釣りスポット情報"
 pref_code: "TOKYO"
 pref_name: "東京都"
 split_by_area: true
-last_updated: "2026-11-30"
+last_updated: "2026-12-03"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

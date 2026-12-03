@@ -2,7 +2,7 @@
 title: "千葉県の魚種別釣り場一覧"
 pref_code: "CHIBA"
 pref_name: "千葉県"
-last_updated: "2026-11-30"
+last_updated: "2026-12-03"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
