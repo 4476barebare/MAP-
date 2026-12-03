@@ -5,16 +5,18 @@ on:
     branches:
       - main
     paths:
+      - "KANTO/*_location_v2.json"
       - "KANTO/*_location.json"
       - "KANTO/*_fish.json"
       - "KANTO/*_dictionary.json"
       - "KANTO/*_shop.json"
       - "data/KANTO_geo.json"
+      - "sitemap.xml"
       - "script/generate_pref_md.js"
   workflow_dispatch:
     inputs:
       pref_code:
-        description: "生成対象の都道府県を選択（ALLで全県一括 / LLMSでllms.txtのみ再生成）"
+        description: "生成対象の都道府県を選択（ALLで全県一括 / LLMSでllms.txtのみ / SITEMAPでsitemap.htmlのみ再生成）"
         required: true
         default: "CHIBA"
         type: choice
@@ -27,6 +29,7 @@ on:
           - GUNMA
           - ALL
           - LLMS
+          - SITEMAP
       custom_prefs:
         description: "複数県を指定したい場合のみ入力（例: CHIBA,TOKYO / 空欄なら上の選択を使用）"
         required: false
@@ -88,13 +91,17 @@ jobs:
                 PREFS="ALL"
               else
                 PREFS=$(echo "${CHANGED}" \
-                  | grep -E "^${REGION}/[A-Za-z0-9-]+_(location|fish|dictionary|shop)\.json$" \
-                  | sed -E "s|^${REGION}/([A-Za-z0-9-]+)_(location|fish|dictionary|shop)\.json$|\1|" \
+                  | grep -E "^${REGION}/[A-Za-z0-9-]+_(location_v2|location|fish|dictionary|shop)\.json$" \
+                  | sed -E "s|^${REGION}/([A-Za-z0-9-]+)_(location_v2|location|fish|dictionary|shop)\.json$|\1|" \
                   | tr '[:lower:]' '[:upper:]' \
                   | sort -u \
                   | paste -sd ',' -)
                 if [ -z "${PREFS}" ]; then
-                  PREFS="ALL"
+                  if echo "${CHANGED}" | grep -Eq '^sitemap\.xml$'; then
+                    PREFS="SITEMAP"
+                  else
+                    PREFS="ALL"
+                  fi
                 fi
               fi
             fi
@@ -119,12 +126,12 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -- 'ai-data/*.md' ':!ai-data/*_catch.md' llms.txt
+          git add -- 'ai-data/*.md' ':!ai-data/*_catch.md' llms.txt sitemap.html
 
           if git diff --cached --quiet; then
-            echo "スポット関連のAI用Markdownおよびllms.txtに変更はありません。"
+            echo "スポット関連のAI用Markdown・llms.txt・sitemap.htmlに変更はありません。"
           else
-            git commit -m "auto: Generate pref spot AI Markdown (${TARGET_PREFS})"
+            git commit -m "auto: Generate pref spot AI Markdown & sitemap.html (${TARGET_PREFS})"
             git pull --rebase --autostash origin main
             git push origin main
           fi
