@@ -658,10 +658,12 @@ async function area_management(prefCode = window.currentPref, areaId = window.cu
         window.map.stop();
     }
 
+    const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+
     // ---------- 1. 最優先：選択県(select)の location_v2.json だけ取得して対象エリアを確定 ----------
     window._isAreaBooting = true;
     try {
-        if (typeof loadRegionCSV === 'function') {
+        if (!isBot && typeof loadRegionCSV === 'function') {
             loadRegionCSV().catch(() => false);
         }
         if (typeof loadPrefectureSpots === 'function') {
@@ -708,7 +710,6 @@ async function area_management(prefCode = window.currentPref, areaId = window.cu
     }
 
     // ---------- 2. 地図を1発でエリア座標・ズームへ描画（ボット時のみ逆引き辞書も並列最優先） ----------
-    const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
     const botDictPromise = (isBot && typeof window.loadPrefDictionaryJson === 'function')
         ? window.loadPrefDictionaryJson(prefCode, { priority: 'high' }).then(dict => {
             if (dict && !window.currentSpotId && String(window.currentAreaId || '') === `${area.areaId}_${area.individualId}`) {
@@ -733,14 +734,18 @@ async function area_management(prefCode = window.currentPref, areaId = window.cu
     if (window.map) {
         window.map.invalidateSize(false);
     }
-    showSpotsForArea(window.currentAreaId, { includeOtherPrefs: false });
-    if (typeof disablePrefSwipe === 'function') disablePrefSwipe();
-    enableAreaSwipe();
-    enableAreaFreeZoomClick();
-    phase1menu(window.currentAreaId);
+    if (!isBot) {
+        showSpotsForArea(window.currentAreaId, { includeOtherPrefs: false });
+        if (typeof disablePrefSwipe === 'function') disablePrefSwipe();
+        enableAreaSwipe();
+        enableAreaFreeZoomClick();
+        phase1menu(window.currentAreaId);
+    }
     if (typeof renderSpotRanking === 'function') renderSpotRanking();
-    if (typeof showRoadLayers === 'function') showRoadLayers();
-    if (typeof renderCrowdImage === 'function') renderCrowdImage();
+    if (!isBot) {
+        if (typeof showRoadLayers === 'function') showRoadLayers();
+        if (typeof renderCrowdImage === 'function') renderCrowdImage();
+    }
     saveMapState();
 
     // 戻るボタン表示＆ガード解除
@@ -754,6 +759,11 @@ async function area_management(prefCode = window.currentPref, areaId = window.cu
         });
     }
     window.goBackGuard = false;
+
+    // ボット時はここで完了（天気・魚種・釣具店・他県先読み等の不要通信およびDOM生成を全スキップ）
+    if (isBot) {
+        return true;
+    }
 
     // ---------- 4. 後続データ（辞書・天気・魚種・釣具店・他県ドット）をタイル完了後に裏並列で補完 ----------
     const areaGen = (window._areaBgGen = (window._areaBgGen || 0) + 1);
