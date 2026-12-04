@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-03T18:01:42+09:00",
-  "count": 345,
+  "generated": "2026-12-04T06:03:26+09:00",
+  "count": 355,
   "items": [
     {
       "date": "2026-12-27",
@@ -202,12 +202,102 @@
     },
     {
       "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/b1caf4fcbb14e492581af0a72a1d8da5.jpg?fit=1024%2C722&ssl=1",
+      "title": "温かさを徹底追求したフィンチの極暖インナー最新モデル登場、毎回即完売の人気アイテムを紹介",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/458360/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/f44c3611e7d4e44fd33030061f2ebfbb.jpg?fit=1024%2C722&ssl=1",
+      "title": "高知・波介川の釣り大会にゲスト参加、流れの当たる場所を狙うバス攻略を紹介",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/458483/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-7.jpg?fit=1024%2C722&ssl=1",
+      "title": "冬の渋い時期のエギングに効く縦系エギ「アオリーQ 大分布巻」の使い方を紹介",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/457998/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsurigu-np.jp&sz=128",
+      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/a11b4bb3ba448d1fa402ac3dc62cc91f-4.jpg?fit=1920%2C1440&ssl=1",
+      "title": "大阪・芥川マス釣り場で親子釣り体験教室を開催、24家族66名がニジマス釣りを楽しむ",
+      "source_name": "釣具新聞",
+      "source_url": "https://tsurigu-np.jp/news/33732/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-03",
       "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
       "thumbnail": "",
       "title": "群馬・前橋市で親グマ捕獲へドラム缶式のわなを設置、周辺は立ち入り規制",
       "source_name": "FNNプライムオンライン",
       "source_url": "https://www.fnn.jp/articles/-/1164188",
       "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.toonippo.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "八戸市が陸上養殖マツカワのブランド化支援を開始、水産高校で加工品の試作実習も実施",
+      "source_name": "Web東奥",
+      "source_url": "https://www.toonippo.co.jp/articles/-/2416149",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.yahoo.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "秋田・男鹿市で季節ハタハタ漁の網を引き揚げ、海水温は接岸目安を下回りイワシのみ",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.yahoo.co.jp/articles/a81d8fda9da66c2829ba270eca975ca2ddcebab5",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.47news.jp&sz=128",
+      "thumbnail": "",
+      "title": "大船渡の陸上養殖「三陸翡翠あわび」がふるさと納税アワード準大賞と魚介部門金賞を受賞",
+      "source_name": "47NEWS",
+      "source_url": "https://www.47news.jp/15325080.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "ダイワの投げ釣り用リール「トーナメントサーフ45」が10代目ヨンゴーへモデルチェンジ",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/tournament-surf-45/",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "ダイワのジギング向けグローブ「DG-7126」登場、感度と強度を両立したショート丈モデル",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/daiwa-dg-7126-finger-touch-jigging-glove/",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "メジャークラフトの「ファーストキャスト」ショアジギングモデルがリニューアル、全6機種",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/firstcast-shorejigging/",
+      "category": "釣具新製品"
     },
     {
       "date": "2026-12-02",
@@ -442,6 +532,42 @@
       "source_name": "NEWSjp",
       "source_url": "https://news.jp/i/1500817771753456508",
       "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.shimotsuke.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "栃木・日光市今市の大谷川河川敷でクマとみられる動物1頭を目撃、2日午後4時30分ごろ",
+      "source_name": "下野新聞デジタル",
+      "source_url": "https://www.shimotsuke.co.jp/articles/-/1470415",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "ダイワのオフショア用ブレードジグ「ソルティガ ブレードジグSS」登場、全8カラー",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/saltiga-blade-jig-ss/",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "シマノの磯釣り専用レインスーツ「ネクサス ゴアテックス RA-101Z」登場、約10％軽量化",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/shimano-nexus-gore-tex-rain-suit-ra-101z/",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "サンラインの大物向けナイロンリーダー「システムショックリーダーナイロン Tough-Flexx」登場",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/system-shock-leader-nylon-tough-flexx/",
+      "category": "釣具新製品"
     },
     {
       "date": "2026-12-01",
@@ -1179,42 +1305,6 @@
       "title": "ハリスを18号から20号に替えたら大物ヒット、玄界灘の落とし込みで95cmヒラマサ浮上",
       "source_name": "TSURINEWS",
       "source_url": "https://tsurinews.jp/418269/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-29",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/11/20261127kt0201.jpg",
-      "title": "エリアトラウトのレンジ攻略法、カウントダウンとカウントアップで釣れる水深を探る",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/418256/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-29",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
-      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/11/a11b4bb3ba448d1fa402ac3dc62cc91f-13.jpg?resize=1024%2C768&ssl=1",
-      "title": "埼玉県各地でギンブナを放流、体長約10cmの小柄なフナたちが元気よく旅立つ",
-      "source_name": "釣具新聞",
-      "source_url": "https://tsurigu-np.jp/news/33207/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-29",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/eb50698bfde81d02629bbd02850abecc-2.jpg?resize=1024%2C722&ssl=1",
-      "title": "オクマの新ロッド『ワイルドトリック』、アースカラーとグラス特有のモチッとした粘りが持ち味",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/457324/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-29",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/8.png?resize=1024%2C1024&ssl=1",
-      "title": "ガンクラフトの2027福袋、干支カラーのジョインテッドクローなど限定6アイテム入りで1万円",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/457716/",
       "category": "釣りニュース"
     },
     {
