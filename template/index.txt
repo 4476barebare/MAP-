@@ -1675,8 +1675,11 @@ async function loadLocationJSON() {
         };
     }
 
-    // 魚データは裏側で非同期取得（タイル描画を止めない）
-    if (window.fishUrl && typeof loadFishDataAsync === 'function') {
+    // 魚データは裏側で非同期取得（タイル描画を止めない・ボットのAREA画面では不要通信をスキップ）
+    const isBotAreaSkipFish = typeof window.isSearchBot === 'function' && window.isSearchBot() && (
+        window._isAreaBooting || (typeof window.isAreaOnlyScreen === 'function' && window.isAreaOnlyScreen())
+    );
+    if (!isBotAreaSkipFish && window.fishUrl && typeof loadFishDataAsync === 'function') {
         loadFishDataAsync(pref, window.fishUrl);
     }
 
@@ -1933,9 +1936,12 @@ async function drawLocation(name, lat, lng, zoom, options = {}) {
 
     // ★ 等深線レイヤー：通常画面はベースタイル完了後のキューで開始。
     //    SPOT画面の初期表示時は天気・魚種・ボタン・裏JS完了後の最後尾まで後ろ倒しにする。
+    //    検索ボット時は等深線JSON（6本）の通信・描画をスキップする。
     if (typeof DepthMapController !== 'undefined') {
         const isSpotInit = typeof window.isSpotScreen === 'function' && window.isSpotScreen();
-        if (isSpotInit) {
+        if (isBotInitial) {
+            // 検索ボット時は等深線をスキップして通信枠とレンダリング時間を温存
+        } else if (isSpotInit) {
             window._depthDeferredForSpot = true;
         } else {
             window.runAfterTileLoad(() => {
@@ -3557,8 +3563,9 @@ async function routeUpdate() {
         }
     }
 
-    // ★ 各分岐の共通した最後に一度、SNS釣果データを取得し、完了後にソナーマーカーを呼び出す
-    if (typeof window.loadSnsCatchData === 'function') {
+    // ★ 各分岐の共通した最後に一度、SNS釣果データを取得し、完了後にソナーマーカーを呼び出す（検索ボット時はスキップ）
+    const isBotRoute = typeof window.isSearchBot === 'function' && window.isSearchBot();
+    if (!isBotRoute && typeof window.loadSnsCatchData === 'function') {
         await window.loadSnsCatchData(window.currentRegion || 'KANTO');
         if (typeof window.showSnsSonarLayer === 'function') {
             await window.showSnsSonarLayer();
