@@ -58,7 +58,7 @@ function renderAccessInfo(spot) {
     if (waterRegionalText) {
         html += `<div class="spot-water-regional">${escapeSpotHtml(waterRegionalText)}</div>`;
     }
-    html += `<h3 class="spot-main-title">${escapeSpotHtml(spot.name)}</h3>`;
+    html += `<h1 class="spot-main-title">${escapeSpotHtml(spot.name)}</h1>`;
     if (spotTags.length > 0) {
         html += `<div class="spot-tags-row" aria-label="釣り場の特徴">${spotTags.map(t => `<span class="spot-tag-chip">${escapeSpotHtml(t)}</span>`).join('')}</div>`;
     }
@@ -3698,12 +3698,12 @@ function waitAndRenderSpotDetails(spotName, retryCount = 0) {
 
     // 2. アクセス情報枠 (#accessInfoBox) の準備確認
     const accessBox = document.getElementById('accessInfoBox');
-    const h3El = accessBox ? accessBox.querySelector('h3') : null;
+    const titleEl = accessBox ? accessBox.querySelector('.spot-main-title, h1, h3') : null;
     const isAccessBoxRendered = !!(
         accessBox &&
         accessBox.style.display !== 'none' &&
-        h3El &&
-        h3El.textContent.includes(spotName)
+        titleEl &&
+        titleEl.textContent.includes(spotName)
     );
 
     // 3. スポットへのズーム遷移 (zoomToSpot内のrenderAccessInfo) が完了しているか確認
@@ -4287,6 +4287,9 @@ function prefetchAlternateSpotTiles(spot, targetZoom) {
 
 // 2-7. スポット画面用の「IP+UUID生成」「切り替え用タイル先読み」「本採用・仮ピンデータ取得」を一括実行する準備関数
 window.prepareSpotActionButtons = function(spot, targetZoom) {
+  if (typeof window.isSearchBot === 'function' && window.isSearchBot()) {
+    return Promise.resolve();
+  }
   return Promise.all([
     ensureUserIdentityAsync(),
     prefetchAlternateSpotTiles(spot, targetZoom),
