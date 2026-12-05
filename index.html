@@ -306,6 +306,11 @@
   </div>
 </aside>
 
+<!-- 👇 SPOT画面専用：エリア画面（Phase1）に戻るリンクボタン（明日ランキング直下） -->
+<div id="spot-back-to-area-wrap" class="spot-back-to-area-wrap" style="display: none;">
+  <a id="spot-back-to-area-btn" class="spot-back-to-area-btn" href="/"></a>
+</div>
+
 
 <aside id="area-guide" class="guide-collapse collapsed-mode" style="display: none;"></aside>
 
@@ -654,6 +659,27 @@ function buildPageMainH1Text(params) {
   return `${shortRegion}の釣り場マップ・天気と最新釣果で明日のおすすめランキング`;
 }
 
+// 地図直下キャプションのタグ同期（SPOT画面では詳細枠のスポット名が唯一のH1になるためDIVへ切替、他画面はH1を維持）
+function syncPageMainHeading(params) {
+  const el = document.getElementById('page-main-h1');
+  if (!el) return;
+  const p = params || new URLSearchParams(window.location.search);
+  const isSpot = !!(window.currentSpotId || p.get('spot'));
+  const desiredTag = isSpot ? 'DIV' : 'H1';
+  const text = buildPageMainH1Text(p);
+
+  if (el.tagName !== desiredTag && el.parentNode) {
+    const nextEl = document.createElement(desiredTag.toLowerCase());
+    nextEl.id = 'page-main-h1';
+    nextEl.className = el.className || 'page-main-h1';
+    nextEl.textContent = text;
+    el.parentNode.replaceChild(nextEl, el);
+  } else {
+    el.textContent = text;
+  }
+}
+window.syncPageMainHeading = syncPageMainHeading;
+
 // ==========================================
 // ★ 下層ページ重複DOMの物理退避・復元ヘルパー（通常操作・イベントリスナー完全維持）
 // ==========================================
@@ -662,6 +688,7 @@ window._detachedPolicyContent = null;
 window._detachedCalendarFragment = null;
 window._detachedRankingSection = null;
 window._detachedRankingBasisContent = null;
+window._pendingRankingBasisData = null;
 
 window.detachSiteGuideBox = function() {
   const el = document.getElementById('siteGuideBox');
@@ -685,30 +712,70 @@ window.restoreSiteGuideBoxIfDetached = function() {
   return el;
 };
 
-window.detachRankingDomForArea = function() {
-  const recSec = document.getElementById('fishing-recommend-section');
-  if (recSec && recSec.parentNode) {
-    window._detachedRankingSection = recSec;
-    recSec.remove();
+window.applyPendingRankingBasisData = function() {
+  const pending = window._pendingRankingBasisData;
+  if (!pending) return;
+  const basisTitleEl = document.getElementById('rankingBasisModalTitle');
+  const basisBodyEl = document.getElementById('rankingBasisBody');
+  if (basisTitleEl && pending.title) {
+    basisTitleEl.textContent = pending.title;
   }
+  if (basisBodyEl && pending.html) {
+    basisBodyEl.innerHTML = pending.html;
+  }
+};
+
+window.restoreRankingBasisModalContent = function() {
   const basisModal = document.getElementById('rankingBasisModal');
-  if (basisModal) {
+  if (basisModal && !basisModal.querySelector('.modal-content') && window._detachedRankingBasisContent) {
+    basisModal.appendChild(window._detachedRankingBasisContent);
+    window._detachedRankingBasisContent = null;
+  }
+  window.applyPendingRankingBasisData();
+};
+
+window.bindRankingBasisRestoreTrigger = function() {
+  const basisBtn = document.getElementById('rankingBasisBtn')
+    || (window._detachedRankingSection ? window._detachedRankingSection.querySelector('#rankingBasisBtn') : null);
+  if (basisBtn && !basisBtn.dataset.restoreBound) {
+    basisBtn.dataset.restoreBound = 'true';
+    basisBtn.addEventListener('click', () => {
+      window.restoreRankingBasisModalContent();
+    }, true);
+  }
+};
+
+window.detachRankingBasisModalContent = function() {
+  const basisModal = document.getElementById('rankingBasisModal');
+  if (basisModal && basisModal.style.display !== 'block' && !window._detachedRankingBasisContent) {
     const content = basisModal.querySelector('.modal-content');
     if (content && content.parentNode) {
       window._detachedRankingBasisContent = content;
       content.remove();
     }
   }
+  window.bindRankingBasisRestoreTrigger();
 };
 
-window.restoreRankingDomIfDetached = function() {
+window.detachRankingDomForArea = function() {
+  const recSec = document.getElementById('fishing-recommend-section');
+  if (recSec && recSec.parentNode) {
+    window._detachedRankingSection = recSec;
+    recSec.remove();
+  }
+  window.detachRankingBasisModalContent();
+};
+
+window.restoreRankingDomIfDetached = function(options = {}) {
   const belowMap = document.getElementById('page-below-map');
   if (!document.getElementById('fishing-recommend-section') && window._detachedRankingSection && belowMap) {
     belowMap.insertBefore(window._detachedRankingSection, belowMap.firstChild);
   }
-  const basisModal = document.getElementById('rankingBasisModal');
-  if (basisModal && !basisModal.querySelector('.modal-content') && window._detachedRankingBasisContent) {
-    basisModal.appendChild(window._detachedRankingBasisContent);
+  window.bindRankingBasisRestoreTrigger();
+  // REGION画面へ戻るときのみモーダル中身も即時復元（PREF / SPOT下層ページではクリック時復元を維持）
+  const shouldRestoreBasis = options.restoreBasis === true || !window.currentPref;
+  if (shouldRestoreBasis) {
+    window.restoreRankingBasisModalContent();
   }
 };
 
@@ -754,13 +821,31 @@ window.detachCommonModalDomForSubpage = function() {
       }
     }, true);
   }
+
+  // 3. 選出根拠モーダルの中身を退避（PREF / SPOT / AREA下層ページの重複テキスト排除・ボタン押下時のみ最新中身で復元）
+  window.detachRankingBasisModalContent();
 };
 
-// PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」の物理退避とH1テキストの反映を即座に行う
+// PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」の物理退避とH1タグ/テキストの反映を即座に行う
 (function() {
   const initialParams = new URLSearchParams(window.location.search);
+  const recTitle0 = document.getElementById('spot-ranking-title');
+  const recContainer0 = document.getElementById('spot-ranking-container');
+  const basisTitle0 = document.getElementById('rankingBasisModalTitle');
+  const basisBody0 = document.getElementById('rankingBasisBody');
+
   if (initialParams.get('pref') || initialParams.get('area') || initialParams.get('spot')) {
     window.detachSiteGuideBox();
+    window._initialSsgRanking = {
+      title: recTitle0 ? recTitle0.textContent : '',
+      html: recContainer0 ? recContainer0.innerHTML : '',
+      basisTitle: basisTitle0 ? basisTitle0.textContent : '',
+      basisHtml: basisBody0 ? basisBody0.innerHTML : ''
+    };
+    window._pendingRankingBasisData = {
+      title: window._initialSsgRanking.basisTitle,
+      html: window._initialSsgRanking.basisHtml
+    };
   }
   const belowMapEl = document.getElementById('page-below-map');
   if (belowMapEl && initialParams.get('pref') && !initialParams.get('spot')) {
@@ -770,30 +855,17 @@ window.detachCommonModalDomForSubpage = function() {
       belowMapEl.classList.add('is-pref-layout');
     }
   }
-  // AREA直打ち時はPREF/REGIONとの重複テキスト排除のため、県ランキング＆選出根拠モーダルを即座に空化・非表示にする（SPOT画面は触らない）
+  // AREA直打ち時はPREF/REGIONとの重複テキスト排除のため、県ランキング＆選出根拠モーダルを即座に空化・非表示にする
   if (initialParams.get('pref') && initialParams.get('area') && !initialParams.get('spot')) {
     const recSec = document.getElementById('fishing-recommend-section');
-    const recTitle = document.getElementById('spot-ranking-title');
-    const recContainer = document.getElementById('spot-ranking-container');
-    const basisTitle = document.getElementById('rankingBasisModalTitle');
-    const basisBody = document.getElementById('rankingBasisBody');
-    window._initialSsgRanking = {
-      title: recTitle ? recTitle.textContent : '',
-      html: recContainer ? recContainer.innerHTML : '',
-      basisTitle: basisTitle ? basisTitle.textContent : '',
-      basisHtml: basisBody ? basisBody.innerHTML : ''
-    };
     window._rankingClearedByArea = true;
     if (recSec) recSec.style.display = 'none';
-    if (recTitle) recTitle.textContent = '';
-    if (recContainer) recContainer.innerHTML = '';
-    if (basisTitle) basisTitle.textContent = '';
-    if (basisBody) basisBody.innerHTML = '';
+    if (recTitle0) recTitle0.textContent = '';
+    if (recContainer0) recContainer0.innerHTML = '';
+    if (basisTitle0) basisTitle0.textContent = '';
+    if (basisBody0) basisBody0.innerHTML = '';
   }
-  const mainH1El = document.getElementById('page-main-h1');
-  if (mainH1El) {
-    mainH1El.textContent = buildPageMainH1Text(initialParams);
-  }
+  syncPageMainHeading(initialParams);
 })();
 
 window.prefData = null;
@@ -939,10 +1011,13 @@ async function renderSpotRanking() {
             section.style.display = 'block';
             if (titleEl && window._initialSsgRanking.title) titleEl.textContent = window._initialSsgRanking.title;
             container.innerHTML = window._initialSsgRanking.html;
-            const fbBasisTitle = document.getElementById('rankingBasisModalTitle');
-            const fbBasisBody = document.getElementById('rankingBasisBody');
-            if (fbBasisTitle && window._initialSsgRanking.basisTitle) fbBasisTitle.textContent = window._initialSsgRanking.basisTitle;
-            if (fbBasisBody && window._initialSsgRanking.basisHtml) fbBasisBody.innerHTML = window._initialSsgRanking.basisHtml;
+            window._pendingRankingBasisData = {
+                title: window._initialSsgRanking.basisTitle || '',
+                html: window._initialSsgRanking.basisHtml || ''
+            };
+            if (typeof window.applyPendingRankingBasisData === 'function') {
+                window.applyPendingRankingBasisData();
+            }
         }
         return;
     }
@@ -964,13 +1039,13 @@ async function renderSpotRanking() {
     }
     container.innerHTML = entry.html;
 
-    const basisTitleEl = document.getElementById('rankingBasisModalTitle');
-    const basisBodyEl = document.getElementById('rankingBasisBody');
-    if (basisTitleEl && entry.basisTitle) {
-        basisTitleEl.textContent = entry.basisTitle;
-    }
-    if (basisBodyEl && entry.basisHtml) {
-        basisBodyEl.innerHTML = entry.basisHtml;
+    window._pendingRankingBasisData = {
+        title: entry.basisTitle || '',
+        html: entry.basisHtml || ''
+    };
+    // 下層ページ(PREF/SPOT)でモーダル中身が退避中の場合はDOMへ流し込まず、ボタン押下時のみ最新中身で復元する
+    if (typeof window.applyPendingRankingBasisData === 'function') {
+        window.applyPendingRankingBasisData();
     }
 }
 // ==========================================
@@ -1227,9 +1302,8 @@ function updateSeoMeta() {
     // --------------------------------------------------
     document.title = newTitle;
 
-    const mainH1El = document.getElementById('page-main-h1');
-    if (mainH1El) {
-        mainH1El.textContent = buildPageMainH1Text(params);
+    if (typeof syncPageMainHeading === 'function') {
+        syncPageMainHeading(params);
     }
 
     const setMeta = (selector, attr, value) => {
@@ -1613,10 +1687,47 @@ window.buildSeoHtmlString = buildSeoHtmlString;
 
 // buildAreaSeoHtmlString / renderAreaSeoSpotList / buildAreaSeoMeta は areaLoader.js へ移設済み
 
+// 現在スポットに紐づく自エリアオブジェクトを解決する共通ヘルパー
+function resolveActiveAreaForSpot() {
+    if (!Array.isArray(window.areaData) || window.areaData.length === 0) return null;
+    const params = new URLSearchParams(window.location.search);
+    let areaIdKey = window.currentAreaId ? String(window.currentAreaId).trim() : '';
+
+    if (!areaIdKey && Array.isArray(window.spotData) && window.spotData.length > 0) {
+        const qSpot = params.get('spot');
+        const activeSpot = (window.currentSpotId != null
+            ? window.spotData.find(s => String(s.individualId) === String(window.currentSpotId))
+            : null) || (qSpot ? window.spotData.find(s => s.name === qSpot) : null);
+        if (activeSpot && activeSpot.areaId) {
+            areaIdKey = String(activeSpot.areaId).trim();
+        }
+    }
+
+    if (areaIdKey) {
+        const byKey = window.areaData.find(a =>
+            String(a.areaId + '_' + a.individualId) === areaIdKey ||
+            String(a._areaKey || '') === areaIdKey
+        );
+        if (byKey) return byKey;
+        const indiv = areaIdKey.includes('_') ? areaIdKey.slice(areaIdKey.lastIndexOf('_') + 1) : areaIdKey;
+        const byIndiv = window.areaData.find(a => String(a.individualId) === indiv);
+        if (byIndiv) return byIndiv;
+    }
+
+    const qArea = params.get('area');
+    if (qArea) {
+        const byName = window.areaData.find(a => a.name === qArea);
+        if (byName) return byName;
+    }
+    return null;
+}
+window.resolveActiveAreaForSpot = resolveActiveAreaForSpot;
+
 // ★ 全画面共通：#seo-spot-list の中身と開閉を画面種別に合わせて同期
-//   - AREA画面      : areaLoader.js の renderAreaSeoSpotList() へ委譲（自エリアスポット＋他エリアリンク）
-//   - PREF画面      : prefLoader.js の renderPrefOtherLinksList() へ委譲（他県へのリンク）
-//   - REGION / SPOT : 従来の表示・折りたたみ状態を完全維持（重複書換スキップ付き）
+//   - AREA画面 : areaLoader.js の renderAreaSeoSpotList() へ委譲（自エリアスポット＋他エリアリンク）
+//   - PREF画面 : prefLoader.js の renderPrefOtherLinksList() へ委譲（他県へのリンク）
+//   - SPOT画面 : 自エリアのスポット一覧のみに絞る（他エリアはエリア画面Phase1のみ）
+//   - REGION   : 従来の表示・折りたたみ状態を完全維持（重複書換スキップ付き）
 function syncSeoSpotList(options = {}) {
     const detailsEl = document.getElementById('seo-spot-list') || document.querySelector('.seo-spot-list');
     const titleSpan = document.getElementById('seo-list-title');
@@ -1644,7 +1755,7 @@ function syncSeoSpotList(options = {}) {
         return;
     }
 
-    // REGION / SPOT画面：従来の表示・折りたたみ状態を完全復元
+    // REGION / SPOT画面：折りたたみ状態を完全復元
     detailsEl.classList.remove('is-area-mode', 'is-pref-mode');
     if (detailsEl.dataset.autoOpenedByArea === 'true' || detailsEl.dataset.autoOpenedByPref === 'true') {
         detailsEl.open = false;
@@ -1659,6 +1770,37 @@ function syncSeoSpotList(options = {}) {
         if (window.regionSeoHtml) {
             container.innerHTML = window.regionSeoHtml;
             container.dataset.seoListKey = key;
+        }
+    } else if (hasSpot && window.prefData) {
+        // SPOT画面：自エリアのスポットのみ表示（他エリアのスポット・他エリアリンクは出さない）
+        const activeArea = resolveActiveAreaForSpot();
+        const prefCode = String(window.currentPref || '').trim();
+        if (activeArea && Array.isArray(window.spotData)) {
+            const areaKey = activeArea.areaId + '_' + activeArea.individualId;
+            const key = `spot-area::${prefCode}::${areaKey}`;
+            if (container.dataset.seoListKey === key && container.innerHTML) return;
+            titleSpan.textContent = `${activeArea.name}の釣りスポット一覧を見る`;
+            const regionName = typeof getRegionDisplayName === 'function' ? getRegionDisplayName() : '関東地方';
+            const prefName = window.prefData.notes || params.get('pref') || '';
+            const areaSpots = window.spotData.filter(s =>
+                s.areaId === areaKey &&
+                s.icon && s.icon.trim() !== '' &&
+                s.zoom != null && s.zoom !== ''
+            );
+            let html = '';
+            if (areaSpots.length > 0) {
+                html += `<ul style="list-style-type:none; padding-left:10px;">`;
+                areaSpots.forEach(spot => {
+                    const url = `/?region=${encodeURIComponent(regionName)}&pref=${encodeURIComponent(prefName)}&area=${encodeURIComponent(activeArea.name)}&spot=${encodeURIComponent(spot.name)}`;
+                    html += `<li style="margin:5px 0;"><a href="${url}" style="color:#0066cc; text-decoration:underline;">${escapeSeoHtml(spot.name)}</a></li>`;
+                });
+                html += `</ul>`;
+            }
+            container.innerHTML = html;
+            container.dataset.seoListKey = key;
+        } else {
+            container.innerHTML = '';
+            container.dataset.seoListKey = '';
         }
     } else if (window.prefData) {
         const prefCode = String(window.currentPref || '').trim();
@@ -3060,7 +3202,7 @@ if (typeof window.renderAccessInfo !== 'function') {
         const spotTags = typeof getSpotTagsList === 'function' ? getSpotTagsList(spot) : [];
         let html = '<div class="spot-header-wrap">';
         if (waterRegionalText) html += `<div class="spot-water-regional">${esc(waterRegionalText)}</div>`;
-        html += `<h3 class="spot-main-title">${esc(spot.name)}</h3>`;
+        html += `<h1 class="spot-main-title">${esc(spot.name)}</h1>`;
         if (spotTags.length > 0) {
             html += `<div class="spot-tags-row" aria-label="釣り場の特徴">${spotTags.map(t => `<span class="spot-tag-chip">${esc(t)}</span>`).join('')}</div>`;
         }
@@ -4573,6 +4715,197 @@ window.getCurrentAreaIndividualId = getCurrentAreaIndividualId;
 // ==========================================
 // renderSingleAreaGuide / openArea は areaLoader.js へ移設済み
 
+// ==========================================
+// ★ SPOT画面専用：明日ランキング直下からエリア画面（Phase1）へ1発復帰する関数
+// ==========================================
+async function returnToAreaPhase1FromSpot() {
+    if (window.goBackGuard) return;
+
+    const targetArea = typeof resolveActiveAreaForSpot === 'function'
+        ? resolveActiveAreaForSpot()
+        : null;
+
+    if (!targetArea) {
+        const btn = document.getElementById('spot-back-to-area-btn');
+        if (btn && btn.getAttribute('href') && btn.getAttribute('href') !== '/') {
+            window.location.href = btn.getAttribute('href');
+        }
+        return;
+    }
+
+    const navGen = lockBackNavigation({ hideButton: true });
+    window._tileFadeGen = (window._tileFadeGen || 0) + 1;
+    window._isRestoringSpot = false;
+
+    try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+        window.scrollTo(0, 0);
+    }
+
+    // SPOT専用ガード・UI・投稿・タイドグラフ・ピンをすべて解除
+    if (typeof stopZoomGuard === 'function') stopZoomGuard();
+    if (typeof togglePostMode === 'function') togglePostMode(false);
+    if (typeof toggleTideGraphMode === 'function') toggleTideGraphMode(false);
+    if (typeof window.hideUserAndTempPins === 'function') window.hideUserAndTempPins();
+    if (typeof window.clearUserAndTempPins === 'function') window.clearUserAndTempPins();
+
+    const tileWrap = document.getElementById('tile-btn-wrap');
+    const tileBtn = document.getElementById('map-tile-btn');
+    const tideBtn = document.getElementById('map-tide-btn');
+    const postBtn = document.getElementById('map-post-btn');
+    if (tileWrap && tileBtn) {
+        tileBtn.style.opacity = '0';
+        if (tideBtn) {
+            tideBtn.style.opacity = '0';
+            tideBtn.classList.remove('active');
+        }
+        if (postBtn) postBtn.style.opacity = '0';
+        setTimeout(() => {
+            if (!window.currentSpotId) {
+                tileWrap.style.display = 'none';
+                tileBtn.style.display = 'none';
+                if (tideBtn) tideBtn.style.display = 'none';
+                if (postBtn) postBtn.style.display = 'none';
+            }
+        }, 300);
+    }
+
+    if (typeof clearSpotUI === 'function') clearSpotUI();
+    if (window.map) {
+        window.map.getContainer().classList.remove('is-spot-mode');
+        if (typeof disablePhase2 === 'function') disablePhase2(window.map, { keepMenu: true });
+
+        window.map.stop();
+        window.map.dragging.enable();
+        window.map.scrollWheelZoom.enable();
+        window.map.doubleClickZoom.enable();
+        window.map.touchZoom.enable();
+        window.map.setMinZoom(0);
+        window.map.setMaxZoom(18);
+        window.map.setMaxBounds(null);
+        window.map.options.maxBoundsViscosity = 0;
+
+        if (window.phase2Group) window.phase2Group.clearLayers();
+        if (window.phase1Group) window.phase1Group.clearLayers();
+
+        window.map.eachLayer(layer => {
+            if (layer === window.gsiLayer) return;
+            if (layer instanceof L.TileLayer) {
+                const url = layer._url || '';
+                if (url.includes('seamlessphoto')) window.map.removeLayer(layer);
+            }
+        });
+
+        if (window.osmLayer) {
+            window.osmLayer.setOpacity(0);
+            window.osmLayer.setZIndex(1);
+        }
+
+        if (!window.gsiLayer) {
+            window.gsiLayer = L.tileLayer(window.gsiLayers.ort, { opacity: 1, zIndex: 100 }).addTo(window.map);
+        } else {
+            window.gsiLayer.options.updateWhenIdle = false;
+            if (window.gsiLayer._url !== window.gsiLayers.ort) {
+                window.gsiLayer.setUrl(window.gsiLayers.ort);
+            }
+            if (!window.map.hasLayer(window.gsiLayer)) {
+                window.gsiLayer.addTo(window.map);
+            }
+            window.gsiLayer.setZIndex(100);
+            window.gsiLayer.setOpacity(1);
+        }
+    }
+
+    const nsEl = document.getElementById('nearest-spot');
+    if (nsEl) nsEl.textContent = '';
+
+    // 状態とURLをエリア（Phase1）へ確定
+    window.currentAreaId = targetArea.areaId + '_' + targetArea.individualId;
+    window.currentSpotId = null;
+
+    if (window.prefData) setIdealQuery('pref', window.prefData.notes);
+    setIdealQuery('area', targetArea.name);
+    setIdealQuery('spot', null);
+    if (typeof syncGuideSections === 'function') syncGuideSections();
+
+    try {
+        if (typeof selectArea !== 'function' && typeof window.ensureAreaLoader === 'function') {
+            await window.ensureAreaLoader();
+        }
+        if (window.prefShopUrl && window.markerControl && typeof window.markerControl.preloadShop01 === 'function') {
+            window.markerControl.preloadShop01(window.prefShopUrl);
+        }
+        if (typeof showPrefSpots === 'function') {
+            showPrefSpots();
+        }
+        if (window._depthDeferredForSpot && typeof window.startDeferredDepthMap === 'function') {
+            setTimeout(() => {
+                window.startDeferredDepthMap();
+            }, 400);
+        }
+
+        if (typeof selectArea === 'function') {
+            selectArea(targetArea, { fromPhase2Return: true, navGen });
+        } else {
+            unlockBackNavigationWhenReady({
+                gen: navGen,
+                showButton: true,
+                promises: [waitTileLayerReady(window.gsiLayer, 1000)],
+                maxWaitMs: 2000
+            });
+        }
+    } catch (err) {
+        console.error('エリア画面(Phase1)への復帰エラー:', err);
+        unlockBackNavigationWhenReady({ gen: navGen, showButton: true, maxWaitMs: 300 });
+    }
+}
+window.returnToAreaPhase1FromSpot = returnToAreaPhase1FromSpot;
+
+function syncSpotBackToAreaButton() {
+    const wrap = document.getElementById('spot-back-to-area-wrap');
+    const btn = document.getElementById('spot-back-to-area-btn');
+    if (!wrap || !btn) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const hasPref = !!(window.currentPref || params.get('pref'));
+    const hasSpot = !!(window.currentSpotId || params.get('spot'));
+
+    if (!hasPref || !hasSpot) {
+        wrap.style.display = 'none';
+        btn.textContent = '';
+        return;
+    }
+
+    const activeArea = typeof resolveActiveAreaForSpot === 'function'
+        ? resolveActiveAreaForSpot()
+        : null;
+    const prefName = (window.prefData && window.prefData.notes) || params.get('pref') || '';
+    const areaName = (activeArea && activeArea.name) || params.get('area') || '';
+
+    if (!prefName || !areaName) {
+        wrap.style.display = 'none';
+        btn.textContent = '';
+        return;
+    }
+
+    const regionName = typeof getRegionDisplayName === 'function' ? getRegionDisplayName() : '関東地方';
+    const areaHref = `/?region=${encodeURIComponent(regionName)}&pref=${encodeURIComponent(prefName)}&area=${encodeURIComponent(areaName)}`;
+    btn.setAttribute('href', areaHref);
+    btn.textContent = `← ${areaName}の釣り場マップへ戻る`;
+    wrap.style.display = 'block';
+
+    if (!btn.dataset.areaReturnBound) {
+        btn.dataset.areaReturnBound = 'true';
+        btn.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            returnToAreaPhase1FromSpot();
+        });
+    }
+}
+window.syncSpotBackToAreaButton = syncSpotBackToAreaButton;
+
 function syncGuideSections(options = {}) {
     const siteGuideBox = document.getElementById('siteGuideBox');
     const accessBox = document.getElementById('accessInfoBox');
@@ -4586,9 +4919,14 @@ function syncGuideSections(options = {}) {
     const isAreaScreen = hasPref && hasArea && !hasSpot;
     const isPrefScreen = hasPref && !hasArea && !hasSpot;
 
-    // 0. 下部レイアウト順を画面種別で切替（REGION / SPOT画面は現行レイアウトを完全維持）
-    //    PREF : 1.エリアリンク＆水系・漁協 → 2.明日ランキング → 3.他県へのリンク → 4.記事一覧
-    //    AREA : 1.エリア紹介文             → 2.ピックアップ   → 3.スポット一覧   → 4.記事一覧
+    // 0. 地図直下キャプションのタグ同期（SPOTはDIV、他画面はH1）
+    if (typeof syncPageMainHeading === 'function') {
+        syncPageMainHeading(params);
+    }
+
+    // 0.5. 下部レイアウト順を画面種別で切替（REGION / SPOT画面は現行レイアウトを完全維持）
+    //      PREF : 1.エリアリンク＆水系・漁協 → 2.明日ランキング → 3.他県へのリンク → 4.記事一覧
+    //      AREA : 1.エリア紹介文             → 2.ピックアップ   → 3.スポット一覧   → 4.記事一覧
     if (belowMap) {
         belowMap.classList.toggle('is-area-layout', isAreaScreen);
         belowMap.classList.toggle('is-pref-layout', isPrefScreen);
@@ -4672,20 +5010,31 @@ function syncGuideSections(options = {}) {
         areaPickupEl.dataset.pickupKey = '';
     }
 
-    // 4. 下部リンク枠の同期（PREF＝他県リンク / AREA＝自エリアスポット＋他エリアリンク / REGION・SPOT＝現行維持）
+    // 3.8. SPOT画面専用：明日ランキング直下の「エリア画面（Phase1）に戻る」リンクボタン同期
+    syncSpotBackToAreaButton();
+
+    // 4. 下部リンク枠の同期（PREF＝他県リンク / AREA＝自エリアスポット＋他エリアリンク / SPOT＝自エリアスポットのみ / REGION＝現行維持）
     if (typeof syncSeoSpotList === 'function') {
         syncSeoSpotList(options);
     }
 
-    // 5. AREA画面のみ県ランキング＆選出根拠モーダルを物理退避（AREAから他画面へ移った場合は元の位置へ復元、SPOT直打ちは触らない）
+    // 5. ランキング＆選出根拠モーダル退避管理
+    //    - AREA画面      : ランキング本体＋選出根拠モーダルを退避
+    //    - PREF / SPOT   : ランキング本体は表示し、選出根拠モーダル中身のみ初期退避（ボタン押下時復元）
+    //    - REGION画面    : ランキング本体＋選出根拠モーダルをすべて復元（AI引用対策維持）
     if (isAreaScreen) {
         clearSpotRanking({ clearBasis: true });
-    } else if (window._rankingClearedByArea || window._detachedRankingSection || window._detachedRankingBasisContent) {
-        if (typeof window.restoreRankingDomIfDetached === 'function') {
-            window.restoreRankingDomIfDetached();
+    } else {
+        if (window._rankingClearedByArea || window._detachedRankingSection || (!hasPref && window._detachedRankingBasisContent)) {
+            if (typeof window.restoreRankingDomIfDetached === 'function') {
+                window.restoreRankingDomIfDetached({ restoreBasis: !hasPref });
+            }
+            window._rankingClearedByArea = false;
+            if (typeof renderSpotRanking === 'function') renderSpotRanking();
         }
-        window._rankingClearedByArea = false;
-        if (typeof renderSpotRanking === 'function') renderSpotRanking();
+        if (hasPref && window._headerDomListenersReady && typeof window.detachRankingBasisModalContent === 'function') {
+            window.detachRankingBasisModalContent();
+        }
     }
 }
 window.syncGuideSections = syncGuideSections;
