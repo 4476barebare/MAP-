@@ -54,22 +54,18 @@ function renderAccessInfo(spot) {
         ? window.getSpotTagsList(spot)
         : (Array.isArray(spot.tags) ? [...new Set(spot.tags.map(t => String(t || '').trim()).filter(Boolean))] : []);
 
+    const altInTitleHtml = altText ? `<span class="spot-title-alt">（${escapeSpotHtml(altText)}）</span>` : '';
     let html = '<div class="spot-header-wrap">';
     if (waterRegionalText) {
         html += `<div class="spot-water-regional">${escapeSpotHtml(waterRegionalText)}</div>`;
     }
-    html += `<h1 class="spot-main-title">${escapeSpotHtml(spot.name)}</h1>`;
+    html += `<h1 class="spot-main-title">${escapeSpotHtml(spot.name)}${altInTitleHtml}</h1>`;
     if (spotTags.length > 0) {
         html += `<div class="spot-tags-row" aria-label="釣り場の特徴">${spotTags.map(t => `<span class="spot-tag-chip">${escapeSpotHtml(t)}</span>`).join('')}</div>`;
     }
-    if (altText || coopText) {
+    if (coopText) {
         html += '<div class="spot-sub-meta">';
-        if (altText) {
-            html += `<span class="spot-alt-name">${escapeSpotHtml(altText)}</span>`;
-        }
-        if (coopText) {
-            html += `<span class="spot-coop-name">${escapeSpotHtml(coopText)}</span>`;
-        }
+        html += `<span class="spot-coop-name">${escapeSpotHtml(coopText)}</span>`;
         html += '</div>';
     }
     html += '</div>';
