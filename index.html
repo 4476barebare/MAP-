@@ -290,7 +290,7 @@
 <!-- 👇 マップ下部コンテンツ（PREF画面は .is-pref-layout、AREA画面は .is-area-layout で並び替え。REGION/SPOTは現行維持） -->
 <div id="page-below-map" class="page-below-map">
 <!-- 👇 明日のオススメ釣り場ランキングセクション -->
-<aside id="fishing-recommend-section" style="margin: 10px; padding: 15px; background-color: #eef3f8; border-radius: 8px; border: 1px solid #dce4ee;">
+<aside id="fishing-recommend-section" class="fishing-recommend-section">
   <h2 id="spot-ranking-title" style="font-size: 16px; color: #191970; margin-top: 0; margin-bottom: 8px; border-left: 4px solid #191970; padding-left: 8px;">
     明日（12月6日）関東で釣りに行くんだけど良い場所ある？
   </h2>
@@ -3200,16 +3200,16 @@ if (typeof window.renderAccessInfo !== 'function') {
         const descText = dictEntry && dictEntry.description ? String(dictEntry.description).trim() : '';
 
         const spotTags = typeof getSpotTagsList === 'function' ? getSpotTagsList(spot) : [];
+        const altInTitleHtml = altText ? `<span class="spot-title-alt">（${esc(altText)}）</span>` : '';
         let html = '<div class="spot-header-wrap">';
         if (waterRegionalText) html += `<div class="spot-water-regional">${esc(waterRegionalText)}</div>`;
-        html += `<h1 class="spot-main-title">${esc(spot.name)}</h1>`;
+        html += `<h1 class="spot-main-title">${esc(spot.name)}${altInTitleHtml}</h1>`;
         if (spotTags.length > 0) {
             html += `<div class="spot-tags-row" aria-label="釣り場の特徴">${spotTags.map(t => `<span class="spot-tag-chip">${esc(t)}</span>`).join('')}</div>`;
         }
-        if (altText || coopText) {
+        if (coopText) {
             html += '<div class="spot-sub-meta">';
-            if (altText) html += `<span class="spot-alt-name">${esc(altText)}</span>`;
-            if (coopText) html += `<span class="spot-coop-name">${esc(coopText)}</span>`;
+            html += `<span class="spot-coop-name">${esc(coopText)}</span>`;
             html += '</div>';
         }
         html += '</div>';
