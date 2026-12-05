@@ -163,6 +163,39 @@ body > header,
   border-radius: 8px;
 }
 
+/* 右下重ねキャプション付き画像（魚種図鑑カット等） */
+.article-figure {
+  position: relative;
+  margin: 0 0 15px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.article-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 8px;
+}
+
+.article-figure figcaption {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(25, 25, 112, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  z-index: 2;
+}
+
 .article-section {
   margin: 10px 0;
 }
