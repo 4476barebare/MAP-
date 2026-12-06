@@ -4093,8 +4093,12 @@ function loadAndRenderCategorizedArticles(targetDomId) {
 
                 html += `<h2 class="category-heading">${categoryName}</h2>`;
 
-                const compactItems = articles.filter(a => a.style === "compact");
-                const listItems = articles.filter(a => a.style !== "compact"); 
+                const compactItems = articles.filter(a => String(a.style || '').trim().toLowerCase() === "compact");
+                const textItems = articles.filter(a => String(a.style || '').trim().toLowerCase() === "text");
+                const listItems = articles.filter(a => {
+                    const s = String(a.style || '').trim().toLowerCase();
+                    return s !== "compact" && s !== "text";
+                });
 
                 if (compactItems.length > 0) {
                     html += `<div class="article-list">`;
@@ -4122,6 +4126,19 @@ function loadAndRenderCategorizedArticles(targetDomId) {
                         </a>`;
                     });
                     html += `</div>`;
+                }
+
+                if (textItems.length > 0) {
+                    const esc = typeof escapeSeoHtml === 'function' ? escapeSeoHtml : (s => String(s || ''));
+                    html += `<div class="text-article-list"><div class="text-article-card">`;
+                    textItems.forEach(item => {
+                        html += `
+                        <a href="${esc(item.url)}" class="text-article-item">
+                            <h3 class="text-article-title">${esc(item.title)}</h3>
+                            <span class="text-article-arrow" aria-hidden="true">›</span>
+                        </a>`;
+                    });
+                    html += `</div></div>`;
                 }
             });
 
