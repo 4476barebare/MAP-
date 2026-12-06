@@ -870,10 +870,45 @@ li {
 
 /* =========================
    ページ主題 H1（地図直下・全画面共通の唯一のH1：控えめな1行キャプション調）
+   ＋ 地図直下のスクロール引き上げバー（見える足場＆ワンタップ下移動）
 ========================= */
 .page-main-heading-wrap {
+    position: relative;
+    z-index: 2;
     background: #fff;
-    padding: 6px 12px 0 12px;
+    padding: 0 12px 2px 12px;
+    border-top: 1px solid rgba(25, 25, 112, 0.12);
+    box-shadow: 0 -2px 6px rgba(25, 25, 112, 0.06);
+    touch-action: pan-y;
+}
+
+.map-scroll-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 20px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.map-scroll-handle-bar {
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(25, 25, 112, 0.24);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.map-scroll-handle:active .map-scroll-handle-bar {
+    background: rgba(25, 25, 112, 0.55);
+    transform: scaleX(1.12);
 }
 
 .page-main-h1 {
@@ -1389,10 +1424,46 @@ li {
 
 #lf-map {
     width: 100%;
-    height: 80vh;
+    height: 76vh;
+    height: 76dvh;
+    min-height: 320px;
     position: relative;
     z-index: 0;
     touch-action: none;
+}
+
+@media (max-width: 768px) {
+    #lf-map {
+        height: 70vh;
+        height: 70dvh;
+    }
+}
+
+/* モバイル用：地図左右端の透明スクロールレール（地図ドラッグに吸われず縦スクロール可能） */
+.map-scroll-rail {
+    position: absolute;
+    top: 48px;
+    bottom: 8px;
+    width: 18px;
+    z-index: 1500;
+    background: transparent;
+    pointer-events: auto;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.map-scroll-rail.is-left {
+    left: 0;
+}
+
+.map-scroll-rail.is-right {
+    right: 0;
+}
+
+@media (min-width: 769px) {
+    .map-scroll-rail {
+        display: none;
+    }
 }
 
 /* 地図ツールバー */
@@ -1403,7 +1474,7 @@ li {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: 6px;
     z-index: 9100;
     pointer-events: none;
 }
@@ -1569,19 +1640,26 @@ li {
    BACK BUTTON
 ========================= */
 /* =========================
-   共通ツールボタン
+   共通ツールボタン（すりガラスダーク半透明ベース ＆ 案B：白半透明反転）
 ========================= */
 .map-tool-btn {
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  padding: 4px 8px;
+  background: rgba(15, 20, 30, 0.65);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 5px;
+  height: 28px;
+  line-height: 26px;
+  padding: 0 8px;
+  margin: 0;
+  font-family: inherit;
   font-size: 11px;
-  font-weight: bold;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   cursor: pointer;
   pointer-events: auto;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   width: 80px;
   box-sizing: border-box;
   text-align: center;
@@ -1591,21 +1669,68 @@ li {
   transform: translateY(0);
   transition:
     opacity 0.2s ease,
-    background 0.2s ease,
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
     transform 0.12s ease,
     box-shadow 0.12s ease;
 }
 
-/* ON状態：押し込まれた位置を維持 */
+/* ON状態（案B）：白半透明＋濃紺文字で押し込み状態を明確化 */
 .map-tool-btn.active {
-  transform: translateY(3px);
-  box-shadow: 0 0 1px rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.88);
+  color: #191970;
+  border-color: rgba(25, 25, 112, 0.72);
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.22),
+    inset 0 1px 2px rgba(25, 25, 112, 0.12);
 }
 
-/* 通常ボタン：押している間だけ沈み、離すと浮く */
+/* OFF状態（魚種マーカーOFF・雨雲OFF共通）：控えめな暗透過 */
+.map-tool-btn.is-off {
+  background: rgba(15, 20, 30, 0.46);
+  color: rgba(255, 255, 255, 0.54);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* 通常ボタン：押している間だけわずかに沈み、離すと浮く */
 .map-tool-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 0 1px rgba(0, 0, 0, 0.25);
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* 魚種マーカーON/OFFボタン（将来SVGアイコンを .map-tool-icon へ差し込み可能な構造） */
+.map-fish-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.map-fish-btn .map-tool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.map-fish-btn .map-tool-icon:empty {
+  display: none;
+}
+
+.map-fish-btn .map-tool-label {
+  line-height: 1;
+}
+
+/* フィッシュマーカー一括非表示（再描画ゼロ切替） */
+#lf-map.is-fish-hidden .fish-label,
+#lf-map.is-fish-hidden .leaflet-approvedPinPane-pane,
+#lf-map.is-fish-hidden .leaflet-tempPinPane-pane {
+  display: none !important;
 }
 
 /* 戻るボタン */
@@ -2452,19 +2577,16 @@ li {
 
 /* ボタン行コンテナ（投稿パネルと投稿ボタンを横並び右揃え） */
 .post-btn-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
 }
 
-/* 釣果投稿切替ボタン */
+/* 釣果投稿切替ボタン（通常・ONともに共通ツールボタン案Bを使用） */
 .map-post-btn {
   /* 共通ツールボタンのデザインを使用 */
-}
-
-.map-post-btn.active {
-  background: #191970;
 }
 
 /* 画面中心の「＋」照準（白線＋濃紺シャドウ） */
@@ -2510,12 +2632,20 @@ li {
   transform: translateX(-50%);
 }
 
-/* 投稿ボタンのすぐ左に展開するパネル（白背景＋191970枠・文字） */
+/* 投稿ボタンのすぐ左に展開するダーク半透明カプセルパネル */
 .post-mode-panel {
   display: none;
   align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
+  gap: 4px;
+  height: 28px;
+  padding: 2px 3px 2px 6px;
+  box-sizing: border-box;
+  background: rgba(15, 20, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 5px;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   pointer-events: auto;
   white-space: nowrap;
 }
@@ -2524,53 +2654,88 @@ li {
   display: inline-flex;
 }
 
-/* 魚種セレクト（白背景＋191970文字） */
+/* 魚種セレクト（透過ベース＋白文字＋カスタム下矢印） */
 .post-fish-select {
-  padding: 2px 6px;
-  font-size: 12px;
-  font-weight: bold;
-  color: #191970;
-  background: #ffffff;
-  border: 1px solid #191970;
+  height: 22px;
+  line-height: 22px;
+  max-width: 124px;
+  padding: 0 18px 0 4px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23ffffff' d='M1 1l4 4 4-4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 4px center;
+  background-size: 9px 6px;
+  border: none;
   border-radius: 3px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
   outline: none;
   cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-/* 投稿実行ボタン（白背景＋191970枠・文字） */
-.post-submit-btn {
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: bold;
+.post-fish-select option {
   color: #191970;
   background: #ffffff;
-  border: 1px solid #191970;
+}
+
+/* 投稿実行ボタン（案Bと揃えた白半透明＋濃紺文字） */
+.post-submit-btn {
+  height: 22px;
+  line-height: 20px;
+  padding: 0 9px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: #191970;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(25, 25, 112, 0.55);
   border-radius: 3px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .post-submit-btn:active {
   background: #191970;
   color: #ffffff;
+  border-color: #191970;
   transform: translateY(1px);
 }
 
 .post-submit-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* インラインステータスメッセージ */
+/* ステータスメッセージ（パネル直下に浮かせて横幅ブレを防止） */
 .post-status-msg {
   display: none;
-  font-size: 11px;
-  font-weight: bold;
-  color: #191970;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 86px;
+  padding: 2px 8px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffffff;
+  background: rgba(15, 20, 30, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .post-status-msg.is-visible {
@@ -3729,9 +3894,7 @@ a.basis-action-pill:active {
 /* =========================================
    タイドグラフ v2（パターンB：地図全体オーバーレイ & GitHub usage風ツールチップ）
 ========================================= */
-.map-tide-btn.active {
-  background: #191970;
-}
+/* タイドグラフ切替ボタン（ON時は共通ツールボタン案Bを使用） */
 
 .tide-overlay-v2 {
   position: absolute;
