@@ -492,6 +492,7 @@ function zoomToSpot(spot, options = {}) {
 
     if (typeof disablePhase2 === 'function') disablePhase2(window.map);
     if (typeof toggleTideGraphMode === 'function') toggleTideGraphMode(false);
+    if (typeof toggleFishMarkersVisible === 'function') toggleFishMarkersVisible(true);
     resetSpotLayers();
     if (window.phase2Group) window.phase2Group.clearLayers();
     if (window.phase1Group) window.phase1Group.clearLayers();
@@ -565,6 +566,9 @@ function zoomToSpot(spot, options = {}) {
             const backBtn = document.getElementById('map-back-btn');
             const tileWrap = document.getElementById('tile-btn-wrap');
             const tileBtn = document.getElementById('map-tile-btn');
+            const fishBtn = typeof ensureFishToggleBtn === 'function'
+                ? ensureFishToggleBtn()
+                : document.getElementById('map-fish-btn');
             const tideBtn = typeof ensureTideToggleBtn === 'function'
                 ? ensureTideToggleBtn()
                 : document.getElementById('map-tide-btn');
@@ -578,6 +582,10 @@ function zoomToSpot(spot, options = {}) {
                 tileWrap.style.display = 'flex';
                 tileBtn.style.display = 'block';
                 tileBtn.style.pointerEvents = 'auto';
+                if (fishBtn) {
+                    fishBtn.style.display = 'inline-flex';
+                    fishBtn.style.pointerEvents = 'auto';
+                }
                 if (tideBtn) {
                     const isInland = typeof isInlandFishingSpot === 'function' && isInlandFishingSpot(safe);
                     tideBtn.classList.remove('active');
@@ -594,11 +602,16 @@ function zoomToSpot(spot, options = {}) {
                 if (postBtn) {
                     postBtn.style.display = 'block';
                     postBtn.style.pointerEvents = 'auto';
+                    if (!isPostModeActive) {
+                        postBtn.classList.remove('active');
+                        postBtn.textContent = '投稿機能';
+                    }
                 }
             }
             requestAnimationFrame(() => {
                 if (backBtn) backBtn.style.opacity = '1';
                 if (tileBtn) tileBtn.style.opacity = '1';
+                if (fishBtn && fishBtn.style.display !== 'none') fishBtn.style.opacity = '1';
                 if (tideBtn && tideBtn.style.display !== 'none') tideBtn.style.opacity = '1';
                 if (postBtn) postBtn.style.opacity = '1';
             });
@@ -724,6 +737,9 @@ function zoomToSpot(spot, options = {}) {
     }
     const tileWrap = document.getElementById('tile-btn-wrap');
     const tileBtn = document.getElementById('map-tile-btn');
+    const fishBtnInit = typeof ensureFishToggleBtn === 'function'
+        ? ensureFishToggleBtn()
+        : document.getElementById('map-fish-btn');
     const tideBtnInit = typeof ensureTideToggleBtn === 'function'
         ? ensureTideToggleBtn()
         : document.getElementById('map-tide-btn');
@@ -731,6 +747,10 @@ function zoomToSpot(spot, options = {}) {
     if (tileWrap && tileBtn) {
         tileBtn.style.opacity = '0';
         tileBtn.style.pointerEvents = 'none';
+        if (fishBtnInit) {
+            fishBtnInit.style.opacity = '0';
+            fishBtnInit.style.pointerEvents = 'none';
+        }
         if (tideBtnInit) {
             tideBtnInit.style.opacity = '0';
             tideBtnInit.style.pointerEvents = 'none';
@@ -740,6 +760,8 @@ function zoomToSpot(spot, options = {}) {
         if (postBtn) {
             postBtn.style.opacity = '0';
             postBtn.style.pointerEvents = 'none';
+            postBtn.classList.remove('active');
+            postBtn.textContent = '投稿機能';
         }
     }
 
@@ -2322,6 +2344,74 @@ function updateTideToggleBtnLabel(dayIndex = null) {
   tideBtn.textContent = `${dd}日${tideName}`;
 }
 
+window._fishMarkersVisible = true;
+
+function updateFishToggleBtnUI(isVisible) {
+  const fishBtn = document.getElementById('map-fish-btn');
+  if (!fishBtn) return;
+  const labelEl = fishBtn.querySelector('.map-tool-label');
+  if (labelEl) {
+    labelEl.textContent = isVisible ? 'ON' : 'OFF';
+  } else {
+    fishBtn.textContent = isVisible ? 'ON' : 'OFF';
+  }
+  fishBtn.classList.toggle('is-off', !isVisible);
+  fishBtn.setAttribute('aria-pressed', isVisible ? 'true' : 'false');
+}
+
+function ensureFishToggleBtn() {
+  const tileWrap = document.getElementById('tile-btn-wrap');
+  const tileBtn = document.getElementById('map-tile-btn');
+  if (!tileWrap || !tileBtn) return null;
+
+  let fishBtn = document.getElementById('map-fish-btn');
+  if (!fishBtn) {
+    fishBtn = document.createElement('button');
+    fishBtn.id = 'map-fish-btn';
+    fishBtn.type = 'button';
+    fishBtn.className = 'map-tool-btn map-fish-btn';
+    fishBtn.setAttribute('aria-label', 'フィッシュマーカー表示切替');
+    fishBtn.setAttribute('aria-pressed', window._fishMarkersVisible !== false ? 'true' : 'false');
+    fishBtn.innerHTML = '<span class="map-tool-icon" aria-hidden="true"></span><span class="map-tool-label">ON</span>';
+    fishBtn.style.display = 'none';
+    fishBtn.style.opacity = '0';
+    fishBtn.style.transition = 'opacity 0.4s ease';
+    tileBtn.insertAdjacentElement('afterend', fishBtn);
+  }
+
+  if (!fishBtn.dataset.fishToggleListenerAdded) {
+    fishBtn.dataset.fishToggleListenerAdded = 'true';
+    fishBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFishMarkersVisible();
+    });
+  }
+
+  updateFishToggleBtnUI(window._fishMarkersVisible !== false);
+  return fishBtn;
+}
+
+function toggleFishMarkersVisible(forceState) {
+  const nextVisible = (typeof forceState === 'boolean')
+    ? forceState
+    : (window._fishMarkersVisible === false);
+
+  window._fishMarkersVisible = nextVisible;
+
+  const mapEl = document.getElementById('lf-map');
+  if (mapEl) {
+    mapEl.classList.toggle('is-fish-hidden', !nextVisible);
+  }
+
+  if (!nextVisible && window.map && window._activeTempPinPopup) {
+    window.map.closePopup(window._activeTempPinPopup);
+    window._activeTempPinPopup = null;
+  }
+
+  updateFishToggleBtnUI(nextVisible);
+  return nextVisible;
+}
+
 function ensureTideToggleBtn() {
   const tileWrap = document.getElementById('tile-btn-wrap');
   const tileBtn = document.getElementById('map-tile-btn');
@@ -2338,7 +2428,8 @@ function ensureTideToggleBtn() {
     tideBtn.style.display = 'none';
     tideBtn.style.opacity = '0';
     tideBtn.style.transition = 'opacity 0.4s ease';
-    tileBtn.insertAdjacentElement('afterend', tideBtn);
+    const fishBtn = document.getElementById('map-fish-btn');
+    (fishBtn || tileBtn).insertAdjacentElement('afterend', tideBtn);
   }
 
   if (!tideBtn.dataset.tideListenerAdded) {
@@ -3625,6 +3716,7 @@ function clearSpotUI() {
     // -------------------------
     if (typeof clearSpotWeatherV2 === 'function') {clearSpotWeatherV2();}
     if (typeof toggleTideGraphMode === 'function') {toggleTideGraphMode(false);}
+    if (typeof toggleFishMarkersVisible === 'function') {toggleFishMarkersVisible(true);}
     if (typeof removeWeekItem === 'function') {removeWeekItem();}
     if (typeof resetWeatherUI === 'function') {resetWeatherUI();}
     if (typeof clearSub2Weather === 'function') {clearSub2Weather();}
@@ -4372,6 +4464,9 @@ function togglePostMode(forceState) {
   const postBtn   = document.getElementById('map-post-btn');
 
   if (isPostModeActive) {
+    if (window._fishMarkersVisible === false && typeof toggleFishMarkersVisible === 'function') {
+      toggleFishMarkersVisible(true);
+    }
     if (window.map.options.maxBounds && !savedNormalBounds) {
       savedNormalBounds = window.map.options.maxBounds;
       window.map.setMaxBounds(savedNormalBounds.pad(0.5));
@@ -4379,7 +4474,10 @@ function togglePostMode(forceState) {
     showPostStatus('');
     if (crosshair) crosshair.classList.add('is-open');
     if (panel) panel.classList.add('is-open');
-    if (postBtn) postBtn.classList.add('active');
+    if (postBtn) {
+      postBtn.classList.add('active');
+      postBtn.textContent = '閉じる';
+    }
   } else {
     if (savedNormalBounds) {
       window.map.setMaxBounds(savedNormalBounds);
@@ -4388,7 +4486,10 @@ function togglePostMode(forceState) {
     showPostStatus('');
     if (crosshair) crosshair.classList.remove('is-open');
     if (panel) panel.classList.remove('is-open');
-    if (postBtn) postBtn.classList.remove('active');
+    if (postBtn) {
+      postBtn.classList.remove('active');
+      postBtn.textContent = '投稿機能';
+    }
   }
 }
 
@@ -4961,6 +5062,8 @@ window.decode1DPolyline = decode1DPolyline;
 window.loadPrefTideV2 = loadPrefTideV2;
 window.getSpotTideDaysV2 = getSpotTideDaysV2;
 window.updateTideToggleBtnLabel = updateTideToggleBtnLabel;
+window.ensureFishToggleBtn = ensureFishToggleBtn;
+window.toggleFishMarkersVisible = toggleFishMarkersVisible;
 window.ensureTideToggleBtn = ensureTideToggleBtn;
 window.toggleTideGraphMode = toggleTideGraphMode;
 window.openTideGraphOverlay = openTideGraphOverlay;
