@@ -1424,8 +1424,8 @@ li {
 
 #lf-map {
     width: 100%;
-    height: 76vh;
-    height: 76dvh;
+    height: 82vh;
+    height: 82dvh;
     min-height: 320px;
     position: relative;
     z-index: 0;
@@ -1434,8 +1434,8 @@ li {
 
 @media (max-width: 768px) {
     #lf-map {
-        height: 70vh;
-        height: 70dvh;
+        height: 81vh;
+        height: 81dvh;
     }
 }
 
@@ -1676,23 +1676,16 @@ li {
     box-shadow 0.12s ease;
 }
 
-/* ON状態（案B）：白半透明＋濃紺文字で押し込み状態を明確化 */
-.map-tool-btn.active {
-  background: rgba(255, 255, 255, 0.88);
-  color: #191970;
-  border-color: rgba(25, 25, 112, 0.72);
-  transform: translateY(1px);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.22),
-    inset 0 1px 2px rgba(25, 25, 112, 0.12);
-}
-
-/* OFF状態（魚種マーカーOFF・雨雲OFF共通）：控えめな暗透過 */
+/* ON / 展開中（閉じる等）＆ OFF共通：白抜けを排した控えめな暗透過スタイル */
+.map-tool-btn.active,
 .map-tool-btn.is-off {
   background: rgba(15, 20, 30, 0.46);
-  color: rgba(255, 255, 255, 0.54);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  color: rgba(255, 255, 255, 0.58);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    inset 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 
 /* 通常ボタン：押している間だけわずかに沈み、離すと浮く */
@@ -2683,7 +2676,7 @@ li {
   background: #ffffff;
 }
 
-/* 投稿実行ボタン（案Bと揃えた白半透明＋濃紺文字） */
+/* 投稿実行ボタン（白抜けを排したダーク半透明統一スタイル） */
 .post-submit-btn {
   height: 22px;
   line-height: 20px;
@@ -2691,23 +2684,23 @@ li {
   box-sizing: border-box;
   font-family: inherit;
   font-size: 11px;
-  font-weight: 700;
-  color: #191970;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(25, 25, 112, 0.55);
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 3px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
   cursor: pointer;
   white-space: nowrap;
   -webkit-appearance: none;
   appearance: none;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .post-submit-btn:active {
-  background: #191970;
+  background: rgba(255, 255, 255, 0.28);
   color: #ffffff;
-  border-color: #191970;
+  border-color: rgba(255, 255, 255, 0.5);
   transform: translateY(1px);
 }
 
