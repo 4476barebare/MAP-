@@ -97,12 +97,12 @@
   <url>
     <loc>https://turiiko-navi.com/articles/ajing.html</loc>
     <lastmod>2026-11-30</lastmod>
-    <!-- ARTICLE_DATA: {"title": "【アジング入門】ルアーでアジを狙うための考え方と実践テクニック", "description": "小さなワームと軽量ジグヘッドでアジを狙うアジング入門ガイド。レンジ・フォール・アタリの取り方、常夜灯や風対策、関東釣果マップまで解説します。", "image": "articles/images/ajing.jpg", "category": "ピックアップメソッド", "style": "list"} -->
+    <!-- ARTICLE_DATA: {"title": "【アジング入門】ルアーでアジを狙うための考え方と実践テクニック", "description": "小さなワームと軽量ジグヘッドでアジを狙うアジング入門ガイド。レンジ・フォール・アタリの取り方、常夜灯や風対策、関東釣果マップまで解説します。", "image": "articles/images/ajing.jpg", "category": "ピックアップメソッド", "style": "text"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/chining.html</loc>
     <lastmod>2026-11-30</lastmod>
-    <!-- ARTICLE_DATA: {"title": "【チニング入門】ルアーでクロダイを狙うための考え方と実践テクニック", "description": "フリーリグやチヌトップでクロダイを狙うチニング入門ガイド。着底・ステイ・アタリの取り方から河口・干潟・石積み攻略、関東釣果マップまで解説。", "image": "articles/images/chining.jpg", "category": "ピックアップメソッド", "style": "list"} -->
+    <!-- ARTICLE_DATA: {"title": "【チニング入門】ルアーでクロダイを狙うための考え方と実践テクニック", "description": "フリーリグやチヌトップでクロダイを狙うチニング入門ガイド。着底・ステイ・アタリの取り方から河口・干潟・石積み攻略、関東釣果マップまで解説。", "image": "articles/images/chining.jpg", "category": "ピックアップメソッド", "style": "text"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/hirame.html</loc>
@@ -130,14 +130,14 @@
     <!-- ARTICLE_DATA: {"title": "【アイナメの釣り方】ルアーより「生き餌」が圧倒的に強い！仕掛け・ポイント・クジメとの違いと別格の旨さを徹底解説", "description": "堤防や岩礁帯で大型「ビール瓶サイズ」も狙えるアイナメの完全攻略ガイド。ルアーより生き餌（イワイソメ・アオイソメ・カニ）が圧倒的に強い理由、ポイント選び、ブラクリ・投げ釣り仕掛け、クジメとの見分け方と別格の食味まで徹底解説。", "image": "articles/images/ainame.jpg", "category": "シーズン本番いま熱い釣り", "style": "list"} -->
   </url>
   <url>
-    <loc>https://turiiko-navi.com/articles/mejina.html</loc>
+    <loc>https://turiiko-navi.com/articles/suzuki.html</loc>
     <lastmod>2026-11-30</lastmod>
-    <!-- ARTICLE_DATA: {"title": "【徹底解説】強烈な引きと知的な駆け引き！磯・堤防の人気ターゲット「メジナ（グレ）」を釣る", "description": "磯・堤防の人気ターゲット「メジナ（グレ）」の口太・尾長の見分け方から、サラシ・潮のヨレ攻略、ウキフカセの同調術、関東の最新釣果マップまで解説。", "image": "articles/images/mejina.jpg", "category": "対象魚別ガイド", "style": "list"} -->
+    <!-- ARTICLE_DATA: {"title": "身近な海に潜む銀鱗のハンター。スズキ（シーバス）を仕留めるための総合メソッド", "description": "スズキ（シーバス）の生態と四季の攻略、流れのヨレ・明暗境界の見極め、電気ウキ・泳がせ釣り・ルアー・ヒラスズキ攻略、関東の最新釣果マップまで解説。", "image": "articles/images/suzuki.jpg", "category": "対象魚別ガイド", "style": "compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/kurodai.html</loc>
     <lastmod>2026-11-30</lastmod>
-    <!-- ARTICLE_DATA: {"title": "【クロダイ（チヌ）釣り完全攻略】堤防からの釣り方4選（フカセ・落とし込み・紀州・チニング）", "description": "堤防からクロダイ（チヌ）を仕留める最強メソッド。生態と四季の動き、ウキフカセ・落とし込み・紀州ダンゴ・チニングの4大釣法と関東釣果マップを解説。", "image": "articles/images/kurodai.jpg", "category": "対象魚別ガイド", "style": "list"} -->
+    <!-- ARTICLE_DATA: {"title": "【クロダイ（チヌ）釣り完全攻略】堤防からの釣り方4選（フカセ・落とし込み・紀州・チニング）", "description": "堤防からクロダイ（チヌ）を仕留める最強メソッド。生態と四季の動き、ウキフカセ・落とし込み・紀州ダンゴ・チニングの4大釣法と関東釣果マップを解説。", "image": "articles/images/kurodai.jpg", "category": "対象魚別ガイド", "style": "compact"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/madai.html</loc>
@@ -145,9 +145,9 @@
     <!-- ARTICLE_DATA: {"title": "陸っぱりで狙うマダイ釣り完全ガイド。防波堤から「魚の王様」を仕留める", "description": "防波堤から狙うマダイの釣り方完全ガイド。見分け方、カゴ釣り・ぶっ込み釣り・ショアラバの仕掛け目安、三段引き対策、タイノエの小話、関東釣果マップまで解説。", "image": "articles/images/tai.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
-    <loc>https://turiiko-navi.com/articles/suzuki.html</loc>
+    <loc>https://turiiko-navi.com/articles/mejina.html</loc>
     <lastmod>2026-11-30</lastmod>
-    <!-- ARTICLE_DATA: {"title": "身近な海に潜む銀鱗のハンター。スズキ（シーバス）を仕留めるための総合メソッド", "description": "スズキ（シーバス）の生態と四季の攻略、流れのヨレ・明暗境界の見極め、電気ウキ・泳がせ釣り・ルアー・ヒラスズキ攻略、関東の最新釣果マップまで解説。", "image": "articles/images/suzuki.jpg", "category": "対象魚別ガイド", "style": "list"} -->
+    <!-- ARTICLE_DATA: {"title": "【徹底解説】強烈な引きと知的な駆け引き！磯・堤防の人気ターゲット「メジナ（グレ）」を釣る", "description": "磯・堤防の人気ターゲット「メジナ（グレ）」の口太・尾長の見分け方から、サラシ・潮のヨレ攻略、ウキフカセの同調術、関東の最新釣果マップまで解説。", "image": "articles/images/mejina.jpg", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/tachiuo.html</loc>
