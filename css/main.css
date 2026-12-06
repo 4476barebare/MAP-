@@ -159,6 +159,99 @@
 }
 
 /* =========================================
+   テキスト1行まとめカード (.text-article-list / .text-article-card)
+========================================= */
+#article-list-section > #article-list-container {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.text-article-list {
+  padding: 0 16px;
+  margin: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.article-list + .text-article-list,
+.menu-list + .text-article-list {
+  margin-top: 12px;
+}
+
+.text-article-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+.text-article-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 10px 10px 12px;
+  text-decoration: none;
+  color: #191970;
+  box-sizing: border-box;
+  border-bottom: 1px solid rgba(25, 25, 112, 0.1);
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
+}
+
+.text-article-item:last-child {
+  border-bottom: none;
+}
+
+.text-article-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #191970;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text-article-arrow {
+  flex: 0 0 auto;
+  font-size: 16px;
+  line-height: 1;
+  color: #191970;
+  opacity: 0.45;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.text-article-item:active {
+  background: #f0f4ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .text-article-item:hover {
+    background: #f5f8fc;
+  }
+  .text-article-item:hover .text-article-arrow {
+    opacity: 0.85;
+    transform: translateX(2px);
+  }
+}
+
+/* =========================================
    県選択マーカー (共通ベース)
 ========================================= */
 .pref-choice-marker {
