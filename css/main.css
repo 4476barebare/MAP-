@@ -887,7 +887,7 @@ li {
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 20px;
+    height: 16px;
     padding: 0;
     margin: 0;
     border: none;
@@ -1424,8 +1424,8 @@ li {
 
 #lf-map {
     width: 100%;
-    height: 82vh;
-    height: 82dvh;
+    height: 88vh;
+    height: calc(100dvh - 72px);
     min-height: 320px;
     position: relative;
     z-index: 0;
@@ -1434,8 +1434,8 @@ li {
 
 @media (max-width: 768px) {
     #lf-map {
-        height: 81vh;
-        height: 81dvh;
+        height: 88vh;
+        height: calc(100dvh - 72px);
     }
 }
 
@@ -1640,26 +1640,22 @@ li {
    BACK BUTTON
 ========================= */
 /* =========================
-   共通ツールボタン（すりガラスダーク半透明ベース ＆ 案B：白半透明反転）
+   共通ツールボタン（下部メニュー .map-menu li と統一した枠なし・コンパクト黒半透明）
 ========================= */
 .map-tool-btn {
-  background: rgba(15, 20, 30, 0.65);
+  background: rgba(0, 0, 0, 0.55);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 5px;
-  height: 28px;
-  line-height: 26px;
-  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
   margin: 0;
   font-family: inherit;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: bold;
+  line-height: 1.35;
   cursor: pointer;
   pointer-events: auto;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   width: 80px;
   box-sizing: border-box;
   text-align: center;
@@ -1671,27 +1667,40 @@ li {
     opacity 0.2s ease,
     background 0.18s ease,
     color 0.18s ease,
-    border-color 0.18s ease,
     transform 0.12s ease,
     box-shadow 0.12s ease;
 }
 
-/* ON / 展開中（閉じる等）＆ OFF共通：白抜けを排した控えめな暗透過スタイル */
-.map-tool-btn.active,
-.map-tool-btn.is-off {
-  background: rgba(15, 20, 30, 0.46);
-  color: rgba(255, 255, 255, 0.58);
-  border-color: rgba(255, 255, 255, 0.15);
-  transform: translateY(1px);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.2),
-    inset 0 1px 2px rgba(0, 0, 0, 0.28);
+/* 雨雲レーダーボタン：ON時は通常黒半透明（明るい白文字）、OFF時は暗く沈む */
+#map-tool-bar #radarToggleBtn,
+#map-tool-bar #radarToggleBtn.active {
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-/* 通常ボタン：押している間だけわずかに沈み、離すと浮く */
+#map-tool-bar #radarToggleBtn.is-off {
+  background: rgba(0, 0, 0, 0.32);
+  color: rgba(255, 255, 255, 0.42);
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* 魚種OFF・展開中（閉じる）・タイドグラフ表示中：OFFと同じく暗く沈んだ状態に統一 */
+.map-tool-btn.is-off,
+.map-post-btn.active,
+.map-tide-btn.active {
+  background: rgba(0, 0, 0, 0.32);
+  color: rgba(255, 255, 255, 0.48);
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* 通常ボタン：押している間だけ沈み、離すと浮く */
 .map-tool-btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transform: translateY(2px);
+  box-shadow: 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
 /* 魚種マーカーON/OFFボタン（将来SVGアイコンを .map-tool-icon へ差し込み可能な構造） */
@@ -2625,20 +2634,17 @@ li {
   transform: translateX(-50%);
 }
 
-/* 投稿ボタンのすぐ左に展開するダーク半透明カプセルパネル */
+/* 投稿ボタンのすぐ左に展開するコンパクトパネル（ツールボタン・下部メニューと同系統の枠なし黒半透明） */
 .post-mode-panel {
   display: none;
   align-items: center;
   gap: 4px;
-  height: 28px;
   padding: 2px 3px 2px 6px;
   box-sizing: border-box;
-  background: rgba(15, 20, 30, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 5px;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  background: rgba(0, 0, 0, 0.55);
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   pointer-events: auto;
   white-space: nowrap;
 }
@@ -2649,19 +2655,19 @@ li {
 
 /* 魚種セレクト（透過ベース＋白文字＋カスタム下矢印） */
 .post-fish-select {
-  height: 22px;
-  line-height: 22px;
-  max-width: 124px;
-  padding: 0 18px 0 4px;
+  height: 19px;
+  line-height: 19px;
+  max-width: 120px;
+  padding: 0 16px 0 4px;
   font-family: inherit;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: bold;
   color: #ffffff;
   background-color: transparent;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23ffffff' d='M1 1l4 4 4-4z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 4px center;
-  background-size: 9px 6px;
+  background-size: 8px 5px;
   border: none;
   border-radius: 3px;
   box-shadow: none;
@@ -2676,36 +2682,35 @@ li {
   background: #ffffff;
 }
 
-/* 投稿実行ボタン（白抜けを排したダーク半透明統一スタイル） */
+/* 投稿実行ボタン（ツールボタンと同系統の枠なし黒半透明） */
 .post-submit-btn {
-  height: 22px;
-  line-height: 20px;
-  padding: 0 9px;
+  height: 19px;
+  line-height: 19px;
+  padding: 0 8px;
   box-sizing: border-box;
   font-family: inherit;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: bold;
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(0, 0, 0, 0.45);
+  border: none;
   border-radius: 3px;
   box-shadow: none;
   cursor: pointer;
   white-space: nowrap;
   -webkit-appearance: none;
   appearance: none;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .post-submit-btn:active {
-  background: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.72);
+  color: rgba(255, 255, 255, 0.75);
   transform: translateY(1px);
 }
 
 .post-submit-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -2718,15 +2723,13 @@ li {
   padding: 2px 8px;
   font-family: inherit;
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: bold;
   line-height: 1.4;
   color: #ffffff;
-  background: rgba(15, 20, 30, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(0, 0, 0, 0.65);
+  border: none;
   border-radius: 4px;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   white-space: nowrap;
   pointer-events: none;
 }
