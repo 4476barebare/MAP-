@@ -225,8 +225,9 @@
       </div>
     </div>
     <button id="map-back-btn" class="map-tool-btn map-back-btn" aria-label="前の画面に戻る">戻る</button>
-    <div id="tile-btn-wrap" style="display: none; flex-direction: column; align-items: flex-end; gap: 8px;">
+    <div id="tile-btn-wrap" style="display: none; flex-direction: column; align-items: flex-end; gap: 6px;">
       <button id="map-tile-btn" class="map-tool-btn map-tile-btn" aria-label="地図タイル切り替え" style="opacity: 0; transition: opacity 0.4s ease;">タイル切替</button>
+      <button id="map-fish-btn" type="button" class="map-tool-btn map-fish-btn" aria-label="フィッシュマーカー表示切替" aria-pressed="true" style="display: none; opacity: 0; transition: opacity 0.4s ease;"><span class="map-tool-icon" aria-hidden="true"></span><span class="map-tool-label">ON</span></button>
       <button id="map-tide-btn" class="map-tool-btn map-tide-btn" aria-label="タイドグラフ表示切替" style="display: none; opacity: 0; transition: opacity 0.4s ease;">タイドグラフ</button>
       <div id="post-btn-row" class="post-btn-row">
         <button id="map-post-btn" class="map-tool-btn map-post-btn" aria-label="釣果投稿" style="display: none; opacity: 0; transition: opacity 0.4s ease;">投稿機能</button>
@@ -253,9 +254,15 @@
     <div class="week-labels" id="weekLabels"></div>
     <div class="week-table" id="weekTable"></div>
   </div>
+  <!-- 左右端の透明スクロールレール（モバイル時の縦スクロール足場） -->
+  <div class="map-scroll-rail is-left" aria-hidden="true"></div>
+  <div class="map-scroll-rail is-right" aria-hidden="true"></div>
 </div>
-<!-- 👇 ページ主題H1（地図直下・全画面共通の唯一のH1：updateSeoMetaと連動） -->
+<!-- 👇 ページ主題H1（地図直下・全画面共通の唯一のH1：updateSeoMetaと連動）＋引き上げバー -->
 <div class="page-main-heading-wrap">
+  <button type="button" id="map-scroll-handle" class="map-scroll-handle" aria-label="下の情報へスクロール">
+    <span class="map-scroll-handle-bar" aria-hidden="true"></span>
+  </button>
   <h1 id="page-main-h1" class="page-main-h1">関東の釣り場マップ・天気と最新釣果で明日のおすすめランキング</h1>
 </div>
 <!-- 👇 地図外展開：週間天気・2時間毎天気パネル（SPOT画面のみ表示） -->
@@ -2346,14 +2353,17 @@ function goBack() {
 
 if (typeof togglePostMode === 'function') togglePostMode(false); // ★戻る時に投稿モードを強制終了
 if (typeof toggleTideGraphMode === 'function') toggleTideGraphMode(false); // ★戻る時にタイドグラフも強制終了
+if (typeof toggleFishMarkersVisible === 'function') toggleFishMarkersVisible(true); // ★戻る時に魚種表示をONへリセット
 if (typeof window.hideUserAndTempPins === 'function') window.hideUserAndTempPins(); // ★戻る時にピンも同時にフェードアウト
 
 const tileWrap = document.getElementById('tile-btn-wrap');
 const tileBtn = document.getElementById('map-tile-btn');
+const fishBtn = document.getElementById('map-fish-btn');
 const tideBtn = document.getElementById('map-tide-btn');
 const postBtn = document.getElementById('map-post-btn'); // ★追加
 if (tileWrap && tileBtn) {
     tileBtn.style.opacity = '0';
+    if (fishBtn) fishBtn.style.opacity = '0';
     if (tideBtn) {
         tideBtn.style.opacity = '0';
         tideBtn.classList.remove('active');
@@ -2362,6 +2372,7 @@ if (tileWrap && tileBtn) {
     setTimeout(() => { 
         tileWrap.style.display = 'none'; 
         tileBtn.style.display = 'none'; 
+        if (fishBtn) fishBtn.style.display = 'none';
         if (tideBtn) tideBtn.style.display = 'none';
         if (postBtn) postBtn.style.display = 'none'; // ★追加
     }, 300); 
@@ -4675,6 +4686,39 @@ document.getElementById('map-back-btn')?.addEventListener('click', () => {
     if (typeof goBack === 'function') goBack(window.currentHash);
 });
 
+// 左右端透明スクロールレール：1本指の縦スクロールを通しつつ、地図ドラッグ・スワイプ・タップへの伝播を遮断
+document.querySelectorAll('#lf-map > .map-scroll-rail').forEach(rail => {
+    ['touchstart', 'touchmove', 'touchend'].forEach(evName => {
+        rail.addEventListener(evName, (e) => {
+            if (!e.touches || e.touches.length <= 1) {
+                e.stopPropagation();
+            }
+        }, { passive: true });
+    });
+    ['pointerdown', 'mousedown', 'click'].forEach(evName => {
+        rail.addEventListener(evName, (e) => {
+            e.stopPropagation();
+        });
+    });
+});
+
+// 地図直下引き上げバー：タップで下コンテンツ（天気・解説・ランキング）へスムーズスクロール
+document.getElementById('map-scroll-handle')?.addEventListener('click', () => {
+    const headingWrap = document.querySelector('.page-main-heading-wrap');
+    if (!headingWrap) return;
+    const rect = headingWrap.getBoundingClientRect();
+    const targetTop = Math.max(0, window.scrollY + rect.top - 4);
+    try {
+        if (Math.abs(window.scrollY - targetTop) < 24 && window.scrollY > 40) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            window.scrollTo({ top: targetTop, behavior: 'smooth' });
+        }
+    } catch (e) {
+        window.scrollTo(0, targetTop);
+    }
+});
+
 // ================================
 // ■ 旧天気適用関数の互換ラッパー（実体はJSON）
 // ================================
@@ -4760,19 +4804,22 @@ async function returnToAreaPhase1FromSpot() {
         window.scrollTo(0, 0);
     }
 
-    // SPOT専用ガード・UI・投稿・タイドグラフ・ピンをすべて解除
+    // SPOT専用ガード・UI・投稿・タイドグラフ・魚種ON/OFF・ピンをすべて解除
     if (typeof stopZoomGuard === 'function') stopZoomGuard();
     if (typeof togglePostMode === 'function') togglePostMode(false);
     if (typeof toggleTideGraphMode === 'function') toggleTideGraphMode(false);
+    if (typeof toggleFishMarkersVisible === 'function') toggleFishMarkersVisible(true);
     if (typeof window.hideUserAndTempPins === 'function') window.hideUserAndTempPins();
     if (typeof window.clearUserAndTempPins === 'function') window.clearUserAndTempPins();
 
     const tileWrap = document.getElementById('tile-btn-wrap');
     const tileBtn = document.getElementById('map-tile-btn');
+    const fishBtn = document.getElementById('map-fish-btn');
     const tideBtn = document.getElementById('map-tide-btn');
     const postBtn = document.getElementById('map-post-btn');
     if (tileWrap && tileBtn) {
         tileBtn.style.opacity = '0';
+        if (fishBtn) fishBtn.style.opacity = '0';
         if (tideBtn) {
             tideBtn.style.opacity = '0';
             tideBtn.classList.remove('active');
@@ -4782,6 +4829,7 @@ async function returnToAreaPhase1FromSpot() {
             if (!window.currentSpotId) {
                 tileWrap.style.display = 'none';
                 tileBtn.style.display = 'none';
+                if (fishBtn) fishBtn.style.display = 'none';
                 if (tideBtn) tideBtn.style.display = 'none';
                 if (postBtn) postBtn.style.display = 'none';
             }
