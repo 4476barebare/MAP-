@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-05T18:02:17+09:00",
-  "count": 370,
+  "generated": "2026-12-06T06:02:03+09:00",
+  "count": 371,
   "items": [
     {
       "date": "2026-12-27",
@@ -217,6 +217,51 @@
       "source_name": "釣り人のために",
       "source_url": "https://www.tsuribito.online/dialuna-inshore/",
       "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-05",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2025/11/plug-house-2.jpg?resize=500%2C500&ssl=1",
+      "title": "最大80個のプラグをすっきり収納、明邦化学のエリアトラウト向けケース「プラグハウス」を紹介",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/457984/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-05",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/2c1905d42563270c312f20afe549557e.jpg?resize=1024%2C683&ssl=1",
+      "title": "メタルバイブは振動の「動と静」の使い分けが極意、レオン加来が6つのメソッドを解説",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/458524/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-05",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2024/09/d68970d0dddf4b59514763c3677fd094-1.jpg?resize=1024%2C722&ssl=1",
+      "title": "村上晴彦監修の5ftショートマルチロッド「碧」が受注販売へ、12月9日から16日まで受付",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/458000/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-05",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/videoframe_40854.png?resize=1024%2C576&ssl=1",
+      "title": "秋エギングは3.5号ダート系から大型狙い、デュエル4タイプの使い分けを実釣動画で解説",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/458412/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-05",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tokyo-np.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "太平洋クロマグロの大型魚漁獲枠25％拡大で最終合意、2027年から2年単位の自動調整も導入",
+      "source_name": "東京新聞デジタル",
+      "source_url": "https://www.tokyo-np.co.jp/article/532963",
+      "category": "水産業"
     },
     {
       "date": "2026-12-04",
@@ -721,6 +766,15 @@
       "source_name": "上毛新聞",
       "source_url": "https://www.jomo-news.co.jp/articles/-/1079647",
       "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-03",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc146370-main.png",
+      "title": "毎月3の付く日は「3キャスDAY」、税込5,500円以上の買い物でポイント5倍",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=146370",
+      "category": "釣りニュース"
     },
     {
       "date": "2026-12-02",
@@ -1237,15 +1291,6 @@
     },
     {
       "date": "2026-12-01",
-      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
-      "thumbnail": "https://castingnet.jp/cmsimg/tpc269905-main.png",
-      "title": "キャスティングオンラインストア限定のLINEクーポンを配布、12月1日から来年2月28日まで",
-      "source_name": "キャスティング",
-      "source_url": "https://castingnet.jp/news/detail.php?no=269905",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-01",
       "favicon": "https://www.google.com/s2/favicons?domain=weathernews.jp&sz=128",
       "thumbnail": "",
       "title": "サンマの水揚げが過去最低に、資源量は前年比6割減の42.9万トンで2003年以降最少",
@@ -1342,42 +1387,6 @@
       "source_name": "トラウトフィッシングニュース",
       "source_url": "https://troutnews.info/2026/12/01/wear/67697/",
       "category": "釣具新製品"
-    },
-    {
-      "date": "2026-11-30",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
-      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/11/zaico_pamphlet_about_services-1.jpg?resize=1024%2C234&ssl=1",
-      "title": "釣具店の在庫管理をAIで効率化、クラウド型システム『zaico』を紹介",
-      "source_name": "釣具新聞",
-      "source_url": "https://tsurigu-np.jp/news/33677/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-30",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/zsc1.jpg?fit=1024%2C722&ssl=1",
-      "title": "専用ロッドが増えた今こそ欲しい、海も川もショアもボートも1本で遊べる「シュレム クロス」を紹介",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/457573/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-30",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/a1f24992d1c341ad0f434ddc4485d912-3.jpg?fit=1024%2C722&ssl=1",
-      "title": "晩秋から初冬のオカッパリで効くルアー3選、食い渋りのバスに効く釣り方を紹介",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/457739/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-11-30",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/da8409f0fa631ee00f2d60da1575847f-1.jpg?fit=1024%2C722&ssl=1",
-      "title": "O.S.Pの極小ミノーがエリアトラウト仕様に、12月上旬発売の新製品情報を紹介",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/457756/",
-      "category": "釣りニュース"
     },
     {
       "date": "2026-11-30",
