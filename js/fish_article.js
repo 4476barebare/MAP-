@@ -917,8 +917,12 @@ window.loadAndRenderCategorizedArticles = function(targetDomId = 'article-list-c
 
         html += `<h2 class="category-heading">${escapeArticleHtml(categoryName)}</h2>`;
 
-        const compactItems = articles.filter(a => a.style === 'compact');
-        const listItems = articles.filter(a => a.style !== 'compact');
+        const compactItems = articles.filter(a => String(a.style || '').trim().toLowerCase() === 'compact');
+        const textItems = articles.filter(a => String(a.style || '').trim().toLowerCase() === 'text');
+        const listItems = articles.filter(a => {
+          const s = String(a.style || '').trim().toLowerCase();
+          return s !== 'compact' && s !== 'text';
+        });
 
         if (compactItems.length > 0) {
           html += `<div class="article-list">`;
@@ -952,6 +956,20 @@ window.loadAndRenderCategorizedArticles = function(targetDomId = 'article-list-c
             </a>`;
           });
           html += `</div>`;
+        }
+
+        if (textItems.length > 0) {
+          html += `<div class="text-article-list"><div class="text-article-card">`;
+          textItems.forEach(item => {
+            const href = escapeArticleHtml(resolveArticleListHref(item.url, rootPrefix));
+            const safeTitle = escapeArticleHtml(item.title || '');
+            html += `
+            <a href="${href}" class="text-article-item">
+              <h3 class="text-article-title">${safeTitle}</h3>
+              <span class="text-article-arrow" aria-hidden="true">›</span>
+            </a>`;
+          });
+          html += `</div></div>`;
         }
       });
 
