@@ -572,6 +572,9 @@ function zoomToSpot(spot, options = {}) {
             const tideBtn = typeof ensureTideToggleBtn === 'function'
                 ? ensureTideToggleBtn()
                 : document.getElementById('map-tide-btn');
+            const shareBtn = typeof ensureSpotShareBtn === 'function'
+                ? ensureSpotShareBtn()
+                : document.getElementById('map-share-btn');
             const postBtn = document.getElementById('map-post-btn');
             if (backBtn) {
                 backBtn.style.display = 'block';
@@ -608,12 +611,17 @@ function zoomToSpot(spot, options = {}) {
                     }
                 }
             }
+            if (shareBtn) {
+                shareBtn.style.display = 'inline-flex';
+                shareBtn.style.pointerEvents = 'auto';
+            }
             requestAnimationFrame(() => {
                 if (backBtn) backBtn.style.opacity = '1';
                 if (tileBtn) tileBtn.style.opacity = '1';
                 if (fishBtn && fishBtn.style.display !== 'none') fishBtn.style.opacity = '1';
                 if (tideBtn && tideBtn.style.display !== 'none') tideBtn.style.opacity = '1';
                 if (postBtn) postBtn.style.opacity = '1';
+                if (shareBtn && shareBtn.style.display !== 'none') shareBtn.style.opacity = '1';
             });
             if (typeof window.fadeInUserAndTempPins === 'function') {
                 window.fadeInUserAndTempPins(safe);
@@ -743,6 +751,13 @@ function zoomToSpot(spot, options = {}) {
     const tideBtnInit = typeof ensureTideToggleBtn === 'function'
         ? ensureTideToggleBtn()
         : document.getElementById('map-tide-btn');
+    const shareBtnInit = typeof ensureSpotShareBtn === 'function'
+        ? ensureSpotShareBtn()
+        : document.getElementById('map-share-btn');
+    if (shareBtnInit) {
+        shareBtnInit.style.opacity = '0';
+        shareBtnInit.style.pointerEvents = 'none';
+    }
     const postBtn = document.getElementById('map-post-btn');
     if (tileWrap && tileBtn) {
         tileBtn.style.opacity = '0';
@@ -3282,7 +3297,7 @@ function bindTideOutsideCloseListener() {
     const st = window._tideOverlayState;
     if (!st.isOpen) return;
     if (st.isScrubbingLine || (Date.now() - (st.lastScrubEndTime || 0)) < 220) return;
-    if (targetEl && targetEl.closest('#map-tool-bar, #tideV2Tooltip, #tideV2HitPath, #tideV2SwipeBox')) return;
+    if (targetEl && targetEl.closest('#map-tool-bar, #map-share-btn, #tideV2Tooltip, #tideV2HitPath, #tideV2SwipeBox')) return;
 
     const dx = endX - startX;
     const dy = endY - startY;
@@ -3717,6 +3732,7 @@ function clearSpotUI() {
     if (typeof clearSpotWeatherV2 === 'function') {clearSpotWeatherV2();}
     if (typeof toggleTideGraphMode === 'function') {toggleTideGraphMode(false);}
     if (typeof toggleFishMarkersVisible === 'function') {toggleFishMarkersVisible(true);}
+    if (typeof hideSpotShareBtn === 'function') {hideSpotShareBtn();}
     if (typeof removeWeekItem === 'function') {removeWeekItem();}
     if (typeof resetWeatherUI === 'function') {resetWeatherUI();}
     if (typeof clearSub2Weather === 'function') {clearSub2Weather();}
@@ -5083,3 +5099,87 @@ window.startZoomGuard = startZoomGuard;
 window.isZoomGuardFailed = isZoomGuardFailed;
 window.stopZoomGuard = stopZoomGuard;
 window.togglePostMode = togglePostMode;
+
+// ============================================================================
+// ★ スポット詳細画面：右下固定SVGシェアボタン ＆ js/share.js 動的ローダー
+// ============================================================================
+window._shareScriptPromise = null;
+
+function loadSpotShareModule() {
+  if (typeof window.openSpotShareModal === 'function') {
+    return Promise.resolve();
+  }
+  if (window._shareScriptPromise) {
+    return window._shareScriptPromise;
+  }
+  window._shareScriptPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/js/share.js';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = (err) => {
+      window._shareScriptPromise = null;
+      reject(err);
+    };
+    document.head.appendChild(script);
+  });
+  return window._shareScriptPromise;
+}
+
+function ensureSpotShareBtn() {
+  const mapEl = document.getElementById('lf-map');
+  if (!mapEl) return null;
+
+  let shareBtn = document.getElementById('map-share-btn');
+  if (!shareBtn) {
+    shareBtn = document.createElement('button');
+    shareBtn.id = 'map-share-btn';
+    shareBtn.type = 'button';
+    shareBtn.className = 'map-tool-btn map-share-btn';
+    shareBtn.setAttribute('aria-label', '釣行予報を画像保存・シェア');
+    shareBtn.title = '予報カードを保存・シェア';
+    shareBtn.style.display = 'none';
+    shareBtn.style.opacity = '0';
+    shareBtn.style.transition = 'opacity 0.4s ease, transform 0.12s ease, box-shadow 0.12s ease';
+    shareBtn.innerHTML = `
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+        <polyline points="16 6 12 2 8 6"/>
+        <line x1="12" y1="2" x2="12" y2="15"/>
+      </svg>
+    `;
+    if (typeof L !== 'undefined' && L.DomEvent) {
+      L.DomEvent.disableClickPropagation(shareBtn);
+      L.DomEvent.disableScrollPropagation(shareBtn);
+    }
+    mapEl.appendChild(shareBtn);
+  }
+
+  if (!shareBtn.dataset.shareListenerAdded) {
+    shareBtn.dataset.shareListenerAdded = 'true';
+    shareBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        await loadSpotShareModule();
+        if (typeof window.openSpotShareModal === 'function') {
+          window.openSpotShareModal();
+        }
+      } catch (err) {
+        console.error('share.js ロード失敗:', err);
+      }
+    });
+  }
+
+  return shareBtn;
+}
+
+function hideSpotShareBtn() {
+  const shareBtn = document.getElementById('map-share-btn');
+  if (!shareBtn) return;
+  shareBtn.style.opacity = '0';
+  shareBtn.style.pointerEvents = 'none';
+  shareBtn.style.display = 'none';
+}
+
+window.ensureSpotShareBtn = ensureSpotShareBtn;
+window.hideSpotShareBtn = hideSpotShareBtn;
