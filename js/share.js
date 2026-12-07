@@ -14,11 +14,13 @@
 (function () {
   'use strict';
 
-  const SHARE_SCRIPT_VERSION = '1.1.0';
+  const SHARE_SCRIPT_VERSION = '1.2.0';
   let currentShareDayIndex = 0;
   let currentShareBlob = null;
   let currentShareFilename = 'tsuriiko_forecast.png';
   let renderGeneration = 0;
+  let savedMapInteractionState = null;
+  let unlockMapTimer = null;
 
   // ==========================================================================
   // 1. 現在表示中のスポットオブジェクト取得
@@ -1028,9 +1030,10 @@
       '';
     const areaLine = [waterName || prefName, regionalName].filter(Boolean).join(' ');
 
-    // 沿岸は4:5（1080x1350）、内陸はグラフなし天気枠のみなので1080x960のスリム比率に最適化
+    // 沿岸1〜3日目は1080x1350、沿岸4〜7日目はタイドグラフ高さを固定したまま1080x1194へ最適化、
+    // 内陸はグラフなし天気枠のみで1080x960
     const W = 1080;
-    const H = model.isInland ? 960 : 1350;
+    const H = model.isInland ? 960 : (model.mode === 'hourly' ? 1350 : 1194);
     const padX = 52;
     const topY = 52;
 
@@ -1373,9 +1376,9 @@
           ctx.restore();
         }
       } else {
-        // 沿岸 4〜7日目（daily）：ゆったりタイドグラフ ＋ 満潮・干潮一覧
-        const chartY = mainCardY + 52;
-        const chartH = 460;
+        // 沿岸 4〜7日目（daily）：1〜3日目と完全同一の固定高さタイドグラフ ＋ 満潮・干潮一覧
+        const chartY = mainCardY + 44;
+        const chartH = 342;
 
         const peaks = drawTideChartSection(ctx, {
           chartX: sharedX,
@@ -1388,7 +1391,7 @@
           sunsetMin: model.sunsetMin
         });
 
-        const stripY = chartY + chartH + 54;
+        const stripY = chartY + chartH + 46;
         const stripH = mainCardY + mainCardH - stripY - 24;
 
         ctx.save();
@@ -1633,9 +1636,43 @@
 
     document.body.appendChild(modal);
 
-    // 外側（暗幕）タップで閉じる
-    modal.addEventListener('click', e => {
+    // 暗幕・モーダル本体からのタッチ／ホイール／クリックが背景地図へ抜けるのを完全遮断
+    const modalContent = modal.querySelector('.modal-content');
+    if (modalContent) {
+      ['touchstart', 'touchmove', 'touchend', 'wheel', 'mousedown', 'click'].forEach(evName => {
+        modalContent.addEventListener(evName, e => {
+          e.stopPropagation();
+        }, { passive: true });
+      });
+    }
+
+    modal.addEventListener('touchstart', e => {
+      e.stopPropagation();
+    }, { passive: true });
+
+    modal.addEventListener('touchmove', e => {
       if (e.target === modal) {
+        e.preventDefault();
+      }
+      e.stopPropagation();
+    }, { passive: false });
+
+    modal.addEventListener('wheel', e => {
+      if (e.target === modal) {
+        e.preventDefault();
+      }
+      e.stopPropagation();
+    }, { passive: false });
+
+    modal.addEventListener('mousedown', e => {
+      e.stopPropagation();
+    });
+
+    // 外側（暗幕）タップで閉じる（閉じた直後の背景地図への貫通を防止）
+    modal.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target === modal) {
+        e.preventDefault();
         closeSpotShareModal();
       }
     });
@@ -1757,6 +1794,51 @@
     }
   }
 
+  function lockBackgroundMap() {
+    if (unlockMapTimer) {
+      clearTimeout(unlockMapTimer);
+      unlockMapTimer = null;
+    }
+    const map = window.map;
+    if (!map) return;
+
+    if (!savedMapInteractionState) {
+      savedMapInteractionState = {
+        dragging: !!(map.dragging && map.dragging.enabled()),
+        touchZoom: !!(map.touchZoom && map.touchZoom.enabled()),
+        scrollWheelZoom: !!(map.scrollWheelZoom && map.scrollWheelZoom.enabled()),
+        doubleClickZoom: !!(map.doubleClickZoom && map.doubleClickZoom.enabled()),
+        boxZoom: !!(map.boxZoom && map.boxZoom.enabled()),
+        keyboard: !!(map.keyboard && map.keyboard.enabled()),
+        tap: !!(map.tap && map.tap.enabled())
+      };
+    }
+
+    if (typeof map.stop === 'function') map.stop();
+    if (map.dragging) map.dragging.disable();
+    if (map.touchZoom) map.touchZoom.disable();
+    if (map.scrollWheelZoom) map.scrollWheelZoom.disable();
+    if (map.doubleClickZoom) map.doubleClickZoom.disable();
+    if (map.boxZoom) map.boxZoom.disable();
+    if (map.keyboard) map.keyboard.disable();
+    if (map.tap) map.tap.disable();
+  }
+
+  function unlockBackgroundMap() {
+    const map = window.map;
+    const prev = savedMapInteractionState;
+    savedMapInteractionState = null;
+    if (!map || !prev) return;
+
+    if (prev.dragging && map.dragging) map.dragging.enable();
+    if (prev.touchZoom && map.touchZoom) map.touchZoom.enable();
+    if (prev.scrollWheelZoom && map.scrollWheelZoom) map.scrollWheelZoom.enable();
+    if (prev.doubleClickZoom && map.doubleClickZoom) map.doubleClickZoom.enable();
+    if (prev.boxZoom && map.boxZoom) map.boxZoom.enable();
+    if (prev.keyboard && map.keyboard) map.keyboard.enable();
+    if (prev.tap && map.tap) map.tap.enable();
+  }
+
   async function openSpotShareModal() {
     const spot = getActiveSpot();
     if (!spot) return;
@@ -1765,6 +1847,7 @@
     const content = modal.querySelector('.modal-content');
     if (content) content.scrollTop = 0;
 
+    lockBackgroundMap();
     modal.style.display = 'block';
     document.documentElement.classList.add('is-modal-open');
 
@@ -1792,8 +1875,23 @@
     if (modal) {
       modal.style.display = 'none';
     }
-    document.documentElement.classList.remove('is-modal-open');
+    if (unlockMapTimer) {
+      clearTimeout(unlockMapTimer);
+    }
+    // 暗幕タップ直後のゴーストタッチが背景地図へ貫通するのを防ぐため極短時間後に解除
+    unlockMapTimer = setTimeout(() => {
+      unlockMapTimer = null;
+      document.documentElement.classList.remove('is-modal-open');
+      unlockBackgroundMap();
+    }, 120);
   }
+
+  window.addEventListener('popstate', () => {
+    const modal = document.getElementById('spotShareModal');
+    if (modal && modal.style.display === 'block') {
+      closeSpotShareModal();
+    }
+  });
 
   window.openSpotShareModal = openSpotShareModal;
   window.closeSpotShareModal = closeSpotShareModal;
