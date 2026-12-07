@@ -3120,11 +3120,15 @@ li {
    共通モーダル（SNS釣果 / 釣りNEWS / サイトポリシー / 選出根拠・データ一覧）
 ========================================= */
 
-/* モーダル表示中は背景をスクロールさせない */
+/* モーダル表示中は背景のスクロールおよび地図操作を完全ロック */
 html.is-modal-open,
 html.is-modal-open body {
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+html.is-modal-open #lf-map {
+  pointer-events: none !important;
 }
 
 /* 暗幕：外側タップで閉じられる領域 */
