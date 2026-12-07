@@ -4643,22 +4643,32 @@ a.spot-back-to-area-btn:active {
 /* =========================================
    スポット詳細：右下固定SVGシェアボタン ＆ シェアプレビューモーダル
 ========================================= */
-.map-share-btn {
+.map-tool-btn.map-share-btn {
   position: absolute;
-  right: 6px;
-  bottom: 22px;
+  right: 4px;
+  bottom: 8px;
   z-index: 9100;
   width: 34px;
+  min-width: 34px;
+  max-width: 34px;
   height: 34px;
+  min-height: 34px;
+  max-height: 34px;
+  aspect-ratio: 1 / 1;
   padding: 0;
+  line-height: 1;
   display: none;
   align-items: center;
   justify-content: center;
   border-radius: 6px;
+  box-sizing: border-box;
 }
 
-.map-share-btn svg {
+.map-tool-btn.map-share-btn svg {
   display: block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
   pointer-events: none;
 }
 
