@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const SHARE_SCRIPT_VERSION = '1.0.0';
+  const SHARE_SCRIPT_VERSION = '1.1.0';
   let currentShareDayIndex = 0;
   let currentShareBlob = null;
   let currentShareFilename = 'tsuriiko_forecast.png';
@@ -952,9 +952,18 @@
         Math.min(chartX + chartW - pillW / 2 - 2, px)
       );
       const pillX = clampedPx - pillW / 2;
-      const pillY = isHigh
-        ? Math.max(chartY + 2, py - pillH - 14)
-        : Math.min(chartY + chartH - pillH - 4, py + 14);
+      let pillY;
+      if (isHigh) {
+        pillY = py - pillH - 14;
+        if (pillY < chartY + 2) {
+          pillY = py + 14;
+        }
+      } else {
+        pillY = py + 14;
+        if (pillY + pillH > chartY + chartH - 4) {
+          pillY = Math.max(chartY + 2, py - pillH - 14);
+        }
+      }
 
       ctx.save();
       ctx.fillStyle = '#191970';
@@ -1178,6 +1187,11 @@
           label: '波高',
           val: model.maxWave != null ? `${model.maxWave.toFixed(1)}m` : '—'
         });
+        summaryRows.push({
+          icon: 'water',
+          label: '水温',
+          val: model.waterAvg != null ? `${model.waterAvg.toFixed(1)}℃` : '—'
+        });
       }
     } else {
       // daily
@@ -1196,6 +1210,11 @@
     }
 
     const rowH = sumH / summaryRows.length;
+    const isDenseRows = summaryRows.length >= 5;
+    const sumIconSize = isDenseRows ? 22 : 26;
+    const sumLabelFont = isDenseRows ? 20 : 22;
+    const sumValFont = isDenseRows ? 22 : 24;
+
     summaryRows.forEach((row, idx) => {
       const ry = sumY + idx * rowH;
       const midY = ry + rowH / 2;
@@ -1223,17 +1242,17 @@
         ctx.textAlign = 'right';
         ctx.fillText(row.val, rightX + rightW - 24, midY + 1);
       } else {
-        drawSummaryRowIcon(ctx, row.icon, rightX + 38, midY, 26);
+        drawSummaryRowIcon(ctx, row.icon, rightX + 36, midY, sumIconSize);
         ctx.fillStyle = 'rgba(25, 25, 112, 0.78)';
-        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+        ctx.font = `600 ${sumLabelFont}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(row.label, rightX + 66, midY + 1);
+        ctx.fillText(row.label, rightX + 62, midY + 1);
 
         ctx.fillStyle = '#191970';
-        ctx.font = '800 24px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+        ctx.font = `800 ${sumValFont}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
         ctx.textAlign = 'right';
-        ctx.fillText(row.val, rightX + rightW - 24, midY + 1);
+        ctx.fillText(row.val, rightX + rightW - 22, midY + 1);
       }
       ctx.restore();
     });
@@ -1263,8 +1282,8 @@
         : Promise.resolve(null));
 
       if (model.mode === 'hourly') {
-        const chartY = mainCardY + 46;
-        const chartH = 380;
+        const chartY = mainCardY + 44;
+        const chartH = 342;
 
         drawTideChartSection(ctx, {
           chartX: sharedX,
@@ -1277,9 +1296,9 @@
           sunsetMin: model.sunsetMin
         });
 
-        // 2時間おき12コマ（見出し列なし・sharedX 〜 sharedX+sharedW を厳密に12等分）
-        const gridTopY = chartY + chartH + 46;
-        const gridH = mainCardY + mainCardH - gridTopY - 24;
+        // 2時間おき12コマ（見出し列なし・sharedX 〜 sharedX+sharedW を厳密に12等分・5段構成）
+        const gridTopY = chartY + chartH + 42;
+        const gridH = mainCardY + mainCardH - gridTopY - 20;
         const colW = sharedW / 12;
 
         for (let i = 0; i < 12; i++) {
@@ -1312,35 +1331,45 @@
             ctx,
             slot.code,
             cx,
-            gridTopY + gridH * 0.19,
-            40,
+            gridTopY + gridH * 0.14,
+            38,
             isNight
           );
 
           // ② 気温
           ctx.save();
           ctx.fillStyle = '#191970';
-          ctx.font = '800 23px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+          ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(
             slot.temp != null ? `${Math.round(slot.temp)}°` : '—',
             cx,
-            gridTopY + gridH * 0.46
+            gridTopY + gridH * 0.36
           );
           ctx.restore();
 
-          // ③ 風向矢印
-          drawWindArrow(ctx, slot.dir, cx, gridTopY + gridH * 0.69, 24);
+          // ③ 降水確率（気温と風向の間）
+          ctx.save();
+          const popVal = slot.pop != null ? slot.pop : 0;
+          ctx.fillStyle = popVal >= 50 ? '#0969da' : 'rgba(25, 25, 112, 0.72)';
+          ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${popVal}%`, cx, gridTopY + gridH * 0.55);
+          ctx.restore();
 
-          // ④ 風速
+          // ④ 風向矢印
+          drawWindArrow(ctx, slot.dir, cx, gridTopY + gridH * 0.73, 22);
+
+          // ⑤ 風速
           ctx.save();
           const wVal = slot.wind != null ? Math.round(slot.wind) : 0;
           ctx.fillStyle = wVal >= 7 ? '#c2410c' : 'rgba(25, 25, 112, 0.82)';
-          ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+          ctx.font = '700 19px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`${wVal}m`, cx, gridTopY + gridH * 0.89);
+          ctx.fillText(`${wVal}m`, cx, gridTopY + gridH * 0.90);
           ctx.restore();
         }
       } else {

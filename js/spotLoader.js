@@ -5142,10 +5142,10 @@ function ensureSpotShareBtn() {
     shareBtn.style.opacity = '0';
     shareBtn.style.transition = 'opacity 0.4s ease, transform 0.12s ease, box-shadow 0.12s ease';
     shareBtn.innerHTML = `
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
-        <polyline points="16 6 12 2 8 6"/>
-        <line x1="12" y1="2" x2="12" y2="15"/>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+        <polyline points="16 7 12 3 8 7"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
       </svg>
     `;
     if (typeof L !== 'undefined' && L.DomEvent) {
