@@ -3131,7 +3131,8 @@ html.is-modal-open body {
 #snsModal,
 #newsModal,
 #policyModal,
-#rankingBasisModal {
+#rankingBasisModal,
+#spotShareModal {
   background: rgba(10, 10, 50, 0.55);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
@@ -3143,7 +3144,8 @@ html.is-modal-open body {
 #snsModal .modal-content,
 #newsModal .modal-content,
 #policyModal .modal-content,
-#rankingBasisModal .modal-content {
+#rankingBasisModal .modal-content,
+#spotShareModal .modal-content {
   width: min(92vw, 560px);
   max-height: 78vh;
   max-height: 78dvh;
@@ -3164,11 +3166,13 @@ html.is-modal-open body {
 #newsModal .modal-content::before         { content: "釣りNEWS ・ 外側タップで閉じる"; }
 #policyModal .modal-content::before       { content: "サイトポリシー・お問い合わせ ・ 外側タップで閉じる"; }
 #rankingBasisModal .modal-content::before { content: "選出根拠・データ一覧 ・ 外側タップで閉じる"; }
+#spotShareModal .modal-content::before    { content: "釣行予報カード ・ 外側タップで閉じる"; }
 
 #snsModal .modal-content::before,
 #newsModal .modal-content::before,
 #policyModal .modal-content::before,
-#rankingBasisModal .modal-content::before {
+#rankingBasisModal .modal-content::before,
+#spotShareModal .modal-content::before {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -4635,4 +4639,134 @@ a.spot-back-to-area-btn:active {
     transform: translateY(-3px);
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
   }
+}
+/* =========================================
+   スポット詳細：右下固定SVGシェアボタン ＆ シェアプレビューモーダル
+========================================= */
+.map-share-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 22px;
+  z-index: 9100;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.map-share-btn svg {
+  display: block;
+  pointer-events: none;
+}
+
+.spot-share-days-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 2px 0 8px 0;
+  margin-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.spot-share-days-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.spot-share-day-pill {
+  flex: 1 0 auto;
+  padding: 5px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #191970;
+  background: #ffffff;
+  border: 1px solid rgba(25, 25, 112, 0.2);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.spot-share-day-pill.is-active {
+  background: #191970;
+  color: #ffffff;
+  border-color: #191970;
+}
+
+.spot-share-preview-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  background: #eef3f8;
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+
+.spot-share-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #191970;
+  opacity: 0.75;
+}
+
+.spot-share-preview-img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(25, 25, 112, 0.14);
+}
+
+.spot-share-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.spot-share-exec-btn {
+  width: 100%;
+  padding: 11px 16px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #191970;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(25, 25, 112, 0.25);
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.spot-share-exec-btn:active {
+  transform: translateY(1px);
+  opacity: 0.9;
+}
+
+.spot-share-exec-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.spot-share-hint {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #191970;
+  opacity: 0.72;
+  text-align: center;
 }
