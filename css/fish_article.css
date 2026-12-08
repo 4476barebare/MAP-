@@ -310,6 +310,71 @@ body > header,
 }
 
 /* =========================
+   記事内インライン商品リンク（透明DOM・左画像＋右テキスト .af-inline-item）
+========================= */
+.af-inline-item {
+  position: relative;
+  background: transparent;
+  margin: 12px 0 18px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--navy-line);
+  border-bottom: 1px solid var(--navy-line);
+}
+
+.af-inline-item > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  background: transparent;
+  color: var(--navy);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.55;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  transition: opacity 0.15s ease;
+}
+
+.af-inline-item > a > br {
+  display: none;
+}
+
+.article .af-inline-item > a > img,
+.af-inline-item > a > img {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  object-fit: contain;
+  display: block;
+  margin: 0;
+  border: none !important;
+  border-radius: 6px;
+  background: transparent;
+}
+
+/* 1x1計測用インプレッション画像のレイアウト干渉を防止 */
+.af-inline-item > img {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.af-inline-item > a:active {
+  opacity: 0.65;
+}
+
+@media (hover: hover) {
+  .af-inline-item > a:hover {
+    opacity: 0.78;
+    text-decoration: underline;
+  }
+}
+
+
+/* =========================
    記事内データ表 (.article-table-wrap / .article-table)
 ========================= */
 .article-table-wrap {
