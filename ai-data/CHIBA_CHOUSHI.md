@@ -5,7 +5,7 @@ pref_name: "千葉県"
 area_id: "CHIBA_CHOUSHI"
 area_name: "銚子九十九里エリア"
 spot_count: 20
-last_updated: "2026-12-03"
+last_updated: "2026-12-08"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
