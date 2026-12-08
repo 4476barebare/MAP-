@@ -101,6 +101,12 @@ function renderAccessInfo(spot) {
     if (typeof renderShopSection === 'function') {
         renderShopSection(spot);
     }
+    if (typeof showSpotActionBar === 'function') {
+        showSpotActionBar(spot);
+    }
+    if (typeof recordSpotHistory === 'function') {
+        recordSpotHistory(spot);
+    }
 }
 window.renderAccessInfo = renderAccessInfo;
 
@@ -446,6 +452,8 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
 
     if (typeof renderSpotRanking === 'function') renderSpotRanking();
     if (typeof syncGuideSections === 'function') syncGuideSections();
+    if (typeof showSpotActionBar === 'function') showSpotActionBar(safe);
+    if (typeof showSpotActionBar === 'function') showSpotActionBar(spot);
 
     const jnnRow = document.getElementById('map-jma-alert');
     if (jnnRow && window.currentPref === prefCode) {
@@ -572,9 +580,6 @@ function zoomToSpot(spot, options = {}) {
             const tideBtn = typeof ensureTideToggleBtn === 'function'
                 ? ensureTideToggleBtn()
                 : document.getElementById('map-tide-btn');
-            const shareBtn = typeof ensureSpotShareBtn === 'function'
-                ? ensureSpotShareBtn()
-                : document.getElementById('map-share-btn');
             const postBtn = document.getElementById('map-post-btn');
             if (backBtn) {
                 backBtn.style.display = 'block';
@@ -611,17 +616,12 @@ function zoomToSpot(spot, options = {}) {
                     }
                 }
             }
-            if (shareBtn) {
-                shareBtn.style.display = 'inline-flex';
-                shareBtn.style.pointerEvents = 'auto';
-            }
             requestAnimationFrame(() => {
                 if (backBtn) backBtn.style.opacity = '1';
                 if (tileBtn) tileBtn.style.opacity = '1';
                 if (fishBtn && fishBtn.style.display !== 'none') fishBtn.style.opacity = '1';
                 if (tideBtn && tideBtn.style.display !== 'none') tideBtn.style.opacity = '1';
                 if (postBtn) postBtn.style.opacity = '1';
-                if (shareBtn && shareBtn.style.display !== 'none') shareBtn.style.opacity = '1';
             });
             if (typeof window.fadeInUserAndTempPins === 'function') {
                 window.fadeInUserAndTempPins(safe);
@@ -751,13 +751,6 @@ function zoomToSpot(spot, options = {}) {
     const tideBtnInit = typeof ensureTideToggleBtn === 'function'
         ? ensureTideToggleBtn()
         : document.getElementById('map-tide-btn');
-    const shareBtnInit = typeof ensureSpotShareBtn === 'function'
-        ? ensureSpotShareBtn()
-        : document.getElementById('map-share-btn');
-    if (shareBtnInit) {
-        shareBtnInit.style.opacity = '0';
-        shareBtnInit.style.pointerEvents = 'none';
-    }
     const postBtn = document.getElementById('map-post-btn');
     if (tileWrap && tileBtn) {
         tileBtn.style.opacity = '0';
@@ -3297,7 +3290,7 @@ function bindTideOutsideCloseListener() {
     const st = window._tideOverlayState;
     if (!st.isOpen) return;
     if (st.isScrubbingLine || (Date.now() - (st.lastScrubEndTime || 0)) < 220) return;
-    if (targetEl && targetEl.closest('#map-tool-bar, #map-share-btn, #tideV2Tooltip, #tideV2HitPath, #tideV2SwipeBox')) return;
+    if (targetEl && targetEl.closest('#map-tool-bar, #tideV2Tooltip, #tideV2HitPath, #tideV2SwipeBox')) return;
 
     const dx = endX - startX;
     const dy = endY - startY;
@@ -3698,6 +3691,9 @@ function clearAccessInfo() {
         container.innerHTML = '';
         container.style.display = 'none';
     }
+    if (typeof hideSpotActionBar === 'function') {
+        hideSpotActionBar();
+    }
 }
 
 function resetSpotLayers() {
@@ -3732,7 +3728,7 @@ function clearSpotUI() {
     if (typeof clearSpotWeatherV2 === 'function') {clearSpotWeatherV2();}
     if (typeof toggleTideGraphMode === 'function') {toggleTideGraphMode(false);}
     if (typeof toggleFishMarkersVisible === 'function') {toggleFishMarkersVisible(true);}
-    if (typeof hideSpotShareBtn === 'function') {hideSpotShareBtn();}
+    if (typeof hideSpotActionBar === 'function') {hideSpotActionBar();}
     if (typeof removeWeekItem === 'function') {removeWeekItem();}
     if (typeof resetWeatherUI === 'function') {resetWeatherUI();}
     if (typeof clearSub2Weather === 'function') {clearSub2Weather();}
@@ -5101,9 +5097,17 @@ window.stopZoomGuard = stopZoomGuard;
 window.togglePostMode = togglePostMode;
 
 // ============================================================================
-// ★ スポット詳細画面：右下固定SVGシェアボタン ＆ js/share.js 動的ローダー
+// ★ スポット詳細画面：下部アクションバー（履歴SVG ＋ シェアSVG）＆ 閲覧履歴モーダル
+//    配置：#fishing-recommend-section の直下 ／ .spot-back-to-area-wrap の直上（右揃え）
 // ============================================================================
+const SPOT_HISTORY_STORAGE_KEY = 'tsuriiko_spot_history_v1';
+const SPOT_HISTORY_MAX_STORED = 6;   // 現在表示中のスポットを除外しても最大5件表示できるよう6件保持
+const SPOT_HISTORY_MAX_DISPLAY = 5;  // モーダル表示上限
+
 window._shareScriptPromise = null;
+let _spotActionBarObserver = null;
+let _historySavedMapState = null;
+let _historyUnlockMapTimer = null;
 
 function loadSpotShareModule() {
   if (typeof window.openSpotShareModal === 'function') {
@@ -5126,60 +5130,404 @@ function loadSpotShareModule() {
   return window._shareScriptPromise;
 }
 
-function ensureSpotShareBtn() {
-  const mapEl = document.getElementById('lf-map');
-  if (!mapEl) return null;
+// ----------------------------------------------------------------------------
+// 閲覧履歴（localStorage）読み書き
+// ----------------------------------------------------------------------------
+function readSpotHistoryList() {
+  try {
+    const raw = localStorage.getItem(SPOT_HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
 
-  let shareBtn = document.getElementById('map-share-btn');
-  if (!shareBtn) {
-    shareBtn = document.createElement('button');
-    shareBtn.id = 'map-share-btn';
-    shareBtn.type = 'button';
-    shareBtn.className = 'map-tool-btn map-share-btn';
-    shareBtn.setAttribute('aria-label', '釣行予報を画像保存・シェア');
-    shareBtn.title = '予報カードを保存・シェア';
-    shareBtn.style.display = 'none';
-    shareBtn.style.opacity = '0';
-    shareBtn.style.transition = 'opacity 0.4s ease, transform 0.12s ease, box-shadow 0.12s ease';
-    shareBtn.innerHTML = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 12v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-        <polyline points="16 7 12 3 8 7"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
-    `;
-    if (typeof L !== 'undefined' && L.DomEvent) {
-      L.DomEvent.disableClickPropagation(shareBtn);
-      L.DomEvent.disableScrollPropagation(shareBtn);
+function writeSpotHistoryList(list) {
+  try {
+    localStorage.setItem(SPOT_HISTORY_STORAGE_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+
+function resolveSpotHistoryEntry(spot) {
+  if (!spot || !spot.name) return null;
+
+  const dictEntry =
+    typeof getSpotDictionaryEntry === 'function' ? getSpotDictionaryEntry(spot) : null;
+  const prefCode = String(
+    spot._prefCode ||
+      (spot.areaId ? String(spot.areaId).split('_')[0] : '') ||
+      window.currentPref ||
+      ''
+  ).trim();
+  const spotId = String(spot.individualId || spot.id || '').trim();
+  const areaId = String(spot.areaId || window.currentAreaId || '').trim();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const regionName = urlParams.get('region') || '関東地方';
+  const prefName = String(
+    (window.prefData && window.prefData.notes) ||
+      (dictEntry && dictEntry.addressRegion) ||
+      urlParams.get('pref') ||
+      ''
+  ).trim();
+
+  let areaName = '';
+  if (Array.isArray(window.areaData) && areaId) {
+    const parentArea = window.areaData.find(
+      a =>
+        String(a.areaId + '_' + a.individualId) === areaId ||
+        areaId.endsWith(String(a.individualId))
+    );
+    if (parentArea && parentArea.name) {
+      areaName = String(parentArea.name).trim();
     }
-    mapEl.appendChild(shareBtn);
+  }
+  if (!areaName && dictEntry && dictEntry.regionalName) {
+    areaName = String(dictEntry.regionalName).trim();
+  }
+  if (!areaName && urlParams.get('area')) {
+    areaName = String(urlParams.get('area')).trim();
   }
 
-  if (!shareBtn.dataset.shareListenerAdded) {
-    shareBtn.dataset.shareListenerAdded = 'true';
-    shareBtn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      try {
-        await loadSpotShareModule();
-        if (typeof window.openSpotShareModal === 'function') {
-          window.openSpotShareModal();
+  const nextParams = new URLSearchParams();
+  if (regionName) nextParams.set('region', regionName);
+  if (prefName) nextParams.set('pref', prefName);
+  if (areaName) nextParams.set('area', areaName);
+  nextParams.set('spot', String(spot.name).trim());
+
+  const spotUrl = prefName
+    ? `/?${nextParams.toString()}`
+    : `${window.location.pathname || '/'}${window.location.search || ''}`;
+
+  return {
+    prefCode,
+    prefName,
+    areaId,
+    areaName,
+    spotId,
+    spotName: String(spot.name).trim(),
+    url: spotUrl,
+    visitedAt: Date.now()
+  };
+}
+
+function isSameSpotHistoryEntry(a, b) {
+  if (!a || !b) return false;
+  if (a.prefCode && b.prefCode && a.spotId && b.spotId) {
+    return String(a.prefCode) === String(b.prefCode) && String(a.spotId) === String(b.spotId);
+  }
+  return (
+    String(a.spotName || '') === String(b.spotName || '') &&
+    String(a.prefName || '') === String(b.prefName || '')
+  );
+}
+
+function recordSpotHistory(spot) {
+  const entry = resolveSpotHistoryEntry(spot);
+  if (!entry || !entry.spotName) return;
+
+  const list = readSpotHistoryList();
+  const filtered = list.filter(item => !isSameSpotHistoryEntry(item, entry));
+  filtered.unshift(entry);
+  writeSpotHistoryList(filtered.slice(0, SPOT_HISTORY_MAX_STORED));
+}
+
+// ----------------------------------------------------------------------------
+// 下部アクションバー（ランキング枠の下・エリアに戻るボタンの上・右揃え）
+// ----------------------------------------------------------------------------
+function placeSpotActionBar(bar) {
+  if (!bar) return;
+
+  const backWrap = document.querySelector('.spot-back-to-area-wrap');
+  const recSection = document.getElementById('fishing-recommend-section');
+  const accessBox = document.getElementById('accessInfoBox');
+
+  if (backWrap && backWrap.parentNode) {
+    if (bar.nextElementSibling !== backWrap) {
+      backWrap.parentNode.insertBefore(bar, backWrap);
+    }
+    return;
+  }
+
+  if (recSection && recSection.parentNode) {
+    if (recSection.nextElementSibling !== bar) {
+      recSection.insertAdjacentElement('afterend', bar);
+    }
+    return;
+  }
+
+  if (accessBox && accessBox.parentNode) {
+    if (accessBox.nextElementSibling !== bar) {
+      accessBox.insertAdjacentElement('afterend', bar);
+    }
+  }
+}
+
+function ensureSpotActionBarObserver() {
+  if (_spotActionBarObserver || typeof MutationObserver === 'undefined') return;
+  const belowMap =
+    document.querySelector('.page-below-map') ||
+    (document.getElementById('fishing-recommend-section') &&
+      document.getElementById('fishing-recommend-section').parentNode);
+  if (!belowMap) return;
+
+  _spotActionBarObserver = new MutationObserver(() => {
+    const bar = document.getElementById('spot-action-bar');
+    if (!bar || bar.style.display === 'none') return;
+    const backWrap = document.querySelector('.spot-back-to-area-wrap');
+    if (backWrap && backWrap.parentNode && bar.nextElementSibling !== backWrap) {
+      backWrap.parentNode.insertBefore(bar, backWrap);
+    }
+  });
+  _spotActionBarObserver.observe(belowMap, { childList: true });
+}
+
+function ensureSpotActionBar() {
+  let bar = document.getElementById('spot-action-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'spot-action-bar';
+    bar.className = 'spot-action-bar';
+    bar.style.display = 'none';
+    bar.innerHTML = `
+      <button type="button" id="spot-history-btn" class="spot-action-icon-btn" aria-label="閲覧履歴を表示" title="閲覧履歴">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#191970" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+      </button>
+      <button type="button" id="spot-share-btn" class="spot-action-icon-btn" aria-label="釣行予報を画像保存・シェア" title="予報カードを保存・シェア">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#191970" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+      </button>
+    `;
+
+    const historyBtn = bar.querySelector('#spot-history-btn');
+    if (historyBtn) {
+      historyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSpotHistoryModal();
+      });
+    }
+
+    const shareBtn = bar.querySelector('#spot-share-btn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try {
+          await loadSpotShareModule();
+          if (typeof window.openSpotShareModal === 'function') {
+            window.openSpotShareModal();
+          }
+        } catch (err) {
+          console.error('share.js ロード失敗:', err);
         }
-      } catch (err) {
-        console.error('share.js ロード失敗:', err);
-      }
+      });
+    }
+  }
+
+  placeSpotActionBar(bar);
+  ensureSpotActionBarObserver();
+  return bar;
+}
+
+function showSpotActionBar(spot) {
+  const bar = ensureSpotActionBar();
+  if (!bar) return;
+  placeSpotActionBar(bar);
+  bar.style.display = 'flex';
+  requestAnimationFrame(() => {
+    placeSpotActionBar(bar);
+  });
+}
+
+function hideSpotActionBar() {
+  const bar = document.getElementById('spot-action-bar');
+  if (bar) {
+    bar.style.display = 'none';
+  }
+  closeSpotHistoryModal();
+}
+
+// ----------------------------------------------------------------------------
+// 閲覧履歴 共通モーダル（#spotHistoryModal）
+// ----------------------------------------------------------------------------
+function lockMapForHistoryModal() {
+  if (_historyUnlockMapTimer) {
+    clearTimeout(_historyUnlockMapTimer);
+    _historyUnlockMapTimer = null;
+  }
+  const map = window.map;
+  if (!map) return;
+
+  if (!_historySavedMapState) {
+    _historySavedMapState = {
+      dragging: !!(map.dragging && map.dragging.enabled()),
+      touchZoom: !!(map.touchZoom && map.touchZoom.enabled()),
+      scrollWheelZoom: !!(map.scrollWheelZoom && map.scrollWheelZoom.enabled()),
+      doubleClickZoom: !!(map.doubleClickZoom && map.doubleClickZoom.enabled()),
+      boxZoom: !!(map.boxZoom && map.boxZoom.enabled()),
+      keyboard: !!(map.keyboard && map.keyboard.enabled()),
+      tap: !!(map.tap && map.tap.enabled())
+    };
+  }
+
+  if (typeof map.stop === 'function') map.stop();
+  if (map.dragging) map.dragging.disable();
+  if (map.touchZoom) map.touchZoom.disable();
+  if (map.scrollWheelZoom) map.scrollWheelZoom.disable();
+  if (map.doubleClickZoom) map.doubleClickZoom.disable();
+  if (map.boxZoom) map.boxZoom.disable();
+  if (map.keyboard) map.keyboard.disable();
+  if (map.tap) map.tap.disable();
+}
+
+function unlockMapForHistoryModal() {
+  const map = window.map;
+  const prev = _historySavedMapState;
+  _historySavedMapState = null;
+  if (!map || !prev) return;
+
+  if (prev.dragging && map.dragging) map.dragging.enable();
+  if (prev.touchZoom && map.touchZoom) map.touchZoom.enable();
+  if (prev.scrollWheelZoom && map.scrollWheelZoom) map.scrollWheelZoom.enable();
+  if (prev.doubleClickZoom && map.doubleClickZoom) map.doubleClickZoom.enable();
+  if (prev.boxZoom && map.boxZoom) map.boxZoom.enable();
+  if (prev.keyboard && map.keyboard) map.keyboard.enable();
+  if (prev.tap && map.tap) map.tap.enable();
+}
+
+function ensureSpotHistoryModalDom() {
+  let modal = document.getElementById('spotHistoryModal');
+  if (modal) return modal;
+
+  modal = document.createElement('div');
+  modal.id = 'spotHistoryModal';
+  modal.className = 'modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', '最近見た釣り場');
+  modal.innerHTML = `
+    <div class="modal-content">
+      <div id="spotHistoryList" class="spot-history-list"></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const modalContent = modal.querySelector('.modal-content');
+  if (modalContent) {
+    ['touchstart', 'touchmove', 'touchend', 'wheel', 'mousedown', 'click'].forEach(evName => {
+      modalContent.addEventListener(evName, (e) => {
+        e.stopPropagation();
+      }, { passive: true });
     });
   }
 
-  return shareBtn;
+  modal.addEventListener('touchstart', (e) => {
+    e.stopPropagation();
+  }, { passive: true });
+
+  modal.addEventListener('touchmove', (e) => {
+    if (e.target === modal) e.preventDefault();
+    e.stopPropagation();
+  }, { passive: false });
+
+  modal.addEventListener('wheel', (e) => {
+    if (e.target === modal) e.preventDefault();
+    e.stopPropagation();
+  }, { passive: false });
+
+  modal.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+  });
+
+  modal.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.target === modal) {
+      e.preventDefault();
+      closeSpotHistoryModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.style.display === 'block') {
+      closeSpotHistoryModal();
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    if (modal.style.display === 'block') {
+      closeSpotHistoryModal();
+    }
+  });
+
+  return modal;
 }
 
-function hideSpotShareBtn() {
-  const shareBtn = document.getElementById('map-share-btn');
-  if (!shareBtn) return;
-  shareBtn.style.opacity = '0';
-  shareBtn.style.pointerEvents = 'none';
-  shareBtn.style.display = 'none';
+function openSpotHistoryModal() {
+  const modal = ensureSpotHistoryModalDom();
+  const listEl = document.getElementById('spotHistoryList');
+  if (!listEl) return;
+
+  const activeSpot = typeof getCurrentActiveSpotObj === 'function' ? getCurrentActiveSpotObj() : null;
+  const activeEntry = activeSpot ? resolveSpotHistoryEntry(activeSpot) : null;
+
+  const rawList = readSpotHistoryList();
+  const displayList = rawList
+    .filter(item => item && item.spotName && item.url && !isSameSpotHistoryEntry(item, activeEntry))
+    .slice(0, SPOT_HISTORY_MAX_DISPLAY);
+
+  if (displayList.length === 0) {
+    listEl.innerHTML = `<div class="spot-history-empty">まだ他に閲覧した釣り場はありません</div>`;
+  } else {
+    listEl.innerHTML = displayList
+      .map(item => {
+        const subText = [item.prefName, item.areaName].filter(Boolean).join('・');
+        return `
+          <a class="spot-history-item" href="${escapeSpotHtml(item.url)}">
+            <span class="spot-history-text">
+              <span class="spot-history-name">${escapeSpotHtml(item.spotName)}</span>
+              ${subText ? `<span class="spot-history-sub">${escapeSpotHtml(subText)}</span>` : ''}
+            </span>
+            <span class="spot-history-arrow" aria-hidden="true">›</span>
+          </a>
+        `;
+      })
+      .join('');
+  }
+
+  const content = modal.querySelector('.modal-content');
+  if (content) content.scrollTop = 0;
+
+  lockMapForHistoryModal();
+  modal.style.display = 'block';
+  document.documentElement.classList.add('is-modal-open');
 }
 
-window.ensureSpotShareBtn = ensureSpotShareBtn;
-window.hideSpotShareBtn = hideSpotShareBtn;
+function closeSpotHistoryModal() {
+  const modal = document.getElementById('spotHistoryModal');
+  if (!modal || modal.style.display !== 'block') return;
+
+  modal.style.display = 'none';
+  if (_historyUnlockMapTimer) {
+    clearTimeout(_historyUnlockMapTimer);
+  }
+  _historyUnlockMapTimer = setTimeout(() => {
+    _historyUnlockMapTimer = null;
+    document.documentElement.classList.remove('is-modal-open');
+    unlockMapForHistoryModal();
+  }, 120);
+}
+
+window.ensureSpotActionBar = ensureSpotActionBar;
+window.showSpotActionBar = showSpotActionBar;
+window.hideSpotActionBar = hideSpotActionBar;
+window.recordSpotHistory = recordSpotHistory;
+window.openSpotHistoryModal = openSpotHistoryModal;
+window.closeSpotHistoryModal = closeSpotHistoryModal;
