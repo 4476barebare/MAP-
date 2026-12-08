@@ -7,7 +7,7 @@ recent_7d_post_count: 9
 recent_14d_post_count: 15
 date_range_start: "2026-11-09"
 date_range_end: "2026-12-06"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
