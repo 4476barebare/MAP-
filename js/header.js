@@ -704,12 +704,65 @@ const policyLink = document.getElementById("policyLink");
 const policyModal = document.getElementById("policyModal");
 const showPolicyBtn = document.getElementById("showPolicy");
 const showContactBtn = document.getElementById("showContact");
-const policySection = document.getElementById("policySection");
-const contactSection = document.getElementById("contactSection");
+
+// サイトポリシー（全ページ共通一括描画：生HTMLのフォールバックは残したまま最新5項目へ上書き）
+const SITE_POLICY_HTML = `
+  <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">サイトポリシー</div>
+  <h2>1. 免責事項</h2>
+  <p>当サイトに掲載している情報は、可能な範囲で正確性の確保に努めていますが、その完全性・正確性・最新性を保証するものではありません。当サイトの利用によって発生したいかなる損害についても、一切の責任を負いません。</p>
+  <h2>2. 掲載情報について</h2>
+  <p>掲載している釣りスポット情報は、公開情報および独自調査に基づくものであり、現地の状況（立入可否・規制・安全性・工事等）により変更される場合があります。利用前に必ず現地の最新情報をご確認ください。</p>
+  <h2>3. 釣行データについて</h2>
+  <p>当サイトの釣行データは過去の記録に基づくものであり、現在の釣果や釣りの可否を保証するものではありません。また海洋環境や生態系の状態を保証するものではありません。</p>
+  <h2>4. 安全について</h2>
+  <p>釣りを行う際は安全に十分配慮してください。釣り場所によっては管理者の許可が必要な場合があります。必ず現地のルールに従ってください。</p>
+  <h2>5. 広告・アフィリエイトプログラムについて</h2>
+  <p>当サイトは、もしもアフィリエイト・楽天市場等のアフィリエイトプログラムに参加しており、適格販売により収入を得ています。リンク先の商品・サービスに関するご購入手続きやお問い合わせは、各販売店・提供元へ直接お願いいたします。</p>
+  <p>最終更新日：2026年12月9日</p>
+`;
+
+const SITE_CONTACT_HTML = `
+  <div style="text-align:left; font-size:14px; font-weight:bold; color:#191970; margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid rgba(25, 25, 112, 0.15);">お問い合わせ</div>
+  <p>当サイトへのご連絡は以下の用途に限ります。<br>・バグ報告<br>・掲載内容の修正・取り下げのご連絡<br>・その他の連絡事項</p>
+  <p>※すべての内容に返信・個別対応は行いません。<br>内容は確認のみ行い、必要に応じてサイト改善に反映します。</p>
+  <h2>連絡先（公式Xアカウント）</h2>
+  <p>公式Xアカウント（@TsuriikoNAVI）のリプライまたはDMよりご連絡ください。</p>
+  <p><a href="https://x.com/TsuriikoNAVI" target="_blank" rel="noopener noreferrer" class="contact-x-btn">X（@TsuriikoNAVI）へ連絡する ↗</a></p>
+`;
+
+let policySection = document.getElementById("policySection");
+let contactSection = document.getElementById("contactSection");
+
+if (policyModal) {
+  const modalContent = policyModal.querySelector(".modal-content");
+  if (!policySection && modalContent) {
+    policySection = document.createElement("section");
+    policySection.id = "policySection";
+    modalContent.appendChild(policySection);
+  }
+  if (!contactSection && modalContent) {
+    contactSection = document.createElement("section");
+    contactSection.id = "contactSection";
+    contactSection.style.display = "none";
+    modalContent.appendChild(contactSection);
+  }
+  if (policySection) {
+    policySection.innerHTML = SITE_POLICY_HTML;
+  }
+  if (contactSection && !contactSection.innerHTML.trim()) {
+    contactSection.innerHTML = SITE_CONTACT_HTML;
+  }
+}
 
 if (policyLink && policyModal) {
   policyLink.addEventListener("click", (e) => {
     e.preventDefault();
+    if (policySection && contactSection && showPolicyBtn && showContactBtn) {
+      policySection.style.display = "block";
+      contactSection.style.display = "none";
+      showPolicyBtn.classList.add("active");
+      showContactBtn.classList.remove("active");
+    }
     openOverlayModal(policyModal);
   });
 
