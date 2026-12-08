@@ -101,12 +101,10 @@ function renderAccessInfo(spot) {
     if (typeof renderShopSection === 'function') {
         renderShopSection(spot);
     }
-    if (typeof showSpotActionBar === 'function') {
-        showSpotActionBar(spot);
-    }
-    if (typeof recordSpotHistory === 'function') {
-        recordSpotHistory(spot);
-    }
+    try {
+        if (typeof showSpotActionBar === 'function') showSpotActionBar(spot);
+        if (typeof recordSpotHistory === 'function') recordSpotHistory(spot);
+    } catch (e) {}
 }
 window.renderAccessInfo = renderAccessInfo;
 
@@ -452,8 +450,6 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
 
     if (typeof renderSpotRanking === 'function') renderSpotRanking();
     if (typeof syncGuideSections === 'function') syncGuideSections();
-    if (typeof showSpotActionBar === 'function') showSpotActionBar(safe);
-    if (typeof showSpotActionBar === 'function') showSpotActionBar(spot);
 
     const jnnRow = document.getElementById('map-jma-alert');
     if (jnnRow && window.currentPref === prefCode) {
@@ -3691,9 +3687,9 @@ function clearAccessInfo() {
         container.innerHTML = '';
         container.style.display = 'none';
     }
-    if (typeof hideSpotActionBar === 'function') {
-        hideSpotActionBar();
-    }
+    try {
+        if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
+    } catch (e) {}
 }
 
 function resetSpotLayers() {
@@ -3728,7 +3724,9 @@ function clearSpotUI() {
     if (typeof clearSpotWeatherV2 === 'function') {clearSpotWeatherV2();}
     if (typeof toggleTideGraphMode === 'function') {toggleTideGraphMode(false);}
     if (typeof toggleFishMarkersVisible === 'function') {toggleFishMarkersVisible(true);}
-    if (typeof hideSpotActionBar === 'function') {hideSpotActionBar();}
+    try {
+        if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
+    } catch (e) {}
     if (typeof removeWeekItem === 'function') {removeWeekItem();}
     if (typeof resetWeatherUI === 'function') {resetWeatherUI();}
     if (typeof clearSub2Weather === 'function') {clearSub2Weather();}
@@ -5095,19 +5093,19 @@ window.startZoomGuard = startZoomGuard;
 window.isZoomGuardFailed = isZoomGuardFailed;
 window.stopZoomGuard = stopZoomGuard;
 window.togglePostMode = togglePostMode;
-
 // ============================================================================
 // ★ スポット詳細画面：下部アクションバー（履歴SVG ＋ シェアSVG）＆ 閲覧履歴モーダル
 //    配置：#fishing-recommend-section の直下 ／ .spot-back-to-area-wrap の直上（右揃え）
+//    ※ 地図遷移・表示ロジック（spot_management / zoomToSpot）には一切介入しない
 // ============================================================================
 const SPOT_HISTORY_STORAGE_KEY = 'tsuriiko_spot_history_v1';
-const SPOT_HISTORY_MAX_STORED = 6;   // 現在表示中のスポットを除外しても最大5件表示できるよう6件保持
-const SPOT_HISTORY_MAX_DISPLAY = 5;  // モーダル表示上限
+const SPOT_HISTORY_MAX_STORED = 6;
+const SPOT_HISTORY_MAX_DISPLAY = 5;
 
 window._shareScriptPromise = null;
-let _spotActionBarObserver = null;
 let _historySavedMapState = null;
 let _historyUnlockMapTimer = null;
+let _spotActionBarAlignTimer = null;
 
 function loadSpotShareModule() {
   if (typeof window.openSpotShareModal === 'function') {
@@ -5130,9 +5128,6 @@ function loadSpotShareModule() {
   return window._shareScriptPromise;
 }
 
-// ----------------------------------------------------------------------------
-// 閲覧履歴（localStorage）読み書き
-// ----------------------------------------------------------------------------
 function readSpotHistoryList() {
   try {
     const raw = localStorage.getItem(SPOT_HISTORY_STORAGE_KEY);
@@ -5234,9 +5229,6 @@ function recordSpotHistory(spot) {
   writeSpotHistoryList(filtered.slice(0, SPOT_HISTORY_MAX_STORED));
 }
 
-// ----------------------------------------------------------------------------
-// 下部アクションバー（ランキング枠の下・エリアに戻るボタンの上・右揃え）
-// ----------------------------------------------------------------------------
 function placeSpotActionBar(bar) {
   if (!bar) return;
 
@@ -5263,25 +5255,6 @@ function placeSpotActionBar(bar) {
       accessBox.insertAdjacentElement('afterend', bar);
     }
   }
-}
-
-function ensureSpotActionBarObserver() {
-  if (_spotActionBarObserver || typeof MutationObserver === 'undefined') return;
-  const belowMap =
-    document.querySelector('.page-below-map') ||
-    (document.getElementById('fishing-recommend-section') &&
-      document.getElementById('fishing-recommend-section').parentNode);
-  if (!belowMap) return;
-
-  _spotActionBarObserver = new MutationObserver(() => {
-    const bar = document.getElementById('spot-action-bar');
-    if (!bar || bar.style.display === 'none') return;
-    const backWrap = document.querySelector('.spot-back-to-area-wrap');
-    if (backWrap && backWrap.parentNode && bar.nextElementSibling !== backWrap) {
-      backWrap.parentNode.insertBefore(bar, backWrap);
-    }
-  });
-  _spotActionBarObserver.observe(belowMap, { childList: true });
 }
 
 function ensureSpotActionBar() {
@@ -5333,21 +5306,31 @@ function ensureSpotActionBar() {
   }
 
   placeSpotActionBar(bar);
-  ensureSpotActionBarObserver();
   return bar;
 }
 
-function showSpotActionBar(spot) {
+function showSpotActionBar() {
   const bar = ensureSpotActionBar();
   if (!bar) return;
   placeSpotActionBar(bar);
   bar.style.display = 'flex';
-  requestAnimationFrame(() => {
-    placeSpotActionBar(bar);
-  });
+  if (_spotActionBarAlignTimer) {
+    clearTimeout(_spotActionBarAlignTimer);
+  }
+  _spotActionBarAlignTimer = setTimeout(() => {
+    _spotActionBarAlignTimer = null;
+    const curBar = document.getElementById('spot-action-bar');
+    if (curBar && curBar.style.display !== 'none') {
+      placeSpotActionBar(curBar);
+    }
+  }, 250);
 }
 
 function hideSpotActionBar() {
+  if (_spotActionBarAlignTimer) {
+    clearTimeout(_spotActionBarAlignTimer);
+    _spotActionBarAlignTimer = null;
+  }
   const bar = document.getElementById('spot-action-bar');
   if (bar) {
     bar.style.display = 'none';
@@ -5355,9 +5338,6 @@ function hideSpotActionBar() {
   closeSpotHistoryModal();
 }
 
-// ----------------------------------------------------------------------------
-// 閲覧履歴 共通モーダル（#spotHistoryModal）
-// ----------------------------------------------------------------------------
 function lockMapForHistoryModal() {
   if (_historyUnlockMapTimer) {
     clearTimeout(_historyUnlockMapTimer);
@@ -5457,12 +5437,6 @@ function ensureSpotHistoryModalDom() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.style.display === 'block') {
-      closeSpotHistoryModal();
-    }
-  });
-
-  window.addEventListener('popstate', () => {
-    if (modal.style.display === 'block') {
       closeSpotHistoryModal();
     }
   });
