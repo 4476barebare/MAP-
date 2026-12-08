@@ -310,7 +310,7 @@ body > header,
 }
 
 /* =========================
-   記事内インライン商品リンク（透明DOM・左固定画像＋右テキスト4行省略 .af-inline-item）
+   記事内インライン商品リンク（透明DOM・左固定画像＋右テキスト4行省略＋下線終端PR .af-inline-item）
 ========================= */
 .af-inline-item {
   position: relative;
@@ -318,10 +318,30 @@ body > header,
   max-width: 100%;
   box-sizing: border-box;
   background: transparent;
-  margin: 12px 0 18px;
-  padding: 10px 0;
+  margin: 12px 0 20px;
+  padding: 10px 0 12px;
   border-top: 1px solid var(--navy-line);
   border-bottom: 1px solid var(--navy-line);
+}
+
+.af-inline-item::after {
+  content: "PR";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  transform: translateY(50%);
+  padding-left: 6px;
+  background: #fff;
+  color: var(--text-sub);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.info-box .af-inline-item::after {
+  background: var(--navy-tint);
 }
 
 .af-inline-item > a {
