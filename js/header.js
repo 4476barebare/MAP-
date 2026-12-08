@@ -982,6 +982,61 @@ if (calendarBtn && calendarOverlay && calendarWrapper) {
 }
 
 
+// 広告（アフィリエイト）リンクのみ別タブ（target="_blank"）で開く
+(function initAffiliateBlankTarget() {
+  const AD_CONTAINER_SELECTOR = ".af-inline-item, .af-card, .af-banner, [data-af-box]";
+  const AD_HOST_RE = /(?:^|\.|\/\/)(?:af\.moshimo\.com|hb\.afl\.rakuten\.co\.jp|ck\.jp\.ap\.valuecommerce\.com|(?:r?px)\.a8\.net|t\.felmat\.net|h\.accesstrade\.net|amzn\.to)(?:\/|$|\?)/i;
+
+  function isAffiliateAnchor(a) {
+    if (!a || a.tagName !== "A") return false;
+    if (a.closest(AD_CONTAINER_SELECTOR)) return true;
+    const href = (a.getAttribute("href") || "").trim();
+    if (!href || href.startsWith("#") || href.startsWith("javascript:")) return false;
+    if (AD_HOST_RE.test(href)) return true;
+    if (/amazon\.co\.jp/i.test(href) && /[?&]tag=/i.test(href)) return true;
+    return false;
+  }
+
+  function applyBlankToAffiliateAnchor(a) {
+    if (!isAffiliateAnchor(a)) return;
+    if (a.getAttribute("target") !== "_blank") {
+      a.setAttribute("target", "_blank");
+    }
+    const existingRel = (a.getAttribute("rel") || "")
+      .split(/\s+/)
+      .filter(Boolean);
+    const relSet = new Set(existingRel);
+    relSet.add("noopener");
+    relSet.add("noreferrer");
+    a.setAttribute("rel", Array.from(relSet).join(" "));
+  }
+
+  function scanAffiliateLinks(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.tagName === "A") {
+      applyBlankToAffiliateAnchor(root);
+    }
+    root.querySelectorAll("a[href]").forEach(applyBlankToAffiliateAnchor);
+  }
+
+  // 初期表示時の広告リンクを一括変換
+  scanAffiliateLinks(document.body);
+
+  // pref切替などで後から動的に挿入される広告リンクにも対応
+  if (typeof MutationObserver !== "undefined" && document.body) {
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (node && node.nodeType === 1) {
+            scanAffiliateLinks(node);
+          }
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+})();
+
 // Escapeキーで開いているモーダルを閉じる
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
