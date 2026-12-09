@@ -984,7 +984,7 @@ if (calendarBtn && calendarOverlay && calendarWrapper) {
 
 // 広告（アフィリエイト）リンクのみ別タブ（target="_blank"）で開く
 (function initAffiliateBlankTarget() {
-  const AD_CONTAINER_SELECTOR = ".af-inline-item, .af-card, .af-banner, .af-banner-row, [data-af-box]";
+  const AD_CONTAINER_SELECTOR = ".af-inline-item, .af-card, .af-banner, .af-banner-slim, .af-banner-row, [data-af-box]";
   const AD_HOST_RE = /(?:^|\.|\/\/)(?:af\.moshimo\.com|hb\.afl\.rakuten\.co\.jp|ck\.jp\.ap\.valuecommerce\.com|(?:r?px)\.a8\.net|t\.felmat\.net|h\.accesstrade\.net|amzn\.to)(?:\/|$|\?)/i;
 
   function isAffiliateAnchor(a) {
