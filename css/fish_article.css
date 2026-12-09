@@ -406,9 +406,11 @@ body > header,
 }
 
 /* =========================
-   記事内バナー広告（透明DOM・中央寄せ＋下線終端PR .af-banner）
+   記事内バナー広告（透明DOM・中央寄せ＋下線終端PR .af-banner / 章間スリム版 .af-banner-slim）
+   ※ 320x100 / 320x50 / 468x60 / 728x90 / 300x250 すべてスマホ・PC自動フィット対応
 ========================= */
-.af-banner {
+.af-banner,
+.af-banner-slim {
   position: relative;
   display: flex;
   justify-content: center;
@@ -423,7 +425,14 @@ body > header,
   border-bottom: 1px solid var(--navy-line);
 }
 
-.af-banner::after {
+/* 章の切れ目用スリム枠（728x90 / 468x60 / 320x50 向け・上下余白コンパクト） */
+.af-banner-slim {
+  margin: 14px 0 16px;
+  padding: 8px 0 10px;
+}
+
+.af-banner::after,
+.af-banner-slim::after {
   content: "PR";
   position: absolute;
   right: 0;
@@ -439,12 +448,16 @@ body > header,
   pointer-events: none;
 }
 
-.info-box .af-banner::after {
+.info-box .af-banner::after,
+.info-box .af-banner-slim::after {
   background: var(--navy-tint);
 }
 
-.af-banner > a {
-  display: inline-flex;
+.af-banner > a,
+.af-banner-slim > a {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
   justify-content: center;
   align-items: center;
   max-width: 100%;
@@ -454,17 +467,21 @@ body > header,
 }
 
 .article .af-banner > a > img,
-.af-banner > a > img {
+.af-banner > a > img,
+.article .af-banner-slim > a > img,
+.af-banner-slim > a > img {
   display: block;
+  width: auto;
   max-width: 100%;
   height: auto;
   margin: 0;
   border: none !important;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 /* 1x1計測用インプレッション画像のレイアウト干渉を防止 */
-.af-banner > img {
+.af-banner > img,
+.af-banner-slim > img {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -472,12 +489,14 @@ body > header,
   pointer-events: none;
 }
 
-.af-banner > a:active {
+.af-banner > a:active,
+.af-banner-slim > a:active {
   opacity: 0.7;
 }
 
 @media (hover: hover) {
-  .af-banner > a:hover {
+  .af-banner > a:hover,
+  .af-banner-slim > a:hover {
     opacity: 0.85;
   }
 }
