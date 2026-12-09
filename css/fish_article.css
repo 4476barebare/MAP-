@@ -482,6 +482,88 @@ body > header,
   }
 }
 
+/* =========================
+   記事内2列バナー広告（300x250横並び・スマホ自動フィット＋下線終端PR .af-banner-row）
+========================= */
+.af-banner-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  margin: 18px 0 20px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--navy-line);
+  border-bottom: 1px solid var(--navy-line);
+}
+
+.af-banner-row::after {
+  content: "PR";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  transform: translateY(50%);
+  padding-left: 6px;
+  background: #fff;
+  color: var(--text-sub);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.info-box .af-banner-row::after {
+  background: var(--navy-tint);
+}
+
+.af-banner-row > a {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  line-height: 0;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.article .af-banner-row > a > img,
+.af-banner-row > a > img {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0;
+  border: none !important;
+  border-radius: 6px;
+}
+
+/* 1x1計測用インプレッション画像のレイアウト干渉を防止 */
+.af-banner-row > img {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.af-banner-row > a:active {
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  .af-banner-row > a:hover {
+    opacity: 0.85;
+  }
+}
+
+
 
 
 /* =========================
