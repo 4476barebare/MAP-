@@ -5,6 +5,11 @@
   <!-- 記事一覧 -->
   <!-- ======================== -->
   <url>
+    <loc>https://turiiko-navi.com/articles/sotobou.html</loc>
+    <lastmod>2026-12-10</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【千葉・外房】勝浦〜小湊・天津の釣り場完全ガイド｜一級4港の攻略と24時間補給・寄り道・温泉まで", "description": "勝浦漁港・小湊港・興津港・天津漁港の外房一級4港を最新規制・駐車場目安付きで比較解説。24時間営業のアタック5、家族向け海中展望塔や山側釣り堀、里山の名湯・勝浦つるんつるん温泉まで遠征動線で案内します。", "image": "articles/webp/sotobou.webp", "category": "エリア攻略ガイド", "style": "list"} -->
+  </url>
+  <url>
     <loc>https://turiiko-navi.com/articles/beginner-fishing.html</loc>
     <lastmod>2026-11-29</lastmod>
     <!-- ARTICLE_DATA: {"title":"初心者でも迷わない釣りの始め方｜始めやすい3つの釣り", "description":"これから海釣りを始めたい初心者向けに、ライトルアー・ちょい投げ釣り・サビキ釣りの3つの特徴とメリット・デメリットをわかりやすく比較解説します。", "image":"articles/webp/beginner-fishing.webp", "category":"はじめての釣り", "style":"compact"} -->
