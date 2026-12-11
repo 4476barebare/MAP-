@@ -311,6 +311,7 @@ body > header,
 
 /* =========================
    記事内インライン商品リンク（透明DOM・左固定画像＋右テキスト縦中央揃え・4行省略＋下線終端PR .af-inline-item）
+   ※ 複数縦並び対応：内部を .af-inline-row で包むと1枠・PR1つで縦に並べて表示可能
    ※ main.css と共通スタイル
 ========================= */
 .af-inline-item {
@@ -326,6 +327,31 @@ body > header,
   padding: 11px 0 11px 92px;
   border-top: 1px solid var(--navy-line, #dce4ee);
   border-bottom: 1px solid var(--navy-line, #dce4ee);
+}
+
+/* 複数縦並び時（中に .af-inline-row がある場合／.is-multi 付与時） */
+.af-inline-item:has(> .af-inline-row),
+.af-inline-item.is-multi {
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  padding: 0;
+}
+
+.af-inline-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-height: 102px; /* 11px(上余白) + 80px(画像) + 11px(下余白) */
+  box-sizing: border-box;
+  background: transparent;
+  padding: 11px 0 11px 92px;
+}
+
+.af-inline-row + .af-inline-row {
+  border-top: 1px dashed var(--navy-line, #dce4ee);
 }
 
 .af-inline-item::after {
@@ -348,7 +374,8 @@ body > header,
   background: var(--navy-tint, #f5f8fc);
 }
 
-.af-inline-item > a {
+.af-inline-item > a,
+.af-inline-row > a {
   position: static;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -370,12 +397,15 @@ body > header,
   transition: opacity 0.15s ease;
 }
 
-.af-inline-item > a > br {
+.af-inline-item > a > br,
+.af-inline-row > a > br {
   display: none;
 }
 
 .article .af-inline-item > a > img,
-.af-inline-item > a > img {
+.af-inline-item > a > img,
+.article .af-inline-row > a > img,
+.af-inline-row > a > img {
   position: absolute;
   left: 0;
   top: 50%;
@@ -391,7 +421,8 @@ body > header,
 }
 
 /* 1x1計測用インプレッション画像のレイアウト干渉を防止 */
-.af-inline-item > img {
+.af-inline-item > img,
+.af-inline-row > img {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -399,12 +430,14 @@ body > header,
   pointer-events: none;
 }
 
-.af-inline-item > a:active {
+.af-inline-item > a:active,
+.af-inline-row > a:active {
   opacity: 0.65;
 }
 
 @media (hover: hover) {
-  .af-inline-item > a:hover {
+  .af-inline-item > a:hover,
+  .af-inline-row > a:hover {
     opacity: 0.78;
     text-decoration: underline;
   }
