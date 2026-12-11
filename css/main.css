@@ -4069,8 +4069,12 @@ a.basis-action-pill:active {
   order: 4;
 }
 
-.page-below-map.is-area-layout > #article-list-section {
+.page-below-map.is-area-layout > #af-before-articles {
   order: 5;
+}
+
+.page-below-map.is-area-layout > #article-list-section {
+  order: 6;
 }
 
 /* AREA画面の単一エリア紹介枠：下ボーダーの余計な二重線を抑えてすっきり見せる */
@@ -4289,8 +4293,12 @@ a.basis-action-pill:active {
   order: 3;
 }
 
-.page-below-map.is-pref-layout > #article-list-section {
+.page-below-map.is-pref-layout > #af-before-articles {
   order: 4;
+}
+
+.page-below-map.is-pref-layout > #article-list-section {
+  order: 5;
 }
 
 /* PREF画面のエリア別水系・漁協コンパクトハブ（中黒細字テキスト版） */
@@ -5167,4 +5175,16 @@ a.spot-history-item:active {
 :is(#area-guide, #accessInfoBox, #siteGuideBox, #fishing-recommend-section, .area-pickup-section, .seo-spot-list, .info-box) :is(.af-inline-item, .af-banner, .af-banner-slim, .af-banner-row) {
   margin-left: 0;
   margin-right: 0;
+}
+
+/* 記事ページ一覧直上の広告枠（flex縦並び時にも横幅・余白を維持） */
+.page-below-map > .af-banner-row,
+.page-below-map > .af-banner,
+.page-below-map > .af-banner-slim,
+.page-below-map > .af-inline-item {
+  align-self: stretch;
+}
+
+#af-before-articles.af-banner-row {
+  margin-bottom: 4px;
 }
