@@ -310,18 +310,22 @@ body > header,
 }
 
 /* =========================
-   記事内インライン商品リンク（透明DOM・左固定画像＋右テキスト4行省略＋下線終端PR .af-inline-item）
+   記事内インライン商品リンク（透明DOM・左固定画像＋右テキスト縦中央揃え・4行省略＋下線終端PR .af-inline-item）
+   ※ main.css と共通スタイル
 ========================= */
 .af-inline-item {
   position: relative;
+  display: flex;
+  align-items: center;
   width: 100%;
   max-width: 100%;
+  min-height: 104px; /* 1px(上線) + 11px(上余白) + 80px(画像) + 11px(下余白) + 1px(下線) */
   box-sizing: border-box;
   background: transparent;
   margin: 12px 0 20px;
-  padding: 10px 0 12px;
-  border-top: 1px solid var(--navy-line);
-  border-bottom: 1px solid var(--navy-line);
+  padding: 11px 0 11px 92px;
+  border-top: 1px solid var(--navy-line, #dce4ee);
+  border-bottom: 1px solid var(--navy-line, #dce4ee);
 }
 
 .af-inline-item::after {
@@ -332,7 +336,7 @@ body > header,
   transform: translateY(50%);
   padding-left: 6px;
   background: #fff;
-  color: var(--text-sub);
+  color: var(--text-sub, #5f6378);
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
@@ -341,23 +345,23 @@ body > header,
 }
 
 .info-box .af-inline-item::after {
-  background: var(--navy-tint);
+  background: var(--navy-tint, #f5f8fc);
 }
 
 .af-inline-item > a {
-  position: relative;
+  position: static;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   line-clamp: 4;
   overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   max-width: 100%;
-  min-height: 80px;
-  padding-left: 92px;
   box-sizing: border-box;
   background: transparent;
-  color: var(--navy);
+  color: var(--navy, #191970);
   text-decoration: none;
   font-size: 13px;
   line-height: 1.54;
@@ -374,7 +378,8 @@ body > header,
 .af-inline-item > a > img {
   position: absolute;
   left: 0;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
   width: 80px;
   height: 80px;
   object-fit: contain;
@@ -420,15 +425,15 @@ body > header,
   box-sizing: border-box;
   background: transparent;
   margin: 18px 0 20px;
-  padding: 12px 0 14px;
-  border-top: 1px solid var(--navy-line);
-  border-bottom: 1px solid var(--navy-line);
+  padding: 12px 0;
+  border-top: 1px solid var(--navy-line, #dce4ee);
+  border-bottom: 1px solid var(--navy-line, #dce4ee);
 }
 
 /* 章の切れ目用スリム枠（728x90 / 468x60 / 320x50 向け・上下余白コンパクト） */
 .af-banner-slim {
   margin: 14px 0 16px;
-  padding: 8px 0 10px;
+  padding: 8px 0;
 }
 
 .af-banner::after,
@@ -440,7 +445,7 @@ body > header,
   transform: translateY(50%);
   padding-left: 6px;
   background: #fff;
-  color: var(--text-sub);
+  color: var(--text-sub, #5f6378);
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
@@ -450,7 +455,7 @@ body > header,
 
 .info-box .af-banner::after,
 .info-box .af-banner-slim::after {
-  background: var(--navy-tint);
+  background: var(--navy-tint, #f5f8fc);
 }
 
 .af-banner > a,
@@ -515,9 +520,9 @@ body > header,
   box-sizing: border-box;
   background: transparent;
   margin: 18px 0 20px;
-  padding: 12px 0 14px;
-  border-top: 1px solid var(--navy-line);
-  border-bottom: 1px solid var(--navy-line);
+  padding: 12px 0;
+  border-top: 1px solid var(--navy-line, #dce4ee);
+  border-bottom: 1px solid var(--navy-line, #dce4ee);
 }
 
 .af-banner-row::after {
@@ -528,7 +533,7 @@ body > header,
   transform: translateY(50%);
   padding-left: 6px;
   background: #fff;
-  color: var(--text-sub);
+  color: var(--text-sub, #5f6378);
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
@@ -537,7 +542,7 @@ body > header,
 }
 
 .info-box .af-banner-row::after {
-  background: var(--navy-tint);
+  background: var(--navy-tint, #f5f8fc);
 }
 
 .af-banner-row > a {
@@ -582,7 +587,15 @@ body > header,
   }
 }
 
-
+/* 記事外（#article-list-container直下など）に置く場合は左右16px余白を自動確保 */
+#article-list-container > .af-inline-item,
+#article-list-container > .af-banner,
+#article-list-container > .af-banner-slim,
+#article-list-container > .af-banner-row {
+  width: auto;
+  margin-left: 16px;
+  margin-right: 16px;
+}
 
 
 /* =========================
