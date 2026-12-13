@@ -1,5 +1,135 @@
 [
   {
+    "date": "2026/12/12",
+    "fish": "シーバス",
+    "lat": 35.6375,
+    "lng": 139.882,
+    "area_name": "旧江戸川河口",
+    "url": "https://x.com/turigunogyoutok/status/2131565600141169095",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "ブラックバス",
+    "lat": 35.5866,
+    "lng": 139.2625,
+    "area_name": "津久井湖",
+    "url": "https://x.com/ponkotu_uma_uma/status/2131645083950997876",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "コノシロ",
+    "lat": 35.289,
+    "lng": 139.734,
+    "area_name": "東扇島西公園",
+    "url": "https://x.com/terusan7210/status/2131735685313044591",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "カンパチ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2131663977528914059",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "アジ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2131663977528914059",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "アジ",
+    "lat": 35.4325,
+    "lng": 139.6642,
+    "area_name": "本牧",
+    "url": "https://x.com/sakana_datahook/status/2131724711059231010",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "アジ",
+    "lat": 35.4526,
+    "lng": 139.6997,
+    "area_name": "大黒海づり施設",
+    "url": "https://x.com/sakana_datahook/status/2131724711059231010",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "イシモチ",
+    "lat": 35.4325,
+    "lng": 139.6642,
+    "area_name": "本牧",
+    "url": "https://x.com/sakana_datahook/status/2131724711059231010",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "ブラックバス",
+    "lat": 35.21,
+    "lng": 139,
+    "area_name": "芦ノ湖",
+    "url": "https://www.instagram.com/p/Dg13zaPRqSX/",
+    "source": "Instagram",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "ブラックバス",
+    "lat": 35.21,
+    "lng": 139,
+    "area_name": "芦ノ湖",
+    "url": "https://www.instagram.com/p/Dg14FBSR5yo/",
+    "source": "Instagram",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "ブラックバス",
+    "lat": 35.9125,
+    "lng": 140.5638,
+    "area_name": "横利根川",
+    "url": "https://www.instagram.com/p/Dg2A5pfDwMx/",
+    "source": "Instagram",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "ブラックバス",
+    "lat": 35.5866,
+    "lng": 139.2625,
+    "area_name": "津久井湖",
+    "url": "https://www.threads.com/@kido.fumiya/post/Dg2KVDSAZSz",
+    "source": "Threads",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "タチウオ",
+    "lat": 35.2741,
+    "lng": 139.6836,
+    "area_name": "新安浦港",
+    "url": "https://www.facebook.com/hasegawamaru/posts/pfbid0vGMAZSjJrV2WZiCzpGWJjdJhXfEfhm12tE6JiVH6v6xGYZBxrCfrLsLRvBgArEMGl",
+    "source": "Facebook",
+    "model": "Muse"
+  },
+  {
     "date": "2026/12/11",
     "fish": "ヘラブナ",
     "lat": 35.7864,
@@ -96,6 +226,66 @@
     "lng": 139.1465,
     "area_name": "早川（箱根）",
     "url": "https://www.threads.com/@kazuhisa3506/post/DgziG9iEkzW",
+    "source": "Threads",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/11",
+    "fish": "アジ",
+    "lat": 35.5398,
+    "lng": 140.0654,
+    "area_name": "市原海づり公園",
+    "url": "https://x.com/ItpsHj/status/2131347755004252653",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/11",
+    "fish": "アジ",
+    "lat": 35.4325,
+    "lng": 139.6642,
+    "area_name": "本牧",
+    "url": "https://x.com/ItpsHj/status/2131347755004252653",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/11",
+    "fish": "クロダイ",
+    "lat": 35.4325,
+    "lng": 139.6642,
+    "area_name": "本牧",
+    "url": "https://x.com/ItpsHj/status/2131347755004252653",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/11",
+    "fish": "ウミタナゴ",
+    "lat": 35.27,
+    "lng": 139.683,
+    "area_name": "うみかぜ公園",
+    "url": "https://x.com/NB2n3eI59p4bwS5/status/2131673428163989814",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/11",
+    "fish": "アジ",
+    "lat": 35.27,
+    "lng": 139.683,
+    "area_name": "うみかぜ公園",
+    "url": "https://x.com/NB2n3eI59p4bwS5/status/2131673428163989814",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/11",
+    "fish": "シーバス",
+    "lat": 36.3375,
+    "lng": 140.5847,
+    "area_name": "那珂川",
+    "url": "https://www.threads.com/@stand_by_jii/post/Dg0U7fTmsTB",
     "source": "Threads",
     "model": "Muse"
   },
@@ -5437,146 +5627,6 @@
     "area_name": "那珂川",
     "url": "https://www.threads.com/@stand_by_jii/post/DfsMYyBgYoG",
     "source": "Threads",
-    "model": "Muse"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "ハゼ",
-    "lat": 35.9723,
-    "lng": 139.8034,
-    "area_name": "江戸川",
-    "url": "https://x.com/Maruya_Yusen/status/2120745661041975529",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "ハゼ",
-    "lat": 35.7788,
-    "lng": 139.8967,
-    "area_name": "江戸川",
-    "url": "https://x.com/Maruya_Yusen/status/2120745661041975529",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "ハゼ",
-    "lat": 35.6792,
-    "lng": 139.9083,
-    "area_name": "江戸川",
-    "url": "https://x.com/Maruya_Yusen/status/2120745661041975529",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "アカムツ",
-    "lat": 35.7358,
-    "lng": 140.8353,
-    "area_name": "波崎港",
-    "url": "https://x.com/jintokumasa/status/2120745924872069213",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "アラ",
-    "lat": 35.7358,
-    "lng": 140.8353,
-    "area_name": "波崎港",
-    "url": "https://x.com/jintokumasa/status/2120745924872069213",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "ワラサ",
-    "lat": 35.7358,
-    "lng": 140.8353,
-    "area_name": "波崎港",
-    "url": "https://x.com/jintokumasa/status/2120745924872069213",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "クロムツ",
-    "lat": 35.7358,
-    "lng": 140.8353,
-    "area_name": "波崎港",
-    "url": "https://x.com/jintokumasa/status/2120745924872069213",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "カレイ",
-    "lat": 35.7358,
-    "lng": 140.8353,
-    "area_name": "波崎港",
-    "url": "https://x.com/jintokumasa/status/2120745924872069213",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "アジ",
-    "lat": 35.7358,
-    "lng": 140.8353,
-    "area_name": "波崎港",
-    "url": "https://x.com/jintokumasa/status/2120745924872069213",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "クロダイ",
-    "lat": 35.9329,
-    "lng": 140.6974,
-    "area_name": "鹿島港魚釣園",
-    "url": "https://x.com/KashimaUoturien/status/2120746040584511979",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "シーバス",
-    "lat": 35.6,
-    "lng": 139.9,
-    "area_name": "東京湾",
-    "url": "https://www.facebook.com/mangrovestudio/posts/pfbid02kmNCJW2Zh9XFNa8QEbBi3bpsyuGdcA9DP5E7EkxVZsPp6jiFgr8vTnRFgSS4oXL4l",
-    "source": "Facebook",
-    "model": "Muse"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "シーバス",
-    "lat": 35.48,
-    "lng": 139.85,
-    "area_name": "東京湾",
-    "url": "https://www.facebook.com/mangrovestudio/posts/pfbid02kmNCJW2Zh9XFNa8QEbBi3bpsyuGdcA9DP5E7EkxVZsPp6jiFgr8vTnRFgSS4oXL4l",
-    "source": "Facebook",
-    "model": "Muse"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "シーバス",
-    "lat": 35.36,
-    "lng": 139.72,
-    "area_name": "東京湾",
-    "url": "https://www.facebook.com/mangrovestudio/posts/pfbid02kmNCJW2Zh9XFNa8QEbBi3bpsyuGdcA9DP5E7EkxVZsPp6jiFgr8vTnRFgSS4oXL4l",
-    "source": "Facebook",
-    "model": "Muse"
-  },
-  {
-    "date": "2026/11/12",
-    "fish": "シーバス",
-    "lat": 35.2,
-    "lng": 139.74,
-    "area_name": "東京湾",
-    "url": "https://www.facebook.com/mangrovestudio/posts/pfbid02kmNCJW2Zh9XFNa8QEbBi3bpsyuGdcA9DP5E7EkxVZsPp6jiFgr8vTnRFgSS4oXL4l",
-    "source": "Facebook",
     "model": "Muse"
   }
 ]
