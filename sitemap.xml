@@ -94,10 +94,15 @@
     <lastmod>2026-11-30</lastmod>
     <!-- ARTICLE_DATA: {"title": "【チャビング入門】ダイソー・Seriaの100均ルアーで身近な川遊び！オイカワ・カワムツ・ウグイの狙い方とポイント解説", "description": "近所の里川や水路でオイカワ・カワムツ・ウグイを極小ルアーで狙うチャビング入門。ダイソー・Seriaの100均ルアー選びからポイント、遊漁券まで解説。", "image": "articles/webp/chubbing.webp", "category": "ピックアップメソッド", "style": "compact"} -->
   </url>
-    <url>
+  <url>
     <loc>https://turiiko-navi.com/articles/area-trout-beginner.html</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <!-- ARTICLE_DATA: {"title": "【エリアトラウト入門】「いるのに釣れない」から沼る！始め方・道具・釣り方・関東のおすすめ管理釣り場6選", "description": "管理釣り場でニジマスなどを狙うエリアトラウトの完全入門ガイド。ネイティブ渓流との違い、4タイプの選び方、初期費用1.3万円〜の最小タックル、1.5〜2gスプーンとクランクの基本手順、バーブレスやリリース作法、おすすめ関東6施設まで徹底解説。", "image": "articles/webp/areatrout_beginner.webp", "category": "ピックアップメソッド", "style": "list"} -->
+  </url>
+  <url>
+    <loc>https://turiiko-navi.com/articles/area-trout-guide.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【エリアトラウト攻略】「いるのに釣れない」を打破！狙うべき8大ポイント・キャスト・ローテ術＆関東の本格管理釣り場6選", "description": "管理釣り場で「目の前に魚がいるのに釣れない」壁を破るエリアトラウト実戦攻略ガイド。インレット・水車・かけ上がり等8大ポイントの狙い方、ライズ読みとキャスト3方向、到着後30分の探索手順、1手ずつ変えるルアー＆カラーローテ、大型攻略、腕試しにおすすめの関東6施設を徹底解説。", "image": "articles/webp/area_trout_guide_draft.webp", "category": "ピックアップメソッド", "style": "list"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/nagetsuri.html</loc>
