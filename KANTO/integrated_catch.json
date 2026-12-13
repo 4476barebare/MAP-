@@ -1,5 +1,245 @@
 [
   {
+    "date": "2026/12/13",
+    "fish": "ブラックバス",
+    "lat": 35.5372,
+    "lng": 139.7644,
+    "area_name": "多摩川",
+    "url": "https://x.com/Floating_Tiny/status/2131941104077725709",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "ブラックバス",
+    "lat": 35.5867,
+    "lng": 139.6675,
+    "area_name": "多摩川",
+    "url": "https://x.com/Floating_Tiny/status/2131941104077725709",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "ブラックバス",
+    "lat": 35.6262,
+    "lng": 139.5841,
+    "area_name": "多摩川",
+    "url": "https://x.com/Floating_Tiny/status/2131941104077725709",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "カンパチ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2132022167911239781",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "ヒラメ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2132022167911239781",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "ホウボウ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2132022167911239781",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "メジナ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2132022167911239781",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "メバル",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2132022167911239781",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "シーバス",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2132022167911239781",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "イシダイ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2132022167911239781",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "ヘラブナ",
+    "lat": 36.145,
+    "lng": 139.055,
+    "area_name": "神流湖",
+    "url": "https://x.com/yuta6214/status/2132024265587532119",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "コノシロ",
+    "lat": 35.6174,
+    "lng": 139.8353,
+    "area_name": "若洲海浜公園",
+    "url": "https://x.com/wakasupark/status/2132023425149591755",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "シーバス",
+    "lat": 35.6174,
+    "lng": 139.8353,
+    "area_name": "若洲海浜公園",
+    "url": "https://x.com/wakasupark/status/2132023425149591755",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "タチウオ",
+    "lat": 34.9961,
+    "lng": 139.8603,
+    "area_name": "館山港",
+    "url": "https://x.com/HUQnK94p7L20174/status/2132008101503267214",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "アジ",
+    "lat": 34.9961,
+    "lng": 139.8603,
+    "area_name": "館山港",
+    "url": "https://x.com/HUQnK94p7L20174/status/2132008101503267214",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "アジ",
+    "lat": 35.2514,
+    "lng": 140.4074,
+    "area_name": "大原漁港",
+    "url": "https://x.com/912Hikari/status/2132100191373447432",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "イワシ",
+    "lat": 35.2514,
+    "lng": 140.4074,
+    "area_name": "大原漁港",
+    "url": "https://x.com/912Hikari/status/2132100191373447432",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "カサゴ",
+    "lat": 35.2652,
+    "lng": 139.6917,
+    "area_name": "海辺つり公園",
+    "url": "https://x.com/skullgirls4/status/2132090384016941350",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "メバル",
+    "lat": 35.2652,
+    "lng": 139.6917,
+    "area_name": "海辺つり公園",
+    "url": "https://x.com/skullgirls4/status/2132090384016941350",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "メジナ",
+    "lat": 35.2652,
+    "lng": 139.6917,
+    "area_name": "海辺つり公園",
+    "url": "https://x.com/skullgirls4/status/2132090384016941350",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "オイカワ",
+    "lat": 35.7285,
+    "lng": 139.295,
+    "area_name": "秋川",
+    "url": "https://x.com/GgAzMp4cKr91818/status/2132052519526469633",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "ブラックバス",
+    "lat": 36.2308,
+    "lng": 139.5292,
+    "area_name": "近藤沼",
+    "url": "https://www.threads.com/@r.yamame/post/Dg4GG10Ewpt",
+    "source": "Threads",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "ブラックバス",
+    "lat": 35.9556,
+    "lng": 139.0497,
+    "area_name": "浦山ダム",
+    "url": "https://www.threads.com/@shingikouya/post/Dg4i0PXG1py",
+    "source": "Threads",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/13",
+    "fish": "タチウオ",
+    "lat": 35.3183,
+    "lng": 139.3975,
+    "area_name": "茅ヶ崎港",
+    "url": "https://www.facebook.com/N.CHIKI2/posts/pfbid031JvR4QQUNBE6LdPf5EjHaGci4tjkfw52iqiMUM7dnuLoqWVw1rYBKi4a4TTYvj6rl",
+    "source": "Facebook",
+    "model": "Muse"
+  },
+  {
     "date": "2026/12/12",
     "fish": "シーバス",
     "lat": 35.6375,
@@ -127,6 +367,116 @@
     "area_name": "新安浦港",
     "url": "https://www.facebook.com/hasegawamaru/posts/pfbid0vGMAZSjJrV2WZiCzpGWJjdJhXfEfhm12tE6JiVH6v6xGYZBxrCfrLsLRvBgArEMGl",
     "source": "Facebook",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "シーバス",
+    "lat": 35.5372,
+    "lng": 139.7644,
+    "area_name": "多摩川",
+    "url": "https://x.com/tanabe_fishing/status/2131693640867299834",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "シーバス",
+    "lat": 35.5867,
+    "lng": 139.6675,
+    "area_name": "多摩川",
+    "url": "https://x.com/tanabe_fishing/status/2131693640867299834",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "シーバス",
+    "lat": 35.6262,
+    "lng": 139.5841,
+    "area_name": "多摩川",
+    "url": "https://x.com/tanabe_fishing/status/2131693640867299834",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "クロダイ",
+    "lat": 35.5372,
+    "lng": 139.7644,
+    "area_name": "多摩川",
+    "url": "https://x.com/tanabe_fishing/status/2131693640867299834",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "クロダイ",
+    "lat": 35.5867,
+    "lng": 139.6675,
+    "area_name": "多摩川",
+    "url": "https://x.com/tanabe_fishing/status/2131693640867299834",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "クロダイ",
+    "lat": 35.6262,
+    "lng": 139.5841,
+    "area_name": "多摩川",
+    "url": "https://x.com/tanabe_fishing/status/2131693640867299834",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "ブラックバス",
+    "lat": 35.6186,
+    "lng": 139.1917,
+    "area_name": "相模湖",
+    "url": "https://x.com/nissoen_bass60/status/2131706660783854034",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "シーバス",
+    "lat": 35.6,
+    "lng": 139.9,
+    "area_name": "東京湾",
+    "url": "https://www.instagram.com/reel/Dg2l5MWzccM/",
+    "source": "Instagram",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "シーバス",
+    "lat": 35.48,
+    "lng": 139.85,
+    "area_name": "東京湾",
+    "url": "https://www.instagram.com/reel/Dg2l5MWzccM/",
+    "source": "Instagram",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "シーバス",
+    "lat": 35.36,
+    "lng": 139.72,
+    "area_name": "東京湾",
+    "url": "https://www.instagram.com/reel/Dg2l5MWzccM/",
+    "source": "Instagram",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/12",
+    "fish": "シーバス",
+    "lat": 35.2,
+    "lng": 139.74,
+    "area_name": "東京湾",
+    "url": "https://www.instagram.com/reel/Dg2l5MWzccM/",
+    "source": "Instagram",
     "model": "Muse"
   },
   {
@@ -5538,95 +5888,5 @@
     "url": "https://x.com/J_BOY201704/status/2121843979637682541",
     "source": "X",
     "model": "Grok"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "アユ",
-    "lat": 35.7864,
-    "lng": 139.8694,
-    "area_name": "水元公園",
-    "url": "https://x.com/dashigakari/status/2121105922336645121",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "クロダイ",
-    "lat": 35.9329,
-    "lng": 140.6974,
-    "area_name": "鹿島港魚釣園",
-    "url": "https://x.com/KashimaUoturien/status/2121088313729941846",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "ブラックバス",
-    "lat": 35.2147,
-    "lng": 140.0883,
-    "area_name": "亀山ダム",
-    "url": "https://x.com/tsuri_map/status/2121151179543486465",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "マダイ",
-    "lat": 35.9515,
-    "lng": 140.6693,
-    "area_name": "鹿嶋旧港",
-    "url": "https://www.instagram.com/p/Dfqo19_DyOk/",
-    "source": "Instagram",
-    "model": "Muse"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "ブラックバス",
-    "lat": 36.4773,
-    "lng": 138.8783,
-    "area_name": "榛名湖",
-    "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0toFtpJdHYodmzSYXuDZmVWmX2GKhMjWetzSj2yyazjB36wVSDL7A3dHuo9XGnHSWl&id=100005146321267",
-    "source": "Facebook",
-    "model": "Muse"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "アジ",
-    "lat": 35.5457,
-    "lng": 140.0683,
-    "area_name": "オリジナルメーカー海づり公園",
-    "url": "https://x.com/udon_a_udon_a/status/2121202759445942679",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "イワシ",
-    "lat": 35.5457,
-    "lng": 140.0683,
-    "area_name": "オリジナルメーカー海づり公園",
-    "url": "https://x.com/udon_a_udon_a/status/2121202759445942679",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "サッパ",
-    "lat": 35.5457,
-    "lng": 140.0683,
-    "area_name": "オリジナルメーカー海づり公園",
-    "url": "https://x.com/udon_a_udon_a/status/2121202759445942679",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/13",
-    "fish": "シーバス",
-    "lat": 36.3375,
-    "lng": 140.5847,
-    "area_name": "那珂川",
-    "url": "https://www.threads.com/@stand_by_jii/post/DfsMYyBgYoG",
-    "source": "Threads",
-    "model": "Muse"
   }
 ]
