@@ -960,7 +960,7 @@ if (calendarBtn && calendarOverlay && calendarWrapper) {
 
 // 広告（アフィリエイト）リンクのみ別タブ（target="_blank"）で開く
 (function initAffiliateBlankTarget() {
-  const AD_CONTAINER_SELECTOR = ".af-inline-item, .af-card, .af-banner, .af-banner-slim, .af-banner-row, [data-af-box]";
+  const AD_CONTAINER_SELECTOR = ".af-inline-item, .af-card, .af-banner, .af-banner-slim, .af-banner-row, .pc-ad-slot, [data-af-box]";
   const AD_HOST_RE = /(?:^|\.|\/\/)(?:af\.moshimo\.com|hb\.afl\.rakuten\.co\.jp|ck\.jp\.ap\.valuecommerce\.com|(?:r?px)\.a8\.net|t\.felmat\.net|h\.accesstrade\.net|amzn\.to)(?:\/|$|\?)/i;
 
   function isAffiliateAnchor(a) {
@@ -1011,6 +1011,116 @@ if (calendarBtn && calendarOverlay && calendarWrapper) {
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
+})();
+
+
+// ==========================================
+// PC・タブレット向け 3カラム／2カラム共通シェル制御
+//  ・左カラム：既存ヘッダーへPC専用タグライン＆下部クイックリンクを追加（スマホはCSS非表示）
+//  ・右カラム：幅1100px以上かつ高さ550px以上の時のみ300×250バナー2枠を遅延生成（スマホ通信ゼロ）
+//  ・リサイズ／画面回転時のLeaflet地図サイズ補正
+// ==========================================
+(function initPcDesktopShell() {
+  const isArticlesDir = /\/articles(\/|$)/i.test(window.location.pathname || "");
+  const topHref = isArticlesDir ? "../index.html" : "/";
+  const sitemapHref = isArticlesDir ? "../sitemap.html" : "/sitemap.html";
+
+  // 1. 左サイドバー補助要素（スマホではCSSでdisplay:noneのため影響ゼロ）
+  const siteHeader = document.querySelector("body > header");
+  const headerInner = siteHeader ? siteHeader.querySelector(".header-inner") : null;
+  if (headerInner && !headerInner.querySelector(".pc-side-footer")) {
+    const logoEl = headerInner.querySelector(".logo");
+    if (logoEl) {
+      if (!headerInner.querySelector(".pc-brand-tagline")) {
+        const tagline = document.createElement("div");
+        tagline.className = "pc-brand-tagline";
+        tagline.textContent = "関東リアルタイム釣り地図";
+        logoEl.insertAdjacentElement("afterend", tagline);
+      }
+      // トップページのロゴ（div）はクリックで最上部へスムーズスクロール
+      if (logoEl.tagName !== "A" && !logoEl.dataset.pcScrollBound) {
+        logoEl.dataset.pcScrollBound = "true";
+        logoEl.addEventListener("click", () => {
+          try {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } catch (e) {
+            window.scrollTo(0, 0);
+          }
+        });
+      }
+    }
+
+    const sideFooter = document.createElement("div");
+    sideFooter.className = "pc-side-footer";
+    sideFooter.innerHTML = `
+      ${isArticlesDir ? `<a href="${topHref}" class="pc-side-link">さかな地図トップ</a>` : ""}
+      <a href="${sitemapHref}" class="pc-side-link">釣り場一覧</a>
+      <button type="button" class="pc-side-link" data-pc-policy-trigger="true">サイトポリシー</button>
+      <div class="pc-side-copy">© 釣り行こNAVI</div>
+    `;
+    headerInner.appendChild(sideFooter);
+
+    const pcPolicyBtn = sideFooter.querySelector('[data-pc-policy-trigger="true"]');
+    if (pcPolicyBtn) {
+      pcPolicyBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const originalPolicyLink = document.getElementById("policyLink");
+        if (originalPolicyLink) {
+          originalPolicyLink.click();
+        } else if (policyModal) {
+          openOverlayModal(policyModal);
+        }
+      });
+    }
+  }
+
+  // 2. 右広告カラム（300×250 × 縦2枚）：3カラム条件を満たす時だけ遅延生成
+  const PC_RIGHT_AD_TOP = '<a href="https://px.a8.net/svt/ejp?a8mat=4BINDG+J1W4Y+4U5Q+C2O5D" rel="nofollow"><img border="0" width="300" height="250" alt="" src="https://www22.a8.net/svt/bgt?aid=261210580032&wid=001&eno=01&mid=s00000022571002028000&mc=1"></a><img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BINDG+J1W4Y+4U5Q+C2O5D" alt="">';
+  const PC_RIGHT_AD_BOTTOM = '<a href="https://px.a8.net/svt/ejp?a8mat=4BINDE+FJ21TE+4NJ4+609HT" rel="nofollow"><img border="0" width="300" height="250" alt="" src="https://www26.a8.net/svt/bgt?aid=261210578939&wid=001&eno=01&mid=s00000021712001009000&mc=1"></a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BINDE+FJ21TE+4NJ4+609HT" alt="">';
+
+  const pc3ColMql = typeof window.matchMedia === "function"
+    ? window.matchMedia("(min-width: 1100px) and (min-height: 550px)")
+    : null;
+
+  function ensurePcRightRail() {
+    if (!pc3ColMql || !pc3ColMql.matches) return;
+    if (document.getElementById("pc-right-rail")) return;
+
+    const rail = document.createElement("aside");
+    rail.id = "pc-right-rail";
+    rail.className = "pc-right-rail";
+    rail.setAttribute("aria-label", "スポンサーリンク");
+    rail.innerHTML = `
+      <div class="pc-rail-inner">
+        <div class="pc-rail-pr">PR</div>
+        <div class="pc-ad-slot">${PC_RIGHT_AD_TOP}</div>
+        <div class="pc-ad-slot">${PC_RIGHT_AD_BOTTOM}</div>
+      </div>
+    `;
+    document.body.appendChild(rail);
+  }
+
+  ensurePcRightRail();
+  if (pc3ColMql) {
+    if (typeof pc3ColMql.addEventListener === "function") {
+      pc3ColMql.addEventListener("change", ensurePcRightRail);
+    } else if (typeof pc3ColMql.addListener === "function") {
+      pc3ColMql.addListener(ensurePcRightRail);
+    }
+  }
+
+  // 3. 画面リサイズ・タブレット回転時のLeaflet地図サイズ補正
+  let mapResizeTimer = null;
+  const scheduleMapResize = () => {
+    clearTimeout(mapResizeTimer);
+    mapResizeTimer = setTimeout(() => {
+      if (window.map && typeof window.map.invalidateSize === "function") {
+        window.map.invalidateSize({ animate: false });
+      }
+    }, 160);
+  };
+  window.addEventListener("resize", scheduleMapResize, { passive: true });
+  window.addEventListener("orientationchange", scheduleMapResize, { passive: true });
 })();
 
 // Escapeキーで開いているモーダルを閉じる
