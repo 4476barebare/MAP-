@@ -1475,12 +1475,25 @@ function buildHtmlSitemap(regionDir, updatedDate) {
       body > header .header-back {
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: space-between;
         min-height: 40px;
+        border: none;
         border-radius: 10px;
+        background: transparent;
         font-size: 13px;
         font-weight: 700;
-        padding: 8px 12px;
+        padding: 8px 10px;
+        transition: background-color 0.15s ease, transform 0.12s ease;
+      }
+      body > header .header-back::after {
+        content: "›";
+        font-size: 15px;
+        line-height: 1;
+        opacity: 0.5;
+      }
+      body > header .header-back:hover {
+        background: #f0f4ff;
+        transform: translateX(2px);
       }
       main {
         max-width: none;
@@ -1494,6 +1507,10 @@ function buildHtmlSitemap(regionDir, updatedDate) {
       body > header {
         left: calc(50% - 526px);
         width: 204px;
+        height: min(534px, calc(100vh - 36px));
+      }
+      body > header .header-inner {
+        height: 100%;
       }
       #pc-right-rail.pc-right-rail {
         display: block;
