@@ -5301,39 +5301,38 @@ a.spot-history-item:active {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 7px;
+    gap: 2px;
   }
 
   body > header .nav a {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     min-height: 42px;
-    padding: 8px 12px;
+    padding: 8px 10px;
     border-radius: 10px;
     font-size: 13.5px;
     font-weight: 700;
     line-height: 1.3;
     color: #191970;
-    background: #f5f8fd;
-    border: 1px solid rgba(25, 25, 112, 0.09);
+    background: transparent;
+    border: none;
     box-sizing: border-box;
     text-decoration: none;
     transition:
       background-color 0.15s ease,
-      border-color 0.15s ease,
       transform 0.12s ease;
   }
 
   body > header .nav a::before {
     content: "";
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     flex-shrink: 0;
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
-    opacity: 0.88;
+    opacity: 0.9;
   }
 
   body > header .nav a#calendarBtn::before {
@@ -5349,13 +5348,12 @@ a.spot-history-item:active {
   }
 
   body > header .nav a:hover {
-    background: #e9f0fc;
-    border-color: rgba(25, 25, 112, 0.24);
+    background: #f0f4ff;
     transform: translateX(2px);
   }
 
   body > header .nav a:active {
-    background: #dce6fa;
+    background: #e4ecfc;
     transform: translateX(1px);
   }
 
@@ -5460,6 +5458,15 @@ a.spot-history-item:active {
   body > header {
     left: calc(50% - 526px);
     width: 204px;
+    height: min(534px, calc(100vh - 36px));
+  }
+
+  body > header .header-inner {
+    height: 100%;
+  }
+
+  body > header .pc-side-footer {
+    margin-top: auto;
   }
 
   /* 右カラム：PC限定300×250縦2枚・固定広告枠 */
