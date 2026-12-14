@@ -5,7 +5,7 @@ pref_name: "千葉県"
 area_id: "CHIBA_UCHIBOU"
 area_name: "東京湾内房エリア"
 spot_count: 49
-last_updated: "2026-12-08"
+last_updated: "2026-12-14"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

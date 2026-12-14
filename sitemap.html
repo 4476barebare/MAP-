@@ -187,6 +187,121 @@
       text-decoration: underline;
       text-underline-offset: 2px;
     }
+    .pc-right-rail { display: none; }
+    @media (min-width: 768px) and (min-height: 550px) {
+      html {
+        background: #eef2f8;
+        min-height: 100%;
+        overflow-x: clip;
+        scrollbar-gutter: stable;
+      }
+      body {
+        width: 500px;
+        min-height: 100vh;
+        margin: 0 0 0 calc(50% - 142px);
+        background: #f7f9fc;
+        box-shadow: 0 0 0 1px rgba(25, 25, 112, 0.08), 0 10px 30px rgba(25, 25, 112, 0.08);
+        position: relative;
+        overflow-x: clip;
+      }
+      body > header {
+        position: fixed;
+        top: 18px;
+        left: calc(50% - 358px);
+        width: 196px;
+        background: #ffffff;
+        border: 1px solid rgba(25, 25, 112, 0.12);
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(25, 25, 112, 0.07);
+        z-index: 2500;
+      }
+      body > header .header-inner {
+        max-width: none;
+        padding: 16px 12px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      body > header .logo {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 16px;
+        font-weight: 800;
+        padding: 2px 4px;
+      }
+      body > header .logo::before {
+        content: "";
+        width: 4px;
+        height: 18px;
+        border-radius: 2px;
+        background: #191970;
+        flex-shrink: 0;
+      }
+      body > header .header-back {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 12px;
+      }
+      main {
+        max-width: none;
+        padding: 14px 14px 10px;
+      }
+    }
+    @media (min-width: 1100px) and (min-height: 550px) {
+      body {
+        margin: 0 0 0 calc(50% - 298px);
+      }
+      body > header {
+        left: calc(50% - 526px);
+        width: 204px;
+      }
+      #pc-right-rail.pc-right-rail {
+        display: block;
+        position: fixed;
+        top: 18px;
+        left: calc(50% + 226px);
+        width: 300px;
+        max-height: calc(100vh - 36px);
+        overflow-y: auto;
+        scrollbar-width: none;
+        z-index: 2400;
+      }
+      #pc-right-rail.pc-right-rail::-webkit-scrollbar { display: none; }
+      .pc-rail-inner { display: flex; flex-direction: column; gap: 14px; }
+      .pc-rail-pr {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #687386;
+        text-align: right;
+        line-height: 1;
+        margin-bottom: -8px;
+        padding-right: 2px;
+      }
+      .pc-ad-slot {
+        position: relative;
+        width: 300px;
+        min-height: 250px;
+        background: #ffffff;
+        border: 1px solid rgba(25, 25, 112, 0.10);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(25, 25, 112, 0.07);
+        line-height: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .pc-ad-slot > a { display: block; line-height: 0; }
+      .pc-ad-slot > a > img { display: block; width: 300px; height: auto; border: none !important; }
+      .pc-ad-slot > img { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    }
   </style>
 </head>
 <body>
@@ -199,7 +314,7 @@
   <main>
     <div class="sm-hero">
       <h1>関東の釣り場一覧（サイトマップ）</h1>
-      <p class="sm-summary">都道府県別・エリア別の釣り場マップ（全4県・13エリア・370スポット / 攻略ガイド39記事）への一覧ページです。最終更新：2026-12-13</p>
+      <p class="sm-summary">都道府県別・エリア別の釣り場マップ（全4県・13エリア・370スポット / 攻略ガイド39記事）への一覧ページです。最終更新：2026-12-14</p>
       <nav class="sm-nav" aria-label="都道府県・記事メニュー"><a href="/" class="sm-pill is-home">関東トップ地図</a><a href="#pref-CHIBA" class="sm-pill">千葉県（154）</a><a href="#pref-KANAGAWA" class="sm-pill">神奈川県（104）</a><a href="#pref-TOKYO" class="sm-pill">東京都（50）</a><a href="#pref-IBARAKI" class="sm-pill">茨城県栃木県（62）</a><a href="#articles" class="sm-pill">攻略ガイド記事（39）</a></nav>
     </div>
     <section id="pref-CHIBA" class="sm-section">
@@ -309,5 +424,27 @@
   <footer>
     <div>© 釣り行こNAVI / <a href="/">トップページ（さかな地図）へ戻る</a></div>
   </footer>
+  <script>
+    (function() {
+      var mql = window.matchMedia && window.matchMedia('(min-width: 1100px) and (min-height: 550px)');
+      function mount() {
+        if (!mql || !mql.matches || document.getElementById('pc-right-rail')) return;
+        var rail = document.createElement('aside');
+        rail.id = 'pc-right-rail';
+        rail.className = 'pc-right-rail';
+        rail.setAttribute('aria-label', 'スポンサーリンク');
+        rail.innerHTML = '<div class="pc-rail-inner"><div class="pc-rail-pr">PR</div>'
+          + '<div class="pc-ad-slot"><a href="https://px.a8.net/svt/ejp?a8mat=4BINDG+J1W4Y+4U5Q+C2O5D" rel="nofollow noopener noreferrer" target="_blank"><img border="0" width="300" height="250" alt="" src="https://www22.a8.net/svt/bgt?aid=261210580032&wid=001&eno=01&mid=s00000022571002028000&mc=1"></a><img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BINDG+J1W4Y+4U5Q+C2O5D" alt=""></div>'
+          + '<div class="pc-ad-slot"><a href="https://px.a8.net/svt/ejp?a8mat=4BINDE+FJ21TE+4NJ4+609HT" rel="nofollow noopener noreferrer" target="_blank"><img border="0" width="300" height="250" alt="" src="https://www26.a8.net/svt/bgt?aid=261210578939&wid=001&eno=01&mid=s00000021712001009000&mc=1"></a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BINDE+FJ21TE+4NJ4+609HT" alt=""></div>'
+          + '</div>';
+        document.body.appendChild(rail);
+      }
+      mount();
+      if (mql) {
+        if (mql.addEventListener) mql.addEventListener('change', mount);
+        else if (mql.addListener) mql.addListener(mount);
+      }
+    })();
+  </script>
 </body>
 </html>

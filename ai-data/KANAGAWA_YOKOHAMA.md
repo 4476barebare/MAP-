@@ -5,7 +5,7 @@ pref_name: "神奈川県"
 area_id: "KANAGAWA_YOKOHAMA"
 area_name: "川崎横浜エリア"
 spot_count: 27
-last_updated: "2026-12-03"
+last_updated: "2026-12-14"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
