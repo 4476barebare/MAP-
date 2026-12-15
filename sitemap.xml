@@ -185,6 +185,11 @@
     <!-- ARTICLE_DATA: {"title": "サワラ・サゴシのルアー釣り攻略ガイド：食わせるまでは大胆に、掛けたら主導権を渡さない", "description": "ショアから狙うサワラ・サゴシの攻略法。高速リトリーブ、ダイソールアー活用、そして歯切れを防ぐ「首を振らせず巻き続ける」ファイト術を解説。", "image": "articles/webp/sawara.webp", "category": "対象魚別ガイド", "style": "list"} -->
   </url>
   <url>
+    <loc>https://turiiko-navi.com/articles/tenagaebi.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【テナガエビ釣り入門】ダイソーの道具＆エサで身近な川遊び！ポイント・アワセの駆け引きから絶品唐揚げまで徹底攻略", "description": "家族連れや初心者でも近所の川や河口で手軽に楽しめる「テナガエビ釣り」の完全入門ガイド。ダイソーで揃う1,000円以下タックルや乾燥アカムシ・魚肉ソーセージ等の100均エサ活用術から、石積み×砂泥底のポイント選び、即アワセ厳禁の駆け引き、ウキの浮力調整、臭みを消す絶品唐揚げレシピ、関東の釣果マップまで徹底解説します。", "image": "articles/webp/tenagaebi.webp", "category": "対象魚別ガイド", "style": "list"} -->
+  </url>
+  <url>
     <loc>https://turiiko-navi.com/articles/unagi.html</loc>
     <lastmod>2026-12-02</lastmod>
     <!-- ARTICLE_DATA: {"title": "【ウナギ釣り完全攻略】河川・河口の夜ブッコミ入門！ポイント選び・ドバミミズ・仕掛け・採捕規制まで徹底解説", "description": "河川や河口の夜ブッコミで狙うウナギ釣りの完全攻略ガイド。ポイント選び・仕掛け・ドバミミズ・潜り込み対策・最新の採捕規制・関東釣果マップまで徹底解説。", "image": "articles/webp/unagi.webp", "category": "対象魚別ガイド", "style": "list"} -->
