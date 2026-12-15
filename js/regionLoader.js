@@ -2561,6 +2561,55 @@ function applySpotTagsToJsonLd(jsonLdData, tags) {
 }
 window.applySpotTagsToJsonLd = applySpotTagsToJsonLd;
 
+// 淡水スポット判定（tagsの「淡水」「海水」「汽水」を最優先し、未設定時は内陸判定にフォールバック）
+function isFreshwaterSpot(spot) {
+    if (!spot) return false;
+    const tags = getSpotTagsList(spot);
+    if (tags.includes('海水') || tags.includes('汽水')) return false;
+    if (tags.includes('淡水')) return true;
+    if (typeof window.isInlandFishingSpot === 'function' && window.isInlandFishingSpot(spot)) return true;
+    const rawId = String(spot.individualId || spot.id || '').trim();
+    if (rawId.startsWith('L')) return true;
+    return false;
+}
+window.isFreshwaterSpot = isFreshwaterSpot;
+
+// 個別スポットの title / description 構築（水質出し分け＋逆引き紹介文末尾への訴求句自動付与）
+function buildSpotSeoMeta(spot, spotName, pref = '', area = '', uniqueNames = []) {
+    const freshwater = isFreshwaterSpot(spot);
+    const title = freshwater
+        ? `${spotName}の釣り場・最新釣果・天気・風予報 | 釣り行こNAVI`
+        : `${spotName}の釣り場・最新釣果・天気・潮見表 | 釣り行こNAVI`;
+    const ctaSuffix = freshwater
+        ? '最新釣果・ピンポイント天気・風予報を写真地図で掲載。'
+        : '最新釣果・ピンポイント天気・潮見表を写真地図で掲載。';
+
+    const spotTags = spot ? getSpotTagsList(spot) : [];
+    const tagPrefix = formatSpotTagsPrefix(spotTags);
+    const cleanNames = Array.isArray(uniqueNames) ? uniqueNames.filter(Boolean) : [];
+    const extraInfo = cleanNames.length > 0 ? `対象魚や周辺情報: ${cleanNames.join('、')}など。` : '';
+
+    const dictEntry = (spot && typeof getSpotDictionaryEntry === 'function')
+        ? getSpotDictionaryEntry(spot)
+        : null;
+    const rawDictDesc = (dictEntry && dictEntry.description) ? String(dictEntry.description).trim() : '';
+
+    let bodyDesc = '';
+    if (rawDictDesc) {
+        const punctuated = /[。．.！!？?]$/.test(rawDictDesc) ? rawDictDesc : `${rawDictDesc}。`;
+        bodyDesc = punctuated.includes('写真地図で掲載') ? punctuated : `${punctuated}${ctaSuffix}`;
+    } else {
+        bodyDesc = `${pref || ''}${area || ''}にある「${spotName}」の釣りポイント、対象魚やアクセス情報を空撮マップで解説。${ctaSuffix}`;
+    }
+
+    return {
+        title,
+        desc: tagPrefix + extraInfo + bodyDesc,
+        isFreshwater: freshwater
+    };
+}
+window.buildSpotSeoMeta = buildSpotSeoMeta;
+
 // ==========================================
 // ★ 逆引き辞書JSONローダー（全画面共通・spotLoader.js から index.txt へ一本化）
 // ==========================================
@@ -2701,35 +2750,22 @@ function updateSeoMeta() {
             targetSpot = window.spotData.find(s => s.name === spotName);
         }
 
-        newTitle = `${spotName}の釣り場・天気・潮汐情報 | 釣り行こNAVI`;
-        newDesc = `${pref || ''}${area || ''}にある「${spotName}」の釣りポイント、最新の天気予報、潮汐データなどをマップで詳しく解説します。`;
         mapAltText = `${pref || ''}${area || ''}にある「${spotName}」の釣り場と周辺環境を示す空撮マップ`;
 
+        let uniqueNames = [];
         if (targetSpot) {
-            const dictEntry = typeof getSpotDictionaryEntry === 'function' ? getSpotDictionaryEntry(targetSpot) : null;
             targetSpotTags = getSpotTagsList(targetSpot);
-            const tagPrefix = formatSpotTagsPrefix(targetSpotTags);
-            let extraInfo = "";
-
             // ★ spot.URL から魚種や貸しボートなどの名前を抽出
             if (targetSpot.URL && typeof targetSpot.URL === 'string') {
                 const items = targetSpot.URL.split(',');
                 const names = items.map(item => item.split('|')[0]).filter(Boolean);
-                
-                // 重複を削除して文字列化
-                const uniqueNames = [...new Set(names)];
-
-                if (uniqueNames.length > 0) {
-                    extraInfo += `対象魚や周辺情報: ${uniqueNames.join('、')}など。`;
-                }
-            }
-
-            if (dictEntry && dictEntry.description) {
-                newDesc = tagPrefix + extraInfo + dictEntry.description;
-            } else {
-                newDesc = tagPrefix + extraInfo + newDesc;
+                uniqueNames = [...new Set(names)];
             }
         }
+
+        const spotMeta = buildSpotSeoMeta(targetSpot, spotName, pref, area, uniqueNames);
+        newTitle = spotMeta.title;
+        newDesc = spotMeta.desc;
 
         // ★ タイルロード等を一切阻害せず、アクセス情報枠と魚データの準備完了まで待機してから2点を描画
         if (typeof waitAndRenderSpotDetails === 'function') waitAndRenderSpotDetails(spotName);

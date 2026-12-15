@@ -3840,22 +3840,45 @@ function waitAndRenderSpotDetails(spotName, retryCount = 0) {
         renderRecentCatches(targetSpot);
     }
 
-    // ③ 魚データや逆引き辞書が後から届いた場合のために meta description と JSON-LD も最新化（tags 反映を同期）
+    // ③ 魚データや逆引き辞書が後から届いた場合のために title・meta description・OGP・JSON-LD も最新化
     const dictEntry = typeof getSpotDictionaryEntry === 'function' ? getSpotDictionaryEntry(targetSpot) : null;
     const spotTags = typeof window.getSpotTagsList === 'function'
         ? window.getSpotTagsList(targetSpot)
         : (Array.isArray(targetSpot.tags) ? [...new Set(targetSpot.tags.map(t => String(t || '').trim()).filter(Boolean))] : []);
-    if (uniqueNames.length > 0 || (dictEntry && dictEntry.description) || spotTags.length > 0) {
+    if (targetSpot) {
         const pref = params.get('pref') || '';
         const area = params.get('area') || '';
-        const baseDesc = (dictEntry && dictEntry.description)
-            ? dictEntry.description
-            : `${pref}${area}にある「${spotName}」の釣りポイント、最新の天気予報、潮汐データなどをマップで詳しく解説します。`;
-        const tagPrefix = typeof window.formatSpotTagsPrefix === 'function'
-            ? window.formatSpotTagsPrefix(spotTags)
-            : (spotTags.length > 0 ? `【${spotTags.join('・')}】` : '');
-        const extraPrefix = uniqueNames.length > 0 ? `対象魚や周辺情報: ${uniqueNames.join('、')}など。` : '';
-        const fullDesc = tagPrefix + extraPrefix + baseDesc;
+        let fullTitle = '';
+        let fullDesc = '';
+
+        if (typeof window.buildSpotSeoMeta === 'function') {
+            const spotMeta = window.buildSpotSeoMeta(targetSpot, spotName, pref, area, uniqueNames);
+            fullTitle = spotMeta.title;
+            fullDesc = spotMeta.desc;
+        } else {
+            const isFresh = spotTags.includes('淡水') && !spotTags.includes('海水') && !spotTags.includes('汽水');
+            fullTitle = isFresh
+                ? `${spotName}の釣り場・最新釣果・天気・風予報 | 釣り行こNAVI`
+                : `${spotName}の釣り場・最新釣果・天気・潮見表 | 釣り行こNAVI`;
+            const ctaSuffix = isFresh
+                ? '最新釣果・ピンポイント天気・風予報を写真地図で掲載。'
+                : '最新釣果・ピンポイント天気・潮見表を写真地図で掲載。';
+            const rawDictDesc = (dictEntry && dictEntry.description) ? String(dictEntry.description).trim() : '';
+            const baseDesc = rawDictDesc
+                ? ((/[。．.！!？?]$/.test(rawDictDesc) ? rawDictDesc : `${rawDictDesc}。`) + ctaSuffix)
+                : `${pref}${area}にある「${spotName}」の釣りポイント、対象魚やアクセス情報を空撮マップで解説。${ctaSuffix}`;
+            const tagPrefix = typeof window.formatSpotTagsPrefix === 'function'
+                ? window.formatSpotTagsPrefix(spotTags)
+                : (spotTags.length > 0 ? `【${spotTags.join('・')}】` : '');
+            const extraPrefix = uniqueNames.length > 0 ? `対象魚や周辺情報: ${uniqueNames.join('、')}など。` : '';
+            fullDesc = tagPrefix + extraPrefix + baseDesc;
+        }
+
+        document.title = fullTitle;
+        const ogTitleMeta = document.querySelector('meta[property="og:title"]');
+        if (ogTitleMeta) ogTitleMeta.setAttribute('content', fullTitle);
+        const twTitleMeta = document.querySelector('meta[name="twitter:title"]');
+        if (twTitleMeta) twTitleMeta.setAttribute('content', fullTitle);
 
         const descMeta = document.querySelector('meta[name="description"]');
         if (descMeta) descMeta.setAttribute('content', fullDesc);
