@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-15T18:00:39+09:00",
-  "count": 487,
+  "generated": "2026-12-16T05:57:52+09:00",
+  "count": 490,
   "items": [
     {
       "date": "2027-01-23",
@@ -73,6 +73,105 @@
       "source_name": "東京都ボランティア・市民活動センター",
       "source_url": "https://www.vln.metro.tokyo.lg.jp/join/info/905394",
       "category": "ビーチクリーンイベント"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.yahoo.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "熊本の養殖ノリが大雨で流れ込んだごみに絡まり摘み取り困難に、県漁連は12・13日に漂流ごみを一斉回収",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.yahoo.co.jp/articles/29388262cb3ffdcba850d62b30899bf4666eccd7",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
+      "thumbnail": "",
+      "title": "広島の養殖かきは死ぬ被害が相次ぎ、県中部の出荷量が平年より8〜9割減と県調査で判明",
+      "source_name": "NHKニュース",
+      "source_url": "https://news.web.nhk/newsweb/na/nd-20261215de91775",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
+      "thumbnail": "",
+      "title": "青森・八戸水産高校が陸上養殖ウニの初出荷準備を開始、生徒が身入りや味を確認",
+      "source_name": "NHKニュース",
+      "source_url": "https://news.web.nhk/newsweb/na/nd-20261215de91847",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=prtimes.jp&sz=128",
+      "thumbnail": "",
+      "title": "SpicyCompanyがサイパン島でクルマエビ中心の水産養殖事業を推進、日本の養殖技術や循環式システム導入を検討",
+      "source_name": "PR TIMES",
+      "source_url": "https://prtimes.jp/main/html/rd/p/000000041.000090708.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=mantan-web.jp&sz=128",
+      "thumbnail": "",
+      "title": "東日本6県42社の水産加工品プロジェクト「UOYA」が12月22日まで送料無料と1000円引きクーポンを実施",
+      "source_name": "MANTANWEB",
+      "source_url": "https://mantan-web.jp/prtimes/article/20261215prt00m200000699a.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.yahoo.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "東京都内のクマ捕獲は今年度23頭で統計開始以来最多、9〜11月の出没も前年を上回り専門家が警鐘",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.yahoo.co.jp/articles/9bc166631c96518c513ced488993ae3832278e55",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=newsdig.tbs.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "群馬・みなかみ町の山中で狩猟中の40代男性がクマに頬を引っかかれ軽傷、仲間のハンターが体重約160kgのクマを捕獲",
+      "source_name": "TBS NEWS DIG",
+      "source_url": "https://newsdig.tbs.co.jp/articles/-/3157588",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=prtimes.jp&sz=128",
+      "thumbnail": "",
+      "title": "KastKingが12月15〜23日にAmazonでクリスマス＆年末セール、人気リール6モデルが最大約25％オフ",
+      "source_name": "PR TIMES",
+      "source_url": "https://prtimes.jp/main/html/rd/p/000000010.000176657.html",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
+      "thumbnail": "",
+      "title": "中海産サルボウガイ（赤貝）から規制値超の下痢性貝毒、島根県が中海漁協に出荷自主規制を要請し正月向け出荷は2年連続見送りへ",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://www.fnn.jp/articles/-/1172111",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.47news.jp&sz=128",
+      "thumbnail": "",
+      "title": "根室市が花咲港の陸上養殖施設で2027年度からウニ養殖の実証試験を開始、漁獲低迷を受け地元海藻を餌に事業化を探る",
+      "source_name": "47NEWS",
+      "source_url": "https://www.47news.jp/15383718.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=note.com&sz=128",
+      "thumbnail": "",
+      "title": "ダイワ「渓流ダモV II」は枠30cm・網目約2mmのベーシックモデル、仕付け糸なしのフラットフレームで細糸に優しく税抜1万2000円",
+      "source_name": "note",
+      "source_url": "https://note.com/daiwa_kawaguchi/n/n4c2fcfda6c78",
+      "category": "釣具新製品"
     },
     {
       "date": "2026-12-15",
@@ -202,74 +301,137 @@
     },
     {
       "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.yahoo.co.jp&sz=128",
-      "thumbnail": "",
-      "title": "熊本の養殖ノリが大雨で流れ込んだごみに絡まり摘み取り困難に、県漁連は12・13日に漂流ごみを一斉回収",
-      "source_name": "Yahoo!ニュース",
-      "source_url": "https://news.yahoo.co.jp/articles/29388262cb3ffdcba850d62b30899bf4666eccd7",
-      "category": "水産業"
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2023/09/75c140d3601436d9bf49d9f8aa3af58a-1.jpg?resize=1024%2C432&ssl=1",
+      "title": "サワラ向けジャーキング専用ミノー「ステップマジック 120s」は太めのリアで移動距離を抑え、表層のリアクションバイトを誘う",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459662/",
+      "category": "釣りニュース"
     },
     {
       "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
-      "thumbnail": "",
-      "title": "広島の養殖かきは死ぬ被害が相次ぎ、県中部の出荷量が平年より8〜9割減と県調査で判明",
-      "source_name": "NHKニュース",
-      "source_url": "https://news.web.nhk/newsweb/na/nd-20261215de91775",
-      "category": "水産業"
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/slide-main-1-1.webp?resize=1760%2C980&ssl=1",
+      "title": "遊漁船発ルアーブランド「REAL FISHER」が釣りフェス2027に4年連続出展、6m独立ブースで限定カラー販売と新製品の初公開を予定",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459317/",
+      "category": "釣りニュース"
     },
     {
       "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
-      "thumbnail": "",
-      "title": "青森・八戸水産高校が陸上養殖ウニの初出荷準備を開始、生徒が身入りや味を確認",
-      "source_name": "NHKニュース",
-      "source_url": "https://news.web.nhk/newsweb/na/nd-20261215de91847",
-      "category": "水産業"
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-70.jpg?resize=1024%2C722&ssl=1",
+      "title": "ダイワ「SL ロッドケース（C）」は3300円からでサイズ豊富、2026年の新カラーも加わった高コストパフォーマンスモデルを紹介",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459389/",
+      "category": "釣りニュース"
     },
     {
       "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=prtimes.jp&sz=128",
-      "thumbnail": "",
-      "title": "SpicyCompanyがサイパン島でクルマエビ中心の水産養殖事業を推進、日本の養殖技術や循環式システム導入を検討",
-      "source_name": "PR TIMES",
-      "source_url": "https://prtimes.jp/main/html/rd/p/000000041.000090708.html",
-      "category": "水産業"
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/Gemini_Generated_Image_nrap4nnrap4nnrap.jpeg?resize=1024%2C574&ssl=1",
+      "title": "ゼニス「Lunatic peak」はオフショアで大型ヒラマサやGTをベイトタックルで狙う異色のロッド、その特異な世界観を紹介",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459608/",
+      "category": "釣りニュース"
     },
     {
       "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=mantan-web.jp&sz=128",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
+      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/c669a0c5260a46fe7829f4cad584b1e5-1.jpg?resize=1024%2C768&ssl=1",
+      "title": "埼玉・椎の木湖で「上州屋＆東レCUPへら鮒パーティー2026」を開催、115名が参加しメーカーの展示受注会も実施",
+      "source_name": "釣具新聞",
+      "source_url": "https://tsurigu-np.jp/news/33782/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.ntv.co.jp&sz=128",
       "thumbnail": "",
-      "title": "東日本6県42社の水産加工品プロジェクト「UOYA」が12月22日まで送料無料と1000円引きクーポンを実施",
-      "source_name": "MANTANWEB",
-      "source_url": "https://mantan-web.jp/prtimes/article/20261215prt00m200000699a.html",
+      "title": "淡水で育てた「ふくいサーモン」の稚魚を嶺南各地の海のいけすへ移し、来春に2.5kg以上で出荷へ",
+      "source_name": "FBC NEWS NNN",
+      "source_url": "https://news.ntv.co.jp/n/fbc/category/society/fb9d1d6b9de94d4ae0ae754af4fed71bba",
       "category": "水産業"
     },
     {
-      "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.yahoo.co.jp&sz=128",
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.47news.jp&sz=128",
       "thumbnail": "",
-      "title": "東京都内のクマ捕獲は今年度23頭で統計開始以来最多、9〜11月の出没も前年を上回り専門家が警鐘",
-      "source_name": "Yahoo!ニュース",
-      "source_url": "https://news.yahoo.co.jp/articles/9bc166631c96518c513ced488993ae3832278e55",
+      "title": "広島・大竹市が養殖カキ大量死を受け、市内19業者への漁業共済掛金補助率を3割上乗せする方針",
+      "source_name": "47NEWS",
+      "source_url": "https://www.47news.jp/15377870.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.shimotsuke.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "栃木・栃木市都賀町家中地内で体長約1メートルのクマのような動物を目撃、14日午後2時30分ごろ",
+      "source_name": "下野新聞デジタル",
+      "source_url": "https://www.shimotsuke.co.jp/articles/-/1477478",
       "category": "クマ出没"
     },
     {
-      "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=newsdig.tbs.co.jp&sz=128",
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurihack.com&sz=128",
       "thumbnail": "",
-      "title": "群馬・みなかみ町の山中で狩猟中の40代男性がクマに頬を引っかかれ軽傷、仲間のハンターが体重約160kgのクマを捕獲",
-      "source_name": "TBS NEWS DIG",
-      "source_url": "https://newsdig.tbs.co.jp/articles/-/3157588",
+      "title": "ダイワ「27イグジスト」が5年ぶりにモデルチェンジし発表、3シリーズ24機種を2027年2月から順次発売",
+      "source_name": "TSURI HACK",
+      "source_url": "https://tsurihack.com/10859",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.nikkei.com&sz=128",
+      "thumbnail": "",
+      "title": "佐賀県有明海漁協が記録的大雨で被害を受けた秋芽ノリ網の全撤去を決定、28日までに清掃し来年1月3日の冷凍網張り込みに備える",
+      "source_name": "日本経済新聞",
+      "source_url": "https://www.nikkei.com/article/DGXZQOJC131350T11C26A2000000/",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=sustainablejapan.jp&sz=128",
+      "thumbnail": "",
+      "title": "水産庁がスルメイカ2系群の資源評価を公表、親魚量は目標水準の冬季0.43倍・秋季0.28倍と低迷が続く",
+      "source_name": "Sustainable Japan",
+      "source_url": "https://sustainablejapan.jp/2026/12/14/japan-common-squid/133699",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.yahoo.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "静岡・小山町の国内初サーモン陸上養殖施設は出荷2年で年3000トン見込みに急増、富士山の湧き水で育てふるさと納税返礼品にも",
+      "source_name": "Yahoo!ニュース",
+      "source_url": "https://news.yahoo.co.jp/articles/aa497778e81aabd84390200fc72e567ab6322e17",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.hokkaido-np.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "北海道・枝幸のホタテ加工会社「枝幸海産」がウスバアオノリの陸上養殖を開始、12月中に生産拡大し加工品開発へ",
+      "source_name": "北海道新聞デジタル",
+      "source_url": "https://www.hokkaido-np.co.jp/article/1426226/?ref=top",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-14",
+      "favicon": "https://www.google.com/s2/favicons?domain=topics.smt.docomo.ne.jp&sz=128",
+      "thumbnail": "",
+      "title": "神奈川・相模原市緑区千木良でクマとみられる動物を目撃、13日午後9時30分ごろ",
+      "source_name": "ｄメニューニュース",
+      "source_url": "https://topics.smt.docomo.ne.jp/article/fushinsha_joho/region/fushinsha_joho-1505023484745957506?fm=ranking",
       "category": "クマ出没"
     },
     {
-      "date": "2026-12-15",
+      "date": "2026-12-14",
       "favicon": "https://www.google.com/s2/favicons?domain=prtimes.jp&sz=128",
       "thumbnail": "",
-      "title": "KastKingが12月15〜23日にAmazonでクリスマス＆年末セール、人気リール6モデルが最大約25％オフ",
+      "title": "アートナップが釣り情報サイト「釣りの悩み解決ラボ」を開設、冷凍アミエビを手を汚さず絞り出せる「汚れしらず生アミチューブ袋」も紹介",
       "source_name": "PR TIMES",
-      "source_url": "https://prtimes.jp/main/html/rd/p/000000010.000176657.html",
+      "source_url": "https://prtimes.jp/main/html/rd/p/000000016.000195696.html",
       "category": "釣具新製品"
     },
     {
@@ -325,42 +487,6 @@
       "source_name": "釣具新聞",
       "source_url": "https://tsurigu-np.jp/fishing-store-information/33947/",
       "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.ntv.co.jp&sz=128",
-      "thumbnail": "",
-      "title": "淡水で育てた「ふくいサーモン」の稚魚を嶺南各地の海のいけすへ移し、来春に2.5kg以上で出荷へ",
-      "source_name": "FBC NEWS NNN",
-      "source_url": "https://news.ntv.co.jp/n/fbc/category/society/fb9d1d6b9de94d4ae0ae754af4fed71bba",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.47news.jp&sz=128",
-      "thumbnail": "",
-      "title": "広島・大竹市が養殖カキ大量死を受け、市内19業者への漁業共済掛金補助率を3割上乗せする方針",
-      "source_name": "47NEWS",
-      "source_url": "https://www.47news.jp/15377870.html",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.shimotsuke.co.jp&sz=128",
-      "thumbnail": "",
-      "title": "栃木・栃木市都賀町家中地内で体長約1メートルのクマのような動物を目撃、14日午後2時30分ごろ",
-      "source_name": "下野新聞デジタル",
-      "source_url": "https://www.shimotsuke.co.jp/articles/-/1477478",
-      "category": "クマ出没"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurihack.com&sz=128",
-      "thumbnail": "",
-      "title": "ダイワ「27イグジスト」が5年ぶりにモデルチェンジし発表、3シリーズ24機種を2027年2月から順次発売",
-      "source_name": "TSURI HACK",
-      "source_url": "https://tsurihack.com/10859",
-      "category": "釣具新製品"
     },
     {
       "date": "2026-12-14",
@@ -463,92 +589,11 @@
     },
     {
       "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.nikkei.com&sz=128",
-      "thumbnail": "",
-      "title": "佐賀県有明海漁協が記録的大雨で被害を受けた秋芽ノリ網の全撤去を決定、28日までに清掃し来年1月3日の冷凍網張り込みに備える",
-      "source_name": "日本経済新聞",
-      "source_url": "https://www.nikkei.com/article/DGXZQOJC131350T11C26A2000000/",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=sustainablejapan.jp&sz=128",
-      "thumbnail": "",
-      "title": "水産庁がスルメイカ2系群の資源評価を公表、親魚量は目標水準の冬季0.43倍・秋季0.28倍と低迷が続く",
-      "source_name": "Sustainable Japan",
-      "source_url": "https://sustainablejapan.jp/2026/12/14/japan-common-squid/133699",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.yahoo.co.jp&sz=128",
-      "thumbnail": "",
-      "title": "静岡・小山町の国内初サーモン陸上養殖施設は出荷2年で年3000トン見込みに急増、富士山の湧き水で育てふるさと納税返礼品にも",
-      "source_name": "Yahoo!ニュース",
-      "source_url": "https://news.yahoo.co.jp/articles/aa497778e81aabd84390200fc72e567ab6322e17",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.hokkaido-np.co.jp&sz=128",
-      "thumbnail": "",
-      "title": "北海道・枝幸のホタテ加工会社「枝幸海産」がウスバアオノリの陸上養殖を開始、12月中に生産拡大し加工品開発へ",
-      "source_name": "北海道新聞デジタル",
-      "source_url": "https://www.hokkaido-np.co.jp/article/1426226/?ref=top",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=topics.smt.docomo.ne.jp&sz=128",
-      "thumbnail": "",
-      "title": "神奈川・相模原市緑区千木良でクマとみられる動物を目撃、13日午後9時30分ごろ",
-      "source_name": "ｄメニューニュース",
-      "source_url": "https://topics.smt.docomo.ne.jp/article/fushinsha_joho/region/fushinsha_joho-1505023484745957506?fm=ranking",
-      "category": "クマ出没"
-    },
-    {
-      "date": "2026-12-14",
-      "favicon": "https://www.google.com/s2/favicons?domain=prtimes.jp&sz=128",
-      "thumbnail": "",
-      "title": "アートナップが釣り情報サイト「釣りの悩み解決ラボ」を開設、冷凍アミエビを手を汚さず絞り出せる「汚れしらず生アミチューブ袋」も紹介",
-      "source_name": "PR TIMES",
-      "source_url": "https://prtimes.jp/main/html/rd/p/000000016.000195696.html",
-      "category": "釣具新製品"
-    },
-    {
-      "date": "2026-12-14",
       "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
       "thumbnail": "../cmsimg/tpc234254-4.png?t=1797325149",
       "title": "キャスティングアプリ限定クーポンの案内、次回配信まで使えるお得なクーポンを告知",
       "source_name": "キャスティング",
       "source_url": "https://castingnet.jp/news/detail.php?no=234254",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/15f1249d35a527b917ab109e78045fc3.jpg?resize=1024%2C574&ssl=1",
-      "title": "ゼニスのSLJロッド「ゼロシキ スーパーライトスペック」6フィート11インチモデルが公式ストアのアウトレット対象に、繊細な操作性と粘りを両立",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459599/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/videoframe_5777-e1796986745140.png?resize=515%2C292&ssl=1",
-      "title": "エギングのドラグ調整はシャクった時に「ジッ」と短く滑る程度が目安、ヤマシタの1分レッスンで解説",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459582/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/10/S__54165510_0.jpg?resize=1200%2C905&ssl=1",
-      "title": "メジャークラフト「鰺道ワーム ゼロレジスト」は上顎フッキングを狙った3インチアジングワーム、全20色で店頭に登場",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459261/",
       "category": "釣りニュース"
     },
     {
@@ -595,6 +640,114 @@
       "source_name": "URBAN RESEARCH MEDIA",
       "source_url": "https://media.urban-research.jp/news/812146/",
       "category": "ビーチクリーンイベント"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.tv-asahi.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "相模湾を航行中の旅客船「飛鳥II」が機関不具合で一時漂流、乗客・乗組員1341人にけがなく13日朝に航行再開",
+      "source_name": "テレビ朝日",
+      "source_url": "https://news.tv-asahi.co.jp/news_society/articles/000554856.html",
+      "category": "水難事故"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.hokkoku.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "スシロー運営会社が富山・朝日町沖で地元漁協らと連携し、マコンブ種苗を使った藻場再生の実証試験を開始",
+      "source_name": "富山新聞",
+      "source_url": "https://www.hokkoku.co.jp/articles/tym/2320055",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.asahi.com&sz=128",
+      "thumbnail": "",
+      "title": "長崎・雲仙の有明海産「瑞穂牡蠣」が今季の出荷開始、殻は小さめでも身入りは良好で来年3月まで出荷予定",
+      "source_name": "朝日新聞",
+      "source_url": "https://www.asahi.com/articles/ASVDD3PWDVDDTOLB007M.html?iref=ogimage_rek",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
+      "thumbnail": "",
+      "title": "徳島・鳴門で養殖クルマエビの年末出荷が本格化、高水温で例年より大きく育ち約2トンを全国へ",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://www.fnn.jp/articles/-/1170549",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
+      "thumbnail": "",
+      "title": "明石のマダコ漁獲量が10年で約1割に激減し価格が高騰、105年続いた水産会社も廃業するなど地元に深刻な影響",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://www.fnn.jp/articles/-/1170512",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
+      "thumbnail": "",
+      "title": "宮城・女川魚市場で年末恒例の水産まつりが開催、震災後初めて魚市場が会場となり鮮魚のたも網すくいが人気",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://www.fnn.jp/articles/-/1170527",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurihack.com&sz=128",
+      "thumbnail": "",
+      "title": "ダイワのワカサギ電動リール「クリスティア ワカサギ CRS II」が名人誘いなど自動機能を拡充して登場",
+      "source_name": "TSURI HACK",
+      "source_url": "https://tsurihack.com/10856",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.jp&sz=128",
+      "thumbnail": "",
+      "title": "東京・あきる野市五日市でクマとみられる動物を目撃、13日午後5時50分ごろ五日市小学校の南東約100メートル地点",
+      "source_name": "NEWSjp",
+      "source_url": "https://news.jp/i/1504808066964259778",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.jp&sz=128",
+      "thumbnail": "",
+      "title": "神奈川・山北町神尾田でクマを目撃、13日午前9時18分ごろに県警が確認",
+      "source_name": "NEWSjp",
+      "source_url": "https://news.jp/i/1504671162939211827",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/15f1249d35a527b917ab109e78045fc3.jpg?resize=1024%2C574&ssl=1",
+      "title": "ゼニスのSLJロッド「ゼロシキ スーパーライトスペック」6フィート11インチモデルが公式ストアのアウトレット対象に、繊細な操作性と粘りを両立",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459599/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/videoframe_5777-e1796986745140.png?resize=515%2C292&ssl=1",
+      "title": "エギングのドラグ調整はシャクった時に「ジッ」と短く滑る程度が目安、ヤマシタの1分レッスンで解説",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459582/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-13",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/10/S__54165510_0.jpg?resize=1200%2C905&ssl=1",
+      "title": "メジャークラフト「鰺道ワーム ゼロレジスト」は上顎フッキングを狙った3インチアジングワーム、全20色で店頭に登場",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459261/",
+      "category": "釣りニュース"
     },
     {
       "date": "2026-12-13",
@@ -703,87 +856,6 @@
       "source_name": "ルアーニュース",
       "source_url": "https://www.lurenewsr.com/458311/",
       "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.tv-asahi.co.jp&sz=128",
-      "thumbnail": "",
-      "title": "相模湾を航行中の旅客船「飛鳥II」が機関不具合で一時漂流、乗客・乗組員1341人にけがなく13日朝に航行再開",
-      "source_name": "テレビ朝日",
-      "source_url": "https://news.tv-asahi.co.jp/news_society/articles/000554856.html",
-      "category": "水難事故"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.hokkoku.co.jp&sz=128",
-      "thumbnail": "",
-      "title": "スシロー運営会社が富山・朝日町沖で地元漁協らと連携し、マコンブ種苗を使った藻場再生の実証試験を開始",
-      "source_name": "富山新聞",
-      "source_url": "https://www.hokkoku.co.jp/articles/tym/2320055",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.asahi.com&sz=128",
-      "thumbnail": "",
-      "title": "長崎・雲仙の有明海産「瑞穂牡蠣」が今季の出荷開始、殻は小さめでも身入りは良好で来年3月まで出荷予定",
-      "source_name": "朝日新聞",
-      "source_url": "https://www.asahi.com/articles/ASVDD3PWDVDDTOLB007M.html?iref=ogimage_rek",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
-      "thumbnail": "",
-      "title": "徳島・鳴門で養殖クルマエビの年末出荷が本格化、高水温で例年より大きく育ち約2トンを全国へ",
-      "source_name": "FNNプライムオンライン",
-      "source_url": "https://www.fnn.jp/articles/-/1170549",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
-      "thumbnail": "",
-      "title": "明石のマダコ漁獲量が10年で約1割に激減し価格が高騰、105年続いた水産会社も廃業するなど地元に深刻な影響",
-      "source_name": "FNNプライムオンライン",
-      "source_url": "https://www.fnn.jp/articles/-/1170512",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
-      "thumbnail": "",
-      "title": "宮城・女川魚市場で年末恒例の水産まつりが開催、震災後初めて魚市場が会場となり鮮魚のたも網すくいが人気",
-      "source_name": "FNNプライムオンライン",
-      "source_url": "https://www.fnn.jp/articles/-/1170527",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurihack.com&sz=128",
-      "thumbnail": "",
-      "title": "ダイワのワカサギ電動リール「クリスティア ワカサギ CRS II」が名人誘いなど自動機能を拡充して登場",
-      "source_name": "TSURI HACK",
-      "source_url": "https://tsurihack.com/10856",
-      "category": "釣具新製品"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.jp&sz=128",
-      "thumbnail": "",
-      "title": "東京・あきる野市五日市でクマとみられる動物を目撃、13日午後5時50分ごろ五日市小学校の南東約100メートル地点",
-      "source_name": "NEWSjp",
-      "source_url": "https://news.jp/i/1504808066964259778",
-      "category": "クマ出没"
-    },
-    {
-      "date": "2026-12-13",
-      "favicon": "https://www.google.com/s2/favicons?domain=news.jp&sz=128",
-      "thumbnail": "",
-      "title": "神奈川・山北町神尾田でクマを目撃、13日午前9時18分ごろに県警が確認",
-      "source_name": "NEWSjp",
-      "source_url": "https://news.jp/i/1504671162939211827",
-      "category": "クマ出没"
     },
     {
       "date": "2026-12-12",
@@ -910,6 +982,24 @@
       "source_name": "NHKニュース",
       "source_url": "https://news.web.nhk/newsweb/na/nd-20261212de90555",
       "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-12",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.asahi.com&sz=128",
+      "thumbnail": "",
+      "title": "広島西部の3市が養殖カキ大量死を受け、県に原因究明と養殖方法・水揚げ解禁日の見直しを要望",
+      "source_name": "朝日新聞",
+      "source_url": "https://www.asahi.com/articles/ASVDC443VVDCPITB003M.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-12",
+      "favicon": "https://www.google.com/s2/favicons?domain=topics.smt.docomo.ne.jp&sz=128",
+      "thumbnail": "",
+      "title": "長崎魚市が養殖ブリ持ち出しを巡る担当者の虚偽説明を認めて謝罪、一部業務停止は価格交渉の不調が理由と主張",
+      "source_name": "ｄメニューニュース",
+      "source_url": "https://topics.smt.docomo.ne.jp/article/nishinippon/region/nishinippon-1001570981",
+      "category": "水産業"
     },
     {
       "date": "2026-12-12",
@@ -1063,24 +1153,6 @@
       "source_name": "ルアーニュース",
       "source_url": "https://www.lurenewsr.com/458909/",
       "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-12",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.asahi.com&sz=128",
-      "thumbnail": "",
-      "title": "広島西部の3市が養殖カキ大量死を受け、県に原因究明と養殖方法・水揚げ解禁日の見直しを要望",
-      "source_name": "朝日新聞",
-      "source_url": "https://www.asahi.com/articles/ASVDC443VVDCPITB003M.html",
-      "category": "水産業"
-    },
-    {
-      "date": "2026-12-12",
-      "favicon": "https://www.google.com/s2/favicons?domain=topics.smt.docomo.ne.jp&sz=128",
-      "thumbnail": "",
-      "title": "長崎魚市が養殖ブリ持ち出しを巡る担当者の虚偽説明を認めて謝罪、一部業務停止は価格交渉の不調が理由と主張",
-      "source_name": "ｄメニューニュース",
-      "source_url": "https://topics.smt.docomo.ne.jp/article/nishinippon/region/nishinippon-1001570981",
-      "category": "水産業"
     },
     {
       "date": "2026-12-11",
@@ -1380,6 +1452,15 @@
       "category": "釣りニュース"
     },
     {
+      "date": "2026-12-11",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "",
+      "title": "キャスティング公式アプリの対応OSが2027年1月14日から変更、iOS／iPadOSは17.0以上がインストール条件に",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=59136",
+      "category": "釣りニュース"
+    },
+    {
       "date": "2026-12-10",
       "favicon": "https://www.google.com/s2/favicons?domain=tver.jp&sz=128",
       "thumbnail": "",
@@ -1584,60 +1665,6 @@
       "title": "東京湾のLTアジ釣りでワームを付けた仕掛けが活躍、3点掛け5連発で51尾",
       "source_name": "TSURINEWS",
       "source_url": "https://tsurinews.jp/419309/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
-      "thumbnail": "https://castingnet.jp/cmsimg/tpc270351-main.png",
-      "title": "キャスティングでXブレイドジャパンの商品レビュー投稿キャンペーン、12月14日からポイントプレゼント",
-      "source_name": "キャスティング",
-      "source_url": "https://castingnet.jp/news/detail.php?no=270351",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
-      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/b7f7125592f34d8959b62556e3fab1f7.jpg?resize=800%2C451&ssl=1",
-      "title": "那覇の沖防波堤で落水検知の救助実証実験、3社のシステムで救助までの流れを確認",
-      "source_name": "釣具新聞",
-      "source_url": "https://tsurigu-np.jp/news/33784/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/00bf01-1.jpg?fit=1024%2C722&ssl=1",
-      "title": "MLF Japanワールドクラシック初代王者・渡邊和哉と伊藤巧の優勝記念トークライブ、今夜YouTubeで生配信",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459319/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/7d9f9a7a22e3be272de65c45b46ab74c-1.jpg?fit=1024%2C722&ssl=1",
-      "title": "ブレードジギング用ダブルフックの使い方、シャウトの向林さんがライトタックルでの合わせ方を解説",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/456594/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-17.jpg?fit=1024%2C722&ssl=1",
-      "title": "大型魚向けプラッキング専用シングルアシストフック「TARSAL CLAW」、極太軸でバラシを軽減",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/458285/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-43.jpg?fit=1024%2C722&ssl=1",
-      "title": "骨盤ベルトの技術を生かした滑車式ギンバルベルト、冬のヒラマサキャスティングの負担を軽減",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/458859/",
       "category": "釣りニュース"
     },
     {
