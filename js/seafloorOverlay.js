@@ -1,30 +1,45 @@
 // ==========================================
-// 浅場水深グラデーション ＆ 補間等深線(1/4・1/2・3/4) オーバーレイ（seafloorOverlay.js）
+// 擬似3D海底陰影 ＆ 0mフェード透過 ＆ 連続水深(0m→20m→50m→100m→200m+) オーバーレイ（seafloorOverlay.js v2）
 //
 // 入力データ:
 //  - /${regionCode}/${prefCode}_coastline_0m.json : { c: [[lat,lng],...], p: [main0m, rock1, ...] }
-//  - /${regionCode}/enc_depth20.json              : [{ group, p }, ...]
+//  - /${regionCode}/enc_depth20.json 〜 enc_depth200.json : [{ group, p }, ...]
 //
 // 描画仕様:
-//  - 0m海岸線＋全小岩・沖磯からの距離 d0（画面内2D FH-EDT）と、
-//    20m等深線までの距離 d20（画面内EDT ＋ 画面外ベクトル距離ハイブリッド）から
-//    比率 t = d0 / (d0 + d20) を算出。
-//  - 0m〜20mの滑らかなターコイズ→コバルトのグラデーションを描画。
-//  - 0m線は描かず、t = 0.25（1/4）・0.50（1/2）・0.75（3/4）の3本を
-//    Marching Squares（線形補間）で滑らかに描画。
-//  - 最終パスで陸地マスク＋全小岩＋20m以深ポリゴンをフル解像度 destination-out でくり抜き、
-//    陸地・防波堤・20m以深への滲みをゼロにする。
+//  1. 0m海岸線・全小岩（沖磯/沈み根）〜 20m / 50m / 100m / 150m / 200m+ を
+//     ハイブリッド距離変換（画面内FH-EDT ＋ 画面外ベクトル距離）で連続水深場 Z(x,y) [m] に統合。
+//  2. 分離ガウス平滑化＋方向性ヒルシェード（北西光源＋急斜面陰影）により、
+//     カケアガリや沖磯周りに自然な陰影のついた擬似3D海底を描画。
+//  3. 0mラインから沖に向かって滑らかに不透明度を立ち上げることで、
+//     0mからタイル画像（航空写真・波打ち際）が自然にフェード透過して3Dの底が見える表現を実現。
+//  4. 20m → 50m → 100m → 150m → 200m+ へ段差なく連続的に暗く深まる配色。
+//  5. 0m線は描かず、5m / 10m / 15m（0-20mの1/4・1/2・3/4）および 20m / 50m / 100m に
+//     控えめな繊細ラインを Marching Squares で描画。
+//  6. 表示中は既存のフラット等深線レイヤー（DepthMapController）を一時退避し、OFF時に自動復帰。
 // ==========================================
 (function (global) {
   'use strict';
 
   const PANE_NAME = 'seafloorOverlayPane';
-  const PANE_Z_INDEX = 390; // tilePane(200)の上、overlayPane(400)の直下
+  const PANE_Z_INDEX = 390; // tilePane(200)の上、markerPane(600)・魚種ピン(620/665)の下
+  const DEPTH_LEVELS = [20, 50, 100, 150, 200];
 
   const coastCache = Object.create(null);
   const coastPromises = Object.create(null);
-  const depth20Cache = Object.create(null);
-  const depth20Promises = Object.create(null);
+  const depthSetCache = Object.create(null);
+  const depthSetPromises = Object.create(null);
+
+  // ------------------------------------------
+  // 既存 DepthMapController 取得（トップレベル const / window 両対応）
+  // ------------------------------------------
+  function getDepthMapController() {
+    try {
+      if (typeof DepthMapController !== 'undefined' && DepthMapController) {
+        return DepthMapController;
+      }
+    } catch (e) {}
+    return global.DepthMapController || null;
+  }
 
   // ------------------------------------------
   // 2D Google Encoded Polyline (1e5) デコーダ
@@ -82,8 +97,13 @@
     return !(b[1] < minLat || b[0] > maxLat || b[3] < minLng || b[2] > maxLng);
   }
 
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / ((edge1 - edge0) || 1e-9)));
+    return t * t * (3 - 2 * t);
+  }
+
   // ------------------------------------------
-  // データローダー（KANTO/ 配下から直接取得・メモリキャッシュ）
+  // データローダー（/${regionCode}/ 配下から直接取得・キャッシュ）
   // ------------------------------------------
   function loadPrefCoastline0m(prefCode, regionCode) {
     const cleanPref = String(prefCode || '').trim().toUpperCase();
@@ -143,60 +163,72 @@
     return coastPromises[key];
   }
 
-  function loadDepth20Data(regionCode) {
-    const cleanRegion = String(regionCode || 'KANTO').trim().toUpperCase();
-    if (depth20Cache[cleanRegion]) return Promise.resolve(depth20Cache[cleanRegion]);
-    if (depth20Promises[cleanRegion]) return depth20Promises[cleanRegion];
+  function parseDepthJson(raw, depthVal) {
+    if (!Array.isArray(raw)) return null;
+    const groupMap = Object.create(null);
+    const allRings = [];
 
-    const url = `/${cleanRegion}/enc_depth20.json`;
-    depth20Promises[cleanRegion] = fetch(url)
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
-        return res.json();
-      })
-      .then(raw => {
-        if (!Array.isArray(raw)) throw new Error(`Invalid depth20 JSON: ${url}`);
-        const groupMap = Object.create(null);
-        const allRings = [];
+    for (let i = 0; i < raw.length; i++) {
+      const item = raw[i];
+      if (!item || typeof item.p !== 'string') continue;
+      const pts = decodePolyline2D(item.p);
+      if (pts.length < 3) continue;
+      const bbox = calcBBox(pts);
+      const ringObj = { coords: pts, bbox };
+      allRings.push(ringObj);
 
-        for (let i = 0; i < raw.length; i++) {
-          const item = raw[i];
-          if (!item || typeof item.p !== 'string') continue;
-          const pts = decodePolyline2D(item.p);
-          if (pts.length < 3) continue;
-          const bbox = calcBBox(pts);
-          const ringObj = { coords: pts, bbox };
-          allRings.push(ringObj);
-
-          const gKey = item.group != null ? String(item.group) : `g_${i}`;
-          if (!groupMap[gKey]) {
-            groupMap[gKey] = {
-              rings: [],
-              bbox: [90, -90, 180, -180]
-            };
-          }
-          const grp = groupMap[gKey];
-          grp.rings.push(ringObj);
-          if (bbox[0] < grp.bbox[0]) grp.bbox[0] = bbox[0];
-          if (bbox[1] > grp.bbox[1]) grp.bbox[1] = bbox[1];
-          if (bbox[2] < grp.bbox[2]) grp.bbox[2] = bbox[2];
-          if (bbox[3] > grp.bbox[3]) grp.bbox[3] = bbox[3];
-        }
-
-        const parsed = {
-          groups: Object.values(groupMap),
-          allRings
+      const gKey = item.group != null ? String(item.group) : `g_${i}`;
+      if (!groupMap[gKey]) {
+        groupMap[gKey] = {
+          rings: [],
+          bbox: [90, -90, 180, -180]
         };
-        depth20Cache[cleanRegion] = parsed;
-        return parsed;
-      })
-      .catch(err => {
-        delete depth20Promises[cleanRegion];
-        console.warn('seafloorOverlay: 20m等深線データ取得失敗:', url, err);
-        return null;
-      });
+      }
+      const grp = groupMap[gKey];
+      grp.rings.push(ringObj);
+      if (bbox[0] < grp.bbox[0]) grp.bbox[0] = bbox[0];
+      if (bbox[1] > grp.bbox[1]) grp.bbox[1] = bbox[1];
+      if (bbox[2] < grp.bbox[2]) grp.bbox[2] = bbox[2];
+      if (bbox[3] > grp.bbox[3]) grp.bbox[3] = bbox[3];
+    }
 
-    return depth20Promises[cleanRegion];
+    if (allRings.length === 0) return null;
+    return {
+      depth: depthVal,
+      groups: Object.values(groupMap),
+      allRings
+    };
+  }
+
+  function loadAllDepthData(regionCode) {
+    const cleanRegion = String(regionCode || 'KANTO').trim().toUpperCase();
+    if (depthSetCache[cleanRegion]) return Promise.resolve(depthSetCache[cleanRegion]);
+    if (depthSetPromises[cleanRegion]) return depthSetPromises[cleanRegion];
+
+    depthSetPromises[cleanRegion] = Promise.all(
+      DEPTH_LEVELS.map(d => {
+        const url = `/${cleanRegion}/enc_depth${d}.json`;
+        return fetch(url)
+          .then(res => (res.ok ? res.json() : null))
+          .then(raw => parseDepthJson(raw, d))
+          .catch(() => null);
+      })
+    ).then(results => {
+      const valid = results.filter(Boolean);
+      if (valid.length === 0) {
+        delete depthSetPromises[cleanRegion];
+        return null;
+      }
+      valid.sort((a, b) => a.depth - b.depth);
+      depthSetCache[cleanRegion] = valid;
+      return valid;
+    }).catch(err => {
+      delete depthSetPromises[cleanRegion];
+      console.warn('seafloorOverlay: 等深線データ群の取得失敗:', err);
+      return null;
+    });
+
+    return depthSetPromises[cleanRegion];
   }
 
   // ------------------------------------------
@@ -240,7 +272,7 @@
     }
   }
 
-  function computeEDT2D(seedMask, w, h) {
+  function computeEDT2D(seedMask, w, h, invertSeed) {
     const size = w * h;
     const maxDim = Math.max(w, h);
     const colIn = new Float64Array(h);
@@ -252,10 +284,10 @@
     const tmp = new Float64Array(size);
     const dist = new Float32Array(size);
 
-    // 縦方向パス
     for (let x = 0; x < w; x++) {
       for (let y = 0; y < h; y++) {
-        colIn[y] = seedMask[y * w + x] ? 0.0 : EDT_INF;
+        const isSeed = invertSeed ? !seedMask[y * w + x] : !!seedMask[y * w + x];
+        colIn[y] = isSeed ? 0.0 : EDT_INF;
       }
       edt1D(colIn, h, colOut, v, z);
       for (let y = 0; y < h; y++) {
@@ -263,7 +295,6 @@
       }
     }
 
-    // 横方向パス
     for (let y = 0; y < h; y++) {
       const rowOff = y * w;
       for (let x = 0; x < w; x++) {
@@ -279,41 +310,8 @@
   }
 
   // ------------------------------------------
-  // 画面外20m線対応：粗グリッド上の正確な最短距離（メートル）計算
+  // 画面外等深線対応：粗グリッド上の正確な最短距離（メートル）計算
   // ------------------------------------------
-  function pointInRingEvenOdd(lat, lng, ring) {
-    let inside = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const yi = ring[i][0];
-      const xi = ring[i][1];
-      const yj = ring[j][0];
-      const xj = ring[j][1];
-      const intersect = ((yi > lat) !== (yj > lat)) &&
-        (lng < ((xj - xi) * (lat - yi)) / ((yj - yi) || 1e-12) + xi);
-      if (intersect) inside = !inside;
-    }
-    return inside;
-  }
-
-  function isPointInDepth20(lat, lng, depth20Data) {
-    if (!depth20Data) return false;
-    const groups = depth20Data.groups;
-    for (let g = 0; g < groups.length; g++) {
-      const grp = groups[g];
-      if (!bboxIntersects(grp.bbox, lat, lat, lng, lng)) continue;
-      let parity = false;
-      for (let r = 0; r < grp.rings.length; r++) {
-        const ring = grp.rings[r];
-        if (!bboxIntersects(ring.bbox, lat, lat, lng, lng)) continue;
-        if (pointInRingEvenOdd(lat, lng, ring.coords)) {
-          parity = !parity;
-        }
-      }
-      if (parity) return true;
-    }
-    return false;
-  }
-
   function collectNearbySegmentsMeters(allRings, minLat, maxLat, minLng, maxLng, padDeg, cosLat) {
     const kx = 111320.0 * cosLat;
     const ky = 111320.0;
@@ -342,20 +340,20 @@
     return segs;
   }
 
-  function computeCoarseD20Meters(depth20Data, gridLats, gridLngs, cw, ch, cosLat) {
+  function computeCoarseDistMeters(depthObj, gridLats, gridLngs, cw, ch, cosLat) {
     const minLat = Math.min(gridLats[0], gridLats[ch - 1]);
     const maxLat = Math.max(gridLats[0], gridLats[ch - 1]);
     const minLng = Math.min(gridLngs[0], gridLngs[cw - 1]);
     const maxLng = Math.max(gridLngs[0], gridLngs[cw - 1]);
 
-    let segs = collectNearbySegmentsMeters(depth20Data.allRings, minLat, maxLat, minLng, maxLng, 0.16, cosLat);
+    let segs = collectNearbySegmentsMeters(depthObj.allRings, minLat, maxLat, minLng, maxLng, 0.18, cosLat);
     if (segs.length === 0) {
-      segs = collectNearbySegmentsMeters(depth20Data.allRings, minLat, maxLat, minLng, maxLng, 0.40, cosLat);
+      segs = collectNearbySegmentsMeters(depthObj.allRings, minLat, maxLat, minLng, maxLng, 0.48, cosLat);
     }
 
     const out = new Float32Array(cw * ch);
     if (segs.length === 0) {
-      out.fill(20000);
+      out.fill(25000);
       return out;
     }
 
@@ -392,42 +390,97 @@
     return out;
   }
 
+  function sampleBilinear(grid, cw, ch, fx, fy) {
+    const x0 = Math.min(cw - 2, Math.max(0, Math.floor(fx)));
+    const y0 = Math.min(ch - 2, Math.max(0, Math.floor(fy)));
+    const wx = fx - x0;
+    const wy = fy - y0;
+    const r0 = y0 * cw;
+    const r1 = (y0 + 1) * cw;
+    const top = grid[r0 + x0] + (grid[r0 + x0 + 1] - grid[r0 + x0]) * wx;
+    const bot = grid[r1 + x0] + (grid[r1 + x0 + 1] - grid[r1 + x0]) * wx;
+    return top + (bot - top) * wy;
+  }
+
   // ------------------------------------------
-  // カラーパレット LUT（0m: 明るいターコイズ → 20m: 深いコバルトブルー）
+  // 水深(0m〜220m) → 擬似3D海底ベースカラー LUT（段差なく徐々に深海へ暗くなる）
   // ------------------------------------------
-  const COLOR_LUT = (function buildColorLUT() {
+  const MAX_LUT_DEPTH = 220.0;
+  const DEPTH_LUT_SIZE = 512;
+  const DEPTH_RGB_LUT = (function buildDepthRgbLUT() {
     const stops = [
-      { t: 0.00, r: 96,  g: 242, b: 226, a: 148 }, // 0m 浅瀬・沖磯まわり
-      { t: 0.25, r: 46,  g: 208, b: 214, a: 126 }, // 1/4（約5m）
-      { t: 0.50, r: 22,  g: 152, b: 202, a: 112 }, // 1/2（約10m）
-      { t: 0.75, r: 15,  g: 102, b: 170, a: 100 }, // 3/4（約15m）
-      { t: 1.00, r: 12,  g: 64,  b: 136, a: 84  }  // 20m 等深線接続部
+      { z:   0.0, r: 108, g: 204, b: 196 }, // 0m  浅瀬・砂地〜磯際の明るい水色
+      { z:   4.0, r:  74, g: 184, b: 194 }, // 4m  浅場ターコイズ
+      { z:  10.0, r:  42, g: 146, b: 176 }, // 10m 浅中層マリンブルー
+      { z:  20.0, r:  24, g: 108, b: 154 }, // 20m クリアコバルト
+      { z:  35.0, r:  17, g:  82, b: 132 }, // 35m 中深層ブルー
+      { z:  50.0, r:  13, g:  62, b: 112 }, // 50m ディープブルー
+      { z:  75.0, r:  10, g:  46, b:  90 }, // 75m 外洋ネイビー
+      { z: 100.0, r:   7, g:  34, b:  72 }, // 100m 濃紺
+      { z: 150.0, r:   5, g:  23, b:  54 }, // 150m 深海インディゴ
+      { z: 220.0, r:   3, g:  15, b:  38 }  // 200m+ アビサルミッドナイト
     ];
-    const lut = new Uint8ClampedArray(256 * 4);
-    for (let i = 0; i < 256; i++) {
-      const t = i / 255;
+    const lut = new Uint8ClampedArray(DEPTH_LUT_SIZE * 3);
+    for (let i = 0; i < DEPTH_LUT_SIZE; i++) {
+      const z = (i / (DEPTH_LUT_SIZE - 1)) * MAX_LUT_DEPTH;
       let s0 = stops[0];
       let s1 = stops[stops.length - 1];
       for (let j = 0; j < stops.length - 1; j++) {
-        if (t >= stops[j].t && t <= stops[j + 1].t) {
+        if (z >= stops[j].z && z <= stops[j + 1].z) {
           s0 = stops[j];
           s1 = stops[j + 1];
           break;
         }
       }
-      const span = (s1.t - s0.t) || 1;
-      const u = (t - s0.t) / span;
-      const off = i * 4;
+      const span = (s1.z - s0.z) || 1;
+      const u = (z - s0.z) / span;
+      const off = i * 3;
       lut[off]     = Math.round(s0.r + (s1.r - s0.r) * u);
       lut[off + 1] = Math.round(s0.g + (s1.g - s0.g) * u);
       lut[off + 2] = Math.round(s0.b + (s1.b - s0.b) * u);
-      lut[off + 3] = Math.round(s0.a + (s1.a - s0.a) * u);
     }
     return lut;
   })();
 
   // ------------------------------------------
-  // Marching Squares による滑らかな等値線描画（0.25 / 0.50 / 0.75）
+  // 水深場の高速分離平滑化（陸地は常に0m固定）
+  // ------------------------------------------
+  function smoothSeaDepthField(zField, landSeed, gw, gh, passes) {
+    const tmp = new Float32Array(gw * gh);
+    for (let pass = 0; pass < passes; pass++) {
+      // 横方向 [0.25, 0.5, 0.25]
+      for (let y = 0; y < gh; y++) {
+        const row = y * gw;
+        for (let x = 0; x < gw; x++) {
+          const idx = row + x;
+          if (landSeed[idx]) {
+            tmp[idx] = 0;
+            continue;
+          }
+          const xm = x > 0 ? idx - 1 : idx;
+          const xp = x < gw - 1 ? idx + 1 : idx;
+          tmp[idx] = 0.25 * zField[xm] + 0.5 * zField[idx] + 0.25 * zField[xp];
+        }
+      }
+      // 縦方向 [0.25, 0.5, 0.25]
+      for (let y = 0; y < gh; y++) {
+        const row = y * gw;
+        const ymOff = (y > 0 ? y - 1 : 0) * gw;
+        const ypOff = (y < gh - 1 ? y + 1 : gh - 1) * gw;
+        for (let x = 0; x < gw; x++) {
+          const idx = row + x;
+          if (landSeed[idx]) {
+            zField[idx] = 0;
+            continue;
+          }
+          zField[idx] = 0.25 * tmp[ymOff + x] + 0.5 * tmp[idx] + 0.25 * tmp[ypOff + x];
+        }
+      }
+    }
+  }
+
+  // ------------------------------------------
+  // Marching Squares による繊細な等深線描画（5/10/15/20/50/100m）
   // ------------------------------------------
   const MS_TABLE = [
     [],
@@ -466,7 +519,7 @@
     return [x, y + f];
   }
 
-  function strokeContourLevel(ctx, field, gw, gh, level, scaleX, scaleY, offX, offY, strokeStyle, lineWidth, haloWidth) {
+  function strokeContourLevel(ctx, field, gw, gh, level, scaleX, scaleY, offX, offY, strokeStyle, lineWidth, shadowStyle) {
     const path = new Path2D();
     let segCount = 0;
 
@@ -487,7 +540,6 @@
         if (idx === 0 || idx === 15) continue;
 
         let pairs = MS_TABLE[idx];
-        // サドル点（5, 10）はセル中央値で接続方向を決定
         if (idx === 5 || idx === 10) {
           const avg = 0.25 * (v0 + v1 + v2 + v3);
           if (idx === 5) {
@@ -511,11 +563,11 @@
 
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    // 視認性を高める暗い極細ハロー
-    ctx.strokeStyle = 'rgba(6, 32, 66, 0.34)';
-    ctx.lineWidth = lineWidth + haloWidth;
-    ctx.stroke(path);
-
+    if (shadowStyle) {
+      ctx.strokeStyle = shadowStyle;
+      ctx.lineWidth = lineWidth + 1.0;
+      ctx.stroke(path);
+    }
     ctx.strokeStyle = strokeStyle;
     ctx.lineWidth = lineWidth;
     ctx.stroke(path);
@@ -536,20 +588,21 @@
   }
 
   // ------------------------------------------
-  // Leaflet カスタムレイヤー
+  // Leaflet カスタムレイヤー＆ステート
   // ------------------------------------------
   const state = {
     map: null,
     layer: null,
     canvas: null,
     coastData: null,
-    depth20Data: null,
+    depthList: null,
     activePref: '',
     activeRegion: 'KANTO',
     visible: false,
+    pausedDepthController: false,
     rafId: null,
     workLandCanvas: null,
-    workD20Canvas: null,
+    workDepthCanvas: null,
     workColorCanvas: null
   };
 
@@ -629,7 +682,7 @@
       redraw: function () {
         const map = this._map;
         const canvas = this._canvas;
-        if (!map || !canvas || !state.visible || !state.coastData || !state.depth20Data) return;
+        if (!map || !canvas || !state.visible || !state.coastData || !state.depthList) return;
 
         const size = map.getSize();
         const w = Math.round(size.x);
@@ -648,20 +701,20 @@
         canvas.style.width = `${w}px`;
         canvas.style.height = `${h}px`;
 
-        renderSeafloorToCanvas(map, canvas, w, h, dpr, topLeft.x, topLeft.y, state.coastData, state.depth20Data);
+        renderSeafloorToCanvas(map, canvas, w, h, dpr, topLeft.x, topLeft.y, state.coastData, state.depthList);
       }
     });
   }
 
   // ------------------------------------------
-  // メイン描画パイプライン（距離場 → グラデ → 1/4・1/2・3/4線 → 陸/20mクリッピング）
+  // メイン描画パイプライン（連続水深場 → 平滑化 → 擬似3D陰影 ＋ 0mフェード透過 → 等深線 → 陸地クリップ）
   // ------------------------------------------
-  function renderSeafloorToCanvas(map, canvas, w, h, dpr, originX, originY, coastData, depth20Data) {
+  function renderSeafloorToCanvas(map, canvas, w, h, dpr, originX, originY, coastData, depthList) {
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // 画面端での切れを防ぐため周囲12%の余白付きでEDTグリッドを構成
+    // 画面端での欠けを防ぐため周囲12%余白付きで計算グリッドを構築
     const padPxX = Math.round(w * 0.12);
     const padPxY = Math.round(h * 0.12);
     const totalW = w + padPxX * 2;
@@ -669,15 +722,16 @@
     const padOriginX = originX - padPxX;
     const padOriginY = originY - padPxY;
 
-    // 計算用グリッドサイズ（長辺最大220px：スマホでも数ms〜十数msで完了）
-    const MAX_GRID = 220;
+    // 計算グリッド（長辺最大200px：スマホでも約10〜20msで完結）
+    const MAX_GRID = 200;
     const gridScale = Math.min(1, MAX_GRID / Math.max(totalW, totalH));
     const gw = Math.max(40, Math.round(totalW * gridScale));
     const gh = Math.max(40, Math.round(totalH * gridScale));
     const sx = gw / totalW;
     const sy = gh / totalH;
+    const gSize = gw * gh;
 
-    // 余白込みの緯度経度バウンディングボックス
+    // 余白込みバウンディングボックス
     const nw = map.layerPointToLatLng([padOriginX, padOriginY]);
     const se = map.layerPointToLatLng([padOriginX + totalW, padOriginY + totalH]);
     const minLat = Math.min(nw.lat, se.lat);
@@ -687,24 +741,18 @@
     const centerLat = (minLat + maxLat) * 0.5;
     const cosLat = Math.cos(centerLat * Math.PI / 180);
 
-    // 1グリッドピクセルあたりの実距離（m）
     const metersWidth = (maxLng - minLng) * 111320.0 * cosLat;
-    const metersPerGridPx = metersWidth / gw;
+    const metersHeight = (maxLat - minLat) * 111320.0;
+    const mPerPxX = metersWidth / gw;
+    const mPerPxY = metersHeight / gh;
+    const metersPerGridPx = 0.5 * (mPerPxX + mPerPxY);
 
-    // 画面内（余白含む）に交差する小岩・20mグループを事前抽出
+    // 画面内に交差する小岩を事前抽出
     const visibleRocks = [];
     for (let i = 0; i < coastData.rocks.length; i++) {
       const rk = coastData.rocks[i];
       if (bboxIntersects(rk.bbox, minLat, maxLat, minLng, maxLng)) {
         visibleRocks.push(rk);
-      }
-    }
-
-    const visibleD20Groups = [];
-    for (let i = 0; i < depth20Data.groups.length; i++) {
-      const grp = depth20Data.groups[i];
-      if (bboxIntersects(grp.bbox, minLat, maxLat, minLng, maxLng)) {
-        visibleD20Groups.push(grp);
       }
     }
 
@@ -714,19 +762,17 @@
     lctx.clearRect(0, 0, gw, gh);
     lctx.fillStyle = '#ffffff';
     lctx.strokeStyle = '#ffffff';
-    lctx.lineWidth = 1.1;
+    lctx.lineWidth = 1.0;
 
     lctx.beginPath();
     traceRing(lctx, coastData.landMask, map, padOriginX, padOriginY, sx, sy);
     lctx.closePath();
     lctx.fill();
 
-    // 海岸線エッジを必ずシード化
     lctx.beginPath();
     traceRing(lctx, coastData.main0m, map, padOriginX, padOriginY, sx, sy);
     lctx.stroke();
 
-    // 全小岩・沖磯をシード化（極小岩も1pxストロークで落とさない）
     for (let i = 0; i < visibleRocks.length; i++) {
       lctx.beginPath();
       traceRing(lctx, visibleRocks[i].coords, map, padOriginX, padOriginY, sx, sy);
@@ -736,192 +782,359 @@
     }
 
     const landImg = lctx.getImageData(0, 0, gw, gh).data;
-    const gSize = gw * gh;
     const landSeed = new Uint8Array(gSize);
-    let landSeedCount = 0;
+    let landCount = 0;
     for (let i = 0; i < gSize; i++) {
       if (landImg[i * 4 + 3] > 64) {
         landSeed[i] = 1;
-        landSeedCount++;
+        landCount++;
       }
     }
+    if (landCount >= gSize) return;
 
-    // 画面全体が陸地のみなら描画不要
-    if (landSeedCount >= gSize) return;
+    // 2. 各深度帯（20 / 50 / 100 / 150 / 200m）のマスクをラスタライズ
+    const numLevels = depthList.length;
+    const depthMasks = new Array(numLevels);
+    const depthCounts = new Int32Array(numLevels);
+    const dCanvas = ensureWorkCanvas('workDepthCanvas', gw, gh);
+    const dctx = dCanvas.getContext('2d', { willReadFrequently: true });
 
-    // 2. 水深20m以深（20mシード）をグリッドへラスタライズ
-    const d20Canvas = ensureWorkCanvas('workD20Canvas', gw, gh);
-    const dctx = d20Canvas.getContext('2d', { willReadFrequently: true });
-    dctx.clearRect(0, 0, gw, gh);
-    dctx.fillStyle = '#ffffff';
-    dctx.strokeStyle = '#ffffff';
-    dctx.lineWidth = 1.1;
+    for (let li = 0; li < numLevels; li++) {
+      const dObj = depthList[li];
+      const mask = new Uint8Array(gSize);
+      let hasGroup = false;
+      dctx.clearRect(0, 0, gw, gh);
+      dctx.fillStyle = '#ffffff';
 
-    for (let g = 0; g < visibleD20Groups.length; g++) {
-      const rings = visibleD20Groups[g].rings;
-      dctx.beginPath();
-      for (let r = 0; r < rings.length; r++) {
-        traceRing(dctx, rings[r].coords, map, padOriginX, padOriginY, sx, sy);
-        dctx.closePath();
+      for (let g = 0; g < dObj.groups.length; g++) {
+        const grp = dObj.groups[g];
+        if (!bboxIntersects(grp.bbox, minLat, maxLat, minLng, maxLng)) continue;
+        hasGroup = true;
+        dctx.beginPath();
+        for (let r = 0; r < grp.rings.length; r++) {
+          traceRing(dctx, grp.rings[r].coords, map, padOriginX, padOriginY, sx, sy);
+          dctx.closePath();
+        }
+        dctx.fill('evenodd');
       }
-      dctx.fill('evenodd');
-      dctx.stroke();
+
+      if (hasGroup) {
+        const imgData = dctx.getImageData(0, 0, gw, gh).data;
+        for (let i = 0; i < gSize; i++) {
+          if (!landSeed[i] && imgData[i * 4 + 3] > 64) {
+            mask[i] = 1;
+          }
+        }
+      }
+      depthMasks[li] = mask;
     }
 
-    const d20Img = dctx.getImageData(0, 0, gw, gh).data;
-    const d20Seed = new Uint8Array(gSize);
-    let d20SeedCount = 0;
+    // 厳密な入れ子保証：M200 ⊆ M150 ⊆ M100 ⊆ M50 ⊆ M20 ⊆ !Land
+    for (let li = numLevels - 2; li >= 0; li--) {
+      const curM = depthMasks[li];
+      const deepM = depthMasks[li + 1];
+      for (let i = 0; i < gSize; i++) {
+        if (deepM[i] && !landSeed[i]) curM[i] = 1;
+      }
+    }
+    for (let li = 0; li < numLevels; li++) {
+      const m = depthMasks[li];
+      let cnt = 0;
+      for (let i = 0; i < gSize; i++) if (m[i]) cnt++;
+      depthCounts[li] = cnt;
+    }
+
+    // 各ピクセルの所属深度バンド bandIdx を決定:
+    //  -1: 陸地, 0: 0m..depth[0], 1: depth[0]..depth[1], ..., numLevels: depth[last]+
+    const bandOf = new Int8Array(gSize);
+    const bandHasPixels = new Uint8Array(numLevels + 1);
     for (let i = 0; i < gSize; i++) {
-      if (d20Img[i * 4 + 3] > 64) {
-        d20Seed[i] = 1;
-        d20SeedCount++;
+      if (landSeed[i]) {
+        bandOf[i] = -1;
+        continue;
       }
+      let b = 0;
+      for (let li = 0; li < numLevels; li++) {
+        if (depthMasks[li][i]) b = li + 1;
+        else break;
+      }
+      bandOf[i] = b;
+      bandHasPixels[b] = 1;
     }
 
-    // 画面全体が20m以深なら0m〜20mグラデは不要
-    if (d20SeedCount >= gSize) return;
-    if (d20SeedCount === 0 && landSeedCount === 0) {
-      if (isPointInDepth20(centerLat, (minLng + maxLng) * 0.5, depth20Data)) return;
+    // 3. 画面外等深線への粗グリッド座標（必要時のみ遅延算出）
+    const cw = 14;
+    const ch = Math.max(12, Math.round(cw * (gh / gw)));
+    let coarseLats = null;
+    let coarseLngs = null;
+    const coarseCache = new Array(numLevels);
+
+    function getCoarseDist(li) {
+      if (coarseCache[li]) return coarseCache[li];
+      if (!coarseLats) {
+        coarseLats = new Float64Array(ch);
+        coarseLngs = new Float64Array(cw);
+        for (let cy = 0; cy < ch; cy++) {
+          coarseLats[cy] = map.layerPointToLatLng([padOriginX, padOriginY + (cy / (ch - 1)) * totalH]).lat;
+        }
+        for (let cx = 0; cx < cw; cx++) {
+          coarseLngs[cx] = map.layerPointToLatLng([padOriginX + (cx / (cw - 1)) * totalW, padOriginY]).lng;
+        }
+      }
+      coarseCache[li] = computeCoarseDistMeters(depthList[li], coarseLats, coarseLngs, cw, ch, cosLat);
+      return coarseCache[li];
     }
 
-    // 3. 0m距離場 d0（メートル）をFH-EDTで計算
-    let d0Meters;
-    if (landSeedCount > 0) {
-      const d0Px = computeEDT2D(landSeed, gw, gh);
-      d0Meters = new Float32Array(gSize);
+    // 4. 0m距離場 d0Meters（フェード透過および0m〜20m帯の計算に必須）
+    const d0Meters = new Float32Array(gSize);
+    if (landCount > 0) {
+      const d0Px = computeEDT2D(landSeed, gw, gh, false);
       for (let i = 0; i < gSize; i++) {
         d0Meters[i] = d0Px[i] * metersPerGridPx;
       }
     } else {
-      // 陸地が完全に画面外の場合の安全値
-      d0Meters = new Float32Array(gSize);
-      d0Meters.fill(1500);
+      d0Meters.fill(2500);
     }
 
-    // 4. 20m距離場 d20（メートル）をハイブリッド計算
-    //    ・粗グリッド(16×20)で画面外を含む真の20m線距離を常に算出し、
-    //    ・画面内に20m線がある場合はFH-EDTとの最小値を採用（継ぎ目ゼロ＆遠浅完全対応）
-    const cw = 16;
-    const ch = Math.max(12, Math.round(cw * (gh / gw)));
-    const coarseLats = new Float64Array(ch);
-    const coarseLngs = new Float64Array(cw);
-    for (let cy = 0; cy < ch; cy++) {
-      const fracY = cy / (ch - 1);
-      coarseLats[cy] = map.layerPointToLatLng([padOriginX, padOriginY + fracY * totalH]).lat;
-    }
-    for (let cx = 0; cx < cw; cx++) {
-      const fracX = cx / (cw - 1);
-      coarseLngs[cx] = map.layerPointToLatLng([padOriginX + fracX * totalW, padOriginY]).lng;
-    }
-    const coarseD20 = computeCoarseD20Meters(depth20Data, coarseLats, coarseLngs, cw, ch, cosLat);
-    const edtD20Px = d20SeedCount > 0 ? computeEDT2D(d20Seed, gw, gh) : null;
+    // 5. 各アクティブバンドについて連続水深 Z(x, y) [m] を計算
+    const zField = new Float32Array(gSize);
 
-    // 5. 比率フィールド t = d0 / (d0 + d20) とカラーバッファ生成
-    const tField = new Float32Array(gSize);
+    for (let b = 0; b <= numLevels; b++) {
+      if (!bandHasPixels[b]) continue;
+
+      // 最深帯（例: 200m以深）
+      if (b === numLevels) {
+        const prevIdx = numLevels - 1;
+        const baseDepth = depthList[prevIdx].depth;
+        const localIn = depthCounts[prevIdx] < gSize
+          ? computeEDT2D(depthMasks[prevIdx], gw, gh, true)
+          : null;
+        const coarsePrev = getCoarseDist(prevIdx);
+
+        for (let y = 0; y < gh; y++) {
+          const fy = (y / (gh - 1)) * (ch - 1);
+          const row = y * gw;
+          for (let x = 0; x < gw; x++) {
+            const idx = row + x;
+            if (bandOf[idx] !== b) continue;
+            const fx = (x / (gw - 1)) * (cw - 1);
+            let dIn = sampleBilinear(coarsePrev, cw, ch, fx, fy);
+            if (localIn) {
+              const ld = localIn[idx] * metersPerGridPx;
+              if (ld < dIn) dIn = ld;
+            }
+            zField[idx] = baseDepth + Math.min(80, dIn * 0.035);
+          }
+        }
+        continue;
+      }
+
+      const dLowVal = b === 0 ? 0.0 : depthList[b - 1].depth;
+      const dHighVal = depthList[b].depth;
+      const depthSpan = dHighVal - dLowVal;
+
+      // 浅側距離フィールド
+      let shallowLocal = null;
+      let shallowCoarse = null;
+      if (b > 0) {
+        const sIdx = b - 1;
+        if (depthCounts[sIdx] < gSize) {
+          shallowLocal = computeEDT2D(depthMasks[sIdx], gw, gh, true);
+        }
+        shallowCoarse = getCoarseDist(sIdx);
+      }
+
+      // 深側距離フィールド
+      let deepLocal = null;
+      if (depthCounts[b] > 0) {
+        deepLocal = computeEDT2D(depthMasks[b], gw, gh, false);
+      }
+      const deepCoarse = getCoarseDist(b);
+
+      for (let y = 0; y < gh; y++) {
+        const fy = (y / (gh - 1)) * (ch - 1);
+        const row = y * gw;
+        for (let x = 0; x < gw; x++) {
+          const idx = row + x;
+          if (bandOf[idx] !== b) continue;
+
+          const fx = (x / (gw - 1)) * (cw - 1);
+
+          let dLowM;
+          if (b === 0) {
+            dLowM = d0Meters[idx];
+          } else {
+            dLowM = sampleBilinear(shallowCoarse, cw, ch, fx, fy);
+            if (shallowLocal) {
+              const sl = shallowLocal[idx] * metersPerGridPx;
+              if (sl < dLowM) dLowM = sl;
+            }
+          }
+
+          let dHighM = sampleBilinear(deepCoarse, cw, ch, fx, fy);
+          if (deepLocal) {
+            const dl = deepLocal[idx] * metersPerGridPx;
+            if (dl < dHighM) dHighM = dl;
+          }
+
+          const denom = dLowM + dHighM;
+          const frac = denom > 0 ? Math.max(0, Math.min(1, dLowM / denom)) : 0;
+          zField[idx] = dLowVal + depthSpan * frac;
+        }
+      }
+    }
+
+    // 6. 水深場を滑らかに平滑化（20m/50m/100m境界の折れ目を消して有機的な3D海底地形にする）
+    smoothSeaDepthField(zField, landSeed, gw, gh, 3);
+
+    // 画面内最小・最大水深（必要な等深線レベルのみ走査するための最適化）
+    let minZ = 1e9;
+    let maxZ = 0;
+    for (let i = 0; i < gSize; i++) {
+      if (landSeed[i]) continue;
+      const zv = zField[i];
+      if (zv < minZ) minZ = zv;
+      if (zv > maxZ) maxZ = zv;
+    }
+
+    // 7. 擬似3Dヒルシェード陰影 ＋ 0mフェード透過カラーバッファ生成
+    //    ・北西（左上）からの柔らかい太陽光 (azimuth 315°, elevation ~52°)
+    //    ・斜面の向きによるハイライト／シャドウ ＋ 急斜面（カケアガリ）の自然な奥行き陰影
+    //    ・0mから沖に向かってタイル画像をフェード透過させ、3D海底が浮かび上がる表現
+    const lx = -0.435;
+    const ly = -0.435;
+    const lz = 0.788;
+    const inv2Dx = 1.0 / (2.0 * mPerPxX);
+    const inv2Dy = 1.0 / (2.0 * mPerPxY);
+
     const colorCanvas = ensureWorkCanvas('workColorCanvas', gw, gh);
     const cctx = colorCanvas.getContext('2d');
     const outImg = cctx.createImageData(gw, gh);
     const outData = outImg.data;
 
     for (let y = 0; y < gh; y++) {
-      const fy = (y / (gh - 1)) * (ch - 1);
-      const y0 = Math.min(ch - 2, Math.floor(fy));
-      const wy = fy - y0;
-      const rC0 = y0 * cw;
-      const rC1 = (y0 + 1) * cw;
-      const rowOff = y * gw;
+      const row = y * gw;
+      const ymRow = (y > 0 ? y - 1 : 0) * gw;
+      const ypRow = (y < gh - 1 ? y + 1 : gh - 1) * gw;
 
       for (let x = 0; x < gw; x++) {
-        const idx = rowOff + x;
+        const idx = row + x;
         const p4 = idx * 4;
 
         if (landSeed[idx]) {
-          tField[idx] = 0.0;
-          outData[p4]     = COLOR_LUT[0];
-          outData[p4 + 1] = COLOR_LUT[1];
-          outData[p4 + 2] = COLOR_LUT[2];
-          outData[p4 + 3] = COLOR_LUT[3];
-          continue;
-        }
-
-        if (d20Seed[idx]) {
-          tField[idx] = 1.0;
           outData[p4 + 3] = 0;
           continue;
         }
 
-        const fx = (x / (gw - 1)) * (cw - 1);
-        const x0 = Math.min(cw - 2, Math.floor(fx));
-        const wx = fx - x0;
+        const zVal = zField[idx];
+        const d0m = d0Meters[idx];
 
-        const c00 = coarseD20[rC0 + x0];
-        const c10 = coarseD20[rC0 + x0 + 1];
-        const c01 = coarseD20[rC1 + x0];
-        const c11 = coarseD20[rC1 + x0 + 1];
-        const top = c00 + (c10 - c00) * wx;
-        const bot = c01 + (c11 - c01) * wx;
-        let d20m = top + (bot - top) * wy;
+        // 0mラインからタイル画像を滑らかにフェード透過（波打ち際0〜35m付近で 0% → 92% へ立ち上げ）
+        const fadeD = smoothstep(0.0, 42.0, d0m);
+        const fadeZ = smoothstep(0.0, 3.2, zVal);
+        const fadeMix = smoothstep(0.0, 1.0, 0.52 * fadeD + 0.48 * fadeZ);
+        // 深場ほどタイルをさらに隠して濃い海底の立体感を際立たせる（浅瀬0→中層0.90→深場0.95）
+        const targetMaxAlpha = 0.89 + 0.06 * smoothstep(10.0, 90.0, zVal);
+        const alphaByte = Math.round(255 * targetMaxAlpha * fadeMix);
 
-        if (edtD20Px) {
-          const localD20 = edtD20Px[idx] * metersPerGridPx;
-          if (localD20 < d20m) d20m = localD20;
+        if (alphaByte <= 0) {
+          outData[p4 + 3] = 0;
+          continue;
         }
 
-        const d0m = d0Meters[idx];
-        const denom = d0m + d20m;
-        const t = denom > 0 ? Math.max(0, Math.min(1, d0m / denom)) : 0;
-        tField[idx] = t;
+        // 水深ベースRGB
+        const lutIdx = Math.min(
+          DEPTH_LUT_SIZE - 1,
+          Math.max(0, Math.round((zVal / MAX_LUT_DEPTH) * (DEPTH_LUT_SIZE - 1)))
+        ) * 3;
+        let r = DEPTH_RGB_LUT[lutIdx];
+        let g = DEPTH_RGB_LUT[lutIdx + 1];
+        let b = DEPTH_RGB_LUT[lutIdx + 2];
 
-        const lutIdx = Math.min(255, Math.max(0, Math.round(t * 255))) * 4;
-        outData[p4]     = COLOR_LUT[lutIdx];
-        outData[p4 + 1] = COLOR_LUT[lutIdx + 1];
-        outData[p4 + 2] = COLOR_LUT[lutIdx + 2];
-        outData[p4 + 3] = COLOR_LUT[lutIdx + 3];
+        // 表面勾配 (dZ/dx, dZ/dy) から擬似3D陰影を計算
+        const xm = x > 0 ? row + x - 1 : idx;
+        const xp = x < gw - 1 ? row + x + 1 : idx;
+        const gx = (zField[xp] - zField[xm]) * inv2Dx;
+        const gy = (zField[ypRow + x] - zField[ymRow + x]) * inv2Dy;
+
+        // 浅場の起伏・沖磯・カケアガリはやや強め、深海は滑らかに誇張
+        const zExag = zVal < 30 ? 11.5 : (zVal < 80 ? 8.5 : 6.0);
+        const nx = gx * zExag;
+        const ny = gy * zExag;
+        const invLen = 1.0 / Math.sqrt(nx * nx + ny * ny + 1.0);
+        const ndotl = (nx * lx + ny * ly + lz) * invLen;
+        const hillDelta = ndotl - lz;
+        const slopeMag = Math.sqrt(nx * nx + ny * ny) * invLen;
+
+        // 方向性陰影＋急斜面の奥行きシャドウ（やりすぎない上品な立体感）
+        const shadeGain = Math.max(-0.24, Math.min(0.26, hillDelta * 0.62));
+        const dropShadow = slopeMag * 0.09;
+        const mul = 1.0 + shadeGain - dropShadow;
+
+        // 陰影に微かな寒暖差（日向は少し澄んだシアン寄り、日陰は深い青寄り）
+        const coolShift = shadeGain < 0 ? -shadeGain * 10 : 0;
+        const warmLift = shadeGain > 0 ? shadeGain * 16 : 0;
+
+        r = Math.max(0, Math.min(255, Math.round(r * mul + warmLift * 0.55)));
+        g = Math.max(0, Math.min(255, Math.round(g * mul + warmLift * 0.90)));
+        b = Math.max(0, Math.min(255, Math.round(b * mul + warmLift * 0.85 + coolShift)));
+
+        outData[p4]     = r;
+        outData[p4 + 1] = g;
+        outData[p4 + 2] = b;
+        outData[p4 + 3] = alphaByte;
       }
     }
 
     cctx.putImageData(outImg, 0, 0);
 
-    // 6. 滑らかな水深グラデーションをフル解像度キャンバスへ描画
+    // 8. 擬似3D海底をフル解像度キャンバスへ滑らか拡大描画
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(colorCanvas, -padPxX, -padPxY, totalW, totalH);
 
-    // 7. 1/4（0.25）・1/2（0.50）・3/4（0.75）の等深線を描画（0m線は描かない）
+    // 9. 繊細な補間等深線＆基準等深線を描画（0m線は描かない）
+    //    ・5m / 10m / 15m（0m〜20mの1/4・1/2・3/4）
+    //    ・20m / 50m / 100m / 150m / 200m（深場へ続く控えめな地形ライン）
     const invSx = totalW / gw;
     const invSy = totalH / gh;
-    strokeContourLevel(ctx, tField, gw, gh, 0.25, invSx, invSy, -padPxX, -padPxY, 'rgba(218, 252, 255, 0.72)', 1.05, 1.3);
-    strokeContourLevel(ctx, tField, gw, gh, 0.50, invSx, invSy, -padPxX, -padPxY, 'rgba(235, 252, 255, 0.88)', 1.45, 1.6);
-    strokeContourLevel(ctx, tField, gw, gh, 0.75, invSx, invSy, -padPxX, -padPxY, 'rgba(196, 232, 255, 0.72)', 1.05, 1.3);
+    const contourSpecs = [
+      { level:   5, color: 'rgba(206, 248, 255, 0.34)', width: 0.85, shadow: 'rgba(6, 36, 68, 0.18)' },
+      { level:  10, color: 'rgba(218, 250, 255, 0.48)', width: 1.05, shadow: 'rgba(6, 32, 64, 0.24)' },
+      { level:  15, color: 'rgba(186, 232, 255, 0.34)', width: 0.85, shadow: 'rgba(6, 28, 60, 0.18)' },
+      { level:  20, color: 'rgba(154, 212, 255, 0.44)', width: 1.10, shadow: 'rgba(4, 22, 52, 0.26)' },
+      { level:  50, color: 'rgba(116, 178, 240, 0.38)', width: 1.05, shadow: 'rgba(2, 16, 42, 0.26)' },
+      { level: 100, color: 'rgba(88,  148, 218, 0.34)', width: 1.00, shadow: 'rgba(2, 12, 34, 0.24)' },
+      { level: 150, color: 'rgba(72,  126, 198, 0.28)', width: 0.90, shadow: null },
+      { level: 200, color: 'rgba(62,  112, 184, 0.26)', width: 0.90, shadow: null }
+    ];
 
-    // 8. フル解像度 destination-out で陸地・全小岩・20m以深をシャープにくり抜く
+    for (let i = 0; i < contourSpecs.length; i++) {
+      const sp = contourSpecs[i];
+      if (sp.level < minZ || sp.level > maxZ) continue;
+      strokeContourLevel(
+        ctx, zField, gw, gh, sp.level,
+        invSx, invSy, -padPxX, -padPxY,
+        sp.color, sp.width, sp.shadow
+      );
+    }
+
+    // 10. フル解像度 destination-out で陸地・全小岩（沖磯/防波堤）だけをシャープに保護
+    //     ※ 20m以深はカットせず、0m→20m→50m→100m→200m+ まで一体の擬似3D海底として維持
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = '#000000';
 
-    // 本州陸地マスクくり抜き
     ctx.beginPath();
     traceRing(ctx, coastData.landMask, map, originX, originY, 1, 1);
     ctx.closePath();
     ctx.fill();
 
-    // 沖磯・小岩・島・防波堤くり抜き
     for (let i = 0; i < visibleRocks.length; i++) {
       ctx.beginPath();
       traceRing(ctx, visibleRocks[i].coords, map, originX, originY, 1, 1);
       ctx.closePath();
       ctx.fill();
-    }
-
-    // 20m以深エリアをシャープにカット（既存の20m+等深線と綺麗に接続）
-    for (let g = 0; g < visibleD20Groups.length; g++) {
-      const rings = visibleD20Groups[g].rings;
-      ctx.beginPath();
-      for (let r = 0; r < rings.length; r++) {
-        traceRing(ctx, rings[r].coords, map, originX, originY, 1, 1);
-        ctx.closePath();
-      }
-      ctx.fill('evenodd');
     }
 
     ctx.restore();
@@ -938,15 +1151,24 @@
       const regionCode = String(opts.regionCode || global.currentRegion || 'KANTO').trim().toUpperCase();
       if (!prefCode) return false;
 
-      const [coastData, depth20Data] = await Promise.all([
+      const [coastData, depthList] = await Promise.all([
         loadPrefCoastline0m(prefCode, regionCode),
-        loadDepth20Data(regionCode)
+        loadAllDepthData(regionCode)
       ]);
-      if (!coastData || !depth20Data) return false;
+      if (!coastData || !depthList || depthList.length === 0) return false;
+
+      // 既存のフラット等深線レイヤー(DepthMapController)がONなら一時退避（20m/50mの角張った段差被りを解消）
+      const dc = getDepthMapController();
+      if (dc && typeof dc.isActive === 'function' && typeof dc.toggle === 'function') {
+        if (dc.isActive()) {
+          dc.toggle();
+          state.pausedDepthController = true;
+        }
+      }
 
       state.map = map;
       state.coastData = coastData;
-      state.depth20Data = depth20Data;
+      state.depthList = depthList;
       state.activePref = prefCode;
       state.activeRegion = regionCode;
       state.visible = true;
@@ -988,6 +1210,15 @@
       if (state.canvas) {
         const ctx = state.canvas.getContext('2d');
         if (ctx) ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+      }
+
+      // 一時退避していた既存等深線レイヤーを元に戻す
+      if (state.pausedDepthController) {
+        state.pausedDepthController = false;
+        const dc = getDepthMapController();
+        if (dc && typeof dc.isActive === 'function' && typeof dc.toggle === 'function' && !dc.isActive()) {
+          dc.toggle();
+        }
       }
     },
 
