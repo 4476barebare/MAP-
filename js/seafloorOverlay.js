@@ -1,5 +1,5 @@
 // ==========================================
-// 擬似3D海底陰影 ＆ 0mフェード完全透過 ＆ シック連続水深(0m→20m→50m→100m→200m+) オーバーレイ（seafloorOverlay.js v3）
+// 擬似3D海底陰影（自然光源）＆ 0mフェード完全透過 ＆ 遠浅8分割対応 シック連続水深オーバーレイ（seafloorOverlay.js v4）
 //
 // 入力データ:
 //  - /${regionCode}/${prefCode}_coastline_0m.json : { c: [[lat,lng],...], p: [main0m, rock1, ...] }
@@ -985,8 +985,11 @@
       }
     }
 
-    // 6. 水深場を滑らかに平滑化（20m/50m/100m境界の折れ目を消して有機的な3D海底地形にする）
+    // 6. 水深場を滑らかに平滑化（等深線用の3パス場と、陰影専用のさらに滑らかな7パス場を分離）
+    //    ※ 陰影専用場を多めに平滑化することで、防波堤〜陸地間の距離尾根に出る不自然な影筋を解消
     smoothSeaDepthField(zField, landSeed, gw, gh, 3);
+    const shadeZ = new Float32Array(zField);
+    smoothSeaDepthField(shadeZ, landSeed, gw, gh, 4);
 
     // 画面内最小・最大水深（必要な等深線レベルのみ走査するための最適化）
     let minZ = 1e9;
@@ -999,12 +1002,11 @@
     }
 
     // 7. 擬似3Dヒルシェード陰影 ＋ 0mフェード透過カラーバッファ生成
-    //    ・北西（左上）からの柔らかい太陽光 (azimuth 315°, elevation ~52°)
-    //    ・斜面の向きによるハイライト／シャドウ ＋ 急斜面（カケアガリ）の自然な奥行き陰影
-    //    ・0mから沖に向かってタイル画像をフェード透過させ、3D海底が浮かび上がる表現
-    const lx = -0.435;
-    const ly = -0.435;
-    const lz = 0.788;
+    //    ・真上寄りの柔らかい環境光（elevation ~76°）にしてスポットライト風の強い影を排除
+    //    ・勾配誇張係数も水深に応じて段差なく連続変化させ、自然な立体感だけを残す
+    const lx = -0.170;
+    const ly = -0.170;
+    const lz = 0.9707;
     const inv2Dx = 1.0 / (2.0 * mPerPxX);
     const inv2Dy = 1.0 / (2.0 * mPerPxY);
 
@@ -1051,14 +1053,14 @@
         let g = DEPTH_RGB_LUT[lutIdx + 1];
         let b = DEPTH_RGB_LUT[lutIdx + 2];
 
-        // 表面勾配 (dZ/dx, dZ/dy) から落ち着いたマット質感の擬似3D陰影を計算
+        // 陰影専用場(shadeZ)の勾配から滑らかな擬似3D陰影を計算
         const xm = x > 0 ? row + x - 1 : idx;
         const xp = x < gw - 1 ? row + x + 1 : idx;
-        const gx = (zField[xp] - zField[xm]) * inv2Dx;
-        const gy = (zField[ypRow + x] - zField[ymRow + x]) * inv2Dy;
+        const gx = (shadeZ[xp] - shadeZ[xm]) * inv2Dx;
+        const gy = (shadeZ[ypRow + x] - shadeZ[ymRow + x]) * inv2Dy;
 
-        // 遠浅の緩斜面でも護岸・岬・小岩まわりに柔らかな立体感が出るよう浅場のみ勾配誇張をブースト
-        const zExag = zVal < 6 ? 22.0 : (zVal < 25 ? 13.5 : (zVal < 80 ? 8.5 : 6.0));
+        // 連続的な勾配誇張（浅場10.0 → 深場5.5へ段差なく減衰）
+        const zExag = 5.5 + 4.5 * (1.0 - smoothstep(2.0, 35.0, zVal));
         const nx = gx * zExag;
         const ny = gy * zExag;
         const invLen = 1.0 / Math.sqrt(nx * nx + ny * ny + 1.0);
@@ -1066,14 +1068,13 @@
         const hillDelta = ndotl - lz;
         const slopeMag = Math.sqrt(nx * nx + ny * ny) * invLen;
 
-        // 控えめな明暗コントラスト＋急斜面（カケアガリ）の奥行きシャドウ
-        const shadeGain = Math.max(-0.22, Math.min(0.18, hillDelta * 0.54));
-        const dropShadow = slopeMag * 0.085;
+        // 上品な微陰影＋急斜面（カケアガリ）の柔らかな奥行きシャドウ
+        const shadeGain = Math.max(-0.10, Math.min(0.10, hillDelta * 0.42));
+        const dropShadow = slopeMag * 0.065;
         const mul = 1.0 + shadeGain - dropShadow;
 
-        // 彩度を上げすぎない上品な白銀ハイライト＆深紺シャドウ補正
-        const silverLift = shadeGain > 0 ? shadeGain * 11 : 0;
-        const navyDeepen = shadeGain < 0 ? -shadeGain * 7 : 0;
+        const silverLift = shadeGain > 0 ? shadeGain * 8 : 0;
+        const navyDeepen = shadeGain < 0 ? -shadeGain * 5 : 0;
 
         r = Math.max(0, Math.min(255, Math.round(r * mul + silverLift * 0.75)));
         g = Math.max(0, Math.min(255, Math.round(g * mul + silverLift * 0.88)));
@@ -1095,20 +1096,37 @@
     ctx.drawImage(colorCanvas, -padPxX, -padPxY, totalW, totalH);
 
     // 9. 繊細な補間等深線＆基準等深線を描画（0m線は描かない）
-    //    ・5m / 10m / 15m（0m〜20mの1/4・1/2・3/4）
-    //    ・20m / 50m / 100m / 150m / 200m（深場へ続く控えめな地形ライン）
+    //    ・通常時：5m / 10m / 15m（4分割）＋ 20m / 50m / 100m / 150m / 200m
+    //    ・遠浅エリア（周辺に20mラインが無い、または海域の3%未満）：
+    //      自動で8分割補助ライン（2.5m / 7.5m / 12.5m / 17.5m）を追加描画
+    const seaCount = gSize - landCount;
+    const has20Level = depthList.length > 0 && depthList[0].depth <= 20;
+    const count20 = has20Level ? depthCounts[0] : 0;
+    const useEighthLines = (count20 === 0) || (seaCount > 0 && (count20 / seaCount) < 0.03);
+
     const invSx = totalW / gw;
     const invSy = totalH / gh;
-    const contourSpecs = [
-      { level:   5, color: 'rgba(188, 212, 226, 0.28)', width: 0.80, shadow: 'rgba(8, 22, 42, 0.16)' },
-      { level:  10, color: 'rgba(196, 218, 234, 0.40)', width: 1.00, shadow: 'rgba(8, 20, 40, 0.22)' },
-      { level:  15, color: 'rgba(170, 198, 218, 0.28)', width: 0.80, shadow: 'rgba(6, 18, 38, 0.16)' },
+    const contourSpecs = [];
+
+    if (useEighthLines) {
+      contourSpecs.push(
+        { level:  2.5, color: 'rgba(182, 208, 222, 0.21)', width: 0.65, shadow: null },
+        { level:  7.5, color: 'rgba(184, 210, 226, 0.22)', width: 0.65, shadow: null },
+        { level: 12.5, color: 'rgba(176, 202, 220, 0.22)', width: 0.65, shadow: null },
+        { level: 17.5, color: 'rgba(162, 192, 214, 0.21)', width: 0.65, shadow: null }
+      );
+    }
+
+    contourSpecs.push(
+      { level:   5, color: 'rgba(188, 212, 226, 0.30)', width: 0.85, shadow: 'rgba(8, 22, 42, 0.16)' },
+      { level:  10, color: 'rgba(196, 218, 234, 0.42)', width: 1.00, shadow: 'rgba(8, 20, 40, 0.22)' },
+      { level:  15, color: 'rgba(170, 198, 218, 0.30)', width: 0.85, shadow: 'rgba(6, 18, 38, 0.16)' },
       { level:  20, color: 'rgba(148, 182, 212, 0.40)', width: 1.05, shadow: 'rgba(5, 16, 36, 0.24)' },
       { level:  50, color: 'rgba(114, 150, 192, 0.36)', width: 1.00, shadow: 'rgba(4, 12, 30, 0.24)' },
       { level: 100, color: 'rgba(86,  122, 168, 0.32)', width: 0.95, shadow: 'rgba(3, 10, 26, 0.22)' },
       { level: 150, color: 'rgba(70,  104, 148, 0.26)', width: 0.85, shadow: null },
       { level: 200, color: 'rgba(58,   90, 134, 0.24)', width: 0.85, shadow: null }
-    ];
+    );
 
     for (let i = 0; i < contourSpecs.length; i++) {
       const sp = contourSpecs[i];
