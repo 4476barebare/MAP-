@@ -1,5 +1,5 @@
 // ==========================================
-// 擬似3D海底陰影 ＆ 0mフェード透過 ＆ 連続水深(0m→20m→50m→100m→200m+) オーバーレイ（seafloorOverlay.js v2）
+// 擬似3D海底陰影 ＆ 0mフェード完全透過 ＆ シック連続水深(0m→20m→50m→100m→200m+) オーバーレイ（seafloorOverlay.js v3）
 //
 // 入力データ:
 //  - /${regionCode}/${prefCode}_coastline_0m.json : { c: [[lat,lng],...], p: [main0m, rock1, ...] }
@@ -409,16 +409,17 @@
   const DEPTH_LUT_SIZE = 512;
   const DEPTH_RGB_LUT = (function buildDepthRgbLUT() {
     const stops = [
-      { z:   0.0, r: 108, g: 204, b: 196 }, // 0m  浅瀬・砂地〜磯際の明るい水色
-      { z:   4.0, r:  74, g: 184, b: 194 }, // 4m  浅場ターコイズ
-      { z:  10.0, r:  42, g: 146, b: 176 }, // 10m 浅中層マリンブルー
-      { z:  20.0, r:  24, g: 108, b: 154 }, // 20m クリアコバルト
-      { z:  35.0, r:  17, g:  82, b: 132 }, // 35m 中深層ブルー
-      { z:  50.0, r:  13, g:  62, b: 112 }, // 50m ディープブルー
-      { z:  75.0, r:  10, g:  46, b:  90 }, // 75m 外洋ネイビー
-      { z: 100.0, r:   7, g:  34, b:  72 }, // 100m 濃紺
-      { z: 150.0, r:   5, g:  23, b:  54 }, // 150m 深海インディゴ
-      { z: 220.0, r:   3, g:  15, b:  38 }  // 200m+ アビサルミッドナイト
+      { z:   0.0, r:  90, g: 118, b: 130 }, // 0m   シックなスレート・シーグレー（護岸・砂浜から自然接続）
+      { z:   1.5, r:  76, g: 106, b: 122 }, // 1.5m 落ち着いたスレートブルー（遠浅エリアでも品よく発色）
+      { z:   4.5, r:  60, g:  92, b: 114 }, // 4.5m ダスティ・マリンブルー
+      { z:  10.0, r:  44, g:  76, b: 102 }, // 10m  スチールネイビー
+      { z:  20.0, r:  30, g:  59, b:  88 }, // 20m  落ち着いたマリンネイビー
+      { z:  35.0, r:  23, g:  48, b:  76 }, // 35m  深みのあるコバルトスレート
+      { z:  50.0, r:  18, g:  38, b:  66 }, // 50m  ダークインディゴ
+      { z:  75.0, r:  13, g:  29, b:  55 }, // 75m  ペラジックネイビー
+      { z: 100.0, r:  10, g:  22, b:  46 }, // 100m ディープミッドナイト
+      { z: 150.0, r:   7, g:  16, b:  36 }, // 150m アビサルネイビー
+      { z: 220.0, r:   5, g:  11, b:  26 }  // 200m+ 深海ブラックネイビー
     ];
     const lut = new Uint8ClampedArray(DEPTH_LUT_SIZE * 3);
     for (let i = 0; i < DEPTH_LUT_SIZE; i++) {
@@ -1007,6 +1008,9 @@
     const inv2Dx = 1.0 / (2.0 * mPerPxX);
     const inv2Dy = 1.0 / (2.0 * mPerPxY);
 
+    // 0mからのフェード帯幅：高ズーム時は岸際18mでタイルを完全消去し、遠浅エリアでも海面が透け残らない設計
+    const fadeRangeM = Math.max(18.0, metersPerGridPx * 2.5);
+
     const colorCanvas = ensureWorkCanvas('workColorCanvas', gw, gh);
     const cctx = colorCanvas.getContext('2d');
     const outImg = cctx.createImageData(gw, gh);
@@ -1029,20 +1033,16 @@
         const zVal = zField[idx];
         const d0m = d0Meters[idx];
 
-        // 0mラインからタイル画像を滑らかにフェード透過（波打ち際0〜35m付近で 0% → 92% へ立ち上げ）
-        const fadeD = smoothstep(0.0, 42.0, d0m);
-        const fadeZ = smoothstep(0.0, 3.2, zVal);
-        const fadeMix = smoothstep(0.0, 1.0, 0.52 * fadeD + 0.48 * fadeZ);
-        // 深場ほどタイルをさらに隠して濃い海底の立体感を際立たせる（浅瀬0→中層0.90→深場0.95）
-        const targetMaxAlpha = 0.89 + 0.06 * smoothstep(10.0, 90.0, zVal);
-        const alphaByte = Math.round(255 * targetMaxAlpha * fadeMix);
+        // 0mラインから物理距離のみで 0% → 100% 完全不透明へ立ち上げ（遠浅の東京湾・九十九里でも確実にタイルを消す）
+        const fade = smoothstep(0.0, fadeRangeM, d0m);
+        const alphaByte = Math.round(255 * fade);
 
         if (alphaByte <= 0) {
           outData[p4 + 3] = 0;
           continue;
         }
 
-        // 水深ベースRGB
+        // 水深ベースRGB（シックな低彩度スレート〜ミッドナイトネイビー）
         const lutIdx = Math.min(
           DEPTH_LUT_SIZE - 1,
           Math.max(0, Math.round((zVal / MAX_LUT_DEPTH) * (DEPTH_LUT_SIZE - 1)))
@@ -1051,14 +1051,14 @@
         let g = DEPTH_RGB_LUT[lutIdx + 1];
         let b = DEPTH_RGB_LUT[lutIdx + 2];
 
-        // 表面勾配 (dZ/dx, dZ/dy) から擬似3D陰影を計算
+        // 表面勾配 (dZ/dx, dZ/dy) から落ち着いたマット質感の擬似3D陰影を計算
         const xm = x > 0 ? row + x - 1 : idx;
         const xp = x < gw - 1 ? row + x + 1 : idx;
         const gx = (zField[xp] - zField[xm]) * inv2Dx;
         const gy = (zField[ypRow + x] - zField[ymRow + x]) * inv2Dy;
 
-        // 浅場の起伏・沖磯・カケアガリはやや強め、深海は滑らかに誇張
-        const zExag = zVal < 30 ? 11.5 : (zVal < 80 ? 8.5 : 6.0);
+        // 遠浅の緩斜面でも護岸・岬・小岩まわりに柔らかな立体感が出るよう浅場のみ勾配誇張をブースト
+        const zExag = zVal < 6 ? 22.0 : (zVal < 25 ? 13.5 : (zVal < 80 ? 8.5 : 6.0));
         const nx = gx * zExag;
         const ny = gy * zExag;
         const invLen = 1.0 / Math.sqrt(nx * nx + ny * ny + 1.0);
@@ -1066,18 +1066,18 @@
         const hillDelta = ndotl - lz;
         const slopeMag = Math.sqrt(nx * nx + ny * ny) * invLen;
 
-        // 方向性陰影＋急斜面の奥行きシャドウ（やりすぎない上品な立体感）
-        const shadeGain = Math.max(-0.24, Math.min(0.26, hillDelta * 0.62));
-        const dropShadow = slopeMag * 0.09;
+        // 控えめな明暗コントラスト＋急斜面（カケアガリ）の奥行きシャドウ
+        const shadeGain = Math.max(-0.22, Math.min(0.18, hillDelta * 0.54));
+        const dropShadow = slopeMag * 0.085;
         const mul = 1.0 + shadeGain - dropShadow;
 
-        // 陰影に微かな寒暖差（日向は少し澄んだシアン寄り、日陰は深い青寄り）
-        const coolShift = shadeGain < 0 ? -shadeGain * 10 : 0;
-        const warmLift = shadeGain > 0 ? shadeGain * 16 : 0;
+        // 彩度を上げすぎない上品な白銀ハイライト＆深紺シャドウ補正
+        const silverLift = shadeGain > 0 ? shadeGain * 11 : 0;
+        const navyDeepen = shadeGain < 0 ? -shadeGain * 7 : 0;
 
-        r = Math.max(0, Math.min(255, Math.round(r * mul + warmLift * 0.55)));
-        g = Math.max(0, Math.min(255, Math.round(g * mul + warmLift * 0.90)));
-        b = Math.max(0, Math.min(255, Math.round(b * mul + warmLift * 0.85 + coolShift)));
+        r = Math.max(0, Math.min(255, Math.round(r * mul + silverLift * 0.75)));
+        g = Math.max(0, Math.min(255, Math.round(g * mul + silverLift * 0.88)));
+        b = Math.max(0, Math.min(255, Math.round(b * mul + silverLift * 0.95 + navyDeepen)));
 
         outData[p4]     = r;
         outData[p4 + 1] = g;
@@ -1100,14 +1100,14 @@
     const invSx = totalW / gw;
     const invSy = totalH / gh;
     const contourSpecs = [
-      { level:   5, color: 'rgba(206, 248, 255, 0.34)', width: 0.85, shadow: 'rgba(6, 36, 68, 0.18)' },
-      { level:  10, color: 'rgba(218, 250, 255, 0.48)', width: 1.05, shadow: 'rgba(6, 32, 64, 0.24)' },
-      { level:  15, color: 'rgba(186, 232, 255, 0.34)', width: 0.85, shadow: 'rgba(6, 28, 60, 0.18)' },
-      { level:  20, color: 'rgba(154, 212, 255, 0.44)', width: 1.10, shadow: 'rgba(4, 22, 52, 0.26)' },
-      { level:  50, color: 'rgba(116, 178, 240, 0.38)', width: 1.05, shadow: 'rgba(2, 16, 42, 0.26)' },
-      { level: 100, color: 'rgba(88,  148, 218, 0.34)', width: 1.00, shadow: 'rgba(2, 12, 34, 0.24)' },
-      { level: 150, color: 'rgba(72,  126, 198, 0.28)', width: 0.90, shadow: null },
-      { level: 200, color: 'rgba(62,  112, 184, 0.26)', width: 0.90, shadow: null }
+      { level:   5, color: 'rgba(188, 212, 226, 0.28)', width: 0.80, shadow: 'rgba(8, 22, 42, 0.16)' },
+      { level:  10, color: 'rgba(196, 218, 234, 0.40)', width: 1.00, shadow: 'rgba(8, 20, 40, 0.22)' },
+      { level:  15, color: 'rgba(170, 198, 218, 0.28)', width: 0.80, shadow: 'rgba(6, 18, 38, 0.16)' },
+      { level:  20, color: 'rgba(148, 182, 212, 0.40)', width: 1.05, shadow: 'rgba(5, 16, 36, 0.24)' },
+      { level:  50, color: 'rgba(114, 150, 192, 0.36)', width: 1.00, shadow: 'rgba(4, 12, 30, 0.24)' },
+      { level: 100, color: 'rgba(86,  122, 168, 0.32)', width: 0.95, shadow: 'rgba(3, 10, 26, 0.22)' },
+      { level: 150, color: 'rgba(70,  104, 148, 0.26)', width: 0.85, shadow: null },
+      { level: 200, color: 'rgba(58,   90, 134, 0.24)', width: 0.85, shadow: null }
     ];
 
     for (let i = 0; i < contourSpecs.length; i++) {
