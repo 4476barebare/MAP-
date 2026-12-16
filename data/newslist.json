@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-16T05:57:52+09:00",
-  "count": 490,
+  "generated": "2026-12-17T05:58:34+09:00",
+  "count": 503,
   "items": [
     {
       "date": "2027-01-23",
@@ -73,6 +73,312 @@
       "source_name": "東京都ボランティア・市民活動センター",
       "source_url": "https://www.vln.metro.tokyo.lg.jp/join/info/905394",
       "category": "ビーチクリーンイベント"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
+      "thumbnail": "",
+      "title": "兵庫・南あわじで「淡路島サクラマス」の稚魚1万2000匹をいけすへ移し今季養殖が開始、タマネギの皮入り餌で育て来年3月中旬から水揚げへ",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://www.fnn.jp/articles/-/1172507",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.daily-tohoku.news&sz=128",
+      "thumbnail": "",
+      "title": "陸奥湾養殖ホタテの秋季調査で新貝のへい死率は24.9％と平年並みに回復も、殻長6.6cm・全重量31.9gはともに調査開始以降最低",
+      "source_name": "デーリー東北",
+      "source_url": "https://www.daily-tohoku.news/archives/CNTS2026121600858",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.shimotsuke.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "Genki GDCが子会社を通じて山口・防府で車エビ養殖に参入し自社ブランド「吟醸えび」を初出荷、12月18日から回転寿司3店舗で活車海老として提供へ",
+      "source_name": "下野新聞デジタル",
+      "source_url": "https://www.shimotsuke.co.jp/articles/-/1478687",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.47news.jp&sz=128",
+      "thumbnail": "",
+      "title": "秋田・八峰町の岩館漁港で季節ハタハタ約700g（17匹）が水揚げされ今季初のまとまった漁に、同日午後に八森漁港で初競りへ",
+      "source_name": "47NEWS",
+      "source_url": "https://www.47news.jp/15386180.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
+      "thumbnail": "",
+      "title": "宮城・山元町で特産ホッキ貝の今シーズンの漁が16日に始まり、磯浜漁港から4隻が出航",
+      "source_name": "NHKニュース",
+      "source_url": "https://news.web.nhk/newsweb/na/nd-20261216de92313",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.47news.jp&sz=128",
+      "thumbnail": "",
+      "title": "埼玉・ときがわ町瀬戸元下で体長約1メートルのクマのような動物を目撃、15日午後7時20分ごろに通報",
+      "source_name": "47NEWS",
+      "source_url": "https://www.47news.jp/15386803.html",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.shimotsuke.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "栃木・足利市田中町で体長約1メートルと約50センチのクマのような獣2頭を目撃、15日午後10時55分ごろ",
+      "source_name": "下野新聞デジタル",
+      "source_url": "https://www.shimotsuke.co.jp/articles/-/1478601",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/ada350de0e196322294332a1f3b858ec.png?resize=818%2C604&ssl=1",
+      "title": "ZEXUSヘッドライト「ZX-R30+」は約28gで420ルーメン、DUOコラボモデルも含めライトゲーム向けを厳選紹介",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/458946/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/8fec98e4e355835e032473885c38f004.png?resize=1024%2C573&ssl=1",
+      "title": "長崎のエギンガー栗林拓也さんがGillseeアンバサダーからアドバイザーへ、「動いた人が勝つ」姿勢を語る",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459586/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/1-9.jpg?resize=1024%2C768&ssl=1",
+      "title": "今江克隆が愛媛・石手川ダムで「ダンベルクラブG」のワッキー・プロップ・縦使いジグなど秘蔵リグを実釣解説",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459851/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4-5-1.webp?resize=622%2C454&ssl=1",
+      "title": "オクマ「TENMA」はPE8号を300m巻ける投げられるレバードラグリール、最大ドラグ15kgで税抜4万8900円",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459618/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2024/10/75c140d3601436d9bf49d9f8aa3af58a-23.jpg?resize=1024%2C479&ssl=1",
+      "title": "第一精工「MCウォームムーバー」上下は遠赤外線加工と微細裏起毛の防寒インナー、2色展開でコスパを訴求",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/458578/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/e2b1ff2da6d51f14f6f4b0f564dbc9e5-375x232.jpeg",
+      "title": "熊本・上天草で初ティップラン、エギングと違うシャクリ方を教わり最後の1落としでアオリイカを手中",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/419548/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/697d04dcd2c42ba6ebe25ffc582fb954-375x232.jpg",
+      "title": "釣ったマゴチのカマを煮付けにしてから焼く「焼き絞め」レシピ、煮付けを上回る深い味わいが売り",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/419285/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/20261216web00-375x232.jpg",
+      "title": "今週の船釣りニュース7選、一之瀬丸は12月27日に年末感謝デー釣り大会、淡路島沖では珍しいクエも浮上",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/419907/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/main-375x232.jpeg",
+      "title": "博多湾の冬ヒイカエギングはアジングタックルで手軽に楽しめ、初挑戦者も数投目でキャッチし約20尾",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/419544/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/4aebf870afb5b45825133ae6f5ed4ac6-375x232.jpg",
+      "title": "神奈川・芦ノ湖のボートワカサギは水深29mで入れ食い、674尾・総重量2.75kgで目標の2kg超え達成",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/419538/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/20261211cb1901-375x232.jpg",
+      "title": "三重・尾鷲から南伊勢までライトゲームでランガン、寒波と強風下でもメッキやカマスなど多魚種を手中",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/419892/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc207160-2.png?t=1797411541",
+      "title": "キャスティング倶楽部の12月後半キャスクイズ、正解者抽選でSwitchソフト「ぼくと釣り日記」と淡水釣りセット",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=207160",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc268905-3.png?t=1797411541",
+      "title": "キャスティング店舗限定「オーダー福袋」は12月24日まで受付、単品5500円以上含む3点以上で自分好みに作成",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=268905",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc270390-3.png?t=1797411541",
+      "title": "キャスティング全店で12月20日からクリスマスキャンペーン、小学生以下連れの買い物客にチョコ詰め合わせをプレゼント",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=270390",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc270391-3.JPG?t=1797411541",
+      "title": "キャスティング店舗でクリスマスギフトラッピングを受付、オンラインストアでは対応不可",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=270391",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc270821-2.JPG?t=1797411541",
+      "title": "キャスティング茂原店が12月16日に店舗近隣の清掃活動を実施",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=270821",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
+      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/ae46b1f460ee46f789c27b264a6cb421-4.jpg?resize=419%2C302&ssl=1",
+      "title": "ヤマリアが11月28・29日に三浦半島3カ所の清掃活動に参加、走水海岸や小坪漁港、大津港護岸でごみを回収",
+      "source_name": "釣具新聞",
+      "source_url": "https://tsurigu-np.jp/news/33944/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
+      "thumbnail": "",
+      "title": "宮崎市が青島沖で海藻養殖の事業化に挑戦、水揚げ量は2021年の3059トンから昨年1567トンへ半減し、ヒジキやミリン・トサカノリで漁師の収入安定と磯焼け対策を目指す",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://www.fnn.jp/articles/-/1172872",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=newsdig.tbs.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "武部農林水産大臣が山梨・西桂町のNESIC陸上養殖富士・桂川ファクトリーを視察、富士山の伏流水とICT技術を使ったサーモン養殖などフードテックの先進事例を確認",
+      "source_name": "TBS NEWS DIG",
+      "source_url": "https://newsdig.tbs.co.jp/articles/uty/3161372",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.shimotsuke.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "栃木・足利市で17日に予定していた県高体連南部支部男女駅伝が中止、コース周辺の渡良瀬川右岸で15日夜にクマとみられる動物の目撃情報があったため",
+      "source_name": "下野新聞デジタル",
+      "source_url": "https://www.shimotsuke.co.jp/articles/-/1479157",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.kfb.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "相模湾で一時漂流した旅客船「飛鳥II」は配管から漏れた燃料油がエンジン高温部に接触し出火したのが原因とみられ、12月19日から来年1月15日までの8クルーズを中止へ",
+      "source_name": "福島放送",
+      "source_url": "https://www.kfb.co.jp/news/article/17138352",
+      "category": "水難事故"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/ae46b1f460ee46f789c27b264a6cb421-3.jpg?resize=1024%2C748&ssl=1",
+      "title": "長崎・平戸の遊漁船船長・村田勇がサワラのブレードジギング攻略を解説、細長い海太郎「SSジグ」60gにリアブレードフックのみのセッティングとライン切れ対策が鍵",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459717/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/01/8b8b426ba240c57d0d6bf77c67481e02-2.webp?resize=1024%2C718&ssl=1",
+      "title": "Galápagosのデカバス専用シャッドテールワーム「ドラムスイマー4.8」が2027年2月頃発売へ、バリカタマテリアルとパワフルなロール・ウォブルで強いアクションを好む大型バスを狙う全8色",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459779/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/bca89804fbba014c9b807036b5785511.jpg?resize=1024%2C722&ssl=1",
+      "title": "冬の表層メバルはアミパターン攻略が鍵、海太郎のフローティングプラグ「アメペン55」と「アメミノー」シリーズでライズの有無に応じた使い分けを解説",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459458/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-74.jpg?resize=1024%2C722&ssl=1",
+      "title": "ダイワ最高峰スピニングリール「27イグジスト」が5年ぶりにフルモデルチェンジし全身ブラックに、アルミローターのHDとフィネス特化ST SFを加え2027年2〜4月に順次登場",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459668/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc270495-2.png?t=1797454573",
+      "title": "キャスティング全店で12月18日から来年1月11日まで冬休み学生応援キャンペーン、中学生以上の倶楽部会員が学生証提示で2200円以上200円引き・4400円以上400円引き",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=270495",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-16",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
+      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/1795507444103.jpg?resize=800%2C546&ssl=1",
+      "title": "日本釣振興会奈良県支部が宇陀市の平成榛原こどものもり公園でファミリーマス釣り体験教室を開催、子ども98名を含む120名が釣って捌いて食べる体験に参加",
+      "source_name": "釣具新聞",
+      "source_url": "https://tsurigu-np.jp/news/33783/",
+      "category": "釣りニュース"
     },
     {
       "date": "2026-12-15",
@@ -172,6 +478,24 @@
       "source_name": "note",
       "source_url": "https://note.com/daiwa_kawaguchi/n/n4c2fcfda6c78",
       "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.47news.jp&sz=128",
+      "thumbnail": "",
+      "title": "太平洋クロマグロの漁獲枠拡大を巡り、水産庁が札幌で開いた会合で北海道の漁業者らが沿岸漁業への重点配分を要望",
+      "source_name": "47NEWS",
+      "source_url": "https://www.47news.jp/15384253.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.jp&sz=128",
+      "thumbnail": "",
+      "title": "神奈川・厚木市上荻野でクマとみられる動物を目撃、15日午前10時30分ごろ上荻野車庫前バス停付近",
+      "source_name": "NEWSjp",
+      "source_url": "https://news.jp/i/1505564046374929238",
+      "category": "クマ出没"
     },
     {
       "date": "2026-12-15",
@@ -342,6 +666,24 @@
       "title": "埼玉・椎の木湖で「上州屋＆東レCUPへら鮒パーティー2026」を開催、115名が参加しメーカーの展示受注会も実施",
       "source_name": "釣具新聞",
       "source_url": "https://tsurigu-np.jp/news/33782/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc270806-2.JPG?t=1797411541",
+      "title": "キャスティング横浜港北店が12月15日に店舗近隣の清掃活動を実施",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=270806",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-15",
+      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
+      "thumbnail": "https://castingnet.jp/cmsimg/tpc270351-4.png?t=1797411541",
+      "title": "キャスティングオンラインでXブレイドジャパン製品レビュー投稿に通常10ポイント＋50ポイント、2027年1月31日まで",
+      "source_name": "キャスティング",
+      "source_url": "https://castingnet.jp/news/detail.php?no=270351",
       "category": "釣りニュース"
     },
     {
@@ -1335,132 +1677,6 @@
       "category": "釣りニュース"
     },
     {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2025/10/ef1dfd82ce7efb4c1b419be0c0995992-2.jpg?ssl=1",
-      "title": "超スローシンキングのシンペン「コルセア・ドリフトチューン」に85mmの新サイズ、メバルやシーバス等のライトゲーム向け",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/458713/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/01/6e5ab8dc06fe779ee8ba4f4102b24e53.png?resize=580%2C163&ssl=1",
-      "title": "万能スプーン「ベネター」のロケーション別スプーニングを紹介、場所に合わせて狙う魚を変える釣り方を解説",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459222/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/943287044_18321450190304377_3219010330772332925_n.jpg?resize=1080%2C810&ssl=1",
-      "title": "スミスのメバルプラグ「ガンシップ36」など3種にGBカスタムが登場、絶妙な浮力設定が特長",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459060/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/image10.png",
-      "title": "リリース後の魚の生存率を上げる方法を解説、フックの外し方や撮影時の持ち方が鍵に",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/418947/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/IMG_1084.jpeg",
-      "title": "北海道の伝統食「山漬け」の由来と作り方を紹介、普通の塩鮭より高級とされる理由を解説",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/419614/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/TOP.jpeg",
-      "title": "冬に海水が澄む理由を植物プランクトンの変化から考察、透明度が魚の捕食と釣果に与える影響も",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/418944/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/20261204sb0400.jpg",
-      "title": "福岡の落とし込み釣り速報19選、10kg超えヒラマサや大型ヒラメ、ネリゴなど青物が好調",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/419555/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/image1-3.jpeg",
-      "title": "漁港や堤防でヒラメが釣れるポイントを解説、ミオ筋や足元などシチュエーション別の狙い方を紹介",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/419460/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/a11b4bb3ba448d1fa402ac3dc62cc91f.jpeg",
-      "title": "常磐ヒラメの泳がせ釣りで3kg超えが浮上、12月の本格シーズンを前に大型が登場",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/418941/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
-      "thumbnail": "https://castingnet.jp/cmsimg/tpc146370-3.png?t=1796979547",
-      "title": "キャスティングが毎月3・13・23・30・31日に「3キャスDAY」を実施、全店とオンラインでポイント特典",
-      "source_name": "キャスティング",
-      "source_url": "https://castingnet.jp/news/detail.php?no=146370",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
-      "thumbnail": "https://castingnet.jp/cmsimg/tpc270495-2.png?t=1796979547",
-      "title": "キャスティングが12月18日から1月11日まで冬休み学生応援キャンペーンを予告、学生証提示で特典",
-      "source_name": "キャスティング",
-      "source_url": "https://castingnet.jp/news/detail.php?no=270495",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
-      "thumbnail": "https://castingnet.jp/cmsimg/tpc256419-2.jpeg?t=1796979547",
-      "title": "キャスティング足立環七店が12月11日に店舗近隣の清掃活動を実施",
-      "source_name": "キャスティング",
-      "source_url": "https://castingnet.jp/news/detail.php?no=256419",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
-      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/IMG_2107.jpg?resize=800%2C532&ssl=1",
-      "title": "ボートレース浜名湖で「イシグロフィッシングフェスタin浜名湖」が初開催、ソルトメーカー中心に61社が出展し盛況",
-      "source_name": "釣具新聞",
-      "source_url": "https://tsurigu-np.jp/news/33879/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-11",
-      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
-      "thumbnail": "",
-      "title": "キャスティング公式アプリの対応OSが2027年1月14日から変更、iOS／iPadOSは17.0以上がインストール条件に",
-      "source_name": "キャスティング",
-      "source_url": "https://castingnet.jp/news/detail.php?no=59136",
-      "category": "釣りニュース"
-    },
-    {
       "date": "2026-12-10",
       "favicon": "https://www.google.com/s2/favicons?domain=tver.jp&sz=128",
       "thumbnail": "",
@@ -1567,105 +1783,6 @@
       "source_name": "Campanella",
       "source_url": "http://campanellafishing.com/2026/12/10/%E9%99%90%E5%AE%9A%E5%BE%A9%E5%88%BB%E3%83%A2%E3%83%87%E3%83%AB-f-heritage-%E7%99%BA%E5%A3%B2%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B/",
       "category": "釣具新製品"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/977918b289f4e2b14c9d85183c3ee158.png?resize=815%2C568&ssl=1",
-      "title": "ハイドアップ「コイケ17mmタイプSS」登場、シンキングエラストマー素材で自然にフォール",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459380/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/ae710921ddb20dd8e673e3ec5b084d8d.jpg?resize=1024%2C722&ssl=1",
-      "title": "暖冬気味の12月前半はミノーの出番、水野浩聡が大江水系でのバス攻略を解説",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459409/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-39.jpg?resize=1270%2C896&ssl=1",
-      "title": "ON THE BLUE「タイムレス・バーチカル」、タイラバとSLJを1本でこなすバーチカル専用ロッド2機種",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/458760/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/937259416_1437504301704994_7303846006126576155_n.jpg?resize=474%2C590&ssl=1",
-      "title": "12月13日のマニフェス2026でがまかつが発売前フック「Kukri」のサンプルを先行配布",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/458867/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
-      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/a11b4bb3ba448d1fa402ac3dc62cc91f-16.jpg?resize=1024%2C768&ssl=1",
-      "title": "キャスティングが店舗近隣の清掃活動を継続、11月も各地の店舗スタッフが参加",
-      "source_name": "釣具新聞",
-      "source_url": "https://tsurigu-np.jp/news/33777/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/05dcd251504f7a51eaca7d3d44aca3d5.jpg",
-      "title": "映画「つりこまち」の舞台・和歌山すさみ漁港で聖地巡礼釣行、タカノハダイ30センチなどがヒット",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/418938/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/20261204kt0301.jpg",
-      "title": "相模湾の船カワハギ釣りで29.5センチ頭に17尾、集寄を使った誘いが奏功",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/419393/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/20261204cb1700.jpg",
-      "title": "御前崎沖で赤白アマダイ1キロ超え、愛知・静岡の船エサ釣りはタチウオや青物も好調",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/419380/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/IMG_8067.jpg",
-      "title": "長崎・上五島の秋エギングで平均800グラムのアオリイカ約10杯、日中のブルー夜光が奏功",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/418935/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/20261204kt1500.jpg",
-      "title": "山梨・西湖でヒメマス10尾とワカサギ318尾、トローリングとボート釣りのリレーで満喫",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/419295/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-10",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/20261204kt2001.jpg",
-      "title": "東京湾のLTアジ釣りでワームを付けた仕掛けが活躍、3点掛け5連発で51尾",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/419309/",
-      "category": "釣りニュース"
     },
     {
       "date": "2026-12-09",
