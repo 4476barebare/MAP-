@@ -306,6 +306,16 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
                     tb.style.pointerEvents = 'none';
                 }
                 if (typeof closeTideGraphOverlay === 'function') closeTideGraphOverlay();
+                const sb = document.getElementById('map-seafloor-btn');
+                if (sb) {
+                    sb.classList.remove('active', 'is-loading');
+                    sb.textContent = '水深グラデ';
+                    sb.setAttribute('aria-pressed', 'false');
+                    sb.style.display = 'none';
+                    sb.style.opacity = '0';
+                    sb.style.pointerEvents = 'none';
+                }
+                if (typeof toggleSeafloorMode === 'function') toggleSeafloorMode(false);
             }
             if (spot.whether && typeof renderSpotWeatherV2 === 'function') {
                 renderSpotWeatherV2(spot.whether);
@@ -496,6 +506,7 @@ function zoomToSpot(spot, options = {}) {
 
     if (typeof disablePhase2 === 'function') disablePhase2(window.map);
     if (typeof toggleTideGraphMode === 'function') toggleTideGraphMode(false);
+    if (typeof toggleSeafloorMode === 'function') toggleSeafloorMode(false);
     if (typeof toggleFishMarkersVisible === 'function') toggleFishMarkersVisible(true);
     resetSpotLayers();
     if (window.phase2Group) window.phase2Group.clearLayers();
@@ -570,6 +581,9 @@ function zoomToSpot(spot, options = {}) {
             const backBtn = document.getElementById('map-back-btn');
             const tileWrap = document.getElementById('tile-btn-wrap');
             const tileBtn = document.getElementById('map-tile-btn');
+            const seafloorBtn = typeof ensureSeafloorToggleBtn === 'function'
+                ? ensureSeafloorToggleBtn()
+                : document.getElementById('map-seafloor-btn');
             const fishBtn = typeof ensureFishToggleBtn === 'function'
                 ? ensureFishToggleBtn()
                 : document.getElementById('map-fish-btn');
@@ -586,6 +600,20 @@ function zoomToSpot(spot, options = {}) {
                 tileWrap.style.display = 'flex';
                 tileBtn.style.display = 'block';
                 tileBtn.style.pointerEvents = 'auto';
+                if (seafloorBtn) {
+                    const isInlandSf = typeof isInlandFishingSpot === 'function' && isInlandFishingSpot(safe);
+                    seafloorBtn.classList.remove('active', 'is-loading');
+                    seafloorBtn.textContent = '水深グラデ';
+                    seafloorBtn.setAttribute('aria-pressed', 'false');
+                    if (isInlandSf) {
+                        seafloorBtn.style.display = 'none';
+                        seafloorBtn.style.opacity = '0';
+                        seafloorBtn.style.pointerEvents = 'none';
+                    } else {
+                        seafloorBtn.style.display = 'block';
+                        seafloorBtn.style.pointerEvents = 'auto';
+                    }
+                }
                 if (fishBtn) {
                     fishBtn.style.display = 'inline-flex';
                     fishBtn.style.pointerEvents = 'auto';
@@ -615,6 +643,7 @@ function zoomToSpot(spot, options = {}) {
             requestAnimationFrame(() => {
                 if (backBtn) backBtn.style.opacity = '1';
                 if (tileBtn) tileBtn.style.opacity = '1';
+                if (seafloorBtn && seafloorBtn.style.display !== 'none') seafloorBtn.style.opacity = '1';
                 if (fishBtn && fishBtn.style.display !== 'none') fishBtn.style.opacity = '1';
                 if (tideBtn && tideBtn.style.display !== 'none') tideBtn.style.opacity = '1';
                 if (postBtn) postBtn.style.opacity = '1';
@@ -741,6 +770,9 @@ function zoomToSpot(spot, options = {}) {
     }
     const tileWrap = document.getElementById('tile-btn-wrap');
     const tileBtn = document.getElementById('map-tile-btn');
+    const seafloorBtnInit = typeof ensureSeafloorToggleBtn === 'function'
+        ? ensureSeafloorToggleBtn()
+        : document.getElementById('map-seafloor-btn');
     const fishBtnInit = typeof ensureFishToggleBtn === 'function'
         ? ensureFishToggleBtn()
         : document.getElementById('map-fish-btn');
@@ -751,6 +783,13 @@ function zoomToSpot(spot, options = {}) {
     if (tileWrap && tileBtn) {
         tileBtn.style.opacity = '0';
         tileBtn.style.pointerEvents = 'none';
+        if (seafloorBtnInit) {
+            seafloorBtnInit.style.opacity = '0';
+            seafloorBtnInit.style.pointerEvents = 'none';
+            seafloorBtnInit.classList.remove('active', 'is-loading');
+            seafloorBtnInit.textContent = '水深グラデ';
+            seafloorBtnInit.setAttribute('aria-pressed', 'false');
+        }
         if (fishBtnInit) {
             fishBtnInit.style.opacity = '0';
             fishBtnInit.style.pointerEvents = 'none';
@@ -2348,6 +2387,165 @@ function updateTideToggleBtnLabel(dayIndex = null) {
   tideBtn.textContent = `${dd}日${tideName}`;
 }
 
+window._seafloorOverlayEnabled = false;
+window._seafloorOverlayScriptPromise = null;
+window._seafloorToggleGen = 0;
+
+function loadSeafloorOverlayModule() {
+  if (window.SeafloorOverlay && typeof window.SeafloorOverlay.show === 'function') {
+    return Promise.resolve();
+  }
+  if (window._seafloorOverlayScriptPromise) {
+    return window._seafloorOverlayScriptPromise;
+  }
+  window._seafloorOverlayScriptPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/js/seafloorOverlay.js';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = (err) => {
+      window._seafloorOverlayScriptPromise = null;
+      reject(err);
+    };
+    document.head.appendChild(script);
+  });
+  return window._seafloorOverlayScriptPromise;
+}
+
+function ensureSeafloorToggleBtn() {
+  const tileWrap = document.getElementById('tile-btn-wrap');
+  const tileBtn = document.getElementById('map-tile-btn');
+  if (!tileWrap || !tileBtn) return null;
+
+  let btn = document.getElementById('map-seafloor-btn');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'map-seafloor-btn';
+    btn.type = 'button';
+    btn.className = 'map-tool-btn map-seafloor-btn';
+    btn.setAttribute('aria-label', '水深グラデーション表示切替');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = '水深グラデ';
+    btn.style.display = 'none';
+    btn.style.opacity = '0';
+    btn.style.transition = 'opacity 0.4s ease';
+    tileBtn.insertAdjacentElement('afterend', btn);
+  }
+
+  if (!btn.dataset.seafloorListenerAdded) {
+    btn.dataset.seafloorListenerAdded = 'true';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSeafloorMode();
+    });
+  }
+  return btn;
+}
+
+async function toggleSeafloorMode(forceState) {
+  const spot = getCurrentActiveSpotObj();
+  const btn = ensureSeafloorToggleBtn();
+
+  if (spot && isInlandFishingSpot(spot)) {
+    window._seafloorOverlayEnabled = false;
+    window._seafloorToggleGen++;
+    if (btn) {
+      btn.classList.remove('active', 'is-loading');
+      btn.textContent = '水深グラデ';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.style.display = 'none';
+      btn.style.opacity = '0';
+      btn.style.pointerEvents = 'none';
+    }
+    if (window.SeafloorOverlay && typeof window.SeafloorOverlay.hide === 'function') {
+      window.SeafloorOverlay.hide();
+    }
+    return false;
+  }
+
+  const nextState = (typeof forceState === 'boolean')
+    ? forceState
+    : !window._seafloorOverlayEnabled;
+
+  window._seafloorOverlayEnabled = nextState;
+  const gen = ++window._seafloorToggleGen;
+
+  if (!nextState) {
+    if (btn) {
+      btn.classList.remove('active', 'is-loading');
+      btn.textContent = '水深グラデ';
+      btn.setAttribute('aria-pressed', 'false');
+    }
+    if (window.SeafloorOverlay && typeof window.SeafloorOverlay.hide === 'function') {
+      window.SeafloorOverlay.hide();
+    }
+    return false;
+  }
+
+  if (!window.map || !spot) {
+    window._seafloorOverlayEnabled = false;
+    if (btn) {
+      btn.classList.remove('active', 'is-loading');
+      btn.textContent = '水深グラデ';
+      btn.setAttribute('aria-pressed', 'false');
+    }
+    return false;
+  }
+
+  if (btn) {
+    btn.classList.add('active', 'is-loading');
+    btn.textContent = '読込中...';
+    btn.setAttribute('aria-pressed', 'true');
+  }
+
+  try {
+    await loadSeafloorOverlayModule();
+    if (gen !== window._seafloorToggleGen || !window._seafloorOverlayEnabled) return false;
+
+    const prefCode = spot._prefCode || (spot.areaId ? String(spot.areaId).split('_')[0] : '') || window.currentPref;
+    const regionCode = window.currentRegion || 'KANTO';
+    const ok = window.SeafloorOverlay && typeof window.SeafloorOverlay.show === 'function'
+      ? await window.SeafloorOverlay.show(window.map, { prefCode, regionCode, spot })
+      : false;
+
+    if (gen !== window._seafloorToggleGen || !window._seafloorOverlayEnabled) {
+      if (window.SeafloorOverlay && typeof window.SeafloorOverlay.hide === 'function') {
+        window.SeafloorOverlay.hide();
+      }
+      return false;
+    }
+
+    if (!ok) {
+      window._seafloorOverlayEnabled = false;
+      if (btn) {
+        btn.classList.remove('active', 'is-loading');
+        btn.textContent = '水深グラデ';
+        btn.setAttribute('aria-pressed', 'false');
+      }
+      return false;
+    }
+
+    if (btn) {
+      btn.classList.remove('is-loading');
+      btn.classList.add('active');
+      btn.textContent = '水深グラデ';
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    return true;
+  } catch (err) {
+    console.warn('水深グラデーション表示スキップ:', err);
+    if (gen === window._seafloorToggleGen) {
+      window._seafloorOverlayEnabled = false;
+      if (btn) {
+        btn.classList.remove('active', 'is-loading');
+        btn.textContent = '水深グラデ';
+        btn.setAttribute('aria-pressed', 'false');
+      }
+    }
+    return false;
+  }
+}
+
 window._fishMarkersVisible = true;
 
 function updateFishToggleBtnUI(isVisible) {
@@ -2380,7 +2578,8 @@ function ensureFishToggleBtn() {
     fishBtn.style.display = 'none';
     fishBtn.style.opacity = '0';
     fishBtn.style.transition = 'opacity 0.4s ease';
-    tileBtn.insertAdjacentElement('afterend', fishBtn);
+    const seafloorBtn = document.getElementById('map-seafloor-btn');
+    (seafloorBtn || tileBtn).insertAdjacentElement('afterend', fishBtn);
   }
 
   if (!fishBtn.dataset.fishToggleListenerAdded) {
@@ -3723,6 +3922,7 @@ function clearSpotUI() {
     // -------------------------
     if (typeof clearSpotWeatherV2 === 'function') {clearSpotWeatherV2();}
     if (typeof toggleTideGraphMode === 'function') {toggleTideGraphMode(false);}
+    if (typeof toggleSeafloorMode === 'function') {toggleSeafloorMode(false);}
     if (typeof toggleFishMarkersVisible === 'function') {toggleFishMarkersVisible(true);}
     try {
         if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
@@ -5095,6 +5295,8 @@ window.decode1DPolyline = decode1DPolyline;
 window.loadPrefTideV2 = loadPrefTideV2;
 window.getSpotTideDaysV2 = getSpotTideDaysV2;
 window.updateTideToggleBtnLabel = updateTideToggleBtnLabel;
+window.ensureSeafloorToggleBtn = ensureSeafloorToggleBtn;
+window.toggleSeafloorMode = toggleSeafloorMode;
 window.ensureFishToggleBtn = ensureFishToggleBtn;
 window.toggleFishMarkersVisible = toggleFishMarkersVisible;
 window.ensureTideToggleBtn = ensureTideToggleBtn;
