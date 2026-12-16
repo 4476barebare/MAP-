@@ -1690,7 +1690,8 @@ li {
 /* 魚種OFF・展開中（閉じる）・タイドグラフ表示中：OFFと同じく暗く沈んだ状態に統一 */
 .map-tool-btn.is-off,
 .map-post-btn.active,
-.map-tide-btn.active {
+.map-tide-btn.active,
+.map-seafloor-btn.active {
   background: rgba(0, 0, 0, 0.32);
   color: rgba(255, 255, 255, 0.48);
   transform: translateY(2px);
@@ -1766,6 +1767,20 @@ li {
 /* タイル切り替えボタン */
 .map-tile-btn {
   display: none;
+}
+
+/* 水深グラデーション切替ボタン（タイル切替直下・スポット画面専用） */
+.map-seafloor-btn {
+  display: none;
+}
+
+.map-seafloor-btn.is-loading {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.seafloor-overlay-canvas {
+  pointer-events: none;
 }
 
 
