@@ -4072,24 +4072,29 @@ a.basis-action-pill:active {
   order: 1;
 }
 
-.page-below-map.is-area-layout > #area-pickup-section {
+.page-below-map.is-area-layout > #spot-related-articles-wrap {
   order: 2;
+  margin: 8px 16px 10px 16px;
 }
 
-.page-below-map.is-area-layout > #fishing-recommend-section {
+.page-below-map.is-area-layout > #area-pickup-section {
   order: 3;
 }
 
-.page-below-map.is-area-layout > #seo-spot-list {
+.page-below-map.is-area-layout > #fishing-recommend-section {
   order: 4;
 }
 
-.page-below-map.is-area-layout > #af-before-articles {
+.page-below-map.is-area-layout > #seo-spot-list {
   order: 5;
 }
 
-.page-below-map.is-area-layout > #article-list-section {
+.page-below-map.is-area-layout > #af-before-articles {
   order: 6;
+}
+
+.page-below-map.is-area-layout > #article-list-section {
+  order: 7;
 }
 
 /* AREA画面の単一エリア紹介枠：下ボーダーの余計な二重線を抑えてすっきり見せる */
@@ -4304,16 +4309,21 @@ a.basis-action-pill:active {
   order: 2;
 }
 
-.page-below-map.is-pref-layout > #seo-spot-list {
+.page-below-map.is-pref-layout > #spot-related-articles-wrap {
   order: 3;
+  margin: 10px 16px 8px 16px;
 }
 
-.page-below-map.is-pref-layout > #af-before-articles {
+.page-below-map.is-pref-layout > #seo-spot-list {
   order: 4;
 }
 
-.page-below-map.is-pref-layout > #article-list-section {
+.page-below-map.is-pref-layout > #af-before-articles {
   order: 5;
+}
+
+.page-below-map.is-pref-layout > #article-list-section {
+  order: 6;
 }
 
 /* PREF画面のエリア別水系・漁協コンパクトハブ（中黒細字テキスト版） */
@@ -4629,6 +4639,36 @@ a.basis-action-pill:active {
   #fishing-recommend-section a.recommend-spot-link:hover {
     background: #f0f5ff !important;
   }
+}
+
+/* =========================================
+   SPOT/AREA/PREF画面専用：関連ガイド記事カード
+   （sitemap-articles.xml 連動・.menu-card 統一：白カード浮遊スタイル）
+========================================= */
+.spot-related-articles-wrap {
+  margin: 12px 16px 0 16px;
+  box-sizing: border-box;
+}
+
+.spot-related-heading {
+  font-size: 14px;
+  font-weight: 700;
+  color: #191970;
+  margin: 0 0 8px 0;
+  padding-left: 8px;
+  border-left: 4px solid #191970;
+  line-height: 1.3;
+}
+
+.spot-related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spot-related-articles-wrap .spot-related-card {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* =========================================
