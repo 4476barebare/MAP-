@@ -859,16 +859,29 @@ window.loadAndRenderCategorizedArticles = function(targetDomId = 'article-list-c
 
   let isLoaded = false;
   const rootPrefix = resolveSiteRootPrefix();
-  const sitemapUrl = rootPrefix + 'sitemap.xml';
+  const articlesSitemapUrl = rootPrefix + 'sitemap-articles.xml';
+  const legacySitemapUrl = rootPrefix + 'sitemap.xml';
 
   const executeLoad = async () => {
     if (isLoaded) return;
     isLoaded = true;
 
     try {
-      const res = await fetch(sitemapUrl, { priority: 'low' });
-      if (!res.ok) throw new Error('サイトマップの取得に失敗しました');
-      const xmlText = await res.text();
+      let xmlText = '';
+      try {
+        const res = await fetch(articlesSitemapUrl, { priority: 'low' });
+        if (res && res.ok) {
+          const txt = await res.text();
+          if (txt && txt.includes('ARTICLE_DATA:')) xmlText = txt;
+        }
+      } catch (e) {
+        // 未分離環境のみ旧 sitemap.xml へフォールバック
+      }
+      if (!xmlText) {
+        const legacyRes = await fetch(legacySitemapUrl, { priority: 'low' });
+        if (!legacyRes.ok) throw new Error('サイトマップの取得に失敗しました');
+        xmlText = await legacyRes.text();
+      }
 
       const categoryOrder = [];
       const groupedArticles = {};

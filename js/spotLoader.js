@@ -5497,13 +5497,15 @@ function recordSpotHistory(spot) {
 function placeSpotActionBar(bar) {
   if (!bar) return;
 
+  const relatedWrap = document.getElementById('spot-related-articles-wrap');
   const backWrap = document.querySelector('.spot-back-to-area-wrap');
+  const anchorEl = relatedWrap || backWrap;
   const recSection = document.getElementById('fishing-recommend-section');
   const accessBox = document.getElementById('accessInfoBox');
 
-  if (backWrap && backWrap.parentNode) {
-    if (bar.nextElementSibling !== backWrap) {
-      backWrap.parentNode.insertBefore(bar, backWrap);
+  if (anchorEl && anchorEl.parentNode) {
+    if (bar.nextElementSibling !== anchorEl) {
+      anchorEl.parentNode.insertBefore(bar, anchorEl);
     }
     return;
   }

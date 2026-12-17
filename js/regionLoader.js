@@ -4603,6 +4603,12 @@ async function runInitialAppBoot() {
         !window.currentHash
     );
 
+    if (params.get('pref') || params.get('area') || params.get('spot')) {
+        if (typeof loadSitemapArticles === 'function') {
+            loadSitemapArticles({ priority: 'high' });
+        }
+    }
+
     if (params.get('pref')) {
         await applyQueryToStateFromCsv();
     }
@@ -5208,9 +5214,126 @@ async function loadPrefectureData(prefCode) {
         return false;
     }
 }
+// ==========================================
+// ★ sitemap-articles.xml 共通ローダー＆メモリキャッシュ
+//   - 関連記事0秒描画（SPOT/AREA/PREF）と下部全記事一覧でキャッシュ共有し二重通信ゼロ
+//   - ARTICLE_DATA の spots / areas / prefs 配列（単一文字列も許容）を正規化保持
+// ==========================================
+window._sitemapArticlesCache = window._sitemapArticlesCache || null;
+window._sitemapArticlesPromise = window._sitemapArticlesPromise || null;
+
+function normalizeArticleMatchList(rawVal) {
+    if (!rawVal) return [];
+    const arr = Array.isArray(rawVal) ? rawVal : [rawVal];
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+        const v = String(arr[i] == null ? '' : arr[i]).trim();
+        if (v && !out.includes(v)) out.push(v);
+    }
+    return out;
+}
+
+function normalizeArticleThumbUrl(rawImg) {
+    const img = String(rawImg || '').trim();
+    if (!img) return '';
+    if (/^(https?:)?\/\//i.test(img) || img.startsWith('/') || img.startsWith('../') || img.startsWith('./')) {
+        return img;
+    }
+    return '/' + img;
+}
+
+function parseSitemapArticlesXml(xmlText) {
+    const articles = [];
+    const categoryOrder = [];
+    const groupedArticles = {};
+    if (!xmlText || typeof xmlText !== 'string') {
+        return { articles, categoryOrder, groupedArticles };
+    }
+
+    const urlBlocks = xmlText.split('<url>');
+    for (let i = 1; i < urlBlocks.length; i++) {
+        const block = urlBlocks[i];
+        if (!block.includes('ARTICLE_DATA:')) continue;
+
+        const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
+        const dataMatch = block.match(/<!--\s*ARTICLE_DATA:\s*(\{[\s\S]*?\})\s*-->/);
+        if (!locMatch || !dataMatch) continue;
+
+        try {
+            const articleData = JSON.parse(dataMatch[1]);
+            articleData.url = locMatch[1].trim();
+            articleData._spots = normalizeArticleMatchList(articleData.spots);
+            articleData._areas = normalizeArticleMatchList(articleData.areas);
+            articleData._prefs = normalizeArticleMatchList(articleData.prefs);
+
+            const cat = articleData.category || 'その他の記事';
+            if (!categoryOrder.includes(cat)) {
+                categoryOrder.push(cat);
+                groupedArticles[cat] = [];
+            }
+            groupedArticles[cat].push(articleData);
+            articles.push(articleData);
+        } catch (e) {
+            console.error('記事JSONパースエラー:', e);
+        }
+    }
+    return { articles, categoryOrder, groupedArticles };
+}
+
+function loadSitemapArticles(options = {}) {
+    if (window._sitemapArticlesCache) {
+        return Promise.resolve(window._sitemapArticlesCache);
+    }
+    if (window._sitemapArticlesPromise) {
+        return window._sitemapArticlesPromise;
+    }
+
+    const priority = (options && options.priority) ? options.priority : 'low';
+
+    const fetchXmlText = async () => {
+        // <head> の 0ms ブートストラップで先行取得済みならその結果をそのまま使う
+        if (window._sitemapArticlesXmlPromise) {
+            const preloaded = await window._sitemapArticlesXmlPromise;
+            window._sitemapArticlesXmlPromise = null;
+            if (preloaded && preloaded.includes('ARTICLE_DATA:')) {
+                return preloaded;
+            }
+        }
+        try {
+            const res = await fetch('/sitemap-articles.xml', { priority });
+            if (res && res.ok) {
+                const txt = await res.text();
+                if (txt && txt.includes('ARTICLE_DATA:')) return txt;
+            }
+        } catch (e) {
+            // フォールバックへ
+        }
+        // 未分離環境向けの後方互換フォールバック
+        const legacyRes = await fetch('/sitemap.xml', { priority });
+        if (!legacyRes.ok) throw new Error('サイトマップの取得に失敗しました');
+        return await legacyRes.text();
+    };
+
+    window._sitemapArticlesPromise = fetchXmlText()
+        .then(xmlText => {
+            const parsed = parseSitemapArticlesXml(xmlText);
+            if (parsed.articles.length > 0) {
+                window._sitemapArticlesCache = parsed;
+            }
+            return parsed;
+        })
+        .catch(err => {
+            window._sitemapArticlesPromise = null;
+            throw err;
+        });
+
+    return window._sitemapArticlesPromise;
+}
+window.loadSitemapArticles = loadSitemapArticles;
+
 /**
- * sitemap.xmlから記事データを抽出し、カテゴリ別に描画する
- * （スクロール・タッチ連動で初期ロードの2.4MB渋滞を完全にゼロにする版）
+ * sitemap-articles.xmlから記事データを抽出し、カテゴリ別に描画する
+ * （スクロール・タッチ連動で初期ロードの画像渋滞ゼロ＋関連記事キャッシュ共有版）
  */
 function loadAndRenderCategorizedArticles(targetDomId) {
     const targetDom = document.getElementById(targetDomId);
@@ -5229,57 +5352,15 @@ function loadAndRenderCategorizedArticles(targetDomId) {
         window.removeEventListener('mousemove', executeLoad);
 
         try {
-            const res = await fetch('sitemap.xml', { priority: 'low' });
-            if (!res.ok) throw new Error('サイトマップの取得に失敗しました');
-            const xmlText = await res.text();
-
-            const categoryOrder = [];
-            const groupedArticles = {};
-
-            // ★ DOMParserによる巨大なXMLツリー構築（Long Task）を廃止し、4msスライスの正規表現で高速抽出する
-            const urlBlocks = xmlText.split('<url>');
-            let idx = 1;
-
-            await new Promise(resolve => {
-                function parseXmlSlice() {
-                    const start = performance.now();
-                    while (idx < urlBlocks.length && (performance.now() - start) < 4) {
-                        const block = urlBlocks[idx++];
-                        if (!block.includes('ARTICLE_DATA:')) continue;
-
-                        const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
-                        const dataMatch = block.match(/<!--\s*ARTICLE_DATA:\s*(\{[\s\S]*?\})\s*-->/);
-                        if (!locMatch || !dataMatch) continue;
-
-                        try {
-                            const articleData = JSON.parse(dataMatch[1]);
-                            articleData.url = locMatch[1].trim();
-                            const cat = articleData.category || "その他の記事";
-                            if (!categoryOrder.includes(cat)) {
-                                categoryOrder.push(cat);
-                                groupedArticles[cat] = [];
-                            }
-                            groupedArticles[cat].push(articleData);
-                        } catch (e) {
-                            console.error('記事JSONパースエラー:', e);
-                        }
-                    }
-                    if (idx < urlBlocks.length) {
-                        requestAnimationFrame(parseXmlSlice);
-                    } else {
-                        resolve();
-                    }
-                }
-                requestAnimationFrame(parseXmlSlice);
-            });
-
+            const { categoryOrder, groupedArticles } = await loadSitemapArticles({ priority: 'low' });
+            const esc = typeof escapeSeoHtml === 'function' ? escapeSeoHtml : (s => String(s || ''));
             let html = '';
 
             categoryOrder.forEach(categoryName => {
                 const articles = groupedArticles[categoryName];
-                if (articles.length === 0) return;
+                if (!articles || articles.length === 0) return;
 
-                html += `<h2 class="category-heading">${categoryName}</h2>`;
+                html += `<h2 class="category-heading">${esc(categoryName)}</h2>`;
 
                 const compactItems = articles.filter(a => String(a.style || '').trim().toLowerCase() === "compact");
                 const textItems = articles.filter(a => String(a.style || '').trim().toLowerCase() === "text");
@@ -5291,10 +5372,11 @@ function loadAndRenderCategorizedArticles(targetDomId) {
                 if (compactItems.length > 0) {
                     html += `<div class="article-list">`;
                     compactItems.forEach(item => {
+                        const imgSrc = normalizeArticleThumbUrl(item.image);
                         html += `
-                        <a href="${item.url}" class="article-card">
-                            <img src="${item.image}" alt="${item.title}" width="320" height="240" loading="lazy" decoding="async" fetchpriority="low">
-                            <h3>${item.title}</h3>
+                        <a href="${esc(item.url)}" class="article-card">
+                            <img src="${esc(imgSrc)}" alt="${esc(item.title)}" width="320" height="240" loading="lazy" decoding="async" fetchpriority="low">
+                            <h3>${esc(item.title)}</h3>
                         </a>`;
                     });
                     html += `</div>`;
@@ -5303,13 +5385,14 @@ function loadAndRenderCategorizedArticles(targetDomId) {
                 if (listItems.length > 0) {
                     html += `<div class="menu-list">`;
                     listItems.forEach(item => {
+                        const imgSrc = normalizeArticleThumbUrl(item.image);
                         html += `
-                        <a href="${item.url}" class="menu-card">
+                        <a href="${esc(item.url)}" class="menu-card">
                             <div class="menu-thumb">
-                                <img src="${item.image}" alt="${item.title}" width="60" height="60" loading="lazy" decoding="async" fetchpriority="low">
+                                <img src="${esc(imgSrc)}" alt="${esc(item.title)}" width="60" height="60" loading="lazy" decoding="async" fetchpriority="low">
                             </div>
                             <div class="menu-text">
-                                <h3>${item.title}</h3>
+                                <h3>${esc(item.title)}</h3>
                             </div>
                         </a>`;
                     });
@@ -5317,7 +5400,6 @@ function loadAndRenderCategorizedArticles(targetDomId) {
                 }
 
                 if (textItems.length > 0) {
-                    const esc = typeof escapeSeoHtml === 'function' ? escapeSeoHtml : (s => String(s || ''));
                     html += `<div class="text-article-list"><div class="text-article-card">`;
                     textItems.forEach(item => {
                         html += `
@@ -6130,6 +6212,194 @@ function syncSpotBackToAreaButton() {
 }
 window.syncSpotBackToAreaButton = syncSpotBackToAreaButton;
 
+// ==========================================
+// ★ SPOT / AREA / PREF画面専用：sitemap-articles.xml 連動の関連記事0秒描画
+//   - 優先順位：SPOT画面（spots > areas > prefs）／ AREA画面（areas > prefs）／ PREF画面（prefs）
+//   - 同一URLの重複除外・最大3件表示・キャッシュ済みなら同期0ms反映
+// ==========================================
+function resolveCurrentContextForRelatedArticles() {
+    const params = new URLSearchParams(window.location.search);
+    const hasPref = !!(window.currentPref || params.get('pref'));
+    const hasSpot = !!(window.currentSpotId || params.get('spot'));
+    const hasArea = !!(window.currentAreaId || (!hasSpot && params.get('area')));
+
+    if (!hasPref) {
+        return { mode: 'region', prefCode: '', prefName: '', areaName: '', spotName: '' };
+    }
+
+    const prefCode = String(window.currentPref || '').trim();
+    const prefName = String((window.prefData && window.prefData.notes) || params.get('pref') || '').trim();
+
+    let spotName = '';
+    if (hasSpot) {
+        if (window.currentSpotId != null && Array.isArray(window.spotData) && window.spotData.length > 0) {
+            const matchedSpot = (window.currentAreaId
+                ? window.spotData.find(s => String(s.areaId) === String(window.currentAreaId) && String(s.individualId) === String(window.currentSpotId))
+                : null)
+                || window.spotData.find(s => String(s.individualId) === String(window.currentSpotId));
+            if (matchedSpot && matchedSpot.name) {
+                spotName = String(matchedSpot.name).trim();
+            }
+        }
+        if (!spotName) {
+            spotName = String(params.get('spot') || '').trim();
+        }
+    }
+
+    let areaName = '';
+    if (hasSpot || hasArea) {
+        const activeArea = typeof resolveActiveAreaForSpot === 'function'
+            ? resolveActiveAreaForSpot()
+            : null;
+        areaName = String((activeArea && activeArea.name) || params.get('area') || '').trim();
+    }
+
+    const mode = hasSpot ? 'spot' : (hasArea ? 'area' : 'pref');
+    return { mode, prefCode, prefName, areaName, spotName };
+}
+
+function collectMatchedRelatedArticles(articles, ctx, maxCount = 3) {
+    if (!Array.isArray(articles) || articles.length === 0 || !ctx || ctx.mode === 'region') {
+        return { items: [], matchType: '' };
+    }
+
+    const spotHits = [];
+    const areaHits = [];
+    const prefHits = [];
+    const seenUrls = new Set();
+
+    const addUnique = (bucket, item) => {
+        if (!item || !item.url || seenUrls.has(item.url)) return;
+        seenUrls.add(item.url);
+        bucket.push(item);
+    };
+
+    const prefTokens = [ctx.prefName, ctx.prefCode].filter(Boolean);
+
+    for (let i = 0; i < articles.length; i++) {
+        const a = articles[i];
+        if (!a || !a.url) continue;
+
+        const aSpots = Array.isArray(a._spots) ? a._spots : normalizeArticleMatchList(a.spots);
+        const aAreas = Array.isArray(a._areas) ? a._areas : normalizeArticleMatchList(a.areas);
+        const aPrefs = Array.isArray(a._prefs) ? a._prefs : normalizeArticleMatchList(a.prefs);
+
+        if (ctx.mode === 'spot' && ctx.spotName && aSpots.includes(ctx.spotName)) {
+            addUnique(spotHits, a);
+            continue;
+        }
+        if ((ctx.mode === 'spot' || ctx.mode === 'area') && ctx.areaName && aAreas.includes(ctx.areaName)) {
+            addUnique(areaHits, a);
+            continue;
+        }
+        if (prefTokens.length > 0 && aPrefs.some(p => prefTokens.includes(p))) {
+            addUnique(prefHits, a);
+        }
+    }
+
+    let ordered = [];
+    let matchType = '';
+    if (ctx.mode === 'spot') {
+        ordered = [...spotHits, ...areaHits, ...prefHits].slice(0, maxCount);
+        matchType = spotHits.length > 0 ? 'spot' : (areaHits.length > 0 ? 'area' : (prefHits.length > 0 ? 'pref' : ''));
+    } else if (ctx.mode === 'area') {
+        ordered = [...areaHits, ...prefHits].slice(0, maxCount);
+        matchType = areaHits.length > 0 ? 'area' : (prefHits.length > 0 ? 'pref' : '');
+    } else if (ctx.mode === 'pref') {
+        ordered = prefHits.slice(0, maxCount);
+        matchType = prefHits.length > 0 ? 'pref' : '';
+    }
+
+    return { items: ordered, matchType };
+}
+
+function renderRelatedArticlesDom(wrap, ctx, articlesData) {
+    if (!wrap) return;
+    const renderKey = `${ctx.mode}::${ctx.prefCode}::${ctx.prefName}::${ctx.areaName}::${ctx.spotName}`;
+    const { items, matchType } = collectMatchedRelatedArticles(articlesData.articles, ctx, 3);
+
+    if (!items || items.length === 0) {
+        wrap.style.display = 'none';
+        if (wrap.innerHTML) wrap.innerHTML = '';
+        wrap.dataset.relatedKey = renderKey + '::empty';
+        return;
+    }
+
+    const fullKey = `${renderKey}::${items.map(it => it.url).join('|')}`;
+    if (wrap.dataset.relatedKey === fullKey && wrap.innerHTML) {
+        wrap.style.display = 'block';
+        return;
+    }
+
+    const esc = typeof escapeSeoHtml === 'function' ? escapeSeoHtml : (s => String(s || ''));
+    let headingLabel = '関連ガイド記事';
+    if (matchType === 'spot' && ctx.spotName) {
+        headingLabel = `${ctx.spotName}の関連ガイド`;
+    } else if (matchType === 'area' && ctx.areaName) {
+        headingLabel = `${ctx.areaName}の関連ガイド`;
+    } else if (matchType === 'pref' && ctx.prefName) {
+        headingLabel = `${ctx.prefName}の関連ガイド`;
+    }
+
+    let html = `<h2 class="spot-related-heading">${esc(headingLabel)}</h2>`;
+    html += `<div class="spot-related-list">`;
+    items.forEach(item => {
+        const imgSrc = normalizeArticleThumbUrl(item.image);
+        html += `
+        <a href="${esc(item.url)}" class="menu-card spot-related-card">
+            <div class="menu-thumb">
+                <img src="${esc(imgSrc)}" alt="${esc(item.title)}" width="60" height="60" decoding="async" fetchpriority="low">
+            </div>
+            <div class="menu-text">
+                <h3>${esc(item.title)}</h3>
+            </div>
+        </a>`;
+    });
+    html += `</div>`;
+
+    wrap.innerHTML = html;
+    wrap.dataset.relatedKey = fullKey;
+    wrap.style.display = 'block';
+}
+
+function syncRelatedArticlesSection() {
+    const wrap = document.getElementById('spot-related-articles-wrap');
+    if (!wrap) return;
+
+    const ctx = resolveCurrentContextForRelatedArticles();
+    if (ctx.mode === 'region') {
+        wrap.style.display = 'none';
+        if (wrap.innerHTML) wrap.innerHTML = '';
+        wrap.dataset.relatedKey = 'region::empty';
+        return;
+    }
+
+    // キャッシュ済みなら0msで同期描画
+    if (window._sitemapArticlesCache) {
+        renderRelatedArticlesDom(wrap, ctx, window._sitemapArticlesCache);
+        return;
+    }
+
+    // 未取得時のみ非同期取得し、到着時点で最新の画面コンテキストへ反映（競合・取りこぼしゼロ）
+    const reqGen = (window._relatedArticlesReqGen = (window._relatedArticlesReqGen || 0) + 1);
+    loadSitemapArticles({ priority: 'high' })
+        .then(articlesData => {
+            if (window._relatedArticlesReqGen !== reqGen) return;
+            const latestWrap = document.getElementById('spot-related-articles-wrap');
+            if (!latestWrap) return;
+            const latestCtx = resolveCurrentContextForRelatedArticles();
+            if (latestCtx.mode === 'region') {
+                latestWrap.style.display = 'none';
+                latestWrap.innerHTML = '';
+                latestWrap.dataset.relatedKey = 'region::empty';
+                return;
+            }
+            renderRelatedArticlesDom(latestWrap, latestCtx, articlesData);
+        })
+        .catch(() => {});
+}
+window.syncRelatedArticlesSection = syncRelatedArticlesSection;
+
 function syncGuideSections(options = {}) {
     const siteGuideBox = document.getElementById('siteGuideBox');
     const accessBox = document.getElementById('accessInfoBox');
@@ -6233,6 +6503,9 @@ function syncGuideSections(options = {}) {
         if (areaPickupEl.innerHTML) areaPickupEl.innerHTML = '';
         areaPickupEl.dataset.pickupKey = '';
     }
+
+    // 3.7. SPOT/AREA/PREF画面専用：sitemap-articles.xml 連動の関連ガイド記事同期
+    syncRelatedArticlesSection();
 
     // 3.8. SPOT画面専用：明日ランキング直下の「エリア画面（Phase1）に戻る」リンクボタン同期
     syncSpotBackToAreaButton();
