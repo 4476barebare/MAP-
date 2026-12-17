@@ -306,6 +306,8 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
                     tb.style.pointerEvents = 'none';
                 }
                 if (typeof closeTideGraphOverlay === 'function') closeTideGraphOverlay();
+            }
+            if (typeof isSeafloorSupportedSpot === 'function' && !isSeafloorSupportedSpot(spot)) {
                 const sb = document.getElementById('map-seafloor-btn');
                 if (sb) {
                     sb.classList.remove('active', 'is-loading');
@@ -601,11 +603,13 @@ function zoomToSpot(spot, options = {}) {
                 tileBtn.style.display = 'block';
                 tileBtn.style.pointerEvents = 'auto';
                 if (seafloorBtn) {
-                    const isInlandSf = typeof isInlandFishingSpot === 'function' && isInlandFishingSpot(safe);
+                    const canUseSeafloor = typeof isSeafloorSupportedSpot === 'function'
+                        ? isSeafloorSupportedSpot(safe)
+                        : !(typeof isInlandFishingSpot === 'function' && isInlandFishingSpot(safe));
                     seafloorBtn.classList.remove('active', 'is-loading');
                     seafloorBtn.textContent = '水深グラデ';
                     seafloorBtn.setAttribute('aria-pressed', 'false');
-                    if (isInlandSf) {
+                    if (!canUseSeafloor) {
                         seafloorBtn.style.display = 'none';
                         seafloorBtn.style.opacity = '0';
                         seafloorBtn.style.pointerEvents = 'none';
@@ -1808,8 +1812,29 @@ function createTideGraph(data, sun) {
 // ==========================================
 window._currentSpotWeatherV2Data = null;
 
+function getSpotWaterTagsList(spot) {
+    if (!spot) return [];
+    if (typeof window.getSpotTagsList === 'function') {
+        return window.getSpotTagsList(spot);
+    }
+    if (Array.isArray(spot.tags)) {
+        return [...new Set(spot.tags.map(t => String(t || '').trim()).filter(Boolean))];
+    }
+    return [];
+}
+
 function isInlandFishingSpot(spot) {
     if (!spot) return false;
+    const tags = getSpotWaterTagsList(spot);
+    const hasSea = tags.includes('海水');
+    const hasBrackish = tags.includes('汽水');
+    const hasFresh = tags.includes('淡水');
+
+    // tagsに水質区分があれば最優先で判定（海水・汽水は潮汐あり＝非内陸、淡水のみ内陸扱い）
+    if (hasSea || hasBrackish) return false;
+    if (hasFresh) return true;
+
+    // 水質タグ未設定スポット向けの後方互換フォールバック
     const rawId = String(spot.individualId || spot.id || '').trim();
     if (rawId.startsWith('L')) return true;
     const w = spot.whether;
@@ -1822,6 +1847,21 @@ function isInlandFishingSpot(spot) {
     return false;
 }
 window.isInlandFishingSpot = isInlandFishingSpot;
+
+// 水深グラデーション対応判定：tagsで「海水」のみ対応（「汽水」「淡水」は非対応）
+function isSeafloorSupportedSpot(spot) {
+    if (!spot) return false;
+    const tags = getSpotWaterTagsList(spot);
+    const hasSea = tags.includes('海水');
+    const hasBrackish = tags.includes('汽水');
+    const hasFresh = tags.includes('淡水');
+
+    if (hasSea || hasBrackish || hasFresh) {
+        return hasSea && !hasBrackish && !hasFresh;
+    }
+    return !isInlandFishingSpot(spot);
+}
+window.isSeafloorSupportedSpot = isSeafloorSupportedSpot;
 
 function renderSpotWeatherV2(weekData) {
     if (typeof weekData === "string" && weekData !== "") {
@@ -2446,7 +2486,7 @@ async function toggleSeafloorMode(forceState) {
   const spot = getCurrentActiveSpotObj();
   const btn = ensureSeafloorToggleBtn();
 
-  if (spot && isInlandFishingSpot(spot)) {
+  if (spot && typeof isSeafloorSupportedSpot === 'function' && !isSeafloorSupportedSpot(spot)) {
     window._seafloorOverlayEnabled = false;
     window._seafloorToggleGen++;
     if (btn) {

@@ -1,5 +1,5 @@
 // ==========================================
-// 擬似3D海底陰影（自然光源）＆ 0mフェード完全透過 ＆ 遠浅8分割対応 シック連続水深オーバーレイ（seafloorOverlay.js v4）
+// 擬似3D海底陰影（自然光源）＆ 0mフェード完全透過 ＆ 遠浅8分割対応 ＆ オーバースキャン60fps追従（seafloorOverlay.js v5）
 //
 // 入力データ:
 //  - /${regionCode}/${prefCode}_coastline_0m.json : { c: [[lat,lng],...], p: [main0m, rock1, ...] }
@@ -632,28 +632,42 @@
     return c;
   }
 
+  // オーバースキャン比率（上下左右に60%ずつ広めに描き、ドラッグ中は再計算ゼロで60fpsピタッと追従）
+  const OVERSCAN_RATIO = 0.60;
+  const MAX_CANVAS_PIXELS = 9000000; // モバイルSafariのCanvasメモリ上限に対する安全マージン
+
   function createSeafloorLayerClass() {
     if (typeof L === 'undefined') return null;
     return L.Layer.extend({
       onAdd: function (map) {
         this._map = map;
+        this._renderedZoom = null;
+        this._renderedOrigin = null;
+        this._renderedSize = null;
+        this._renderedNW = null;
+
         const pane = ensurePane(map);
         if (!this._canvas) {
           const canvas = L.DomUtil.create('canvas', 'seafloor-overlay-canvas leaflet-zoom-animated');
           canvas.style.position = 'absolute';
           canvas.style.pointerEvents = 'none';
+          canvas.style.transformOrigin = '0 0';
           this._canvas = canvas;
         }
         pane.appendChild(this._canvas);
         state.canvas = this._canvas;
 
-        map.on('moveend zoomend resize', this._scheduleDraw, this);
+        map.on('move', this._onMoveCheck, this);
+        map.on('moveend', this._onMoveEndCheck, this);
+        map.on('zoomend resize viewreset', this._scheduleForceDraw, this);
         map.on('zoomanim', this._onZoomAnim, this);
-        this._scheduleDraw();
+        this._scheduleForceDraw();
       },
 
       onRemove: function (map) {
-        map.off('moveend zoomend resize', this._scheduleDraw, this);
+        map.off('move', this._onMoveCheck, this);
+        map.off('moveend', this._onMoveEndCheck, this);
+        map.off('zoomend resize viewreset', this._scheduleForceDraw, this);
         map.off('zoomanim', this._onZoomAnim, this);
         if (state.rafId) {
           cancelAnimationFrame(state.rafId);
@@ -662,14 +676,61 @@
         if (this._canvas && this._canvas.parentNode) {
           this._canvas.parentNode.removeChild(this._canvas);
         }
+        this._renderedZoom = null;
+        this._renderedOrigin = null;
+        this._renderedSize = null;
+        this._renderedNW = null;
         this._map = null;
       },
 
       _onZoomAnim: function (e) {
-        if (!this._canvas || !this._map || !this._lastBounds) return;
+        if (!this._canvas || !this._map || !this._renderedNW) return;
         const scale = this._map.getZoomScale(e.zoom);
-        const offset = this._map._latLngBoundsToNewLayerBounds(this._lastBounds, e.zoom, e.center).min;
+        const offset = this._map._latLngToNewLayerPoint(this._renderedNW, e.zoom, e.center).round();
         L.DomUtil.setTransform(this._canvas, offset, scale);
+      },
+
+      // 現在の表示枠が描画済みオーバースキャン領域の内側マージンに収まっているか判定
+      _isViewportCovered: function (edgeMarginRatio) {
+        const map = this._map;
+        if (!map || this._renderedOrigin == null || this._renderedSize == null) return false;
+        if (map.getZoom() !== this._renderedZoom) return false;
+
+        const size = map.getSize();
+        const vpTopLeft = map.containerPointToLayerPoint([0, 0]);
+        const marginX = size.x * edgeMarginRatio;
+        const marginY = size.y * edgeMarginRatio;
+
+        const left = this._renderedOrigin.x + marginX;
+        const top = this._renderedOrigin.y + marginY;
+        const right = this._renderedOrigin.x + this._renderedSize.x - marginX;
+        const bottom = this._renderedOrigin.y + this._renderedSize.y - marginY;
+
+        return (
+          vpTopLeft.x >= left &&
+          vpTopLeft.y >= top &&
+          (vpTopLeft.x + size.x) <= right &&
+          (vpTopLeft.y + size.y) <= bottom
+        );
+      },
+
+      // ドラッグ中：通常の範囲内なら完全ノーオペレーション（GPU追従のみ）。端の10%まで近づいた長距離ドラッグ時だけ先回り更新
+      _onMoveCheck: function () {
+        if (!state.visible || !this._map) return;
+        if (this._isViewportCovered(0.10)) return;
+        this._scheduleDraw();
+      },
+
+      // ドラッグ終了時：まだ余裕(22%以上)があれば再計算ゼロで維持し、端寄りなら中心へ再センタリング
+      _onMoveEndCheck: function () {
+        if (!state.visible || !this._map) return;
+        if (this._isViewportCovered(0.22)) return;
+        this._scheduleDraw();
+      },
+
+      _scheduleForceDraw: function () {
+        this._renderedZoom = null;
+        this._scheduleDraw();
       },
 
       _scheduleDraw: function () {
@@ -686,23 +747,39 @@
         if (!map || !canvas || !state.visible || !state.coastData || !state.depthList) return;
 
         const size = map.getSize();
-        const w = Math.round(size.x);
-        const h = Math.round(size.y);
-        if (w <= 0 || h <= 0) return;
+        const vw = Math.round(size.x);
+        const vh = Math.round(size.y);
+        if (vw <= 0 || vh <= 0) return;
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const topLeft = map.containerPointToLayerPoint([0, 0]);
-        L.DomUtil.setPosition(canvas, topLeft);
-        this._lastBounds = map.getBounds();
+        // 画面の2.2倍（上下左右+60%）のオーバースキャンキャンバスを構築
+        const overX = Math.round(vw * OVERSCAN_RATIO);
+        const overY = Math.round(vh * OVERSCAN_RATIO);
+        const w = vw + overX * 2;
+        const h = vh + overY * 2;
 
-        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-          canvas.width = Math.round(w * dpr);
-          canvas.height = Math.round(h * dpr);
+        const maxDprByMem = Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, w * h));
+        const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, maxDprByMem));
+
+        const vpTopLeft = map.containerPointToLayerPoint([0, 0]);
+        const originX = Math.round(vpTopLeft.x - overX);
+        const originY = Math.round(vpTopLeft.y - overY);
+
+        L.DomUtil.setPosition(canvas, L.point(originX, originY));
+        this._renderedZoom = map.getZoom();
+        this._renderedOrigin = L.point(originX, originY);
+        this._renderedSize = L.point(w, h);
+        this._renderedNW = map.layerPointToLatLng([originX, originY]);
+
+        const pxW = Math.round(w * dpr);
+        const pxH = Math.round(h * dpr);
+        if (canvas.width !== pxW || canvas.height !== pxH) {
+          canvas.width = pxW;
+          canvas.height = pxH;
         }
         canvas.style.width = `${w}px`;
         canvas.style.height = `${h}px`;
 
-        renderSeafloorToCanvas(map, canvas, w, h, dpr, topLeft.x, topLeft.y, state.coastData, state.depthList);
+        renderSeafloorToCanvas(map, canvas, w, h, dpr, originX, originY, state.coastData, state.depthList);
       }
     });
   }
@@ -715,16 +792,16 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // 画面端での欠けを防ぐため周囲12%余白付きで計算グリッドを構築
-    const padPxX = Math.round(w * 0.12);
-    const padPxY = Math.round(h * 0.12);
+    // オーバースキャンキャンバスのさらに外側に6%の計算余白を取り、端での勾配途切れを防止
+    const padPxX = Math.round(w * 0.06);
+    const padPxY = Math.round(h * 0.06);
     const totalW = w + padPxX * 2;
     const totalH = h + padPxY * 2;
     const padOriginX = originX - padPxX;
     const padOriginY = originY - padPxY;
 
-    // 計算グリッド（長辺最大200px：スマホでも約10〜20msで完結）
-    const MAX_GRID = 200;
+    // 計算グリッド（オーバースキャン2.2倍に合わせて長辺最大280px：1回約12〜20msでドラッグ中は再計算ゼロ）
+    const MAX_GRID = 280;
     const gridScale = Math.min(1, MAX_GRID / Math.max(totalW, totalH));
     const gw = Math.max(40, Math.round(totalW * gridScale));
     const gh = Math.max(40, Math.round(totalH * gridScale));
@@ -1200,6 +1277,7 @@
       if (!map.hasLayer(state.layer)) {
         state.layer.addTo(map);
       } else {
+        state.layer._renderedZoom = null;
         state.layer.redraw();
       }
 
