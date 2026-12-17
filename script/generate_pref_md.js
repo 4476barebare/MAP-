@@ -41,6 +41,7 @@ const GEO_PATH = path.join(ROOT, "data", `${REGION_CODE}_geo.json`);
 const OUTPUT_DIR = path.join(ROOT, "ai-data");
 const LLMS_OUTPUT_PATH = path.join(ROOT, "llms.txt");
 const SITEMAP_HTML_OUTPUT_PATH = path.join(ROOT, "sitemap.html");
+const SITEMAP_ARTICLES_XML_PATH = path.join(ROOT, "sitemap-articles.xml");
 const SITEMAP_XML_PATH = path.join(ROOT, "sitemap.xml");
 
 const PREF_DISPLAY_ORDER = [
@@ -1088,13 +1089,13 @@ function makeCanonicalRelativeUrl({ region, pref, area, spot } = {}) {
     return "/?" + params.toString();
 }
 
-function parseArticlesFromSitemapXml(sitemapXmlPath) {
-    if (!fs.existsSync(sitemapXmlPath)) return [];
+function parseArticlesFromSingleSitemapXml(sitemapXmlPath) {
+    if (!sitemapXmlPath || !fs.existsSync(sitemapXmlPath)) return [];
     let xmlText = "";
     try {
         xmlText = fs.readFileSync(sitemapXmlPath, "utf8");
     } catch (err) {
-        console.warn(`[WARN] sitemap.xml の読み込みに失敗したため記事一覧をスキップします: ${err.message}`);
+        console.warn(`[WARN] ${path.basename(sitemapXmlPath)} の読み込みに失敗したためスキップします: ${err.message}`);
         return [];
     }
 
@@ -1130,6 +1131,17 @@ function parseArticlesFromSitemapXml(sitemapXmlPath) {
         category,
         articles: grouped.get(category)
     }));
+}
+
+function parseArticlesFromSitemapXml(sitemapXmlPaths) {
+    const candidates = Array.isArray(sitemapXmlPaths) ? sitemapXmlPaths : [sitemapXmlPaths];
+    for (const filePath of candidates) {
+        const parsed = parseArticlesFromSingleSitemapXml(filePath);
+        if (parsed.length > 0) {
+            return parsed;
+        }
+    }
+    return [];
 }
 
 function buildHtmlSitemap(regionDir, updatedDate) {
@@ -1181,7 +1193,7 @@ function buildHtmlSitemap(regionDir, updatedDate) {
         });
     }
 
-    const articleCategories = parseArticlesFromSitemapXml(SITEMAP_XML_PATH);
+    const articleCategories = parseArticlesFromSitemapXml([SITEMAP_ARTICLES_XML_PATH, SITEMAP_XML_PATH]);
     const totalArticles = articleCategories.reduce((sum, c) => sum + c.articles.length, 0);
 
     const shortRegion = REGION_NAME.replace(/地方$/, "") || REGION_NAME;
