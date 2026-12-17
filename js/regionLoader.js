@@ -6316,7 +6316,7 @@ function collectMatchedRelatedArticles(articles, ctx, maxCount = 3) {
 function renderRelatedArticlesDom(wrap, ctx, articlesData) {
     if (!wrap) return;
     const renderKey = `${ctx.mode}::${ctx.prefCode}::${ctx.prefName}::${ctx.areaName}::${ctx.spotName}`;
-    const { items, matchType } = collectMatchedRelatedArticles(articlesData.articles, ctx, 3);
+    const { items } = collectMatchedRelatedArticles(articlesData.articles, ctx, 3);
 
     if (!items || items.length === 0) {
         wrap.style.display = 'none';
@@ -6332,13 +6332,17 @@ function renderRelatedArticlesDom(wrap, ctx, articlesData) {
     }
 
     const esc = typeof escapeSeoHtml === 'function' ? escapeSeoHtml : (s => String(s || ''));
-    let headingLabel = '関連ガイド記事';
-    if (matchType === 'spot' && ctx.spotName) {
-        headingLabel = `${ctx.spotName}の関連ガイド`;
-    } else if (matchType === 'area' && ctx.areaName) {
-        headingLabel = `${ctx.areaName}の関連ガイド`;
-    } else if (matchType === 'pref' && ctx.prefName) {
-        headingLabel = `${ctx.prefName}の関連ガイド`;
+    let headingLabel = '関連記事';
+    if (ctx.mode === 'spot' && ctx.spotName) {
+        headingLabel = `${ctx.spotName}の関連記事`;
+    } else if (ctx.mode === 'area' && ctx.areaName) {
+        headingLabel = `${ctx.areaName}の関連記事`;
+    } else if (ctx.mode === 'pref' && ctx.prefName) {
+        headingLabel = `${ctx.prefName}の関連記事`;
+    } else if (ctx.areaName) {
+        headingLabel = `${ctx.areaName}の関連記事`;
+    } else if (ctx.prefName) {
+        headingLabel = `${ctx.prefName}の関連記事`;
     }
 
     let html = `<h2 class="spot-related-heading">${esc(headingLabel)}</h2>`;
