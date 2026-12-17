@@ -1010,6 +1010,137 @@ window.loadAndRenderCategorizedArticles = function(targetDomId = 'article-list-c
   }
 };
 
+
+// ==========================================
+// ★ エリア攻略記事共通：OSMサムネイルカード座標同期（location_v2 / shop JSON対応）
+//   - data-lookup-source="shop"     : ../{region}/{pref}_shop.json から座標照合
+//   - data-lookup-source="location" : ../{region}/{pref}_location_v2.json（オブジェクト＆配列両対応・旧JSONフォールバック）
+//   - 記事側に旧インラインJSが残っていても二重適用・競合しない安全設計
+// ==========================================
+window._osmLookupJsonCache = window._osmLookupJsonCache || {};
+
+function calcArticleOsmTile(lat, lng, zoom = 14) {
+  const rad = lat * Math.PI / 180;
+  const n = Math.pow(2, zoom);
+  const xFloat = (lng + 180) / 360 * n;
+  const yFloat = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n;
+  const xt = Math.floor(xFloat);
+  const yt = Math.floor(yFloat);
+  return {
+    url: `https://tile.openstreetmap.org/${zoom}/${xt}/${yt}.png`,
+    pos: `${((xFloat - xt) * 100).toFixed(1)}% ${((yFloat - yt) * 100).toFixed(1)}%`
+  };
+}
+
+function applyArticleOsmCoord(wrap, lat, lng) {
+  if (!wrap || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  const zoom = Number(wrap.getAttribute('data-osm-zoom')) || 14;
+  const img = wrap.querySelector('.osm-thumb img');
+  if (!img) return;
+  const tile = calcArticleOsmTile(lat, lng, zoom);
+  if (img.getAttribute('src') !== tile.url) {
+    img.setAttribute('src', tile.url);
+  }
+  img.style.objectPosition = tile.pos;
+  wrap.dataset.osmSynced = 'true';
+}
+
+function fetchArticleJsonCached(url) {
+  if (!url) return Promise.resolve(null);
+  if (!window._osmLookupJsonCache[url]) {
+    window._osmLookupJsonCache[url] = fetch(url, { priority: 'low' })
+      .then(res => (res && res.ok ? res.json() : null))
+      .catch(() => null);
+  }
+  return window._osmLookupJsonCache[url];
+}
+
+function lookupArticleSpotCoordFromLocationData(data, key) {
+  if (!data || !key) return null;
+  const target = String(key).trim();
+  if (!target) return null;
+
+  // v2形式：{ v: 2, spots: { "スポット名": { lat, lng, ... } } }
+  if (!Array.isArray(data) && data.spots && typeof data.spots === 'object' && !Array.isArray(data.spots)) {
+    if (data.spots[target] && data.spots[target].lat != null && data.spots[target].lng != null) {
+      return { lat: Number(data.spots[target].lat), lng: Number(data.spots[target].lng) };
+    }
+    const normTarget = target.replace(/\s+/g, '');
+    for (const [spotName, spotObj] of Object.entries(data.spots)) {
+      if (!spotObj) continue;
+      if (String(spotName).replace(/\s+/g, '') === normTarget || String(spotObj.id || '') === target) {
+        return { lat: Number(spotObj.lat), lng: Number(spotObj.lng) };
+      }
+    }
+  }
+
+  // 旧配列形式フォールバック
+  const list = Array.isArray(data) ? data : (Array.isArray(data.spots) ? data.spots : []);
+  const hit = list.find(s => s && (String(s.name || '').trim() === target || String(s.id || '').trim() === target));
+  return hit ? { lat: Number(hit.lat), lng: Number(hit.lng) } : null;
+}
+
+window.initOsmPlaceCards = function() {
+  if (window._osmPlaceCardsInitDone) return;
+  const wraps = Array.from(document.querySelectorAll('.osm-place-wrap[data-lookup-source]'));
+  if (wraps.length === 0) return;
+  window._osmPlaceCardsInitDone = true;
+
+  const rootPrefix = resolveSiteRootPrefix();
+  const defaultRegion = window.TARGET_REGION_CODE || 'KANTO';
+  const defaultPref = window.TARGET_PREF_CODE || 'CHIBA';
+
+  const groups = new Map();
+  wraps.forEach(wrap => {
+    const source = String(wrap.getAttribute('data-lookup-source') || '').trim().toLowerCase();
+    if (!source) return;
+    const region = String(wrap.getAttribute('data-lookup-region') || defaultRegion).trim();
+    const pref = String(wrap.getAttribute('data-lookup-pref') || defaultPref).trim();
+    const groupKey = `${source}::${region}::${pref}`;
+    if (!groups.has(groupKey)) {
+      groups.set(groupKey, { source, region, pref, items: [] });
+    }
+    groups.get(groupKey).items.push(wrap);
+  });
+
+  groups.forEach(({ source, region, pref, items }) => {
+    if (source === 'shop') {
+      const shopUrl = `${rootPrefix}${region}/${pref}_shop.json`;
+      fetchArticleJsonCached(shopUrl).then(data => {
+        if (!data) return;
+        const list = Array.isArray(data) ? data : (Array.isArray(data.shops) ? data.shops : Object.values(data));
+        items.forEach(wrap => {
+          const key = String(wrap.getAttribute('data-lookup-key') || '').replace(/\s+/g, '');
+          if (!key) return;
+          const hit = list.find(item => {
+            const n = String((item && (item.name || item.title)) || '').replace(/\s+/g, '');
+            return n && (
+              n.indexOf(key) !== -1 ||
+              (key.indexOf('大原') !== -1 && n.indexOf('アタック') !== -1 && n.indexOf('大原') !== -1) ||
+              (key.indexOf('鴨川') !== -1 && n.indexOf('アタック') !== -1 && n.indexOf('鴨川') !== -1)
+            );
+          });
+          if (hit) applyArticleOsmCoord(wrap, Number(hit.lat), Number(hit.lng));
+        });
+      });
+    } else if (source === 'location') {
+      const v2Url = `${rootPrefix}${region}/${pref}_location_v2.json`;
+      const legacyUrl = `${rootPrefix}${region}/${pref}_location.json`;
+      fetchArticleJsonCached(v2Url)
+        .then(data => (data ? data : fetchArticleJsonCached(legacyUrl)))
+        .then(data => {
+          if (!data) return;
+          items.forEach(wrap => {
+            const key = String(wrap.getAttribute('data-lookup-key') || '').trim();
+            if (!key) return;
+            const coord = lookupArticleSpotCoordFromLocationData(data, key);
+            if (coord) applyArticleOsmCoord(wrap, coord.lat, coord.lng);
+          });
+        });
+    }
+  });
+};
+
 document.addEventListener("DOMContentLoaded", function () {
   const targetFishStr = window.TARGET_FISH || '対象魚';
   const targetRegionCode = window.TARGET_REGION_CODE || 'KANTO';
@@ -1027,6 +1158,11 @@ document.addEventListener("DOMContentLoaded", function () {
   // フッター付近の動的記事一覧コンテナが存在すれば自動描画
   if (document.getElementById('article-list-container')) {
     window.loadAndRenderCategorizedArticles('article-list-container');
+  }
+
+  // エリア攻略記事のOSMサムネイルカードが存在すれば座標同期を自動実行
+  if (typeof window.initOsmPlaceCards === 'function') {
+    window.initOsmPlaceCards();
   }
 
   const targetFishArray = targetFishStr
