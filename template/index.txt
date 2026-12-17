@@ -159,6 +159,12 @@
 
         var baseLd = document.getElementById('base-json-ld');
         if (baseLd) baseLd.remove();
+
+        if (typeof fetch === 'function') {
+          window._sitemapArticlesXmlPromise = fetch('/sitemap-articles.xml', { priority: 'high' })
+            .then(function(r) { return r.ok ? r.text() : ''; })
+            .catch(function() { return ''; });
+        }
       }
     })();
   </script>
@@ -316,6 +322,9 @@
     </button>
   </div>
 </aside>
+
+<!-- 👇 SPOT/AREA/PREF画面専用：sitemap-articles.xml 連動の関連ガイド記事（spots/areas/prefs対応） -->
+<aside id="spot-related-articles-wrap" class="spot-related-articles-wrap" aria-label="関連ガイド記事" style="display: none;"></aside>
 
 <!-- 👇 SPOT画面専用：エリア画面（Phase1）に戻るリンクボタン（明日ランキング直下） -->
 <div id="spot-back-to-area-wrap" class="spot-back-to-area-wrap" style="display: none;">
