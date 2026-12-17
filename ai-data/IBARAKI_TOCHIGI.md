@@ -5,7 +5,7 @@ pref_name: "茨城県栃木県"
 area_id: "IBARAKI_TOCHIGI"
 area_name: "栃木鬼怒川エリア"
 spot_count: 19
-last_updated: "2026-12-14"
+last_updated: "2026-12-17"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
