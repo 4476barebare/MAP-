@@ -5,7 +5,7 @@ pref_name: "東京都"
 area_id: "TOKYO_HARUMI"
 area_name: "臨海都心エリア"
 spot_count: 41
-last_updated: "2026-12-17"
+last_updated: "2026-12-18"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

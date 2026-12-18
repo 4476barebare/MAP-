@@ -3,7 +3,7 @@ title: "神奈川県の釣りスポット情報"
 pref_code: "KANAGAWA"
 pref_name: "神奈川県"
 split_by_area: true
-last_updated: "2026-12-17"
+last_updated: "2026-12-18"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
