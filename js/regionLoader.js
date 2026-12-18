@@ -6292,7 +6292,9 @@ function collectMatchedRelatedArticles(articles, ctx, maxCount = 3) {
             addUnique(areaHits, a);
             continue;
         }
-        if (prefTokens.length > 0 && aPrefs.some(p => prefTokens.includes(p))) {
+        // PREF画面では prefs 指定記事をすべて表示。AREA/SPOT画面では、areas/spots 未指定の「県全体記事」のみ prefs フォールバック対象にし、他エリア特化記事の誤表示を防ぐ
+        const allowPrefFallback = ctx.mode === 'pref' || (aSpots.length === 0 && aAreas.length === 0);
+        if (allowPrefFallback && prefTokens.length > 0 && aPrefs.some(p => prefTokens.includes(p))) {
             addUnique(prefHits, a);
         }
     }
