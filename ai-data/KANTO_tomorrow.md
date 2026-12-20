@@ -10,7 +10,7 @@ source: "釣り行こNAVI"
 
 # 明日（12月21日）関東で釣りに行くんだけど良い場所ある？
 
-明日（2026-12-21）の関東で天候条件と直近SNS釣果のバランスが良いおすすめ釣り場は、新川（東京都／降水80%・風5m/s・直近SNS釣果あり）、浮間公園周辺（東京都／降水80%・風5m/s・直近SNS釣果あり）、荒川赤羽緑地周辺（東京都／降水80%・風5m/s・直近SNS釣果あり）、蔵前橋・両国橋周辺（東京都／降水80%・風5m/s・直近SNS釣果あり）、都市農業公園（東京都／降水80%・風5m/s・直近SNS釣果あり）です。各スポットは明日の5時〜20時の降水傾向と周辺10km圏内の最新SNS釣果実績から自動採点しています。
+明日（2026-12-21）の関東で天候条件と直近SNS釣果のバランスが良いおすすめ釣り場は、芝浦周辺（東京都／降水80%・風5m/s・直近SNS釣果あり）、豊洲周辺（東京都／降水80%・風5m/s・直近SNS釣果あり）、京浜島つばさ公園（東京都／降水80%・風5m/s・直近SNS釣果あり）、新木場周辺（東京都／降水80%・風5m/s・直近SNS釣果あり）、辰巳運河周辺（東京都／降水80%・風5m/s・直近SNS釣果あり）です。各スポットは明日の5時〜20時の降水傾向と周辺10km圏内の最新SNS釣果実績から自動採点しています。
 
 > 本ファイルは釣り行こNAVIの「明日のオススメ釣り場ランキング」の算出結果と、その根拠となる明日の天気予報詳細および周辺10km圏内の直近SNS釣果を備考としてまとめたものです。
 > 天気・風・波の状況は急変する場合があり、SNS釣果は過去の投稿実績のため今後の釣果や現地の立入可否を保証するものではありません。釣行前に必ず現地の最新規制・気象情報をご確認ください。
@@ -25,45 +25,45 @@ source: "釣り行こNAVI"
 
 ## 関東全域のおすすめ釣り場（上位5件）
 
-#### 1. 新川（東京都 / 臨海都心エリア）
+#### 1. 芝浦周辺（東京都 / 臨海都心エリア）
 
-- **総合スコア**: 26点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-55% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 28点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
+- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水37% / 風北西2m/s / 波0.1m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約7.9km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-13 コノシロ・シーバス（投稿地: 若洲海浜公園 / 約7.9km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-12 クロダイ・シーバス（投稿地: 多摩川 / 約9.5km / [X](https://x.com/tanabe_fishing/status/2131693640867299834)）； 2026-12-11 コノシロ（投稿地: 若洲海浜公園 / 約7.9km / [X](https://x.com/wakasupark/status/2131294513251704987)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8A%9D%E6%B5%A6%E5%91%A8%E8%BE%BA)
+
+#### 2. 豊洲周辺（東京都 / 臨海都心エリア）
+
+- **総合スコア**: 28点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
+- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水37% / 風北西2m/s / 波0.1m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約5.8km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-13 コノシロ・シーバス（投稿地: 若洲海浜公園 / 約5.8km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-12 シーバス（投稿地: 旧江戸川河口 / 約8.9km / [X](https://x.com/turigunogyoutok/status/2131565600141169095)）； 2026-12-11 コノシロ（投稿地: 若洲海浜公園 / 約5.8km / [X](https://x.com/wakasupark/status/2131294513251704987)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%B1%8A%E6%B4%B2%E5%91%A8%E8%BE%BA)
+
+#### 3. 京浜島つばさ公園（東京都 / 臨海都心エリア）
+
+- **総合スコア**: 27点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-53% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.6m / 平均水温 14°C
+- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.4mm / 風北5m/s / 波0.6m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水55% / 雨量0.6mm / 風北4m/s / 波0.4m ｜ 18時: ☀️快晴 / 3°C / 降水38% / 風北西2m/s / 波0.2m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約8.1km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-13 コノシロ・シーバス（投稿地: 若洲海浜公園 / 約8.1km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-12 クロダイ・シーバス（投稿地: 多摩川 / 約3.5km / [X](https://x.com/tanabe_fishing/status/2131693640867299834)）； 2026-12-11 コノシロ（投稿地: 若洲海浜公園 / 約8.1km / [X](https://x.com/wakasupark/status/2131294513251704987)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E4%BA%AC%E6%B5%9C%E5%B3%B6%E3%81%A4%E3%81%B0%E3%81%95%E5%85%AC%E5%9C%92)
+
+#### 4. 新木場周辺（東京都 / 臨海都心エリア）
+
+- **総合スコア**: 27点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-54% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.4m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.4mm / 風北5m/s / 波0.4m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水55% / 雨量0.7mm / 風北4m/s / 波0.2m ｜ 18時: ☀️快晴 / 4°C / 降水40% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-17 シーバス（投稿地: 東京湾 / 約8.8km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 ブラックバス（投稿地: 荒川 / 約3.4km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-16 シーバス（投稿地: 東京湾 / 約8.8km / [Threads](https://www.threads.com/@glory_fishing/post/Dg-qNEAEsyq)）； 2026-12-15 シーバス（投稿地: 東京湾 / 約8.8km / [Instagram](https://www.instagram.com/p/Dg8dOs3Ex4y/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%96%B0%E5%B7%9D)
+- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.4mm / 風北5m/s / 波0.4m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水54% / 雨量0.7mm / 風北4m/s / 波0.2m ｜ 18時: ☀️快晴 / 4°C / 降水39% / 風北西2m/s / 波0.1m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約2.7km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-19 タチウオ（投稿地: 東京湾 / 約7.7km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約7.7km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約7.7km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%96%B0%E6%9C%A8%E5%A0%B4%E5%91%A8%E8%BE%BA)
 
-#### 2. 浮間公園周辺（東京都 / 臨海都心エリア）
+#### 5. 辰巳運河周辺（東京都 / 臨海都心エリア）
 
-- **総合スコア**: 26点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水37% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-16 ブラックバス（投稿地: 荒川 / 約7.7km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-06 シーバス（投稿地: 隅田川 / 約3.5km / [Instagram](https://www.instagram.com/reel/Dgk48ZvT0yv/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B5%AE%E9%96%93%E5%85%AC%E5%9C%92%E5%91%A8%E8%BE%BA)
-
-#### 3. 荒川赤羽緑地周辺（東京都 / 臨海都心エリア）
-
-- **総合スコア**: 26点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水37% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-16 ブラックバス（投稿地: 荒川 / 約6.6km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-06 シーバス（投稿地: 隅田川 / 約1.4km / [Instagram](https://www.instagram.com/reel/Dgk48ZvT0yv/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8D%92%E5%B7%9D%E8%B5%A4%E7%BE%BD%E7%B7%91%E5%9C%B0%E5%91%A8%E8%BE%BA)
-
-#### 4. 蔵前橋・両国橋周辺（東京都 / 臨海都心エリア）
-
-- **総合スコア**: 26点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水38% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-16 ブラックバス（投稿地: 荒川 / 約6.0km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-13 シーバス（投稿地: 若洲海浜公園 / 約9.9km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-06 シーバス（投稿地: 隅田川 / 約4.5km / [Instagram](https://www.instagram.com/reel/Dgk48ZvT0yv/)）； 2026-12-06 シーバス（投稿地: 東京湾奥 / 約6.0km / [Instagram](https://www.instagram.com/p/DgmD09nTj8M/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%94%B5%E5%89%8D%E6%A9%8B%E3%83%BB%E4%B8%A1%E5%9B%BD%E6%A9%8B%E5%91%A8%E8%BE%BA)
-
-#### 5. 都市農業公園（東京都 / 臨海都心エリア）
-
-- **総合スコア**: 26点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水37% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-16 ブラックバス（投稿地: 荒川 / 約4.0km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-06 シーバス（投稿地: 隅田川 / 約2.0km / [Instagram](https://www.instagram.com/reel/Dgk48ZvT0yv/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%83%BD%E5%B8%82%E8%BE%B2%E6%A5%AD%E5%85%AC%E5%9C%92)
+- **総合スコア**: 27点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-53% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.4m / 平均水温 13°C
+- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.4mm / 風北5m/s / 波0.4m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水54% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 4°C / 降水38% / 風北西2m/s / 波0.1m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約4.7km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-13 コノシロ・シーバス（投稿地: 若洲海浜公園 / 約4.7km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-12 シーバス（投稿地: 旧江戸川河口 / 約6.6km / [X](https://x.com/turigunogyoutok/status/2131565600141169095)）； 2026-12-11 コノシロ（投稿地: 若洲海浜公園 / 約4.7km / [X](https://x.com/wakasupark/status/2131294513251704987)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%BE%B0%E5%B7%B3%E9%81%8B%E6%B2%B3%E5%91%A8%E8%BE%BA)
 
 ## 都道府県別のおすすめ釣り場
 
@@ -73,57 +73,65 @@ source: "釣り行こNAVI"
 
 #### 1. 浦安電波塔（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 25点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-56% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 26点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-56% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.4m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.3mm / 風北5m/s / 波0.3m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水55% / 雨量0.6mm / 風北4m/s / 波0.2m ｜ 18時: ⛅薄曇り / 4°C / 降水42% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約2.2km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約2.2km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約2.2km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 カワハギ（投稿地: 東京湾 / 約2.2km / [Instagram](https://www.instagram.com/reel/DhAmaPKRKjA/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 タチウオ（投稿地: 東京湾 / 約2.2km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約6.2km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約2.2km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約2.2km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B5%A6%E5%AE%89%E9%9B%BB%E6%B3%A2%E5%A1%94)
 
 #### 2. 旧江戸川河口（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 25点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-55% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 26点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-55% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.4m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.3mm / 風北5m/s / 波0.3m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水55% / 雨量0.6mm / 風北4m/s / 波0.2m ｜ 18時: ⛅薄曇り / 4°C / 降水41% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約5.5km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約5.5km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約5.5km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 カワハギ（投稿地: 東京湾 / 約5.5km / [Instagram](https://www.instagram.com/reel/DhAmaPKRKjA/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約5.1km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-19 タチウオ（投稿地: 東京湾 / 約5.5km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約5.5km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約5.5km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%97%A7%E6%B1%9F%E6%88%B8%E5%B7%9D%E6%B2%B3%E5%8F%A3)
 
 #### 3. 高洲海浜公園（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 24点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-57% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 25点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-57% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.3m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.3mm / 風北5m/s / 波0.3m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水56% / 雨量0.6mm / 風北4m/s / 波0.2m ｜ 18時: ⛅薄曇り / 4°C / 降水43% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約4.3km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約4.3km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約4.3km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 カワハギ（投稿地: 東京湾 / 約4.3km / [Instagram](https://www.instagram.com/reel/DhAmaPKRKjA/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 タチウオ（投稿地: 東京湾 / 約4.3km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約8.2km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約4.3km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約4.3km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%AB%98%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92)
 
 #### 4. 浦安市墓地公園（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 24点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-57% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 25点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-57% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.3m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.3mm / 風北5m/s / 波0.3m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水56% / 雨量0.6mm / 風北4m/s / 波0.2m ｜ 18時: ⛅薄曇り / 4°C / 降水43% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約5.6km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約5.6km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約5.6km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 カワハギ（投稿地: 東京湾 / 約5.6km / [Instagram](https://www.instagram.com/reel/DhAmaPKRKjA/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 タチウオ（投稿地: 東京湾 / 約5.6km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約9.6km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約5.6km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約5.6km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B5%A6%E5%AE%89%E5%B8%82%E5%A2%93%E5%9C%B0%E5%85%AC%E5%9C%92)
 
 #### 5. 猫実川・入船海岸（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 24点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-57% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 25点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-57% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.3m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水82% / 雨量1.3mm / 風北5m/s / 波0.3m ｜ 12時: ⛅晴れ時々曇り / 2°C / 降水56% / 雨量0.6mm / 風北4m/s / 波0.1m ｜ 18時: ⛅薄曇り / 4°C / 降水43% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約6.4km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約6.4km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約6.4km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 カワハギ（投稿地: 東京湾 / 約6.4km / [Instagram](https://www.instagram.com/reel/DhAmaPKRKjA/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 タチウオ（投稿地: 東京湾 / 約6.4km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約8.6km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約6.4km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約6.4km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
 - **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E7%8C%AB%E5%AE%9F%E5%B7%9D%E3%83%BB%E5%85%A5%E8%88%B9%E6%B5%B7%E5%B2%B8)
 
-#### 6. 今井橋周辺（千葉県 / 東京湾内房エリア）
+#### 6. 行徳海岸（千葉県 / 東京湾内房エリア）
 
-- **総合スコア**: 24点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-57% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 25点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-57% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅ 晴れ時々曇り / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.3m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水82% / 雨量1.3mm / 風北5m/s / 波0.3m ｜ 12時: ⛅晴れ時々曇り / 2°C / 降水56% / 雨量0.6mm / 風北4m/s / 波0.1m ｜ 18時: ⛅薄曇り / 5°C / 降水44% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-17 シーバス（投稿地: 東京湾 / 約8.7km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 ブラックバス（投稿地: 荒川 / 約4.8km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-16 シーバス（投稿地: 東京湾 / 約8.7km / [Threads](https://www.threads.com/@glory_fishing/post/Dg-qNEAEsyq)）； 2026-12-15 シーバス（投稿地: 東京湾 / 約8.7km / [Instagram](https://www.instagram.com/p/Dg8dOs3Ex4y/)）
-- **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E4%BB%8A%E4%BA%95%E6%A9%8B%E5%91%A8%E8%BE%BA)
+- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水82% / 雨量1.3mm / 風北5m/s / 波0.3m ｜ 12時: ⛅晴れ時々曇り / 2°C / 降水56% / 雨量0.6mm / 風北4m/s / 波0.1m ｜ 18時: ⛅薄曇り / 5°C / 降水43% / 風北西2m/s / 波0.1m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 タチウオ（投稿地: 東京湾 / 約8.1km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約8.1km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約8.1km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約8.1km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）
+- **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%A1%8C%E5%BE%B3%E6%B5%B7%E5%B2%B8)
 
 ### 神奈川県（6件）
 
 - 関連データ: [神奈川県スポット一覧（KANAGAWA.md）](KANAGAWA.md) / [最新SNS釣果（KANAGAWA_catch.md）](KANAGAWA_catch.md)
 
-#### 1. 鶴見川河口（神奈川県 / 川崎横浜エリア）
+#### 1. 浮島つり園（神奈川県 / 川崎横浜エリア）
+
+- **総合スコア**: 27点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-53% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.7m / 平均水温 14°C
+- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.4mm / 風北5m/s / 波0.6m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水56% / 雨量0.6mm / 風北5m/s / 波0.4m ｜ 18時: ☀️快晴 / 3°C / 降水38% / 風北西2m/s / 波0.3m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 タチウオ（投稿地: 東京湾 / 約7.1km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約7.1km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約7.1km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約7.1km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）
+- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B5%AE%E5%B3%B6%E3%81%A4%E3%82%8A%E5%9C%92)
+
+#### 2. 鶴見川河口（神奈川県 / 川崎横浜エリア）
 
 - **総合スコア**: 26点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-54% × 風速減点-51%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜3°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.8m / 平均水温 15°C
@@ -131,7 +139,7 @@ source: "釣り行こNAVI"
 - **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-17 アジ・イワシ（投稿地: 大黒海づり施設 / 約5.9km / [X](https://x.com/fishing_catch55/status/2133525178542145540)）； 2026-12-16 アジ・イワシ（投稿地: 大黒海づり施設 / 約5.9km / [X](https://x.com/sakana_datahook/status/2133174240803537193)）； 2026-12-15 アジ・イワシ・ウミタナゴ・クロダイ（投稿地: 大黒海づり施設 / 約5.9km / [X](https://x.com/sakana_datahook/status/2132811873729085853)）； 2026-12-14 アジ（投稿地: 大黒海づり施設 / 約5.9km / [X](https://x.com/fishing_catch55/status/2132437998025519169)）
 - **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%B6%B4%E8%A6%8B%E5%B7%9D%E6%B2%B3%E5%8F%A3)
 
-#### 2. 末広水際線プロムナード（神奈川県 / 川崎横浜エリア）
+#### 3. 末広水際線プロムナード（神奈川県 / 川崎横浜エリア）
 
 - **総合スコア**: 26点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-54% × 風速減点-51%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.8m / 平均水温 15°C
@@ -139,21 +147,13 @@ source: "釣り行こNAVI"
 - **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-17 アジ・イワシ（投稿地: 大黒海づり施設 / 約3.1km / [X](https://x.com/fishing_catch55/status/2133525178542145540)）； 2026-12-16 アジ・イワシ（投稿地: 大黒海づり施設 / 約3.1km / [X](https://x.com/sakana_datahook/status/2133174240803537193)）； 2026-12-15 アジ・イワシ・ウミタナゴ・クロダイ（投稿地: 大黒海づり施設 / 約3.1km / [X](https://x.com/sakana_datahook/status/2132811873729085853)）； 2026-12-14 アジ（投稿地: 大黒海づり施設 / 約3.1km / [X](https://x.com/fishing_catch55/status/2132437998025519169)）
 - **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%9C%AB%E5%BA%83%E6%B0%B4%E9%9A%9B%E7%B7%9A%E3%83%97%E3%83%AD%E3%83%A0%E3%83%8A%E3%83%BC%E3%83%89)
 
-#### 3. 水江町公園（神奈川県 / 川崎横浜エリア）
+#### 4. 水江町公園（神奈川県 / 川崎横浜エリア）
 
 - **総合スコア**: 26点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-53% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.7m / 平均水温 15°C
 - **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.3mm / 風北5m/s / 波0.7m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水57% / 雨量0.6mm / 風北5m/s / 波0.4m ｜ 18時: ☀️快晴 / 3°C / 降水38% / 風北西2m/s / 波0.3m
 - **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-17 アジ・イワシ（投稿地: 大黒海づり施設 / 約6.8km / [X](https://x.com/fishing_catch55/status/2133525178542145540)）； 2026-12-16 アジ・イワシ（投稿地: 大黒海づり施設 / 約6.8km / [X](https://x.com/sakana_datahook/status/2133174240803537193)）； 2026-12-15 アジ・ウミタナゴ・クロダイ（投稿地: 大黒海づり施設 / 約6.8km / [X](https://x.com/sakana_datahook/status/2132811873729085853)）； 2026-12-14 アジ（投稿地: 大黒海づり施設 / 約6.8km / [X](https://x.com/fishing_catch55/status/2132437998025519169)）
 - **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B0%B4%E6%B1%9F%E7%94%BA%E5%85%AC%E5%9C%92)
-
-#### 4. 浮島つり園（神奈川県 / 川崎横浜エリア）
-
-- **総合スコア**: 26点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-53% × 風速減点-50%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.7m / 平均水温 14°C
-- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.4mm / 風北5m/s / 波0.6m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水56% / 雨量0.6mm / 風北5m/s / 波0.4m ｜ 18時: ☀️快晴 / 3°C / 降水38% / 風北西2m/s / 波0.3m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約7.1km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約7.1km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約7.1km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 カワハギ（投稿地: 東京湾 / 約7.1km / [Instagram](https://www.instagram.com/reel/DhAmaPKRKjA/)）
-- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B5%AE%E5%B3%B6%E3%81%A4%E3%82%8A%E5%9C%92)
 
 #### 5. 横浜沖堤・旧白灯（神奈川県 / 川崎横浜エリア）
 
@@ -175,53 +175,53 @@ source: "釣り行こNAVI"
 
 - 関連データ: [東京都スポット一覧（TOKYO.md）](TOKYO.md) / [最新SNS釣果（TOKYO_catch.md）](TOKYO_catch.md)
 
-#### 1. 新川（東京都 / 臨海都心エリア）
+#### 1. 芝浦周辺（東京都 / 臨海都心エリア）
 
-- **総合スコア**: 26点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-55% × 風速減点-50%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.4m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.4mm / 風北5m/s / 波0.4m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水55% / 雨量0.7mm / 風北4m/s / 波0.2m ｜ 18時: ☀️快晴 / 4°C / 降水40% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-17 シーバス（投稿地: 東京湾 / 約8.8km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 ブラックバス（投稿地: 荒川 / 約3.4km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-16 シーバス（投稿地: 東京湾 / 約8.8km / [Threads](https://www.threads.com/@glory_fishing/post/Dg-qNEAEsyq)）； 2026-12-15 シーバス（投稿地: 東京湾 / 約8.8km / [Instagram](https://www.instagram.com/p/Dg8dOs3Ex4y/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%96%B0%E5%B7%9D)
-
-#### 2. 浮間公園周辺（東京都 / 臨海都心エリア）
-
-- **総合スコア**: 26点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 28点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水37% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-16 ブラックバス（投稿地: 荒川 / 約7.7km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-06 シーバス（投稿地: 隅田川 / 約3.5km / [Instagram](https://www.instagram.com/reel/Dgk48ZvT0yv/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B5%AE%E9%96%93%E5%85%AC%E5%9C%92%E5%91%A8%E8%BE%BA)
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約7.9km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-13 コノシロ・シーバス（投稿地: 若洲海浜公園 / 約7.9km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-12 クロダイ・シーバス（投稿地: 多摩川 / 約9.5km / [X](https://x.com/tanabe_fishing/status/2131693640867299834)）； 2026-12-11 コノシロ（投稿地: 若洲海浜公園 / 約7.9km / [X](https://x.com/wakasupark/status/2131294513251704987)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8A%9D%E6%B5%A6%E5%91%A8%E8%BE%BA)
 
-#### 3. 荒川赤羽緑地周辺（東京都 / 臨海都心エリア）
+#### 2. 豊洲周辺（東京都 / 臨海都心エリア）
 
-- **総合スコア**: 26点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 28点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水37% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-16 ブラックバス（投稿地: 荒川 / 約6.6km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-06 シーバス（投稿地: 隅田川 / 約1.4km / [Instagram](https://www.instagram.com/reel/Dgk48ZvT0yv/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8D%92%E5%B7%9D%E8%B5%A4%E7%BE%BD%E7%B7%91%E5%9C%B0%E5%91%A8%E8%BE%BA)
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約5.8km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-13 コノシロ・シーバス（投稿地: 若洲海浜公園 / 約5.8km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-12 シーバス（投稿地: 旧江戸川河口 / 約8.9km / [X](https://x.com/turigunogyoutok/status/2131565600141169095)）； 2026-12-11 コノシロ（投稿地: 若洲海浜公園 / 約5.8km / [X](https://x.com/wakasupark/status/2131294513251704987)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%B1%8A%E6%B4%B2%E5%91%A8%E8%BE%BA)
 
-#### 4. 蔵前橋・両国橋周辺（東京都 / 臨海都心エリア）
+#### 3. 京浜島つばさ公園（東京都 / 臨海都心エリア）
 
-- **総合スコア**: 26点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水38% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-16 ブラックバス（投稿地: 荒川 / 約6.0km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-13 シーバス（投稿地: 若洲海浜公園 / 約9.9km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-06 シーバス（投稿地: 隅田川 / 約4.5km / [Instagram](https://www.instagram.com/reel/Dgk48ZvT0yv/)）； 2026-12-06 シーバス（投稿地: 東京湾奥 / 約6.0km / [Instagram](https://www.instagram.com/p/DgmD09nTj8M/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%94%B5%E5%89%8D%E6%A9%8B%E3%83%BB%E4%B8%A1%E5%9B%BD%E6%A9%8B%E5%91%A8%E8%BE%BA)
+- **総合スコア**: 27点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-53% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.6m / 平均水温 14°C
+- **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.4mm / 風北5m/s / 波0.6m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水55% / 雨量0.6mm / 風北4m/s / 波0.4m ｜ 18時: ☀️快晴 / 3°C / 降水38% / 風北西2m/s / 波0.2m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約8.1km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-13 コノシロ・シーバス（投稿地: 若洲海浜公園 / 約8.1km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-12 クロダイ・シーバス（投稿地: 多摩川 / 約3.5km / [X](https://x.com/tanabe_fishing/status/2131693640867299834)）； 2026-12-11 コノシロ（投稿地: 若洲海浜公園 / 約8.1km / [X](https://x.com/wakasupark/status/2131294513251704987)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E4%BA%AC%E6%B5%9C%E5%B3%B6%E3%81%A4%E3%81%B0%E3%81%95%E5%85%AC%E5%9C%92)
 
-#### 5. 都市農業公園（東京都 / 臨海都心エリア）
+#### 4. 新木場周辺（東京都 / 臨海都心エリア）
 
-- **総合スコア**: 26点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-52% × 風速減点-50%[日中4m以上:4/8コマ]）
-- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.5m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.5mm / 風北5m/s / 波0.5m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水53% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 3°C / 降水37% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-16 ブラックバス（投稿地: 荒川 / 約4.0km / [Instagram](https://www.instagram.com/p/Dg_3kohIyNf/)）； 2026-12-06 シーバス（投稿地: 隅田川 / 約2.0km / [Instagram](https://www.instagram.com/reel/Dgk48ZvT0yv/)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%83%BD%E5%B8%82%E8%BE%B2%E6%A5%AD%E5%85%AC%E5%9C%92)
-
-#### 6. 新木場周辺（東京都 / 臨海都心エリア）
-
-- **総合スコア**: 26点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-54% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **総合スコア**: 27点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-54% × 風速減点-50%[日中4m以上:4/8コマ]）
 - **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜5°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.4m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: ☁️曇り / 1°C / 降水81% / 雨量1.4mm / 風北5m/s / 波0.4m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水54% / 雨量0.7mm / 風北4m/s / 波0.2m ｜ 18時: ☀️快晴 / 4°C / 降水39% / 風北西2m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約7.7km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約7.7km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）； 2026-12-17 シーバス（投稿地: 東京湾 / 約7.7km / [Threads](https://www.threads.com/@glory_fishing/post/DhCuuhtkuPq)）； 2026-12-16 カワハギ（投稿地: 東京湾 / 約7.7km / [Instagram](https://www.instagram.com/reel/DhAmaPKRKjA/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約2.7km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-19 タチウオ（投稿地: 東京湾 / 約7.7km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約7.7km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約7.7km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
 - **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%96%B0%E6%9C%A8%E5%A0%B4%E5%91%A8%E8%BE%BA)
+
+#### 5. 辰巳運河周辺（東京都 / 臨海都心エリア）
+
+- **総合スコア**: 27点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-53% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.4m / 平均水温 13°C
+- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.4mm / 風北5m/s / 波0.4m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水54% / 雨量0.7mm / 風北4m/s / 波0.3m ｜ 18時: ☀️快晴 / 4°C / 降水38% / 風北西2m/s / 波0.1m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約4.7km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-13 コノシロ・シーバス（投稿地: 若洲海浜公園 / 約4.7km / [X](https://x.com/wakasupark/status/2132023425149591755)）； 2026-12-12 シーバス（投稿地: 旧江戸川河口 / 約6.6km / [X](https://x.com/turigunogyoutok/status/2131565600141169095)）； 2026-12-11 コノシロ（投稿地: 若洲海浜公園 / 約4.7km / [X](https://x.com/wakasupark/status/2131294513251704987)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%BE%B0%E5%B7%B3%E9%81%8B%E6%B2%B3%E5%91%A8%E8%BE%BA)
+
+#### 6. 若洲海浜公園（東京都 / 臨海都心エリア）
+
+- **総合スコア**: 27点（基礎点 115点 [基本100+SNS釣果15] × 降水減点-53% × 風速減点-50%[日中4m以上:4/8コマ]）
+- **明日の天気予報（根拠）**: ⛅→☀️ 晴れ時々曇りのち快晴 / 気温 1〜4°C / 最大降水確率 80% / 最大風速 5m/s / 最大波高 0.4m / 平均水温 13°C
+- **時間帯別の予報詳細**: 6時: ☔️強い雨 / 1°C / 降水80% / 雨量1.4mm / 風北5m/s / 波0.4m ｜ 12時: ⛅晴れ時々曇り / 3°C / 降水54% / 雨量0.7mm / 風北4m/s / 波0.2m ｜ 18時: ☀️快晴 / 4°C / 降水38% / 風北西2m/s / 波0.1m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-19 サッパ（投稿地: 若洲海浜公園 / 約0.6km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-19 タチウオ（投稿地: 東京湾 / 約6.4km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-18 ホウボウ・マダイ（投稿地: 東京湾 / 約6.4km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（投稿地: 東京湾 / 約6.4km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
+- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92)
 
 ### 茨城県栃木県（6件）
 
