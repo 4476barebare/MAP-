@@ -304,6 +304,8 @@
 </aside>
 <!-- 👇 スポット詳細・アクセス情報表示エリア（SPOT画面のみ表示） -->
 <aside class="access-info" id="accessInfoBox" aria-label="スポット詳細・アクセス情報" style="display: none;"></aside>
+<!-- 👇 SPOT画面専用：周辺の釣り場スポットリンクカード（ランキング直上・最大2件／10km以内なし時は最寄り1件） -->
+<aside id="spot-nearby-section" class="spot-nearby-section" aria-label="周辺の釣り場スポット" style="display: none;"></aside>
 <!-- 👇 マップ下部コンテンツ（PREF画面は .is-pref-layout、AREA画面は .is-area-layout で並び替え。REGION/SPOTは現行維持） -->
 <div id="page-below-map" class="page-below-map">
 <!-- 👇 明日のオススメ釣り場ランキングセクション -->
