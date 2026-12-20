@@ -2038,10 +2038,17 @@ function updateSnsSonarOnZoom() {
 //   AREA   : regionLoader.js + areaLoader.js のみ最優先（通常ブラウザは描画後に prefLoader / spotLoader を裏ロード）
 //   SPOT   : regionLoader.js + spotLoader.js を最優先（通常ブラウザは描画後に残りJSを裏ロード）
 // ==========================================
+const ASSET_VERSION = window.__ASSET_VERSION__ || '20261221';
+const withAssetVersion = (src) => {
+  if (!src || src.includes('?')) return src;
+  return `${src}?v=${ASSET_VERSION}`;
+};
+
 window._loadedScriptPromises = window._loadedScriptPromises || {};
 window._loadedScriptDone = window._loadedScriptDone || {};
-// regionLoader.js 自体は静的<script>で全画面必須ロード済みとして登録
+// regionLoader.js 自体は静的<script>で全画面必須ロード済みとして登録（バージョン付き・なし両対応）
 window._loadedScriptDone['/js/regionLoader.js'] = true;
+window._loadedScriptDone[withAssetVersion('/js/regionLoader.js')] = true;
 
 window.isSearchBot = function() {
   return /Googlebot|Google-InspectionTool|AdsBot-Google|Storebot-Google|bingbot/i.test(navigator.userAgent || '');
@@ -2049,41 +2056,46 @@ window.isSearchBot = function() {
 
 window.loadScriptOnce = function(src) {
   if (!src) return Promise.resolve(false);
-  if (window._loadedScriptDone[src]) return Promise.resolve(true);
-  if (window._loadedScriptPromises[src]) return window._loadedScriptPromises[src];
+  const resolvedSrc = (typeof src === 'string' && src.startsWith('/js/') && !src.includes('?'))
+    ? withAssetVersion(src)
+    : src;
+  if (window._loadedScriptDone[resolvedSrc] || window._loadedScriptDone[src]) return Promise.resolve(true);
+  if (window._loadedScriptPromises[resolvedSrc]) return window._loadedScriptPromises[resolvedSrc];
 
   // 既に同srcのscriptタグが存在し完了している場合
-  const existing = document.querySelector(`script[src="${src}"]`);
+  const existing = document.querySelector(`script[src="${resolvedSrc}"]`);
   if (existing && existing.dataset.loaded === 'true') {
+    window._loadedScriptDone[resolvedSrc] = true;
     window._loadedScriptDone[src] = true;
     return Promise.resolve(true);
   }
 
-  window._loadedScriptPromises[src] = new Promise(resolve => {
+  window._loadedScriptPromises[resolvedSrc] = new Promise(resolve => {
     const script = document.createElement('script');
-    script.src = src;
+    script.src = resolvedSrc;
     script.async = false;
     script.onload = () => {
       script.dataset.loaded = 'true';
+      window._loadedScriptDone[resolvedSrc] = true;
       window._loadedScriptDone[src] = true;
       resolve(true);
     };
     script.onerror = () => {
-      delete window._loadedScriptPromises[src];
+      delete window._loadedScriptPromises[resolvedSrc];
       script.remove();
       resolve(false);
     };
     document.head.appendChild(script);
   });
 
-  return window._loadedScriptPromises[src];
+  return window._loadedScriptPromises[resolvedSrc];
 };
 
 window.ensureRegionLoader = () => Promise.resolve(true);
-window.ensurePrefLoader = () => window.loadScriptOnce('/js/prefLoader.js');
-window.ensureAreaLoader = () => window.loadScriptOnce('/js/areaLoader.js');
+window.ensurePrefLoader = () => window.loadScriptOnce(withAssetVersion('/js/prefLoader.js'));
+window.ensureAreaLoader = () => window.loadScriptOnce(withAssetVersion('/js/areaLoader.js'));
 window.ensureDataLoader = window.ensureAreaLoader;
-window.ensureSpotLoader = () => window.loadScriptOnce('/js/spotLoader.js');
+window.ensureSpotLoader = () => window.loadScriptOnce(withAssetVersion('/js/spotLoader.js'));
 
 window.detectRouteTypeFromUrl = function() {
   const params = new URLSearchParams(window.location.search);
