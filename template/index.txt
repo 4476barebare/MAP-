@@ -78,6 +78,7 @@
   <!-- 0ms同期SEOブートストラップ（生HTMLの静的canonical="/"を廃止し、外部通信ゼロで正規URL・基本メタを即時確定） -->
   <script>
     (function() {
+      window.__ASSET_VERSION__ = '20261221';
       var SITE_ORIGIN = 'https://turiiko-navi.com';
       var REGION_ALIAS = { KANTO: '関東地方' };
 
@@ -160,6 +161,63 @@
         var baseLd = document.getElementById('base-json-ld');
         if (baseLd) baseLd.remove();
 
+        // 0ms同期パンくず構造化データ（BreadcrumbList）生成（外部JS遅延・キャッシュ事故時もパンくずを確実に維持）
+        var oldBc0 = document.getElementById('seo-breadcrumb-ld');
+        if (oldBc0) oldBc0.remove();
+        var bcOrigin0 = (window.location.origin && /^https?:/i.test(window.location.origin))
+          ? window.location.origin
+          : SITE_ORIGIN;
+        var bcRegion0 = REGION_ALIAS[rawRegion0.toUpperCase()] || rawRegion0 || '関東地方';
+        var encBcRegion0 = encodeURIComponent(bcRegion0);
+        var bcItems0 = [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "釣り行こNAVI",
+            "item": bcOrigin0 + "/"
+          }
+        ];
+        if (p0) {
+          bcItems0.push({
+            "@type": "ListItem",
+            "position": bcItems0.length + 1,
+            "name": p0,
+            "item": bcOrigin0 + "/?region=" + encBcRegion0 + "&pref=" + encodeURIComponent(p0)
+          });
+        }
+        if (a0) {
+          var bcAreaUrl0 = p0
+            ? (bcOrigin0 + "/?region=" + encBcRegion0 + "&pref=" + encodeURIComponent(p0) + "&area=" + encodeURIComponent(a0))
+            : (bcOrigin0 + "/?region=" + encBcRegion0 + "&area=" + encodeURIComponent(a0));
+          bcItems0.push({
+            "@type": "ListItem",
+            "position": bcItems0.length + 1,
+            "name": a0,
+            "item": bcAreaUrl0
+          });
+        }
+        if (s0) {
+          var bcSpotParts0 = ["region=" + encBcRegion0];
+          if (p0) bcSpotParts0.push("pref=" + encodeURIComponent(p0));
+          if (a0) bcSpotParts0.push("area=" + encodeURIComponent(a0));
+          bcSpotParts0.push("spot=" + encodeURIComponent(s0));
+          bcItems0.push({
+            "@type": "ListItem",
+            "position": bcItems0.length + 1,
+            "name": s0,
+            "item": bcOrigin0 + "/?" + bcSpotParts0.join("&")
+          });
+        }
+        var bcScript0 = document.createElement('script');
+        bcScript0.setAttribute('type', 'application/ld+json');
+        bcScript0.setAttribute('id', 'seo-breadcrumb-ld');
+        bcScript0.textContent = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": bcItems0
+        }).replace(/</g, '\u003c');
+        document.head.appendChild(bcScript0);
+
         if (typeof fetch === 'function') {
           window._sitemapArticlesXmlPromise = fetch('/sitemap-articles.xml', { priority: 'high' })
             .then(function(r) { return r.ok ? r.text() : ''; })
@@ -176,9 +234,9 @@
   <link rel="preconnect" href="https://cyberjapandata.gsi.go.jp" crossorigin>
   <link rel="dns-prefetch" href="https://cyberjapandata.gsi.go.jp">
   <link rel="preload" href="/lib/leaflet/leaflet.js?v=1.9.4" as="script">
-  <link rel="preload" href="/js/regionLoader.js" as="script">
+  <link rel="preload" href="/js/regionLoader.js?v=20261221" as="script">
 
-  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/main.css?v=20261221">
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css?v=1.9.4"/>
 
   <!-- Google tag (gtag.js) - GA4 -->
@@ -566,8 +624,8 @@ window.detachSiteGuideBox = function() {
 <!-- ★ deferを付けず実行順序を100%維持（Leaflet・polyline-encodedは自前配信、regionLoader.jsは全画面必須の共通コア） -->
 <script src="/lib/leaflet/leaflet.js?v=1.9.4"></script>
 <script src="/lib/leaflet/Polyline.encoded.js?v=0.0.9"></script>
-<script src="/js/header.js"></script>
-<script src="/js/regionLoader.js"></script>
+<script src="/js/header.js?v=20261221"></script>
+<script src="/js/regionLoader.js?v=20261221"></script>
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
 </body>
