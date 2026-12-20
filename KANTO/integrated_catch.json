@@ -1,5 +1,115 @@
 [
   {
+    "date": "2026/12/19",
+    "fish": "カサゴ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2134185353292746900",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "クロダイ",
+    "lat": 35.9184,
+    "lng": 140.7061,
+    "area_name": "鹿島港魚釣園",
+    "url": "https://x.com/KashimaUoturien/status/2134174367177400705",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "サッパ",
+    "lat": 35.6174,
+    "lng": 139.8353,
+    "area_name": "若洲海浜公園",
+    "url": "https://x.com/wakasupark/status/2134192110639481306",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "イシモチ",
+    "lat": 36.8306,
+    "lng": 140.8037,
+    "area_name": "大津港",
+    "url": "https://x.com/kujira3150/status/2134189402410942684",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "コノシロ",
+    "lat": 36.8306,
+    "lng": 140.8037,
+    "area_name": "大津港",
+    "url": "https://x.com/kujira3150/status/2134189402410942684",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "イワシ",
+    "lat": 36.8306,
+    "lng": 140.8037,
+    "area_name": "大津港",
+    "url": "https://x.com/kujira3150/status/2134189402410942684",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "コイ",
+    "lat": 35.6602,
+    "lng": 140.0628,
+    "area_name": "花見川",
+    "url": "https://x.com/hidenobou/status/2134274344117514559",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "タチウオ",
+    "lat": 35.6,
+    "lng": 139.9,
+    "area_name": "東京湾",
+    "url": "https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul",
+    "source": "Facebook",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "タチウオ",
+    "lat": 35.48,
+    "lng": 139.85,
+    "area_name": "東京湾",
+    "url": "https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul",
+    "source": "Facebook",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "タチウオ",
+    "lat": 35.36,
+    "lng": 139.72,
+    "area_name": "東京湾",
+    "url": "https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul",
+    "source": "Facebook",
+    "model": "Muse"
+  },
+  {
+    "date": "2026/12/19",
+    "fish": "タチウオ",
+    "lat": 35.2,
+    "lng": 139.74,
+    "area_name": "東京湾",
+    "url": "https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul",
+    "source": "Facebook",
+    "model": "Muse"
+  },
+  {
     "date": "2026/12/18",
     "fish": "ベラ",
     "lat": 35.9184,
@@ -158,6 +268,46 @@
     "url": "https://www.instagram.com/p/DhGASKWS6-J/",
     "source": "Instagram",
     "model": "Muse"
+  },
+  {
+    "date": "2026/12/18",
+    "fish": "アジ",
+    "lat": 35.289,
+    "lng": 139.734,
+    "area_name": "東扇島西公園",
+    "url": "https://x.com/yuzao2012/status/2133902097506853366",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/18",
+    "fish": "イワシ",
+    "lat": 35.289,
+    "lng": 139.734,
+    "area_name": "東扇島西公園",
+    "url": "https://x.com/yuzao2012/status/2133902097506853366",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/18",
+    "fish": "コノシロ",
+    "lat": 35.289,
+    "lng": 139.734,
+    "area_name": "東扇島西公園",
+    "url": "https://x.com/yuzao2012/status/2133902097506853366",
+    "source": "X",
+    "model": "Grok"
+  },
+  {
+    "date": "2026/12/18",
+    "fish": "ブラックバス",
+    "lat": 35.6186,
+    "lng": 139.1917,
+    "area_name": "相模湖",
+    "url": "https://x.com/nissoen_bass60/status/2134048126181003673",
+    "source": "X",
+    "model": "Grok"
   },
   {
     "date": "2026/12/17",
@@ -5998,85 +6148,5 @@
     "url": "https://www.instagram.com/p/Df90v3AEjQG/",
     "source": "Instagram",
     "model": "Muse"
-  },
-  {
-    "date": "2026/11/19",
-    "fish": "メジナ",
-    "lat": 35.9184,
-    "lng": 140.7061,
-    "area_name": "鹿島港魚釣園",
-    "url": "https://x.com/KashimaUoturien/status/2123318338323644419",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/19",
-    "fish": "メバル",
-    "lat": 35.9184,
-    "lng": 140.7061,
-    "area_name": "鹿島港魚釣園",
-    "url": "https://x.com/KashimaUoturien/status/2123318338323644419",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/19",
-    "fish": "ウマズラハギ",
-    "lat": 35.9184,
-    "lng": 140.7061,
-    "area_name": "鹿島港魚釣園",
-    "url": "https://x.com/KashimaUoturien/status/2123318338323644419",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/19",
-    "fish": "カワハギ",
-    "lat": 35.9184,
-    "lng": 140.7061,
-    "area_name": "鹿島港魚釣園",
-    "url": "https://x.com/KashimaUoturien/status/2123318338323644419",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/19",
-    "fish": "イナダ",
-    "lat": 35.9184,
-    "lng": 140.7061,
-    "area_name": "鹿島港魚釣園",
-    "url": "https://x.com/KashimaUoturien/status/2123318338323644419",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/19",
-    "fish": "イシダイ",
-    "lat": 35.9184,
-    "lng": 140.7061,
-    "area_name": "鹿島港魚釣園",
-    "url": "https://x.com/KashimaUoturien/status/2123318338323644419",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/19",
-    "fish": "シーバス",
-    "lat": 35.4294,
-    "lng": 139.6923,
-    "area_name": "本牧海づり施設",
-    "url": "https://x.com/MigakuZ80887/status/2123250085803036949",
-    "source": "X",
-    "model": "Grok"
-  },
-  {
-    "date": "2026/11/19",
-    "fish": "シーバス",
-    "lat": 35.6258,
-    "lng": 139.8864,
-    "area_name": "ディズニーリゾート付近（千葉県）",
-    "url": "https://x.com/ponchan28ponpon/status/2123326100990546217",
-    "source": "X",
-    "model": "Grok"
   }
 ]
