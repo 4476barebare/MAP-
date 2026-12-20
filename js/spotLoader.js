@@ -102,6 +102,7 @@ function renderAccessInfo(spot) {
         renderShopSection(spot);
     }
     try {
+        if (typeof renderNearbySpotsSection === 'function') renderNearbySpotsSection(spot);
         if (typeof showSpotActionBar === 'function') showSpotActionBar(spot);
         if (typeof recordSpotHistory === 'function') recordSpotHistory(spot);
     } catch (e) {}
@@ -433,6 +434,9 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
             if (!hasSpotZoom && finalAreaId && typeof phase1menu === 'function') {
                 phase1menu(finalAreaId);
             }
+            if (typeof loadNearbySpotTiles === 'function') {
+                loadNearbySpotTiles(spot);
+            }
             resolveButtonsShown();
         });
     }
@@ -654,6 +658,9 @@ function zoomToSpot(spot, options = {}) {
             });
             if (typeof window.fadeInUserAndTempPins === 'function') {
                 window.fadeInUserAndTempPins(safe);
+            }
+            if (typeof loadNearbySpotTiles === 'function') {
+                loadNearbySpotTiles(safe);
             }
 
             if (options && typeof options.onButtonsShown === 'function') {
@@ -3927,6 +3934,7 @@ function clearAccessInfo() {
         container.style.display = 'none';
     }
     try {
+        if (typeof clearNearbySpotsSection === 'function') clearNearbySpotsSection();
         if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
     } catch (e) {}
 }
@@ -3965,6 +3973,7 @@ function clearSpotUI() {
     if (typeof toggleSeafloorMode === 'function') {toggleSeafloorMode(false);}
     if (typeof toggleFishMarkersVisible === 'function') {toggleFishMarkersVisible(true);}
     try {
+        if (typeof clearNearbySpotsSection === 'function') clearNearbySpotsSection();
         if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
     } catch (e) {}
     if (typeof removeWeekItem === 'function') {removeWeekItem();}
@@ -5772,3 +5781,482 @@ window.hideSpotActionBar = hideSpotActionBar;
 window.recordSpotHistory = recordSpotHistory;
 window.openSpotHistoryModal = openSpotHistoryModal;
 window.closeSpotHistoryModal = closeSpotHistoryModal;
+// ============================================================================
+// ★ スポット詳細画面：周辺の釣り場スポットリンクカード
+//    ・配置：#accessInfoBox 直下 ／ #fishing-recommend-section 直上
+//    ・抽出：同県内（エリア跨ぎ可）・zoom値あり限定
+//            10km以内を近い順に最大2件（0件の場合のみ県内最寄り1件）
+//    ・描画：外枠・正規リンク・テキストDOMは0ms先行確定＋辞書到着で自動更新
+//    ・タイル：戻るボタン等のフェードイン後に通常ブラウザのみ読込開始
+//            （中心タイル1枚表示＋周辺2×2の残り3枚＝計4枚をキャッシュ先読み／BOT時はスキップ）
+// ============================================================================
+const NEARBY_SPOT_MAX_DIST_METERS = 10000;
+const NEARBY_SPOT_MAX_COUNT = 2;
+const NEARBY_SPOT_HEADING_TEXT = '周辺の釣り場スポット';
+const NEARBY_SPOT_TILE_URLS_FALLBACK = {
+  ort: 'https://cyberjapandata.gsi.go.jp/xyz/ort/{z}/{x}/{y}.jpg',
+  airphoto: 'https://cyberjapandata.gsi.go.jp/xyz/airphoto/{z}/{x}/{y}.png',
+  rinya: 'https://cyberjapandata.gsi.go.jp/xyz/rinya_m/{z}/{x}/{y}.png',
+  photo: 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg'
+};
+
+window._nearbySpotsGen = window._nearbySpotsGen || 0;
+window._nearbySpotsState = window._nearbySpotsState || {
+  spotKey: '',
+  gen: 0,
+  tilesUnlocked: false,
+  tilesLoaded: false,
+  items: []
+};
+window._preloadedNearbySpotTiles = window._preloadedNearbySpotTiles || new Set();
+
+function getNearbySpotKey(spot) {
+  if (!spot) return '';
+  const prefCode = String(
+    spot._prefCode ||
+      (spot.areaId ? String(spot.areaId).split('_')[0] : '') ||
+      window.currentPref ||
+      ''
+  ).trim();
+  const areaId = String(spot.areaId || window.currentAreaId || '').trim();
+  const indivId = String(spot.individualId || spot.id || '').trim();
+  const name = String(spot.name || '').trim();
+  return `${prefCode}|${areaId}|${indivId}|${name}`;
+}
+
+function buildNearbySpotTileData(spot) {
+  const lat = Number(spot && spot.lat);
+  const lng = Number(spot && spot.lng);
+  const rawZoom = Number(spot && spot.zoom);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(rawZoom)) return null;
+
+  const typeParts = String((spot && spot.type) || '').split('$');
+  const isSpecial = typeParts.includes('special');
+  const tileUrls = window.TILE_URLS || NEARBY_SPOT_TILE_URLS_FALLBACK;
+
+  let baseTileUrl;
+  let isOrt = false;
+  if (typeParts.includes('ort')) {
+    baseTileUrl = tileUrls.ort || NEARBY_SPOT_TILE_URLS_FALLBACK.ort;
+    isOrt = true;
+  } else if (typeParts.includes('airphoto')) {
+    baseTileUrl = tileUrls.airphoto || NEARBY_SPOT_TILE_URLS_FALLBACK.airphoto;
+  } else if (typeParts.includes('rinya')) {
+    baseTileUrl = tileUrls.rinya || NEARBY_SPOT_TILE_URLS_FALLBACK.rinya;
+  } else {
+    baseTileUrl = tileUrls.photo || NEARBY_SPOT_TILE_URLS_FALLBACK.photo;
+  }
+
+  const targetZoom = isSpecial ? 14 : (rawZoom < 14 ? 14 : rawZoom);
+  const fetchZoom = Math.min(18, Math.ceil(targetZoom));
+
+  const n = Math.pow(2, fetchZoom);
+  const exactX = ((lng + 180) / 360) * n;
+  const latRad = (lat * Math.PI) / 180;
+  const exactY = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+
+  const tileX = Math.floor(exactX);
+  const tileY = Math.floor(exactY);
+
+  const offsetXPercent = Math.round((exactX - tileX) * 100);
+  const offsetYPercent = Math.round((exactY - tileY) * 100);
+
+  const baseUrl = baseTileUrl.replace('{z}', fetchZoom);
+  const thumbUrl = baseUrl.replace('{x}', tileX).replace('{y}', tileY);
+
+  let fallbackThumbUrl = '';
+  if (!isOrt) {
+    const ortTemplate = tileUrls.ort || NEARBY_SPOT_TILE_URLS_FALLBACK.ort;
+    fallbackThumbUrl = ortTemplate
+      .replace('{z}', fetchZoom)
+      .replace('{x}', tileX)
+      .replace('{y}', tileY);
+  }
+
+  // 中心タイル(1枚目) + 周辺2×2の残り3枚 ＝ 計4枚を遷移先キャッシュとして先読み
+  const stepX = (exactX - tileX) >= 0.5 ? 1 : -1;
+  const stepY = (exactY - tileY) >= 0.5 ? 1 : -1;
+  const preloadUrls = [];
+  for (const dx of [0, stepX]) {
+    for (const dy of [0, stepY]) {
+      if (dx === 0 && dy === 0) continue;
+      preloadUrls.push(
+        baseUrl.replace('{x}', tileX + dx).replace('{y}', tileY + dy)
+      );
+    }
+  }
+
+  return {
+    thumbUrl,
+    fallbackThumbUrl,
+    objectPosition: `${offsetXPercent}% ${offsetYPercent}%`,
+    preloadUrls
+  };
+}
+
+function resolveNearbyRegionAndPrefNames() {
+  const params = new URLSearchParams(window.location.search);
+  const rawRegion = String(
+    (window.regionData && window.regionData.name) ||
+      params.get('region') ||
+      '関東地方'
+  ).trim();
+  const regionName =
+    !rawRegion || rawRegion.toUpperCase() === 'KANTO' ? '関東地方' : rawRegion;
+
+  const prefName = String(
+    (window.prefData && window.prefData.notes) ||
+      params.get('pref') ||
+      ''
+  ).trim();
+
+  return { regionName, prefName };
+}
+
+function buildNearbyAreaNameMap() {
+  const map = Object.create(null);
+  const areas = Array.isArray(window.areaData) ? window.areaData : [];
+  for (let i = 0; i < areas.length; i++) {
+    const a = areas[i];
+    if (!a || !a.name) continue;
+    const name = String(a.name).trim();
+    if (!name) continue;
+    const indiv = a.individualId != null ? String(a.individualId).trim() : '';
+    const parent = a.areaId != null ? String(a.areaId).trim() : '';
+    if (parent && indiv) {
+      map[`${parent}_${indiv}`] = name;
+    }
+    if (indiv) {
+      map[indiv] = name;
+    }
+  }
+  return map;
+}
+
+function resolveNearbySpotAreaName(cand, areaNameMap) {
+  const areaIdStr = String((cand && cand.areaId) || '').trim();
+  if (!areaIdStr) return '';
+  if (areaNameMap[areaIdStr]) return areaNameMap[areaIdStr];
+  const lastUnderscore = areaIdStr.lastIndexOf('_');
+  if (lastUnderscore !== -1) {
+    const tail = areaIdStr.slice(lastUnderscore + 1);
+    if (areaNameMap[tail]) return areaNameMap[tail];
+  }
+  return '';
+}
+
+function selectNearbySpotsForCard(currentSpot) {
+  if (!currentSpot) return [];
+  const baseLat = Number(currentSpot.lat);
+  const baseLng = Number(currentSpot.lng);
+  if (!Number.isFinite(baseLat) || !Number.isFinite(baseLng)) return [];
+
+  const allSpots = Array.isArray(window.spotData) ? window.spotData : [];
+  if (allSpots.length === 0) return [];
+
+  const { regionName, prefName } = resolveNearbyRegionAndPrefNames();
+  if (!prefName) return [];
+
+  const areaNameMap = buildNearbyAreaNameMap();
+  const curIndivId = String(currentSpot.individualId || currentSpot.id || '').trim();
+  const curAreaId = String(currentSpot.areaId || '').trim();
+  const curName = String(currentSpot.name || '').trim();
+
+  const candidates = [];
+  const seenKeys = new Set();
+
+  for (let i = 0; i < allSpots.length; i++) {
+    const cand = allSpots[i];
+    if (!cand || !cand.name) continue;
+
+    // ズーム値あり（個別ページが存在するスポット）のみ対象
+    if (cand.zoom == null || String(cand.zoom).trim() === '' || !Number.isFinite(Number(cand.zoom))) {
+      continue;
+    }
+
+    const cLat = Number(cand.lat);
+    const cLng = Number(cand.lng);
+    if (!Number.isFinite(cLat) || !Number.isFinite(cLng)) continue;
+
+    const cIndivId = String(cand.individualId || cand.id || '').trim();
+    const cAreaId = String(cand.areaId || '').trim();
+    const cName = String(cand.name || '').trim();
+
+    // 現在表示中スポット自身を除外
+    if (curIndivId && cIndivId && curIndivId === cIndivId && (!curAreaId || !cAreaId || curAreaId === cAreaId)) {
+      continue;
+    }
+    if (cName === curName && Math.abs(cLat - baseLat) < 0.0001 && Math.abs(cLng - baseLng) < 0.0001) {
+      continue;
+    }
+
+    const areaName = resolveNearbySpotAreaName(cand, areaNameMap);
+    if (!areaName) continue;
+
+    const dedupKey = `${cAreaId}|${cName}`;
+    if (seenKeys.has(dedupKey)) continue;
+    seenKeys.add(dedupKey);
+
+    const distMeters = calcDistanceMeters(baseLat, baseLng, cLat, cLng);
+    if (!Number.isFinite(distMeters)) continue;
+
+    const tileInfo = buildNearbySpotTileData(cand);
+    if (!tileInfo || !tileInfo.thumbUrl) continue;
+
+    const params = new URLSearchParams();
+    params.set('region', regionName);
+    params.set('pref', prefName);
+    params.set('area', areaName);
+    params.set('spot', cName);
+
+    candidates.push({
+      spot: cand,
+      spotName: cName,
+      areaName,
+      href: `/?${params.toString()}`,
+      distMeters,
+      tileInfo
+    });
+  }
+
+  if (candidates.length === 0) return [];
+  candidates.sort((a, b) => a.distMeters - b.distMeters);
+
+  // 10km以内があれば近い順に最大2件、0件の場合のみ同県内で最も近い1件
+  const within10km = candidates.filter(c => c.distMeters <= NEARBY_SPOT_MAX_DIST_METERS);
+  if (within10km.length > 0) {
+    return within10km.slice(0, NEARBY_SPOT_MAX_COUNT);
+  }
+  return candidates.slice(0, 1);
+}
+
+function buildNearbySpotCardTextHtml(item) {
+  const dictEntry =
+    typeof getSpotDictionaryEntry === 'function' ? getSpotDictionaryEntry(item.spot) : null;
+
+  const waterName = dictEntry && dictEntry.waterName ? String(dictEntry.waterName).trim() : '';
+  const regionalName = dictEntry && dictEntry.regionalName ? String(dictEntry.regionalName).trim() : '';
+  const waterRegionalText = [waterName, regionalName].filter(Boolean).join(' ');
+  const topMetaText = dictEntry ? waterRegionalText : item.areaName;
+
+  let altText = '';
+  if (dictEntry && dictEntry.alternateName) {
+    altText = Array.isArray(dictEntry.alternateName)
+      ? dictEntry.alternateName.map(a => String(a).trim()).filter(Boolean).join('・')
+      : String(dictEntry.alternateName).trim();
+  }
+  const coopText =
+    dictEntry && dictEntry.fishingCooperative ? String(dictEntry.fishingCooperative).trim() : '';
+
+  const topMetaHtml = topMetaText
+    ? `<div class="spot-nearby-water-regional">${escapeSpotHtml(topMetaText)}</div>`
+    : '';
+
+  const subParts = [];
+  if (altText) {
+    subParts.push(`<span class="spot-nearby-alt-name">${escapeSpotHtml(altText)}</span>`);
+  }
+  if (coopText) {
+    subParts.push(`<span class="spot-nearby-coop-name">${escapeSpotHtml(coopText)}</span>`);
+  }
+  const subMetaHtml =
+    subParts.length > 0 ? `<div class="spot-nearby-sub-meta">${subParts.join('')}</div>` : '';
+
+  return `${topMetaHtml}<h3 class="spot-nearby-title">${escapeSpotHtml(item.spotName)}</h3>${subMetaHtml}`;
+}
+
+function ensureNearbySpotsContainer() {
+  let container = document.getElementById('spot-nearby-section');
+  if (!container) {
+    const accessBox = document.getElementById('accessInfoBox');
+    if (!accessBox || !accessBox.parentNode) return null;
+    container = document.createElement('aside');
+    container.id = 'spot-nearby-section';
+    container.className = 'spot-nearby-section';
+    container.setAttribute('aria-label', NEARBY_SPOT_HEADING_TEXT);
+    container.style.display = 'none';
+    accessBox.insertAdjacentElement('afterend', container);
+  }
+  return container;
+}
+
+function renderNearbySpotsSection(spot) {
+  const container = ensureNearbySpotsContainer();
+  if (!container) return;
+
+  if (!spot || !spot.lat || !spot.lng) {
+    clearNearbySpotsSection();
+    return;
+  }
+
+  const spotKey = getNearbySpotKey(spot);
+  const st = window._nearbySpotsState;
+
+  // 同じスポットが既に描画済みなら、サムネイル枠を維持したままテキスト部（逆引き辞書反映）だけ更新
+  if (
+    st &&
+    st.spotKey === spotKey &&
+    Array.isArray(st.items) &&
+    st.items.length > 0 &&
+    container.dataset.spotKey === spotKey &&
+    container.querySelector('.spot-nearby-card')
+  ) {
+    const textEls = container.querySelectorAll('.spot-nearby-text');
+    if (textEls.length === st.items.length) {
+      st.items.forEach((item, idx) => {
+        textEls[idx].innerHTML = buildNearbySpotCardTextHtml(item);
+      });
+      container.style.display = 'block';
+      return;
+    }
+  }
+
+  const selected = selectNearbySpotsForCard(spot);
+  if (selected.length === 0) {
+    clearNearbySpotsSection();
+    return;
+  }
+
+  const wasUnlockedForSameSpot = !!(st && st.spotKey === spotKey && st.tilesUnlocked);
+  const nextGen = ++window._nearbySpotsGen;
+
+  window._nearbySpotsState = {
+    spotKey,
+    gen: nextGen,
+    tilesUnlocked: wasUnlockedForSameSpot,
+    tilesLoaded: false,
+    items: selected
+  };
+
+  const cardsHtml = selected
+    .map((item, idx) => {
+      const textHtml = buildNearbySpotCardTextHtml(item);
+      return `
+        <a href="${escapeSpotHtml(item.href)}" class="menu-card spot-nearby-card" data-nearby-idx="${idx}">
+          <div class="menu-thumb spot-nearby-thumb" data-nearby-thumb-idx="${idx}"></div>
+          <div class="menu-text spot-nearby-text">
+            ${textHtml}
+          </div>
+        </a>
+      `;
+    })
+    .join('');
+
+  container.dataset.spotKey = spotKey;
+  container.innerHTML = `
+    <h2 class="spot-nearby-heading">${escapeSpotHtml(NEARBY_SPOT_HEADING_TEXT)}</h2>
+    <div class="spot-nearby-list">${cardsHtml}</div>
+  `;
+  container.style.display = 'block';
+
+  // 既にこのスポットでフェードイン後タイル読込が解禁済みであれば即座にタイルを流し込む
+  if (wasUnlockedForSameSpot) {
+    loadNearbySpotTiles(spot);
+  }
+}
+
+function loadNearbySpotTiles(spot) {
+  // BOTクロール時はタイル通信を完全にスキップ（外枠＋リンクDOM＋テキストのみ）
+  if (typeof window.isSearchBot === 'function' && window.isSearchBot()) {
+    return;
+  }
+
+  const st = window._nearbySpotsState;
+  const container = document.getElementById('spot-nearby-section');
+  if (!st || !container || container.style.display === 'none') return;
+
+  const targetKey = spot ? getNearbySpotKey(spot) : st.spotKey;
+  if (!targetKey || st.spotKey !== targetKey) return;
+
+  st.tilesUnlocked = true;
+  if (st.tilesLoaded) return;
+
+  // スポット画面から離脱済みなら読み込みを中止
+  if (typeof window.isSpotScreen === 'function' && !window.isSpotScreen()) return;
+  if (spot && spot.individualId != null && window.currentSpotId && String(window.currentSpotId) !== String(spot.individualId)) {
+    return;
+  }
+
+  const items = Array.isArray(st.items) ? st.items : [];
+  if (items.length === 0) return;
+
+  st.tilesLoaded = true;
+  const currentGen = st.gen;
+
+  items.forEach((item, idx) => {
+    if (window._nearbySpotsGen !== currentGen) return;
+    const tileInfo = item && item.tileInfo;
+    if (!tileInfo || !tileInfo.thumbUrl) return;
+
+    const thumbBox = container.querySelector(`.spot-nearby-thumb[data-nearby-thumb-idx="${idx}"]`);
+    if (thumbBox && !thumbBox.querySelector('img.spot-nearby-thumb-img')) {
+      const img = document.createElement('img');
+      img.className = 'spot-nearby-thumb-img';
+      img.alt = `${item.spotName}の航空写真`;
+      img.decoding = 'async';
+      try { img.setAttribute('fetchpriority', 'low'); } catch (e) {}
+      if (tileInfo.objectPosition) {
+        img.style.objectPosition = tileInfo.objectPosition;
+      }
+
+      const markLoaded = () => {
+        if (window._nearbySpotsGen !== currentGen) return;
+        img.classList.add('is-loaded');
+      };
+      img.addEventListener('load', markLoaded, { once: true });
+      if (tileInfo.fallbackThumbUrl) {
+        img.addEventListener('error', function onErr() {
+          img.removeEventListener('error', onErr);
+          if (window._nearbySpotsGen !== currentGen) return;
+          img.src = tileInfo.fallbackThumbUrl;
+        }, { once: true });
+      }
+
+      img.src = tileInfo.thumbUrl;
+      if (img.complete && img.naturalWidth > 0) {
+        img.classList.add('is-loaded');
+      }
+
+      const attrSpan = document.createElement('span');
+      attrSpan.className = 'spot-nearby-attribution';
+      attrSpan.textContent = 'Leaflet | © 国土地理院';
+
+      thumbBox.innerHTML = '';
+      thumbBox.appendChild(img);
+      thumbBox.appendChild(attrSpan);
+    }
+
+    // 周辺2×2の残り3枚もバックグラウンドでキャッシュ先読み（中心1枚＋残り3枚＝計4枚）
+    const preloadUrls = Array.isArray(tileInfo.preloadUrls) ? tileInfo.preloadUrls : [];
+    preloadUrls.forEach(u => {
+      if (!u || window._nearbySpotsGen !== currentGen) return;
+      if (window._preloadedNearbySpotTiles.has(u)) return;
+      window._preloadedNearbySpotTiles.add(u);
+      const preloadImg = new Image();
+      preloadImg.decoding = 'async';
+      try { preloadImg.setAttribute('fetchpriority', 'low'); } catch (e) {}
+      preloadImg.src = u;
+    });
+  });
+}
+
+function clearNearbySpotsSection() {
+  window._nearbySpotsGen = (window._nearbySpotsGen || 0) + 1;
+  window._nearbySpotsState = {
+    spotKey: '',
+    gen: window._nearbySpotsGen,
+    tilesUnlocked: false,
+    tilesLoaded: false,
+    items: []
+  };
+  const container = document.getElementById('spot-nearby-section');
+  if (container) {
+    container.innerHTML = '';
+    container.style.display = 'none';
+    delete container.dataset.spotKey;
+  }
+}
+
+window.renderNearbySpotsSection = renderNearbySpotsSection;
+window.loadNearbySpotTiles = loadNearbySpotTiles;
+window.clearNearbySpotsSection = clearNearbySpotsSection;
