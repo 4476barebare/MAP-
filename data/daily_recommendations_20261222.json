@@ -566,8 +566,7 @@
             "temperatureC": 5,
             "precipitationProbabilityPct": 0,
             "windSpeedMs": 3.3,
-            "windDirection": "北",
-            "waveHeightM": 1.55
+            "windDirection": "北"
           },
           {
             "time": "12:00",
@@ -575,8 +574,7 @@
             "temperatureC": 8.5,
             "precipitationProbabilityPct": 0,
             "windSpeedMs": 1.5,
-            "windDirection": "北",
-            "waveHeightM": 1.38
+            "windDirection": "北"
           },
           {
             "time": "18:00",
@@ -584,8 +582,7 @@
             "temperatureC": 9.6,
             "precipitationProbabilityPct": 0,
             "windSpeedMs": 1.7,
-            "windDirection": "北西",
-            "waveHeightM": 1.24
+            "windDirection": "北西"
           }
         ]
       },
