@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T22:48:00+09:00",
+  "generatedAt": "2026-12-22T08:05:08+09:00",
   "targetDate": "2026-12-22",
   "timezone": "Asia/Tokyo",
   "expiresAt": "2026-12-29T06:00:00+09:00",
@@ -18,380 +18,296 @@
       "KANTO/TOKYO_location_v2.json",
       "KANTO/IBARAKI_location_v2.json"
     ],
-    "weatherSourceDate": "2026-12-21",
+    "fishMaster": "data/fish_master.json",
+    "weatherSourceDate": "2026-12-22",
     "snsLatestDate": "2026-12-20",
     "snsRadiusKm": 10,
-    "snsLookbackDays": 14
+    "snsLookbackDays": 14,
+    "sourceShas": {
+      "KANTO/integrated_catch.json": "04684a69efa7a1ddc9398f4340b85c9c2f387b84",
+      "data/CHIBA_weather_v2.json": "88d73de32780af31006245652c6ebcdf329eabc6",
+      "data/KANAGAWA_weather_v2.json": "609a8eafeca659347556c097438b9ea4b7a3469a",
+      "data/TOKYO_weather_v2.json": "35469e599e5869f209ef101c3c26192014141a0d",
+      "data/IBARAKI_weather_v2.json": "d3ced64d2547d9e2e2ed3cf35c539cfa77a1e69e",
+      "KANTO/CHIBA_location_v2.json": "7d3381c6ff5de6590e4fd1cab62a04f94ac92cb4",
+      "KANTO/KANAGAWA_location_v2.json": "bd232f5caa43fa762e09a40404aaa697e6413d96",
+      "KANTO/TOKYO_location_v2.json": "1f01fed4389067c639123bddc658c61db9263040",
+      "KANTO/IBARAKI_location_v2.json": "71024855dc1a0844f17f35cec434205238eee598",
+      "data/fish_master.json": "5683044b9df38ac3588ab33c7c418783b48d2a12"
+    }
   },
   "recommendations": [
     {
-      "id": "20261222_CHIBA_OLD_EDOGAWA",
-      "title": "千葉県・旧江戸川河口周辺のおすすめ",
+      "id": "20261222_CHIBA_57",
+      "title": "千葉県・富津北港・富津みなと公園のおすすめ",
       "prefCode": "CHIBA",
       "prefName": "千葉県",
-      "areaId": "CHIBA_UCHIBOU",
-      "areaName": "東京湾内房エリア",
+      "areaId": "CHIBA_MINAMI",
+      "areaName": "南房総エリア",
       "spot": {
-        "name": "旧江戸川河口",
-        "id": "107",
-        "lat": 35.646425,
-        "lng": 139.879539,
-        "tags": [
-          "汽水",
-          "市街地",
-          "河口"
-        ],
-        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%97%A7%E6%B1%9F%E6%88%B8%E5%B7%9D%E6%B2%B3%E5%8F%A3"
-      },
-      "fishSpecies": [
-        "サッパ",
-        "イワシ",
-        "タチウオ",
-        "シーバス"
-      ],
-      "fishingMethods": [
-        "サビキ釣り",
-        "シーバスルアー"
-      ],
-      "snsCatch": {
-        "latestDate": "2026-12-20",
-        "nearestPostDistanceKm": 5.1,
-        "nearestPostArea": "若洲海浜公園",
-        "uniquePostCount7d": 10,
-        "posts": [
-          {
-            "date": "2026-12-20",
-            "areaName": "若洲海浜公園",
-            "fish": [
-              "サッパ",
-              "イワシ"
-            ],
-            "source": "X",
-            "distanceKm": 5.1,
-            "url": "https://x.com/wakasupark/status/2134525259718308120"
-          },
-          {
-            "date": "2026-12-19",
-            "areaName": "若洲海浜公園",
-            "fish": [
-              "サッパ"
-            ],
-            "source": "X",
-            "distanceKm": 5.1,
-            "url": "https://x.com/wakasupark/status/2134192110639481306"
-          },
-          {
-            "date": "2026-12-19",
-            "areaName": "東京湾",
-            "fish": [
-              "タチウオ"
-            ],
-            "source": "Facebook",
-            "distanceKm": 5.5,
-            "url": "https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul"
-          },
-          {
-            "date": "2026-12-19",
-            "areaName": "東京湾",
-            "fish": [
-              "シーバス"
-            ],
-            "source": "Threads",
-            "distanceKm": 5.5,
-            "url": "https://www.threads.com/@ryo.0017/post/DhIsTYQGRsc"
-          }
-        ]
-      },
-      "weather": {
-        "sourceDate": "2026-12-21",
-        "targetDate": "2026-12-22",
-        "minTemperatureC": 1.5,
-        "maxTemperatureC": 9.3,
-        "maxPrecipitationProbabilityPct": 2,
-        "averagePrecipitationProbabilityPct": 0.9,
-        "maxWindSpeedMs": 2,
-        "maxWaveHeightM": 0.14,
-        "representativeHours": [
-          {
-            "time": "06:00",
-            "weatherCode": 0,
-            "temperatureC": 1.5,
-            "precipitationProbabilityPct": 0,
-            "windSpeedMs": 2,
-            "windDirection": "北",
-            "waveHeightM": 0.14
-          },
-          {
-            "time": "12:00",
-            "weatherCode": 0,
-            "temperatureC": 7.8,
-            "precipitationProbabilityPct": 0,
-            "windSpeedMs": 2,
-            "windDirection": "北",
-            "waveHeightM": 0.1
-          },
-          {
-            "time": "18:00",
-            "weatherCode": 0,
-            "temperatureC": 7.3,
-            "precipitationProbabilityPct": 2,
-            "windSpeedMs": 1.6,
-            "windDirection": "北",
-            "waveHeightM": 0.06
-          }
-        ]
-      },
-      "description": "近隣約5.1kmの若洲海浜公園周辺では、12月19〜20日にサッパやイワシの釣果投稿が確認されています。12月22日は降水確率が低く、北寄りの風も2m/s前後の予報です。河口の流れや潮の変化を見ながら、サビキ釣りやシーバスルアーで探ってみたいスポットです。"
-    },
-    {
-      "id": "20261222_KANAGAWA_FUKURA",
-      "title": "神奈川県・福浦埋立地周辺のおすすめ",
-      "prefCode": "KANAGAWA",
-      "prefName": "神奈川県",
-      "areaId": "KANAGAWA_MIURA",
-      "areaName": "三浦半島エリア",
-      "spot": {
-        "name": "福浦埋立地",
-        "id": "16",
-        "lat": 35.347335,
-        "lng": 139.653402,
+        "name": "富津北港・富津みなと公園",
+        "id": "57",
+        "lat": 35.325254,
+        "lng": 139.822125,
         "tags": [
           "海水",
-          "市街地"
+          "公園",
+          "港"
         ],
-        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E7%A6%8F%E6%B5%A6%E5%9F%8B%E7%AB%8B%E5%9C%B0"
+        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E5%8D%97%E6%88%BF%E7%B7%8F%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%AF%8C%E6%B4%A5%E5%8C%97%E6%B8%AF%E3%83%BB%E5%AF%8C%E6%B4%A5%E3%81%BF%E3%81%AA%E3%81%A8%E5%85%AC%E5%9C%92"
       },
       "fishSpecies": [
-        "イワシ",
         "アジ",
+        "コノシロ",
         "ウミタナゴ",
-        "タチウオ"
+        "ボラ",
+        "イワシ"
       ],
       "fishingMethods": [
-        "アジング",
-        "サビキ釣り",
-        "ウキ釣り"
+        "サビキ釣り"
       ],
       "snsCatch": {
         "latestDate": "2026-12-20",
-        "nearestPostDistanceKm": 4.3,
-        "nearestPostArea": "磯子海づり施設",
-        "uniquePostCount7d": 22,
+        "nearestPostDistanceKm": 1.6,
+        "nearestPostArea": "内房",
+        "uniquePostCount14d": 5,
         "posts": [
           {
-            "date": "2026-12-20",
-            "areaName": "磯子海づり施設",
+            "date": "2026-12-15",
+            "areaName": "内房",
+            "source": "Facebook",
+            "url": "https://www.facebook.com/houseimaru/posts/pfbid02aD3TCLxDnbtm6KV63k2jszLgD3thHfrARPuaPbP3R8XwfjUinTv625qtbYFj6JRZl",
+            "distanceKm": 1.6,
             "fish": [
-              "イワシ",
-              "アジ",
-              "ウミタナゴ"
-            ],
-            "source": "X",
-            "distanceKm": 4.3,
-            "url": "https://x.com/sakana_datahook/status/2134623814688604546"
-          },
-          {
-            "date": "2026-12-20",
-            "areaName": "磯子海づり施設",
-            "fish": [
-              "タチウオ"
-            ],
-            "source": "Threads",
-            "distanceKm": 4.3,
-            "url": "https://www.threads.com/@araisan33/post/DhJvEHZj5-U"
-          },
-          {
-            "date": "2026-12-20",
-            "areaName": "本牧海づり施設",
-            "fish": [
-              "イワシ",
-              "アジ"
-            ],
-            "source": "X",
-            "distanceKm": 8.4,
-            "url": "https://x.com/fishing_catch55/status/2134614970549882880"
+              "カワハギ"
+            ]
           },
           {
             "date": "2026-12-20",
             "areaName": "東扇島西公園",
+            "source": "X",
+            "url": "https://x.com/DSbYejRhxiPPEs8/status/2134471413650370875",
+            "distanceKm": 9,
             "fish": [
               "アジ",
               "コノシロ",
               "ウミタナゴ",
               "ボラ"
-            ],
+            ]
+          },
+          {
+            "date": "2026-12-18",
+            "areaName": "東扇島西公園",
             "source": "X",
-            "distanceKm": 9.8,
-            "url": "https://x.com/DSbYejRhxiPPEs8/status/2134471413650370875"
-          }
-        ]
-      },
-      "weather": {
-        "sourceDate": "2026-12-21",
-        "targetDate": "2026-12-22",
-        "minTemperatureC": 3.3,
-        "maxTemperatureC": 9,
-        "maxPrecipitationProbabilityPct": 3,
-        "averagePrecipitationProbabilityPct": 1.1,
-        "maxWindSpeedMs": 2.8,
-        "maxWaveHeightM": 0.41,
-        "representativeHours": [
-          {
-            "time": "06:00",
-            "weatherCode": 0,
-            "temperatureC": 3.3,
-            "precipitationProbabilityPct": 0,
-            "windSpeedMs": 2.8,
-            "windDirection": "北",
-            "waveHeightM": 0.41
-          },
-          {
-            "time": "12:00",
-            "weatherCode": 0,
-            "temperatureC": 8.3,
-            "precipitationProbabilityPct": 0,
-            "windSpeedMs": 2.5,
-            "windDirection": "北",
-            "waveHeightM": 0.31
-          },
-          {
-            "time": "18:00",
-            "weatherCode": 0,
-            "temperatureC": 7.8,
-            "precipitationProbabilityPct": 3,
-            "windSpeedMs": 1.8,
-            "windDirection": "北",
-            "waveHeightM": 0.24
-          }
-        ]
-      },
-      "description": "約4.3km離れた磯子海づり施設周辺では、12月20日にアジ・イワシ・ウミタナゴやタチウオの釣果投稿が確認されています。12月22日は降水確率が低く、北寄りの風は最大でも2.8m/s程度の予報です。回遊魚の動きを意識しながら、アジングやサビキ釣り、ウキ釣りで探る候補になります。"
-    },
-    {
-      "id": "20261222_KANAGAWA_DAIKOKU",
-      "title": "神奈川県・大黒海づり施設のおすすめ",
-      "prefCode": "KANAGAWA",
-      "prefName": "神奈川県",
-      "areaId": "KANAGAWA_YOKOHAMA",
-      "areaName": "川崎横浜エリア",
-      "spot": {
-        "name": "大黒海づり施設",
-        "id": "60",
-        "lat": 35.448989,
-        "lng": 139.694555,
-        "tags": [
-          "海水",
-          "有料施設",
-          "堤防"
-        ],
-        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD"
-      },
-      "fishSpecies": [
-        "イワシ",
-        "アジ",
-        "ウミタナゴ",
-        "タチウオ"
-      ],
-      "fishingMethods": [
-        "サビキ釣り",
-        "アジング",
-        "ウキ釣り"
-      ],
-      "snsCatch": {
-        "latestDate": "2026-12-20",
-        "nearestPostDistanceKm": 1.2,
-        "nearestPostArea": "横浜港大黒海釣り施設",
-        "uniquePostCount7d": 7,
-        "posts": [
-          {
-            "date": "2026-12-20",
-            "areaName": "横浜港大黒海釣り施設",
+            "url": "https://x.com/yuzao2012/status/2133902097506853366",
+            "distanceKm": 9,
             "fish": [
+              "アジ",
               "イワシ",
+              "コノシロ"
+            ]
+          },
+          {
+            "date": "2026-12-17",
+            "areaName": "東扇島西公園",
+            "source": "X",
+            "url": "https://x.com/yuzao2012/status/2133445390607470615",
+            "distanceKm": 9,
+            "fish": [
               "アジ"
-            ],
+            ]
+          },
+          {
+            "date": "2026-12-16",
+            "areaName": "東扇島西公園",
             "source": "X",
-            "distanceKm": 1.2,
-            "url": "https://x.com/fishing_catch55/status/2134614970549882880"
-          },
-          {
-            "date": "2026-12-20",
-            "areaName": "横浜港大黒海釣り施設",
-            "fish": [
-              "イワシ",
-              "アジ",
-              "ウミタナゴ"
-            ],
-            "source": "X",
-            "distanceKm": 1.2,
-            "url": "https://x.com/sakana_datahook/status/2134623814688604546"
-          },
-          {
-            "date": "2026-12-20",
-            "areaName": "磯子海づり施設",
-            "fish": [
-              "タチウオ"
-            ],
-            "source": "Threads",
-            "distanceKm": 8.3,
-            "url": "https://www.threads.com/@araisan33/post/DhJvEHZj5-U"
-          },
-          {
-            "date": "2026-12-19",
-            "areaName": "横浜港大黒海釣り施設",
+            "url": "https://x.com/yuzao2012/status/2133163028267032649",
+            "distanceKm": 9,
             "fish": [
               "アジ",
-              "イワシ"
-            ],
-            "source": "X",
-            "distanceKm": 1.2,
-            "url": "https://x.com/fishing_catch55/status/2134252592943477138"
+              "ボラ",
+              "カレイ"
+            ]
           }
         ]
       },
       "weather": {
-        "sourceDate": "2026-12-21",
+        "sourceDate": "2026-12-22",
         "targetDate": "2026-12-22",
-        "minTemperatureC": 2,
-        "maxTemperatureC": 9.4,
-        "maxPrecipitationProbabilityPct": 3,
-        "averagePrecipitationProbabilityPct": 1.1,
-        "maxWindSpeedMs": 2.4,
-        "maxWaveHeightM": 0.35,
+        "minTemperatureC": 5.6,
+        "maxTemperatureC": 9.9,
+        "maxPrecipitationProbabilityPct": 0,
+        "averagePrecipitationProbabilityPct": 0,
+        "maxWindSpeedMs": 3.9,
+        "maxWaveHeightM": 0.44,
         "representativeHours": [
           {
             "time": "06:00",
             "weatherCode": 0,
-            "temperatureC": 2,
+            "temperatureC": 5.6,
             "precipitationProbabilityPct": 0,
-            "windSpeedMs": 2.4,
-            "windDirection": "北",
-            "waveHeightM": 0.35
+            "windSpeedMs": 3.9,
+            "windDirectionDegrees": 38,
+            "waveHeightM": 0.44
           },
           {
             "time": "12:00",
             "weatherCode": 0,
             "temperatureC": 8.1,
             "precipitationProbabilityPct": 0,
-            "windSpeedMs": 2,
-            "windDirection": "北",
-            "waveHeightM": 0.23
+            "windSpeedMs": 2.9,
+            "windDirectionDegrees": 9,
+            "waveHeightM": 0.36
           },
           {
             "time": "18:00",
             "weatherCode": 0,
-            "temperatureC": 7.8,
-            "precipitationProbabilityPct": 3,
-            "windSpeedMs": 1.6,
-            "windDirection": "北",
-            "waveHeightM": 0.14
+            "temperatureC": 9.5,
+            "precipitationProbabilityPct": 0,
+            "windSpeedMs": 2,
+            "windDirectionDegrees": 51,
+            "waveHeightM": 0.28
           }
         ]
       },
-      "description": "スポットから約1.2kmの横浜港大黒海釣り施設周辺では、12月19〜20日にアジやイワシ、ウミタナゴの釣果投稿が複数確認されています。12月22日は降水確率が低く、北寄りの風も最大2.4m/s程度の予報です。堤防からのサビキ釣りやアジングを中心に、回遊のタイミングを探ってみるのがよさそうです。"
+      "description": "半径10km以内では2026-12-20の東扇島西公園周辺の釣果投稿を含む5件の重複除外済み投稿を確認。魚種はアジ・コノシロ・ウミタナゴ・ボラ・イワシが記録されています。2026-12-22は日中の降水確率が最大0%、最大風速は約3.9m/sの予報。予報波高は最大0.44m。釣果の出た魚種に合わせてサビキ釣りで探る候補です。"
     },
     {
-      "id": "20261222_TOKYO_WAKASU",
+      "id": "20261222_KANAGAWA_5",
+      "title": "神奈川県・旗山崎のおすすめ",
+      "prefCode": "KANAGAWA",
+      "prefName": "神奈川県",
+      "areaId": "KANAGAWA_MIURA",
+      "areaName": "三浦半島エリア",
+      "spot": {
+        "name": "旗山崎",
+        "id": "5",
+        "lat": 35.267175,
+        "lng": 139.728554,
+        "tags": [
+          "海水",
+          "自然",
+          "磯"
+        ],
+        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%97%97%E5%B1%B1%E5%B4%8E"
+      },
+      "fishSpecies": [
+        "アジ",
+        "コノシロ",
+        "ウミタナゴ",
+        "ボラ",
+        "タチウオ"
+      ],
+      "fishingMethods": [
+        "サビキ釣り"
+      ],
+      "snsCatch": {
+        "latestDate": "2026-12-20",
+        "nearestPostDistanceKm": 2.5,
+        "nearestPostArea": "東扇島西公園",
+        "uniquePostCount14d": 5,
+        "posts": [
+          {
+            "date": "2026-12-20",
+            "areaName": "東扇島西公園",
+            "source": "X",
+            "url": "https://x.com/DSbYejRhxiPPEs8/status/2134471413650370875",
+            "distanceKm": 2.5,
+            "fish": [
+              "アジ",
+              "コノシロ",
+              "ウミタナゴ",
+              "ボラ"
+            ]
+          },
+          {
+            "date": "2026-12-18",
+            "areaName": "東扇島西公園",
+            "source": "X",
+            "url": "https://x.com/yuzao2012/status/2133902097506853366",
+            "distanceKm": 2.5,
+            "fish": [
+              "アジ",
+              "イワシ",
+              "コノシロ"
+            ]
+          },
+          {
+            "date": "2026-12-19",
+            "areaName": "東京湾",
+            "source": "Facebook",
+            "url": "https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul",
+            "distanceKm": 7.5,
+            "fish": [
+              "タチウオ"
+            ]
+          },
+          {
+            "date": "2026-12-19",
+            "areaName": "東京湾",
+            "source": "Threads",
+            "url": "https://www.threads.com/@ryo.0017/post/DhIsTYQGRsc",
+            "distanceKm": 7.5,
+            "fish": [
+              "シーバス"
+            ]
+          },
+          {
+            "date": "2026-12-18",
+            "areaName": "東京湾",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/p/DhFNeofOxt5/",
+            "distanceKm": 7.5,
+            "fish": [
+              "マダイ",
+              "ホウボウ"
+            ]
+          }
+        ]
+      },
+      "weather": {
+        "sourceDate": "2026-12-22",
+        "targetDate": "2026-12-22",
+        "minTemperatureC": 5.4,
+        "maxTemperatureC": 9.7,
+        "maxPrecipitationProbabilityPct": 0,
+        "averagePrecipitationProbabilityPct": 0,
+        "maxWindSpeedMs": 3.8,
+        "maxWaveHeightM": 0.43,
+        "representativeHours": [
+          {
+            "time": "06:00",
+            "weatherCode": 0,
+            "temperatureC": 5.4,
+            "precipitationProbabilityPct": 0,
+            "windSpeedMs": 3.8,
+            "windDirectionDegrees": 33,
+            "waveHeightM": 0.43
+          },
+          {
+            "time": "12:00",
+            "weatherCode": 0,
+            "temperatureC": 8.2,
+            "precipitationProbabilityPct": 0,
+            "windSpeedMs": 2.8,
+            "windDirectionDegrees": 17,
+            "waveHeightM": 0.36
+          },
+          {
+            "time": "18:00",
+            "weatherCode": 0,
+            "temperatureC": 9.5,
+            "precipitationProbabilityPct": 0,
+            "windSpeedMs": 1.9,
+            "windDirectionDegrees": 52,
+            "waveHeightM": 0.3
+          }
+        ]
+      },
+      "description": "半径10km以内では2026-12-20の東扇島西公園周辺の釣果投稿を含む5件の重複除外済み投稿を確認。魚種はアジ・コノシロ・ウミタナゴ・ボラ・タチウオが記録されています。2026-12-22は日中の降水確率が最大0%、最大風速は約3.8m/sの予報。予報波高は最大0.43m。釣果の出た魚種に合わせてサビキ釣りで探る候補です。"
+    },
+    {
+      "id": "20261222_TOKYO_10",
       "title": "東京都・若洲海浜公園のおすすめ",
       "prefCode": "TOKYO",
       "prefName": "東京都",
@@ -412,181 +328,226 @@
         "サッパ",
         "イワシ",
         "タチウオ",
-        "シーバス"
+        "シーバス",
+        "マダイ"
       ],
       "fishingMethods": [
         "サビキ釣り",
-        "ルアー釣り"
+        "シーバスルアー"
       ],
       "snsCatch": {
         "latestDate": "2026-12-20",
         "nearestPostDistanceKm": 0.6,
         "nearestPostArea": "若洲海浜公園",
-        "uniquePostCount7d": 10,
+        "uniquePostCount14d": 5,
         "posts": [
           {
             "date": "2026-12-20",
             "areaName": "若洲海浜公園",
+            "source": "X",
+            "url": "https://x.com/wakasupark/status/2134525259718308120",
+            "distanceKm": 0.6,
             "fish": [
               "サッパ",
               "イワシ"
-            ],
-            "source": "X",
-            "distanceKm": 0.6,
-            "url": "https://x.com/wakasupark/status/2134525259718308120"
+            ]
           },
           {
             "date": "2026-12-19",
             "areaName": "若洲海浜公園",
+            "source": "X",
+            "url": "https://x.com/wakasupark/status/2134192110639481306",
+            "distanceKm": 0.6,
             "fish": [
               "サッパ"
-            ],
-            "source": "X",
-            "distanceKm": 0.6,
-            "url": "https://x.com/wakasupark/status/2134192110639481306"
+            ]
           },
           {
             "date": "2026-12-19",
             "areaName": "東京湾",
+            "source": "Facebook",
+            "url": "https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul",
+            "distanceKm": 6.4,
             "fish": [
               "タチウオ"
-            ],
-            "source": "Facebook",
-            "distanceKm": 6.4,
-            "url": "https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul"
+            ]
           },
           {
             "date": "2026-12-19",
             "areaName": "東京湾",
+            "source": "Threads",
+            "url": "https://www.threads.com/@ryo.0017/post/DhIsTYQGRsc",
+            "distanceKm": 6.4,
             "fish": [
               "シーバス"
-            ],
-            "source": "Threads",
+            ]
+          },
+          {
+            "date": "2026-12-18",
+            "areaName": "東京湾",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/p/DhFNeofOxt5/",
             "distanceKm": 6.4,
-            "url": "https://www.threads.com/@ryo.0017/post/DhIsTYQGRsc"
+            "fish": [
+              "マダイ",
+              "ホウボウ"
+            ]
           }
         ]
       },
       "weather": {
-        "sourceDate": "2026-12-21",
+        "sourceDate": "2026-12-22",
         "targetDate": "2026-12-22",
-        "minTemperatureC": 1.8,
-        "maxTemperatureC": 9.3,
-        "maxPrecipitationProbabilityPct": 2,
-        "averagePrecipitationProbabilityPct": 0.5,
-        "maxWindSpeedMs": 1.9,
-        "maxWaveHeightM": 0.17,
+        "minTemperatureC": 1.6,
+        "maxTemperatureC": 10.1,
+        "maxPrecipitationProbabilityPct": 0,
+        "averagePrecipitationProbabilityPct": 0,
+        "maxWindSpeedMs": 1.7,
+        "maxWaveHeightM": 0.13,
         "representativeHours": [
           {
             "time": "06:00",
             "weatherCode": 0,
-            "temperatureC": 1.8,
+            "temperatureC": 1.6,
             "precipitationProbabilityPct": 0,
-            "windSpeedMs": 1.9,
-            "windDirection": "北",
-            "waveHeightM": 0.17
+            "windSpeedMs": 1.7,
+            "windDirectionDegrees": 338,
+            "waveHeightM": 0.13
           },
           {
             "time": "12:00",
             "weatherCode": 0,
-            "temperatureC": 7.8,
+            "temperatureC": 8.2,
             "precipitationProbabilityPct": 0,
-            "windSpeedMs": 1.8,
-            "windDirection": "北",
-            "waveHeightM": 0.11
+            "windSpeedMs": 1.1,
+            "windDirectionDegrees": 344,
+            "waveHeightM": 0.09
           },
           {
             "time": "18:00",
             "weatherCode": 0,
-            "temperatureC": 7.6,
-            "precipitationProbabilityPct": 2,
-            "windSpeedMs": 1.5,
-            "windDirection": "北",
+            "temperatureC": 8.9,
+            "precipitationProbabilityPct": 0,
+            "windSpeedMs": 1.2,
+            "windDirectionDegrees": 54,
             "waveHeightM": 0.07
           }
         ]
       },
-      "description": "若洲海浜公園の周辺約0.6kmでは、12月19〜20日にサッパやイワシの釣果投稿が確認されています。12月22日は北寄りの風が2m/s未満、降水確率も低い予報です。足元の回遊を意識したサビキ釣りを軸に、状況に応じてルアーも選択肢に入れられそうです。"
+      "description": "半径10km以内では2026-12-20の若洲海浜公園周辺の釣果投稿を含む5件の重複除外済み投稿を確認。魚種はサッパ・イワシ・タチウオ・シーバス・マダイが記録されています。2026-12-22は日中の降水確率が最大0%、最大風速は約1.7m/sの予報。予報波高は最大0.13m。釣果の出た魚種に合わせてサビキ釣り・シーバスルアーで探る候補です。"
     },
     {
-      "id": "20261222_IBARAKI_NAKAGAWA",
-      "title": "茨城県・那珂川河口のおすすめ",
+      "id": "20261222_IBARAKI_3",
+      "title": "茨城県栃木県・大津港のおすすめ",
       "prefCode": "IBARAKI",
       "prefName": "茨城県栃木県",
       "areaId": "IBARAKI_HITACHI",
       "areaName": "北茨城エリア",
       "spot": {
-        "name": "那珂川河口",
-        "id": "1",
-        "lat": 36.336229,
-        "lng": 140.589523,
+        "name": "大津港",
+        "id": "3",
+        "lat": 36.827286,
+        "lng": 140.788443,
         "tags": [
-          "汽水",
-          "市街地",
-          "河口"
+          "海水",
+          "閑静",
+          "港"
         ],
-        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%82%A3%E7%8F%82%E5%B7%9D%E6%B2%B3%E5%8F%A3"
+        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%A7%E6%B4%A5%E6%B8%AF"
       },
       "fishSpecies": [
-        "シーバス"
+        "イシモチ",
+        "コノシロ",
+        "イワシ",
+        "サバ",
+        "アジ"
       ],
       "fishingMethods": [
-        "シーバスルアー"
+        "サビキ釣り",
+        "投げ釣り"
       ],
       "snsCatch": {
         "latestDate": "2026-12-19",
-        "nearestPostDistanceKm": 0.5,
-        "nearestPostArea": "那珂川",
-        "uniquePostCount7d": 1,
+        "nearestPostDistanceKm": 1.4,
+        "nearestPostArea": "大津港",
+        "uniquePostCount14d": 3,
         "posts": [
           {
             "date": "2026-12-19",
-            "areaName": "那珂川",
+            "areaName": "大津港",
+            "source": "X",
+            "url": "https://x.com/kujira3150/status/2134189402410942684",
+            "distanceKm": 1.4,
             "fish": [
-              "シーバス"
-            ],
-            "source": "Threads",
-            "distanceKm": 0.5,
-            "url": "https://www.threads.com/@stand_by_jii/post/DhIwYS4mq1i"
+              "イシモチ",
+              "コノシロ",
+              "イワシ"
+            ]
+          },
+          {
+            "date": "2026-12-16",
+            "areaName": "大津港",
+            "source": "X",
+            "url": "https://x.com/tsuri_map/status/2133110252241355249",
+            "distanceKm": 1.4,
+            "fish": [
+              "サバ",
+              "イワシ"
+            ]
+          },
+          {
+            "date": "2026-12-13",
+            "areaName": "大津港",
+            "source": "X",
+            "url": "https://x.com/kujira3150/status/2132032840519004191",
+            "distanceKm": 1.4,
+            "fish": [
+              "アジ",
+              "コノシロ"
+            ]
           }
         ]
       },
       "weather": {
-        "sourceDate": "2026-12-21",
+        "sourceDate": "2026-12-22",
         "targetDate": "2026-12-22",
-        "minTemperatureC": 3.8,
-        "maxTemperatureC": 9.8,
+        "minTemperatureC": 1.4,
+        "maxTemperatureC": 10.3,
         "maxPrecipitationProbabilityPct": 0,
         "averagePrecipitationProbabilityPct": 0,
-        "maxWindSpeedMs": 3.5,
+        "maxWindSpeedMs": 2.2,
+        "maxWaveHeightM": 1.25,
         "representativeHours": [
           {
             "time": "06:00",
             "weatherCode": 0,
-            "temperatureC": 5,
+            "temperatureC": 1.4,
             "precipitationProbabilityPct": 0,
-            "windSpeedMs": 3.3,
-            "windDirection": "北"
+            "windSpeedMs": 2.2,
+            "windDirectionDegrees": 302,
+            "waveHeightM": 1.25
           },
           {
             "time": "12:00",
             "weatherCode": 0,
-            "temperatureC": 8.5,
+            "temperatureC": 9.2,
             "precipitationProbabilityPct": 0,
-            "windSpeedMs": 1.5,
-            "windDirection": "北"
+            "windSpeedMs": 2.2,
+            "windDirectionDegrees": 236,
+            "waveHeightM": 1.12
           },
           {
             "time": "18:00",
             "weatherCode": 0,
-            "temperatureC": 9.6,
+            "temperatureC": 8.2,
             "precipitationProbabilityPct": 0,
-            "windSpeedMs": 1.7,
-            "windDirection": "北西"
+            "windSpeedMs": 1.6,
+            "windDirectionDegrees": 304,
+            "waveHeightM": 1.06
           }
         ]
       },
-      "description": "約0.5km離れた那珂川周辺では、12月19日にシーバスの釣果投稿が確認されています。12月22日は降水確率が低く、北寄りの風も日中は弱まる予報です。河口の流れの変化や本流と岸際の境目を意識して、シーバスルアーで探ってみたいスポットです。"
+      "description": "半径10km以内では2026-12-19の大津港周辺の釣果投稿を含む3件の重複除外済み投稿を確認。魚種はイシモチ・コノシロ・イワシ・サバ・アジが記録されています。2026-12-22は日中の降水確率が最大0%、最大風速は約2.2m/sの予報。予報波高は最大1.25m。釣果の出た魚種に合わせてサビキ釣り・投げ釣りで探る候補です。"
     }
   ]
 }
