@@ -1,7 +1,16 @@
 {
-  "generated": "2026-12-20T18:00:23+09:00",
-  "count": 550,
+  "generated": "2026-12-21T06:02:14+09:00",
+  "count": 557,
   "items": [
+    {
+      "date": "2027-02-07",
+      "favicon": "https://www.google.com/s2/favicons?domain=prtimes.jp&sz=128",
+      "thumbnail": "",
+      "title": "【2月7日開催】千葉・勝浦市の海岸でビーチクリーンとビーチコーミングの「担い手活動」体験、各回20名募集で2月27日にも実施",
+      "source_name": "PR TIMES",
+      "source_url": "https://prtimes.jp/main/html/rd/p/000001103.000055787.html",
+      "category": "ビーチクリーンイベント"
+    },
     {
       "date": "2027-01-23",
       "favicon": "https://www.google.com/s2/favicons?domain=myfc.co.jp&sz=128",
@@ -55,6 +64,69 @@
       "source_name": "ZeniX",
       "source_url": "https://zenix-jp.com/info/2359/",
       "category": "ビーチクリーンイベント"
+    },
+    {
+      "date": "2026-12-20",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2025/12/ee7ea307349c663707f4c0e0efa2feac.jpg?resize=768%2C1024&ssl=1",
+      "title": "寒ヒラメのハイシーズン到来、堤防や港湾でソルトクランクを使った狙い方と今季の傾向を紹介",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/460452/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-20",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-37.jpg?fit=1024%2C722&ssl=1",
+      "title": "メバルプラグの王道「シャロー・マジック」は水面直下20cmを攻略、3サイズの使い分けを解説",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/458612/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-20",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-92.jpg?fit=1024%2C722&ssl=1",
+      "title": "デュエル「イージーQ マグネットTG」はパタパタ史上最大の飛距離で真冬の大型イカを狙う非ダート系エギ",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/459977/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-20",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.fnn.jp&sz=128",
+      "thumbnail": "",
+      "title": "宮城・南三陸町で年末恒例の「歌津あわび祭り」が開かれ、地元産活アワビ約1キロ入りを市価より3割ほど安い9000円で250箱限定販売",
+      "source_name": "FNNプライムオンライン",
+      "source_url": "https://www.fnn.jp/articles/-/1175266",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-20",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
+      "thumbnail": "",
+      "title": "千葉・成田市の養魚場が、9月の台風で印旛沼の堤防が決壊しニシキゴイなど約10万匹を流されてから3か月、コイの販売や釣り堀など一部営業を再開も養殖事業は再開できず",
+      "source_name": "NHKニュース",
+      "source_url": "https://news.web.nhk/newsweb/na/nd-20261220de94663",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-20",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsuribito.online&sz=128",
+      "thumbnail": "",
+      "title": "ダイワ「銀狼王牙 SMT」は短いSMT穂先と先短胴長設計で食い渋るチヌの小さなアタリを捉えるフカセ竿、5.08mの2モデルで1月発売予定",
+      "source_name": "釣り人のために",
+      "source_url": "https://www.tsuribito.online/daiwa-ginro-ohga-smt/",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2026-12-20",
+      "favicon": "https://www.google.com/s2/favicons?domain=troutnews.info&sz=128",
+      "thumbnail": "",
+      "title": "Trout Spoons Labのエリアトラウト用スプーン各種に新色が追加され、20日19時から発売開始",
+      "source_name": "トラウトフィッシングニュース",
+      "source_url": "https://troutnews.info/2026/12/20/lure/67963/",
+      "category": "釣具新製品"
     },
     {
       "date": "2026-12-20",
@@ -208,6 +280,24 @@
       "source_name": "TSURINEWS",
       "source_url": "https://tsurinews.jp/419765/",
       "category": "釣りニュース"
+    },
+    {
+      "date": "2026-12-19",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.infoseek.co.jp&sz=128",
+      "thumbnail": "",
+      "title": "京都・舞鶴市が府のブランド魚「都まぐろ」丸ごと1本（8〜10キロ）をふるさと納税返礼品に加え、寄付額14万円で限定20本、21日から受付開始し生け締め・冷蔵便で届ける",
+      "source_name": "Infoseekニュース",
+      "source_url": "https://news.infoseek.co.jp/article/yomiuri_20261218_gyt1t00371/",
+      "category": "水産業"
+    },
+    {
+      "date": "2026-12-19",
+      "favicon": "https://www.google.com/s2/favicons?domain=troutnews.info&sz=128",
+      "thumbnail": "",
+      "title": "アイジェットリンクのエリアトラウト用スプーン「プルーラ3.7g」に新色「忍者ブラウン」と「ピンク/グロー」が追加",
+      "source_name": "トラウトフィッシングニュース",
+      "source_url": "https://troutnews.info/2026/12/19/lure/67950/",
+      "category": "釣具新製品"
     },
     {
       "date": "2026-12-19",
@@ -1584,33 +1674,6 @@
       "title": "名古屋港沖の冬エギタコで1.6kgを頭に船中8匹、強風下でも4人全員安打を達成",
       "source_name": "TSURINEWS",
       "source_url": "https://tsurinews.jp/419515/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
-      "thumbnail": "../cmsimg/tpc185431-3.png?t=1797325149",
-      "title": "キャスティングのプリペイド決済「CAS Pay」は5のつく日にチャージ額の3％ボーナスを付与",
-      "source_name": "キャスティング",
-      "source_url": "https://castingnet.jp/news/detail.php?no=185431",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=castingnet.jp&sz=128",
-      "thumbnail": "../cmsimg/tpc270146-3.png?t=1797325149",
-      "title": "キャスティング全店で12月14〜20日に60歳以上会員向け「グランドジェネレーションDAY」を実施",
-      "source_name": "キャスティング",
-      "source_url": "https://castingnet.jp/news/detail.php?no=270146",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-15",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
-      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/21154be82151813ee776ade289724c1c.jpg?resize=640%2C353&#038;ssl=1",
-      "title": "静岡・袋井で「第8回ヒラメ王決定戦」に109名が参戦、50cm以上の良型も登場し堀田光哉さんも参加",
-      "source_name": "釣具新聞",
-      "source_url": "https://tsurigu-np.jp/news/33890/",
       "category": "釣りニュース"
     },
     {
