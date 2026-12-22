@@ -78,7 +78,7 @@
   <!-- 0ms同期SEOブートストラップ（生HTMLの静的canonical="/"を廃止し、外部通信ゼロで正規URL・基本メタを即時確定） -->
   <script>
     (function() {
-      window.__ASSET_VERSION__ = '20261221';
+      window.__ASSET_VERSION__ = '20261223';
       var SITE_ORIGIN = 'https://turiiko-navi.com';
       var REGION_ALIAS = { KANTO: '関東地方' };
 
@@ -222,6 +222,11 @@
           window._sitemapArticlesXmlPromise = fetch('/sitemap-articles.xml', { priority: 'high' })
             .then(function(r) { return r.ok ? r.text() : ''; })
             .catch(function() { return ''; });
+          if (s0) {
+            window._dynamicAffiliatePrefetchPromise = fetch('/data/dynamic_affiliate.json')
+              .then(function(r) { return r.ok ? r.json() : null; })
+              .catch(function() { return null; });
+          }
         }
       }
     })();
@@ -234,9 +239,9 @@
   <link rel="preconnect" href="https://cyberjapandata.gsi.go.jp" crossorigin>
   <link rel="dns-prefetch" href="https://cyberjapandata.gsi.go.jp">
   <link rel="preload" href="/lib/leaflet/leaflet.js?v=1.9.4" as="script">
-  <link rel="preload" href="/js/regionLoader.js?v=20261221" as="script">
+  <link rel="preload" href="/js/regionLoader.js?v=20261223" as="script">
 
-  <link rel="stylesheet" href="/css/main.css?v=20261221">
+  <link rel="stylesheet" href="/css/main.css?v=20261223">
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css?v=1.9.4"/>
 
   <!-- Google tag (gtag.js) - GA4 -->
@@ -362,6 +367,8 @@
 </aside>
 <!-- 👇 スポット詳細・アクセス情報表示エリア（SPOT画面のみ表示） -->
 <aside class="access-info" id="accessInfoBox" aria-label="スポット詳細・アクセス情報" style="display: none;"></aside>
+<!-- 👇 SPOT画面専用：method連動 動的アフィリエイト（2商品縦並び）＋関連記事カード（最大2件） -->
+<aside id="spot-dynamic-af-section" class="spot-dynamic-af-section" aria-label="おすすめ釣具・関連ガイド" style="display: none;"></aside>
 <!-- 👇 SPOT画面専用：周辺の釣り場スポットリンクカード（ランキング直上・最大2件／10km以内なし時は最寄り1件） -->
 <aside id="spot-nearby-section" class="spot-nearby-section" aria-label="周辺の釣り場スポット" style="display: none;"></aside>
 <!-- 👇 マップ下部コンテンツ（PREF画面は .is-pref-layout、AREA画面は .is-area-layout で並び替え。REGION/SPOTは現行維持） -->
@@ -624,8 +631,8 @@ window.detachSiteGuideBox = function() {
 <!-- ★ deferを付けず実行順序を100%維持（Leaflet・polyline-encodedは自前配信、regionLoader.jsは全画面必須の共通コア） -->
 <script src="/lib/leaflet/leaflet.js?v=1.9.4"></script>
 <script src="/lib/leaflet/Polyline.encoded.js?v=0.0.9"></script>
-<script src="/js/header.js?v=20261221"></script>
-<script src="/js/regionLoader.js?v=20261221"></script>
+<script src="/js/header.js?v=20261223"></script>
+<script src="/js/regionLoader.js?v=20261223"></script>
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
 </body>
