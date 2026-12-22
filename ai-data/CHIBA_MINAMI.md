@@ -5,7 +5,7 @@ pref_name: "千葉県"
 area_id: "CHIBA_MINAMI"
 area_name: "南房総エリア"
 spot_count: 58
-last_updated: "2026-12-18"
+last_updated: "2026-12-22"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

@@ -5,7 +5,7 @@ pref_name: "茨城県栃木県"
 area_id: "IBARAKI_KASUMIGAURA"
 area_name: "霞ヶ浦エリア"
 spot_count: 21
-last_updated: "2026-12-18"
+last_updated: "2026-12-22"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

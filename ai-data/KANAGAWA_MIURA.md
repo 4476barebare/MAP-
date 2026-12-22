@@ -5,7 +5,7 @@ pref_name: "神奈川県"
 area_id: "KANAGAWA_MIURA"
 area_name: "三浦半島エリア"
 spot_count: 44
-last_updated: "2026-12-18"
+last_updated: "2026-12-22"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---

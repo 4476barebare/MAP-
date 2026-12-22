@@ -2,7 +2,7 @@
 title: "神奈川県の魚種別釣り場一覧"
 pref_code: "KANAGAWA"
 pref_name: "神奈川県"
-last_updated: "2026-12-18"
+last_updated: "2026-12-22"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
