@@ -102,6 +102,7 @@ function renderAccessInfo(spot) {
         renderShopSection(spot);
     }
     try {
+        if (typeof renderSpotDynamicAffiliateSection === 'function') renderSpotDynamicAffiliateSection(spot);
         if (typeof renderNearbySpotsSection === 'function') renderNearbySpotsSection(spot);
         if (typeof showSpotActionBar === 'function') showSpotActionBar(spot);
         if (typeof recordSpotHistory === 'function') recordSpotHistory(spot);
@@ -3934,6 +3935,7 @@ function clearAccessInfo() {
         container.style.display = 'none';
     }
     try {
+        if (typeof clearSpotDynamicAffiliateSection === 'function') clearSpotDynamicAffiliateSection();
         if (typeof clearNearbySpotsSection === 'function') clearNearbySpotsSection();
         if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
     } catch (e) {}
@@ -3973,6 +3975,7 @@ function clearSpotUI() {
     if (typeof toggleSeafloorMode === 'function') {toggleSeafloorMode(false);}
     if (typeof toggleFishMarkersVisible === 'function') {toggleFishMarkersVisible(true);}
     try {
+        if (typeof clearSpotDynamicAffiliateSection === 'function') clearSpotDynamicAffiliateSection();
         if (typeof clearNearbySpotsSection === 'function') clearNearbySpotsSection();
         if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
     } catch (e) {}
@@ -6260,3 +6263,376 @@ function clearNearbySpotsSection() {
 window.renderNearbySpotsSection = renderNearbySpotsSection;
 window.loadNearbySpotTiles = loadNearbySpotTiles;
 window.clearNearbySpotsSection = clearNearbySpotsSection;
+// ============================================================================
+// ★ スポット詳細画面：method連動 動的アフィリエイト（2商品縦並び）＋関連記事カード
+//    ・配置：#accessInfoBox 直下 ／ #spot-nearby-section 直上（#spot-dynamic-af-section）
+//    ・データ：/data/dynamic_affiliate.json（1セッション1回メモリキャッシュ）
+//    ・選出ルール：
+//        1. スポットの method を「記事あり優先・記事未実装は後ろへ降格」に安定ソート
+//        2. 先頭（1件目）メソッドの候補ペア配列から「日付(JST)＋スポット名＋メソッド名」で
+//           日替わり固定の1ペア（2商品）を .af-inline-item.is-multi で表示（タグは1文字も非改変）
+//        3. 直後に記事ありメソッドの1件目・2件目の記事カードを sitemap-articles.xml から表示
+//        4. 未実装メソッドのみの場合は該当メソッドのアフィリエイトのみ表示（記事カードなし）
+//        5. method 空欄スポットは season ペアを表示（記事カードなし）
+//    ・規約・二重発火防止：
+//        - 所属県の逆引き辞書JSON確定前は描画を保留し、season の一瞬誤表示・1×1計測タグの
+//          二重発火を防止。同一描画キーならDOM再生成をスキップ。
+// ============================================================================
+window._dynamicAffiliateCache = window._dynamicAffiliateCache || null;
+window._dynamicAffiliatePromise = window._dynamicAffiliatePromise || null;
+window._spotDynamicAfGen = window._spotDynamicAfGen || 0;
+window._spotDynamicAfRenderedKey = window._spotDynamicAfRenderedKey || '';
+
+function loadDynamicAffiliateData(retries = 1) {
+  if (window._dynamicAffiliateCache) {
+    return Promise.resolve(window._dynamicAffiliateCache);
+  }
+  if (window._dynamicAffiliatePromise) {
+    return window._dynamicAffiliatePromise;
+  }
+
+  const fetchWithRetry = (attempt) => fetch('/data/dynamic_affiliate.json')
+    .then(res => {
+      if (!res.ok) throw new Error('dynamic_affiliate.json HTTP ' + res.status);
+      return res.json();
+    })
+    .catch(err => {
+      if (attempt < retries) {
+        return new Promise(resolve => setTimeout(resolve, 300))
+          .then(() => fetchWithRetry(attempt + 1));
+      }
+      throw err;
+    });
+
+  window._dynamicAffiliatePromise = (async () => {
+    try {
+      if (window._dynamicAffiliatePrefetchPromise) {
+        const prefetched = await window._dynamicAffiliatePrefetchPromise;
+        window._dynamicAffiliatePrefetchPromise = null;
+        if (prefetched && Array.isArray(prefetched.pairs) && prefetched.methods) {
+          window._dynamicAffiliateCache = prefetched;
+          return prefetched;
+        }
+      }
+      const data = await fetchWithRetry(0);
+      if (data && Array.isArray(data.pairs) && data.methods && typeof data.methods === 'object') {
+        window._dynamicAffiliateCache = data;
+        return data;
+      }
+      return null;
+    } catch (err) {
+      window._dynamicAffiliatePromise = null;
+      console.warn('動的アフィリエイトJSON取得スキップ:', err && err.message ? err.message : err);
+      return null;
+    }
+  })();
+
+  return window._dynamicAffiliatePromise;
+}
+
+function normalizeSpotMethodsList(rawMethod) {
+  if (!rawMethod) return [];
+  const arr = Array.isArray(rawMethod)
+    ? rawMethod
+    : String(rawMethod).split(/[、,，/／・\n]+/);
+  const out = [];
+  for (let i = 0; i < arr.length; i++) {
+    const m = String(arr[i] == null ? '' : arr[i]).trim();
+    if (m && !out.includes(m)) out.push(m);
+  }
+  return out;
+}
+
+function hashDynamicAfSeed(str) {
+  let h = 2166136261 >>> 0;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function getDynamicAfTodayJst() {
+  if (typeof getTodayYmdJST === 'function') {
+    return getTodayYmdJST();
+  }
+  const now = new Date();
+  const jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  const y = jst.getFullYear();
+  const m = String(jst.getMonth() + 1).padStart(2, '0');
+  const d = String(jst.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function normalizeDynamicAfThumbUrl(rawImg) {
+  const img = String(rawImg || '').trim();
+  if (!img) return '';
+  if (/^(https?:)?\/\//i.test(img) || img.startsWith('/') || img.startsWith('../') || img.startsWith('./')) {
+    return img;
+  }
+  return '/' + img;
+}
+
+function extractArticleFilenameFromUrl(rawUrl) {
+  const clean = String(rawUrl || '').trim().split(/[?#]/)[0];
+  if (!clean) return '';
+  const parts = clean.split('/').filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : '';
+}
+
+function resolveSpotDynamicAffiliatePlan(spot, dictEntry, afData) {
+  if (!spot || !afData || !Array.isArray(afData.pairs) || !afData.methods) {
+    return null;
+  }
+
+  const rawMethods = normalizeSpotMethodsList(
+    (dictEntry && dictEntry.method != null && dictEntry.method !== '')
+      ? dictEntry.method
+      : (spot.method || '')
+  );
+
+  // dynamic_affiliate.json に定義されている有効メソッドのみ抽出
+  const validMethods = rawMethods.filter(m => {
+    const info = afData.methods[m];
+    return info && Array.isArray(info.pairs) && info.pairs.length > 0;
+  });
+
+  // 記事ありメソッドを優先し、未実装メソッドは後ろへ降格（元の登録順は維持）
+  const withArticle = [];
+  const withoutArticle = [];
+  for (let i = 0; i < validMethods.length; i++) {
+    const m = validMethods[i];
+    const art = String((afData.methods[m] && afData.methods[m].article) || '').trim();
+    if (art) {
+      withArticle.push(m);
+    } else {
+      withoutArticle.push(m);
+    }
+  }
+  const orderedMethods = [...withArticle, ...withoutArticle];
+  const primaryMethod = orderedMethods[0] || '';
+
+  let candidatePairs = [];
+  if (primaryMethod && afData.methods[primaryMethod] && Array.isArray(afData.methods[primaryMethod].pairs)) {
+    candidatePairs = afData.methods[primaryMethod].pairs.filter(
+      idx => Number.isInteger(idx) && Array.isArray(afData.pairs[idx]) && afData.pairs[idx].length > 0
+    );
+  }
+  if (candidatePairs.length === 0 && Array.isArray(afData.season)) {
+    candidatePairs = afData.season.filter(
+      idx => Number.isInteger(idx) && Array.isArray(afData.pairs[idx]) && afData.pairs[idx].length > 0
+    );
+  }
+  if (candidatePairs.length === 0) return null;
+
+  // 日替わり固定選出（スポット名＋JST日付＋採用メソッドで決定）
+  const todayKey = getDynamicAfTodayJst();
+  const seedKey = `${todayKey}|${String(spot.name || '').trim()}|${primaryMethod || 'season'}`;
+  const chosenPairIdx = candidatePairs[hashDynamicAfSeed(seedKey) % candidatePairs.length];
+  const pairHtmls = afData.pairs[chosenPairIdx];
+  if (!Array.isArray(pairHtmls) || pairHtmls.length === 0) return null;
+
+  // 関連記事ファイル名（記事ありメソッドの1件目・2件目のみ、重複除外）
+  const articleFiles = [];
+  for (let i = 0; i < withArticle.length && articleFiles.length < 2; i++) {
+    const artFile = String((afData.methods[withArticle[i]] && afData.methods[withArticle[i]].article) || '').trim();
+    if (artFile && !articleFiles.includes(artFile)) {
+      articleFiles.push(artFile);
+    }
+  }
+
+  return {
+    primaryMethod: primaryMethod || 'season',
+    pairIndex: chosenPairIdx,
+    pairHtmls,
+    articleFiles
+  };
+}
+
+function resolveSitemapArticlesByFilenames(articleFiles, articlesData) {
+  if (!Array.isArray(articleFiles) || articleFiles.length === 0) return [];
+  const list = articlesData && Array.isArray(articlesData.articles) ? articlesData.articles : [];
+  if (list.length === 0) return [];
+
+  const byFile = Object.create(null);
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    if (!item || !item.url) continue;
+    const fname = extractArticleFilenameFromUrl(item.url);
+    if (fname && !byFile[fname]) {
+      byFile[fname] = item;
+    }
+  }
+
+  const matched = [];
+  const seenUrls = new Set();
+  for (let i = 0; i < articleFiles.length; i++) {
+    const targetFile = extractArticleFilenameFromUrl(articleFiles[i]);
+    const hit = targetFile ? byFile[targetFile] : null;
+    if (hit && hit.url && !seenUrls.has(hit.url)) {
+      seenUrls.add(hit.url);
+      matched.push(hit);
+    }
+  }
+  return matched;
+}
+
+function ensureSpotDynamicAffiliateContainer() {
+  let container = document.getElementById('spot-dynamic-af-section');
+  if (!container) {
+    const accessBox = document.getElementById('accessInfoBox');
+    if (!accessBox || !accessBox.parentNode) return null;
+    container = document.createElement('aside');
+    container.id = 'spot-dynamic-af-section';
+    container.className = 'spot-dynamic-af-section';
+    container.setAttribute('aria-label', 'おすすめ釣具・関連ガイド');
+    container.style.display = 'none';
+    accessBox.insertAdjacentElement('afterend', container);
+  }
+  return container;
+}
+
+function isSpotStillActiveForDynamicAf(spot, reqGen) {
+  if (window._spotDynamicAfGen !== reqGen) return false;
+  if (typeof window.isSpotScreen === 'function' && !window.isSpotScreen()) return false;
+  if (spot && spot.individualId != null && window.currentSpotId != null) {
+    if (String(window.currentSpotId) !== String(spot.individualId)) return false;
+  }
+  return true;
+}
+
+async function renderSpotDynamicAffiliateSection(spot) {
+  const container = ensureSpotDynamicAffiliateContainer();
+  if (!container) return;
+
+  if (!spot || !spot.name) {
+    clearSpotDynamicAffiliateSection();
+    return;
+  }
+
+  const reqGen = ++window._spotDynamicAfGen;
+  const regionCode = window.currentRegion || 'KANTO';
+  const rawPref = spot._prefCode
+    || (spot.areaId ? String(spot.areaId).split('_')[0] : '')
+    || window.currentPref
+    || '';
+  const cleanPref = String(rawPref).trim().split('/').pop().split('_')[0];
+  const dictCacheKey = cleanPref ? `${regionCode}_${cleanPref}` : '';
+
+  // 辞書キャッシュ未確定の場合は、season誤表示と1×1計測タグ二重発火を防ぐため辞書到着とJSON取得を並列待機
+  const needsDictWait = !!(
+    cleanPref &&
+    typeof loadPrefDictionaryJson === 'function' &&
+    (!window.prefDictionaryCache || !Object.prototype.hasOwnProperty.call(window.prefDictionaryCache, dictCacheKey))
+  );
+
+  const [afData] = await Promise.all([
+    loadDynamicAffiliateData(),
+    needsDictWait ? loadPrefDictionaryJson(cleanPref).catch(() => null) : Promise.resolve(null)
+  ]);
+
+  if (!isSpotStillActiveForDynamicAf(spot, reqGen)) return;
+  if (!afData) {
+    container.style.display = 'none';
+    return;
+  }
+
+  const dictEntry = typeof getSpotDictionaryEntry === 'function' ? getSpotDictionaryEntry(spot) : null;
+  const plan = resolveSpotDynamicAffiliatePlan(spot, dictEntry, afData);
+  if (!plan) {
+    clearSpotDynamicAffiliateSection();
+    return;
+  }
+
+  // 記事ありメソッドが1件以上ある場合のみ sitemap-articles.xml キャッシュから記事カード情報を解決
+  let articleCards = [];
+  if (plan.articleFiles.length > 0) {
+    let articlesData = window._sitemapArticlesCache || null;
+    if (!articlesData && typeof window.loadSitemapArticles === 'function') {
+      try {
+        articlesData = await window.loadSitemapArticles({ priority: 'high' });
+      } catch (e) {
+        articlesData = null;
+      }
+    }
+    if (!isSpotStillActiveForDynamicAf(spot, reqGen)) return;
+    articleCards = resolveSitemapArticlesByFilenames(plan.articleFiles, articlesData);
+  }
+
+  const spotKey = typeof getNearbySpotKey === 'function' ? getNearbySpotKey(spot) : String(spot.name || '');
+  const renderKey = `${spotKey}::${plan.primaryMethod}::${plan.pairIndex}::${articleCards.map(a => a.url).join('|')}`;
+
+  // 同一スポット・同一ペア・同一記事カードが既に描画済みならDOM再生成せずスキップ（1×1計測タグ再発火防止）
+  if (
+    window._spotDynamicAfRenderedKey === renderKey &&
+    container.dataset.dynamicAfKey === renderKey &&
+    container.querySelector('.af-inline-item')
+  ) {
+    container.style.display = 'block';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+
+  // 1. 動的アフィリエイト枠（.af-inline-item.is-multi 内に .af-inline-row を2段縦並び・HTMLタグ非改変）
+  const afBox = document.createElement('div');
+  afBox.className = 'af-inline-item is-multi';
+  afBox.setAttribute('data-af-box', 'dynamic-method');
+  afBox.setAttribute('data-af-method', plan.primaryMethod);
+
+  for (let i = 0; i < plan.pairHtmls.length; i++) {
+    const rawTag = plan.pairHtmls[i];
+    if (!rawTag) continue;
+    const row = document.createElement('div');
+    row.className = 'af-inline-row';
+    row.innerHTML = rawTag;
+    afBox.appendChild(row);
+  }
+  frag.appendChild(afBox);
+
+  // 2. 直後に関連記事リンクカード（記事ありメソッドの1件目・2件目のみ表示）
+  if (articleCards.length > 0) {
+    const articlesWrap = document.createElement('div');
+    articlesWrap.className = 'spot-method-articles';
+
+    let cardsHtml = '';
+    for (let i = 0; i < articleCards.length; i++) {
+      const item = articleCards[i];
+      const imgSrc = normalizeDynamicAfThumbUrl(item.image);
+      cardsHtml += `
+        <a href="${escapeSpotHtml(item.url)}" class="menu-card spot-method-article-card">
+          <div class="menu-thumb">
+            <img src="${escapeSpotHtml(imgSrc)}" alt="${escapeSpotHtml(item.title)}" width="60" height="60" loading="lazy" decoding="async" fetchpriority="low">
+          </div>
+          <div class="menu-text">
+            <h3>${escapeSpotHtml(item.title)}</h3>
+          </div>
+        </a>`;
+    }
+    articlesWrap.innerHTML = cardsHtml;
+    frag.appendChild(articlesWrap);
+  }
+
+  container.innerHTML = '';
+  container.appendChild(frag);
+  container.dataset.dynamicAfKey = renderKey;
+  window._spotDynamicAfRenderedKey = renderKey;
+  container.style.display = 'block';
+}
+
+function clearSpotDynamicAffiliateSection() {
+  window._spotDynamicAfGen = (window._spotDynamicAfGen || 0) + 1;
+  window._spotDynamicAfRenderedKey = '';
+  const container = document.getElementById('spot-dynamic-af-section');
+  if (container) {
+    container.innerHTML = '';
+    container.style.display = 'none';
+    delete container.dataset.dynamicAfKey;
+  }
+}
+
+window.loadDynamicAffiliateData = loadDynamicAffiliateData;
+window.resolveSpotDynamicAffiliatePlan = resolveSpotDynamicAffiliatePlan;
+window.renderSpotDynamicAffiliateSection = renderSpotDynamicAffiliateSection;
+window.clearSpotDynamicAffiliateSection = clearSpotDynamicAffiliateSection;
