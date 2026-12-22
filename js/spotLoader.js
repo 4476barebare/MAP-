@@ -6593,6 +6593,11 @@ async function renderSpotDynamicAffiliateSection(spot) {
 
   // 2. 直後に関連記事リンクカード（記事ありメソッドの1件目・2件目のみ表示）
   if (articleCards.length > 0) {
+    const articlesHeading = document.createElement('h2');
+    articlesHeading.className = 'spot-method-articles-heading';
+    articlesHeading.textContent = 'このスポットの関連記事';
+    frag.appendChild(articlesHeading);
+
     const articlesWrap = document.createElement('div');
     articlesWrap.className = 'spot-method-articles';
 
