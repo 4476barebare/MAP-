@@ -78,9 +78,30 @@
   <!-- 0ms同期SEOブートストラップ（生HTMLの静的canonical="/"を廃止し、外部通信ゼロで正規URL・基本メタを即時確定） -->
   <script>
     (function() {
-      window.__ASSET_VERSION__ = '20261223';
+      window.__ASSET_VERSION__ = '20261223b';
       var SITE_ORIGIN = 'https://turiiko-navi.com';
       var REGION_ALIAS = { KANTO: '関東地方' };
+      // 単独guideクエリ実験マップ（対象エリアのみ/?guide=エリア名で独立表示）
+      window.__GUIDE_AREA_MAP__ = {
+        'つくばエリア': {
+          region: '関東地方',
+          pref: '茨城県栃木県',
+          prefCode: 'IBARAKI',
+          area: 'つくばエリア'
+        }
+      };
+      // テスト対象エリアの旧?area=URL（spotなし）のみnoindex対象
+      window.__NOINDEX_AREA_SET__ = {
+        'つくばエリア': true
+      };
+      window.resolveGuideArea = function(searchOrParams) {
+        var sp = (searchOrParams && typeof searchOrParams.get === 'function')
+          ? searchOrParams
+          : new URLSearchParams(searchOrParams != null ? searchOrParams : window.location.search);
+        var g = (sp.get('guide') || '').trim();
+        if (!g) return null;
+        return (window.__GUIDE_AREA_MAP__ && window.__GUIDE_AREA_MAP__[g]) || null;
+      };
 
       window.buildCanonicalUrl = function(searchStr) {
         var sp = new URLSearchParams(searchStr != null ? searchStr : window.location.search);
@@ -90,11 +111,16 @@
         var pathname = window.location.pathname || '/';
         if (pathname === '/index.html') pathname = '/';
 
+        var guideInfo = window.resolveGuideArea(sp);
         var rawRegion = (sp.get('region') || '').trim();
         var pref = (sp.get('pref') || '').trim();
         var area = (sp.get('area') || '').trim();
         var spot = (sp.get('spot') || '').trim();
         var region = REGION_ALIAS[rawRegion.toUpperCase()] || rawRegion;
+
+        if (guideInfo && !pref && !area && !spot) {
+          return origin + pathname + '?guide=' + encodeURIComponent(guideInfo.area);
+        }
 
         if (!pref && !area && !spot) {
           if (!region || region === '関東地方') return origin + pathname;
@@ -134,9 +160,21 @@
           return;
         }
       }
-      var p0 = (sp0.get('pref') || '').trim();
-      var a0 = (sp0.get('area') || '').trim();
+      var guide0 = window.resolveGuideArea(sp0);
+      var rawP0 = (sp0.get('pref') || '').trim();
+      var rawA0 = (sp0.get('area') || '').trim();
       var s0 = (sp0.get('spot') || '').trim();
+      var isGuideOnly0 = !!(guide0 && !rawP0 && !rawA0 && !s0);
+      var p0 = rawP0 || (guide0 ? guide0.pref : '');
+      var a0 = rawA0 || (guide0 ? guide0.area : '');
+
+      // 旧?area=つくばエリア（spotなし・guideなし）のみnoindex, followを0msで確定
+      var isNoindexArea0 = !!(rawA0 && !s0 && !guide0 && window.__NOINDEX_AREA_SET__ && window.__NOINDEX_AREA_SET__[rawA0]);
+      setMetaHead(
+        'meta[name="robots"]',
+        'content',
+        isNoindexArea0 ? 'noindex, follow, max-image-preview:large' : 'index, follow, max-image-preview:large'
+      );
 
       if (p0 || a0 || s0) {
         var instantTitle = '';
@@ -186,9 +224,11 @@
           });
         }
         if (a0) {
-          var bcAreaUrl0 = p0
-            ? (bcOrigin0 + "/?region=" + encBcRegion0 + "&pref=" + encodeURIComponent(p0) + "&area=" + encodeURIComponent(a0))
-            : (bcOrigin0 + "/?region=" + encBcRegion0 + "&area=" + encodeURIComponent(a0));
+          var bcAreaUrl0 = isGuideOnly0
+            ? (bcOrigin0 + "/?guide=" + encodeURIComponent(guide0.area))
+            : (p0
+              ? (bcOrigin0 + "/?region=" + encBcRegion0 + "&pref=" + encodeURIComponent(p0) + "&area=" + encodeURIComponent(a0))
+              : (bcOrigin0 + "/?region=" + encBcRegion0 + "&area=" + encodeURIComponent(a0)));
           bcItems0.push({
             "@type": "ListItem",
             "position": bcItems0.length + 1,
@@ -239,7 +279,7 @@
   <link rel="preconnect" href="https://cyberjapandata.gsi.go.jp" crossorigin>
   <link rel="dns-prefetch" href="https://cyberjapandata.gsi.go.jp">
   <link rel="preload" href="/lib/leaflet/leaflet.js?v=1.9.4" as="script">
-  <link rel="preload" href="/js/regionLoader.js?v=20261223" as="script">
+  <link rel="preload" href="/js/regionLoader.js?v=20261223b" as="script">
 
   <link rel="stylesheet" href="/css/main.css?v=20261223">
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css?v=1.9.4"/>
@@ -547,8 +587,9 @@
 <script>
 // 階層別ページ主題H1テキスト生成ヘルパー
 function buildPageMainH1Text(params) {
-  const pref = params.get('pref');
-  const area = params.get('area');
+  const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+  const pref = params.get('pref') || (guideInfo ? ((window.prefData && window.prefData.notes) || guideInfo.pref) : null);
+  const area = params.get('area') || (guideInfo ? guideInfo.area : null);
   const spotName = params.get('spot');
   if (spotName) {
     return '週間天気・アクセス情報から釣り場解説・最新釣果';
@@ -599,12 +640,16 @@ window.detachSiteGuideBox = function() {
 // PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」の物理退避とH1タグ/テキストの反映を即座に行う
 (function() {
   const initialParams = new URLSearchParams(window.location.search);
+  const initialGuide = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(initialParams) : null;
+  const initHasPref = !!(initialParams.get('pref') || initialGuide);
+  const initHasArea = !!(initialParams.get('area') || initialGuide);
+  const initHasSpot = !!initialParams.get('spot');
   const recTitle0 = document.getElementById('spot-ranking-title');
   const recContainer0 = document.getElementById('spot-ranking-container');
   const basisTitle0 = document.getElementById('rankingBasisModalTitle');
   const basisBody0 = document.getElementById('rankingBasisBody');
 
-  if (initialParams.get('pref') || initialParams.get('area') || initialParams.get('spot')) {
+  if (initHasPref || initHasArea || initHasSpot) {
     window.detachSiteGuideBox();
     window._initialSsgRanking = {
       title: recTitle0 ? recTitle0.textContent : '',
@@ -618,15 +663,15 @@ window.detachSiteGuideBox = function() {
     };
   }
   const belowMapEl = document.getElementById('page-below-map');
-  if (belowMapEl && initialParams.get('pref') && !initialParams.get('spot')) {
-    if (initialParams.get('area')) {
+  if (belowMapEl && initHasPref && !initHasSpot) {
+    if (initHasArea) {
       belowMapEl.classList.add('is-area-layout');
     } else {
       belowMapEl.classList.add('is-pref-layout');
     }
   }
   // AREA直打ち時はPREF/REGIONとの重複テキスト排除のため、県ランキング＆選出根拠モーダルを即座に空化・非表示にする
-  if (initialParams.get('pref') && initialParams.get('area') && !initialParams.get('spot')) {
+  if (initHasPref && initHasArea && !initHasSpot) {
     const recSec = document.getElementById('fishing-recommend-section');
     window._rankingClearedByArea = true;
     if (recSec) recSec.style.display = 'none';
@@ -643,7 +688,7 @@ window.detachSiteGuideBox = function() {
 <script src="/lib/leaflet/leaflet.js?v=1.9.4"></script>
 <script src="/lib/leaflet/Polyline.encoded.js?v=0.0.9"></script>
 <script src="/js/header.js?v=20261223"></script>
-<script src="/js/regionLoader.js?v=20261223"></script>
+<script src="/js/regionLoader.js?v=20261223b"></script>
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
 </body>
