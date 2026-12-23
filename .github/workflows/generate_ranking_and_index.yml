@@ -1,4 +1,4 @@
-name: Generate Tomorrow Ranking & Static HTML
+name: Generate Tomorrow Ranking, Daily Rec & Static HTML
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
     paths:
       - "template/index.txt"
       - "script/generate_ranking_and_index.js"
+      - "data/daily_rec/**"
   workflow_dispatch:
     inputs:
       output_html:
@@ -59,7 +60,7 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Generate Ranking Cache, Tomorrow MD, Lightweight HTMLs and Index HTML
+      - name: Generate Ranking, Daily Rec Cache, Markdown, Lightweight HTMLs and Index HTML
         env:
           TARGET_REGION: ${{ inputs.region_code || 'KANTO' }}
           OUTPUT_HTML: ${{ inputs.output_html || 'index.html' }}
@@ -77,6 +78,7 @@ jobs:
           if [ -f "script/generate_pref_md.js" ]; then
             node script/generate_pref_md.js LLMS "${TARGET_REGION}"
           fi
+          node script/generate_ranking_and_index.js "${TARGET_REGION}" --patch-llms
 
       - name: Commit and push generated files
         id: commit
@@ -87,7 +89,10 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -- "${OUTPUT_HTML}" "ai-data/ranking_cache.json" "ai-data/${TARGET_REGION}_tomorrow.md"
+          git add -- "${OUTPUT_HTML}" "ai-data/ranking_cache.json" "ai-data/daily_rec_cache.json" "ai-data/${TARGET_REGION}_tomorrow.md"
+          if [ -f "ai-data/${TARGET_REGION}_daily_rec.md" ]; then
+            git add -- "ai-data/${TARGET_REGION}_daily_rec.md"
+          fi
           if compgen -G "ai-data/*.html" > /dev/null; then
             git add -- ai-data/*.html
           fi
@@ -96,10 +101,10 @@ jobs:
           fi
 
           if git diff --cached --quiet; then
-            echo "ランキング・静的HTMLに変更はありません。"
+            echo "ランキング・注目釣り場・静的HTMLに変更はありません。"
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "auto: Generate tomorrow ranking, lightweight HTMLs and ${OUTPUT_HTML}"
+            git commit -m "auto: Generate tomorrow ranking, daily rec, lightweight HTMLs and ${OUTPUT_HTML}"
             git pull --rebase --autostash origin main
             git push origin main
             echo "pushed=true" >> "$GITHUB_OUTPUT"
