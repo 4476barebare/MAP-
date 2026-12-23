@@ -79,21 +79,46 @@
   <!-- 0ms同期SEOブートストラップ（生HTMLの静的canonical="/"を廃止し、外部通信ゼロで正規URL・基本メタを即時確定） -->
   <script>
     (function() {
-      window.__ASSET_VERSION__ = '20261223b';
+      window.__ASSET_VERSION__ = '20261224c';
       var SITE_ORIGIN = 'https://turiiko-navi.com';
       var REGION_ALIAS = { KANTO: '関東地方' };
-      // 単独guideクエリ実験マップ（対象エリアのみ/?guide=エリア名で独立表示）
+      // 単独guideクエリマップ（全13エリアを/?guide=エリア名で独立表示・インデックス対象化）
       window.__GUIDE_AREA_MAP__ = {
-        'つくばエリア': {
-          region: '関東地方',
-          pref: '茨城県栃木県',
-          prefCode: 'IBARAKI',
-          area: 'つくばエリア'
-        }
+        '東京湾内房エリア': { region: '関東地方', pref: '千葉県', prefCode: 'CHIBA', area: '東京湾内房エリア' },
+        '南房総エリア': { region: '関東地方', pref: '千葉県', prefCode: 'CHIBA', area: '南房総エリア' },
+        '外房エリア': { region: '関東地方', pref: '千葉県', prefCode: 'CHIBA', area: '外房エリア' },
+        '銚子九十九里エリア': { region: '関東地方', pref: '千葉県', prefCode: 'CHIBA', area: '銚子九十九里エリア' },
+        '川崎横浜エリア': { region: '関東地方', pref: '神奈川県', prefCode: 'KANAGAWA', area: '川崎横浜エリア' },
+        '三浦半島エリア': { region: '関東地方', pref: '神奈川県', prefCode: 'KANAGAWA', area: '三浦半島エリア' },
+        '湘南西湘エリア': { region: '関東地方', pref: '神奈川県', prefCode: 'KANAGAWA', area: '湘南西湘エリア' },
+        '臨海都心エリア': { region: '関東地方', pref: '東京都', prefCode: 'TOKYO', area: '臨海都心エリア' },
+        '奥多摩八王子エリア': { region: '関東地方', pref: '東京都', prefCode: 'TOKYO', area: '奥多摩八王子エリア' },
+        '北茨城エリア': { region: '関東地方', pref: '茨城県栃木県', prefCode: 'IBARAKI', area: '北茨城エリア' },
+        '霞ヶ浦エリア': { region: '関東地方', pref: '茨城県栃木県', prefCode: 'IBARAKI', area: '霞ヶ浦エリア' },
+        'つくばエリア': { region: '関東地方', pref: '茨城県栃木県', prefCode: 'IBARAKI', area: 'つくばエリア' },
+        '栃木鬼怒川エリア': { region: '関東地方', pref: '茨城県栃木県', prefCode: 'IBARAKI', area: '栃木鬼怒川エリア' }
       };
-      // テスト対象エリアの旧?area=URL（spotなし）のみnoindex対象
+      // 全13エリアの旧?area=URL（spotなし・guideなし）をnoindex対象化
       window.__NOINDEX_AREA_SET__ = {
-        'つくばエリア': true
+        '東京湾内房エリア': true,
+        '南房総エリア': true,
+        '外房エリア': true,
+        '銚子九十九里エリア': true,
+        '川崎横浜エリア': true,
+        '三浦半島エリア': true,
+        '湘南西湘エリア': true,
+        '臨海都心エリア': true,
+        '奥多摩八王子エリア': true,
+        '北茨城エリア': true,
+        '霞ヶ浦エリア': true,
+        'つくばエリア': true,
+        '栃木鬼怒川エリア': true
+      };
+      window.buildGuideAreaUrl = function(areaName, originStr) {
+        var clean = String(areaName || '').trim();
+        if (!clean || !window.__GUIDE_AREA_MAP__ || !window.__GUIDE_AREA_MAP__[clean]) return '';
+        var base = originStr ? String(originStr).replace(/\/+$/, '') : '';
+        return base + '/?guide=' + encodeURIComponent(clean);
       };
       window.resolveGuideArea = function(searchOrParams) {
         var sp = (searchOrParams && typeof searchOrParams.get === 'function')
@@ -227,8 +252,9 @@
           });
         }
         if (a0) {
-          var bcAreaUrl0 = isGuideOnly0
-            ? (bcOrigin0 + "/?guide=" + encodeURIComponent(guide0.area))
+          var useGuideBc0 = isGuideOnly0 || !!(s0 && window.__GUIDE_AREA_MAP__ && window.__GUIDE_AREA_MAP__[a0]);
+          var bcAreaUrl0 = useGuideBc0
+            ? (bcOrigin0 + "/?guide=" + encodeURIComponent(a0))
             : (p0
               ? (bcOrigin0 + "/?region=" + encBcRegion0 + "&pref=" + encodeURIComponent(p0) + "&area=" + encodeURIComponent(a0))
               : (bcOrigin0 + "/?region=" + encBcRegion0 + "&area=" + encodeURIComponent(a0)));
@@ -282,7 +308,7 @@
   <link rel="preconnect" href="https://cyberjapandata.gsi.go.jp" crossorigin>
   <link rel="dns-prefetch" href="https://cyberjapandata.gsi.go.jp">
   <link rel="preload" href="/lib/leaflet/leaflet.js?v=1.9.4" as="script">
-  <link rel="preload" href="/js/regionLoader.js?v=20261223b" as="script">
+  <link rel="preload" href="/js/regionLoader.js?v=20261224c" as="script">
 
   <link rel="stylesheet" href="/css/main.css?v=20261224">
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css?v=1.9.4"/>
@@ -720,7 +746,7 @@ window.detachSiteGuideBox = function() {
 <script src="/lib/leaflet/Polyline.encoded.js?v=0.0.9"></script>
 <script src="/js/header.js?v=20261224"></script>
 <script src="/js/dailyRecFeed.js?v=20261224b"></script>
-<script src="/js/regionLoader.js?v=20261223b"></script>
+<script src="/js/regionLoader.js?v=20261224c"></script>
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
 </body>
