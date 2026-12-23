@@ -51,6 +51,14 @@ const RANKING_CACHE_PATH = path.join(OUTPUT_DIR, "ranking_cache.json");
 const TOMORROW_MD_PATH = path.join(OUTPUT_DIR, `${REGION_CODE}_tomorrow.md`);
 const CATCH_JSON_PATH = path.join(REGION_DIR, "integrated_catch.json");
 const FISH_MASTER_PATH = path.join(DATA_DIR, "fish_master.json");
+const DAILY_REC_DIR = path.join(DATA_DIR, "daily_rec");
+const DAILY_REC_CACHE_PATH = path.join(OUTPUT_DIR, "daily_rec_cache.json");
+const DAILY_REC_MD_PATH = path.join(OUTPUT_DIR, `${REGION_CODE}_daily_rec.md`);
+const LLMS_TXT_PATH = path.join(ROOT, "llms.txt");
+const DAILY_REC_LOOKBACK_DAYS = 7;
+const DAILY_REC_HOT_MAX_AGE_DAYS = 1;
+const PATCH_LLMS_ONLY = process.argv.includes("--patch-llms");
+const WEEK_JA = ["日", "月", "火", "水", "木", "金", "土"];
 
 // ==========================================
 // 基本ユーティリティ
@@ -1482,6 +1490,7 @@ function syncAiDataHtmlPages(aiDataDir, todayInfo) {
         .sort((a, b) => a.localeCompare(b, "en"));
 
     const tomorrowFiles = [];
+    const dailyRecFiles = [];
     const groupsMap = new Map();
     const htmlFileSet = new Set();
     let generatedHtmlCount = 0;
@@ -1528,6 +1537,10 @@ function syncAiDataHtmlPages(aiDataDir, todayInfo) {
             tomorrowFiles.push(entry);
             continue;
         }
+        if (/_DAILY_REC$/.test(upperBase)) {
+            dailyRecFiles.push(entry);
+            continue;
+        }
 
         if (!groupsMap.has(prefCode)) {
             groupsMap.set(prefCode, {
@@ -1572,6 +1585,20 @@ function syncAiDataHtmlPages(aiDataDir, todayInfo) {
         idxParts.push("</ul>");
     }
 
+    if (dailyRecFiles.length > 0) {
+        idxParts.push("<h2>今週の注目釣り場ピックアップ（直近1週間・天気＆SNS釣果）</h2><ul>");
+        for (const df of dailyRecFiles) {
+            const latestDate = cleanText(df.meta.latest_target_date);
+            const cnt = cleanText(df.meta.item_count);
+            const metaBits = [];
+            if (latestDate) metaBits.push(`最新対象日: ${escapeHtml(latestDate)}`);
+            if (cnt) metaBits.push(`全${escapeHtml(cnt)}件`);
+            const suffix = metaBits.length > 0 ? `（${metaBits.join(" / ")}）` : "";
+            idxParts.push(`<li><a href="${escapeHtml(df.htmlUrl)}">${escapeHtml(df.title)}</a>${suffix}</li>`);
+        }
+        idxParts.push("</ul>");
+    }
+
     for (const g of sortedGroups) {
         idxParts.push(`<h2>${escapeHtml(g.prefName)}</h2><ul>`);
         if (g.main) {
@@ -1605,6 +1632,7 @@ function syncAiDataHtmlPages(aiDataDir, todayInfo) {
 
     return {
         tomorrowFiles,
+        dailyRecFiles,
         groups: sortedGroups,
         generatedHtmlCount,
         htmlFileSet
@@ -1735,9 +1763,599 @@ function buildBasisPopupHtml({ scopeLabel, tomorrowInfo, items, dataCatalog, cur
 }
 
 // ==========================================
+// 毎日のおすすめスポット速報（data/daily_rec/YYYY-MM-DD.json）
+// 静的HTML・キャッシュJSON・AI用MD・JSON-LD生成
+// ==========================================
+function diffIsoDaysStr(isoA, isoB) {
+    const ma = String(isoA || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const mb = String(isoB || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!ma || !mb) return NaN;
+    const ta = Date.UTC(Number(ma[1]), Number(ma[2]) - 1, Number(ma[3]));
+    const tb = Date.UTC(Number(mb[1]), Number(mb[2]) - 1, Number(mb[3]));
+    return Math.round((ta - tb) / 86400000);
+}
+
+function formatShortDateJaStr(isoDate, withWeek = false) {
+    const m = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return "";
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    if (!withWeek) return `${month}/${day}`;
+    const dt = new Date(Date.UTC(Number(m[1]), month - 1, day));
+    return `${month}/${day}（${WEEK_JA[dt.getUTCDay()]}）`;
+}
+
+function formatRelativeDateBadge(isoDate, todayIso) {
+    const diff = diffIsoDaysStr(todayIso, isoDate);
+    if (diff === 0) return `本日 ${formatShortDateJaStr(isoDate, false)}`;
+    if (diff === 1) return `昨日 ${formatShortDateJaStr(isoDate, false)}`;
+    return formatShortDateJaStr(isoDate, false);
+}
+
+function formatNumCleanStr(val, decimals) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return "";
+    if (decimals === 0) return String(Math.round(n));
+    return n.toFixed(decimals).replace(/\.?0+$/, "");
+}
+
+function wmoToDailyRecWeatherInfo(code) {
+    const c = Number(code);
+    if (!Number.isFinite(c)) return { icon: "☀️", label: "晴れ" };
+    if (c === 0) return { icon: "☀️", label: "快晴" };
+    if (c === 1) return { icon: "🌤️", label: "晴れ" };
+    if (c === 2) return { icon: "⛅", label: "薄曇り" };
+    if (c === 3) return { icon: "☁️", label: "曇り" };
+    if (c === 45 || c === 48) return { icon: "🌫️", label: "霧" };
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { icon: "☔", label: "雨" };
+    if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) return { icon: "⛄", label: "雪" };
+    if (c >= 95) return { icon: "⛈️", label: "雷雨" };
+    return { icon: "⛅", label: "くもり" };
+}
+
+function extractDailyRecWeatherOverview(rec) {
+    const w = (rec && rec.weather) || {};
+    const hours = Array.isArray(w.representativeHours) ? w.representativeHours : [];
+
+    let repCode = null;
+    const noon = hours.find(h => h && String(h.time || "").startsWith("12:"));
+    if (noon && Number.isFinite(Number(noon.weatherCode))) {
+        repCode = Number(noon.weatherCode);
+    } else {
+        for (const h of hours) {
+            if (h && Number.isFinite(Number(h.weatherCode))) {
+                repCode = Number(h.weatherCode);
+                break;
+            }
+        }
+    }
+
+    const wi = wmoToDailyRecWeatherInfo(repCode);
+    const minT = Number.isFinite(Number(w.minTemperatureC)) ? formatNumCleanStr(w.minTemperatureC, 1) : "";
+    const maxT = Number.isFinite(Number(w.maxTemperatureC)) ? formatNumCleanStr(w.maxTemperatureC, 1) : "";
+    const tempText = (minT !== "" && maxT !== "") ? `${minT}〜${maxT}℃` : (maxT !== "" ? `${maxT}℃` : "");
+
+    const popVal = Number.isFinite(Number(w.maxPrecipitationProbabilityPct))
+        ? Math.round(Number(w.maxPrecipitationProbabilityPct))
+        : null;
+    const popText = popVal !== null ? `${popVal}%` : "";
+
+    const windVal = Number.isFinite(Number(w.maxWindSpeedMs))
+        ? formatNumCleanStr(w.maxWindSpeedMs, 1)
+        : "";
+    const windText = windVal !== "" ? `${windVal}m/s` : "";
+
+    const hasWave = w.maxWaveHeightM !== null && w.maxWaveHeightM !== undefined && Number.isFinite(Number(w.maxWaveHeightM));
+    const waveText = hasWave ? `${formatNumCleanStr(w.maxWaveHeightM, 2)}m` : "";
+
+    return {
+        icon: wi.icon,
+        label: wi.label,
+        tempText,
+        popText,
+        windText,
+        waveText
+    };
+}
+
+function getDailyRecSpotName(rec) {
+    const sn = cleanText(rec?.spot?.name);
+    if (sn) return sn;
+    const raw = cleanText(rec?.title)
+        .replace(/^(?:東京都|神奈川県|千葉県|茨城県栃木県|茨城県|栃木県|埼玉県群馬県|埼玉県|群馬県)[・\s]+/, "")
+        .replace(/のおすすめ$/, "");
+    return raw || "注目釣り場";
+}
+
+function buildDailyRecSpotHref(rec) {
+    const prefCode = cleanText(rec?.prefCode).toUpperCase();
+    const canonicalPref = PREF_NAME_FALLBACK_MAP[prefCode] || "";
+    const areaName = cleanText(rec?.areaName);
+    const spotName = getDailyRecSpotName(rec);
+
+    if (canonicalPref && areaName && spotName) {
+        return "/?region=" + encodeURIComponent(REGION_NAME) +
+            "&pref=" + encodeURIComponent(canonicalPref) +
+            "&area=" + encodeURIComponent(areaName) +
+            "&spot=" + encodeURIComponent(spotName);
+    }
+
+    const rawUrl = cleanText(rec?.spot?.url);
+    if (rawUrl) {
+        try {
+            const u = new URL(rawUrl, SITE_URL);
+            return "/" + u.search;
+        } catch (err) {
+            return rawUrl;
+        }
+    }
+    return "/";
+}
+
+function buildDailyRecGsiHeroMosaicHtml(lat, lng, spotName) {
+    const nLat = Number(lat);
+    const nLng = Number(lng);
+    if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) return "";
+
+    const z = 15;
+    const n = Math.pow(2, z);
+    const xFloat = ((nLng + 180) / 360) * n;
+    const latRad = (nLat * Math.PI) / 180;
+    const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+    const cx = Math.floor(xFloat);
+    const cy = Math.floor(yFloat);
+    const fx = xFloat - cx;
+    const fy = yFloat - cy;
+
+    const rowStart = fy < 0.5 ? cy - 1 : cy;
+    const offsetX = Math.round((1 + fx) * 256);
+    const offsetY = Math.round(((cy - rowStart) + fy) * 256);
+
+    const imgs = [];
+    for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 3; c++) {
+            const tx = cx - 1 + c;
+            const ty = rowStart + r;
+            const src = `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${tx}/${ty}.jpg`;
+            const fb = `https://cyberjapandata.gsi.go.jp/xyz/ort/${z}/${tx}/${ty}.jpg`;
+            const altAttr = (r === (cy - rowStart) && c === 1) ? escapeHtml(`${spotName}の航空写真`) : "";
+            imgs.push(
+                `<img class="daily-rec-hero-tile" src="${escapeHtml(src)}" alt="${altAttr}" width="256" height="256" loading="eager" decoding="async" onerror="this.onerror=null;this.src='${escapeHtml(fb)}';">`
+            );
+        }
+    }
+
+    return `<div class="daily-rec-hero-mosaic" style="transform:translate(-${offsetX}px,-${offsetY}px);">${imgs.join("")}</div>`;
+}
+
+function loadDailyRecItems(todayInfo) {
+    if (!fs.existsSync(DAILY_REC_DIR)) {
+        return { items: [], hasHot: false, latestTargetDate: "" };
+    }
+
+    const nowMs = Date.now();
+    const files = fs.readdirSync(DAILY_REC_DIR)
+        .filter(name => /^\d{4}-\d{2}-\d{2}\.json$/.test(name))
+        .sort((a, b) => (a < b ? 1 : -1));
+
+    const collected = [];
+    const seenIds = new Set();
+
+    for (const fileName of files) {
+        const filePath = path.join(DAILY_REC_DIR, fileName);
+        const payload = readJsonOptional(filePath, `注目釣り場JSON (${fileName})`);
+        if (!payload || typeof payload !== "object") continue;
+
+        const fallbackDate = fileName.replace(/\.json$/, "");
+        const targetDate = cleanText(payload.targetDate) || fallbackDate;
+
+        // 有効期限チェック（expiresAt超過 または 7日超過は除外）
+        if (payload.expiresAt) {
+            const expMs = Date.parse(payload.expiresAt);
+            if (Number.isFinite(expMs) && nowMs > expMs) continue;
+        }
+        const ageDays = diffIsoDaysStr(todayInfo.iso, targetDate);
+        if (Number.isFinite(ageDays) && ageDays > DAILY_REC_LOOKBACK_DAYS) continue;
+
+        const recs = Array.isArray(payload.recommendations) ? payload.recommendations : [];
+        recs.forEach((rec, idx) => {
+            if (!rec || typeof rec !== "object") return;
+            const prefCode = cleanText(rec.prefCode).toUpperCase();
+            const itemId = cleanText(rec.id) || `${targetDate}_${prefCode || "X"}_${idx}`;
+            if (seenIds.has(itemId)) return;
+            seenIds.add(itemId);
+
+            const spotName = getDailyRecSpotName(rec);
+            const title = `${spotName}のおすすめ`;
+            const areaId = cleanText(rec.areaId).toUpperCase();
+            const areaName = cleanText(rec.areaName);
+            const href = buildDailyRecSpotHref(rec);
+            const weatherOverview = extractDailyRecWeatherOverview(rec);
+
+            const rawPosts = Array.isArray(rec.snsCatch?.posts) ? rec.snsCatch.posts : [];
+            const compactPosts = rawPosts
+                .filter(p => p && typeof p === "object" && cleanText(p.url))
+                .map(p => ({
+                    date: cleanText(p.date),
+                    areaName: cleanText(p.areaName || p.area_name || p.place),
+                    source: cleanText(p.source) || "SNS",
+                    url: cleanText(p.url),
+                    distanceKm: Number.isFinite(Number(p.distanceKm)) ? Number(p.distanceKm) : null,
+                    fish: Array.isArray(p.fish) ? p.fish.map(cleanText).filter(Boolean) : (cleanText(p.fish) ? [cleanText(p.fish)] : [])
+                }));
+
+            collected.push({
+                id: itemId,
+                targetDate,
+                generatedAt: cleanText(payload.generatedAt),
+                expiresAt: cleanText(payload.expiresAt),
+                prefCode,
+                areaId,
+                areaName,
+                title,
+                spotName,
+                spot: {
+                    name: spotName,
+                    id: cleanText(rec.spot?.id),
+                    lat: Number.isFinite(Number(rec.spot?.lat)) ? Number(rec.spot.lat) : null,
+                    lng: Number.isFinite(Number(rec.spot?.lng)) ? Number(rec.spot.lng) : null
+                },
+                snsCatch: compactPosts.length > 0
+                    ? {
+                        latestDate: cleanText(rec.snsCatch?.latestDate),
+                        nearestPostDistanceKm: Number.isFinite(Number(rec.snsCatch?.nearestPostDistanceKm)) ? Number(rec.snsCatch.nearestPostDistanceKm) : null,
+                        uniquePostCount14d: Number.isFinite(Number(rec.snsCatch?.uniquePostCount14d)) ? Number(rec.snsCatch.uniquePostCount14d) : compactPosts.length,
+                        posts: compactPosts
+                    }
+                    : null,
+                weatherOverview,
+                description: cleanText(rec.description),
+                href,
+                fullUrl: SITE_URL + href,
+                _orderInDay: idx
+            });
+        });
+    }
+
+    collected.sort((a, b) => {
+        if (a.targetDate !== b.targetDate) {
+            return a.targetDate < b.targetDate ? 1 : -1;
+        }
+        return a._orderInDay - b._orderInDay;
+    });
+
+    const hasHot = collected.some(item => {
+        const diff = diffIsoDaysStr(todayInfo.iso, item.targetDate);
+        return Number.isFinite(diff) && diff >= 0 && diff <= DAILY_REC_HOT_MAX_AGE_DAYS;
+    });
+
+    const latestTargetDate = collected.length > 0 ? collected[0].targetDate : "";
+    return { items: collected, hasHot, latestTargetDate };
+}
+
+function buildDailyRecRegionHtml(items, todayIso) {
+    if (!Array.isArray(items) || items.length === 0) return "";
+    const lead = items[0];
+    const w = lead.weatherOverview;
+    const mosaicHtml = buildDailyRecGsiHeroMosaicHtml(lead.spot.lat, lead.spot.lng, lead.spotName);
+
+    const metaItems = [];
+    metaItems.push(`<span class="daily-rec-news-meta-item">${escapeHtml(`${w.icon} ${w.label}`)}</span>`);
+    if (w.tempText) metaItems.push(`<span class="daily-rec-news-meta-item">気温 ${escapeHtml(w.tempText)}</span>`);
+    if (w.popText) metaItems.push(`<span class="daily-rec-news-meta-item">降水 ${escapeHtml(w.popText)}</span>`);
+    if (w.windText) metaItems.push(`<span class="daily-rec-news-meta-item">風 ${escapeHtml(w.windText)}</span>`);
+    if (w.waveText) metaItems.push(`<span class="daily-rec-news-meta-item">波 ${escapeHtml(w.waveText)}</span>`);
+
+    const heroHtml = mosaicHtml
+        ? `<div class="daily-rec-news-hero">` +
+            mosaicHtml +
+            `<span class="daily-rec-hero-badge">${escapeHtml(formatRelativeDateBadge(lead.targetDate, todayIso))}</span>` +
+            `<span class="daily-rec-hero-caption">${escapeHtml(lead.spotName)}${lead.areaName ? `（${escapeHtml(lead.areaName)}）` : ""}</span>` +
+            `<span class="daily-rec-hero-attr">Leaflet | © 国土地理院</span>` +
+          `</div>`
+        : "";
+
+    const moreBarHtml = items.length > 1
+        ? `<button type="button" class="daily-rec-more-bar" data-daily-rec-action="open-list">直近1週間の注目釣り場一覧（全${items.length}件）を見る ›</button>`
+        : "";
+
+    return `<div class="daily-rec-box" data-ssg-daily-rec="REGION" data-latest-date="${escapeHtml(lead.targetDate)}">` +
+        `<div class="daily-rec-bar" role="button" tabindex="0" id="dailyRecToggleBtn" aria-expanded="true" aria-controls="dailyRecBody">` +
+            `<div class="daily-rec-bar-left">` +
+                `<h2 class="daily-rec-heading">今週の注目釣り場</h2>` +
+                `<span class="daily-rec-fresh-tag">${escapeHtml(formatShortDateJaStr(lead.targetDate, false))}更新</span>` +
+            `</div>` +
+        `</div>` +
+        `<div class="daily-rec-body" id="dailyRecBody">` +
+            `<a href="${escapeHtml(lead.href)}" class="daily-rec-newspaper-link">` +
+                heroHtml +
+                `<article class="daily-rec-news-body">` +
+                    `<h3 class="daily-rec-news-headline">${escapeHtml(lead.title)}</h3>` +
+                    `<div class="daily-rec-news-meta">${metaItems.join("")}</div>` +
+                    `<p class="daily-rec-news-article">${escapeHtml(lead.description || "最新の天気・釣果状況をもとにピックアップしたスポットです。")}</p>` +
+                    `<div class="daily-rec-news-foot">${escapeHtml(lead.spotName)}の地図・予報・潮見表へ ›</div>` +
+                `</article>` +
+            `</a>` +
+            moreBarHtml +
+        `</div>` +
+    `</div>`;
+}
+
+function buildDailyRecPrefHtml(prefCode, matchedItems) {
+    if (!Array.isArray(matchedItems) || matchedItems.length === 0) return "";
+    const rowsHtml = matchedItems.map(item =>
+        `<a href="${escapeHtml(item.href)}" class="daily-rec-text-item" data-daily-rec-id="${escapeHtml(item.id)}">` +
+            `<span class="daily-rec-text-date">${escapeHtml(formatShortDateJaStr(item.targetDate, false))}</span>` +
+            `<span class="daily-rec-text-title">${escapeHtml(item.title)}</span>` +
+            `<span class="daily-rec-text-arrow" aria-hidden="true">›</span>` +
+        `</a>`
+    ).join("");
+
+    return `<div class="daily-rec-box" data-ssg-daily-rec="PREF" data-pref-code="${escapeHtml(prefCode)}">` +
+        `<div class="daily-rec-bar" role="button" tabindex="0" id="dailyRecToggleBtn" aria-expanded="true" aria-controls="dailyRecBody">` +
+            `<div class="daily-rec-bar-left">` +
+                `<h2 class="daily-rec-heading">今週の注目釣り場</h2>` +
+                `<span class="daily-rec-fresh-tag">${matchedItems.length}件</span>` +
+            `</div>` +
+        `</div>` +
+        `<div class="daily-rec-body" id="dailyRecBody">` +
+            `<div class="daily-rec-text-list">${rowsHtml}</div>` +
+        `</div>` +
+    `</div>`;
+}
+
+function buildDailyRecAreaHtml(areaKey, lead, todayIso) {
+    if (!lead) return "";
+    const w = lead.weatherOverview;
+    const weatherParts = [`${w.icon} ${w.label}`];
+    if (w.tempText) weatherParts.push(w.tempText);
+    if (w.windText) weatherParts.push(`風${w.windText}`);
+
+    return `<div class="daily-rec-box" data-ssg-daily-rec="AREA" data-area-id="${escapeHtml(areaKey)}">` +
+        `<div class="daily-rec-bar" role="button" tabindex="0" id="dailyRecToggleBtn" aria-expanded="true" aria-controls="dailyRecBody">` +
+            `<div class="daily-rec-bar-left">` +
+                `<h2 class="daily-rec-heading">このエリアの注目釣り場</h2>` +
+                `<span class="daily-rec-fresh-tag">${escapeHtml(formatShortDateJaStr(lead.targetDate, false))}</span>` +
+            `</div>` +
+        `</div>` +
+        `<div class="daily-rec-body" id="dailyRecBody">` +
+            `<a href="${escapeHtml(lead.href)}" class="daily-rec-front-card" data-daily-rec-id="${escapeHtml(lead.id)}">` +
+                `<div class="daily-rec-front-meta">` +
+                    `<span class="daily-rec-date-pill">${escapeHtml(formatRelativeDateBadge(lead.targetDate, todayIso))}</span>` +
+                    `<span class="daily-rec-weather-inline">${escapeHtml(weatherParts.join(" / "))}</span>` +
+                `</div>` +
+                `<h3 class="daily-rec-front-title">${escapeHtml(lead.title)}</h3>` +
+                `<p class="daily-rec-front-desc">${escapeHtml(lead.description)}</p>` +
+                `<div class="daily-rec-front-cta">概要と釣り場詳細を見る ›</div>` +
+            `</a>` +
+        `</div>` +
+    `</div>`;
+}
+
+function buildDailyRecJsonLdScript(items, todayIso) {
+    if (!Array.isArray(items) || items.length === 0) return "";
+    const topItems = items.slice(0, 10);
+    const ldObj = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/#daily-recommendations`,
+        "name": `${SHORT_REGION_NAME}の今週の注目釣り場ピックアップ`,
+        "dateModified": items[0].generatedAt || `${todayIso}T08:00:00+09:00`,
+        "numberOfItems": topItems.length,
+        "itemListElement": topItems.map((it, idx) => ({
+            "@type": "ListItem",
+            "position": idx + 1,
+            "name": it.title,
+            "url": it.fullUrl,
+            "description": it.description
+        }))
+    };
+    const safeJson = JSON.stringify(ldObj).replace(/</g, "\\u003c");
+    return `<script type="application/ld+json" id="daily-rec-json-ld">${safeJson}</script>`;
+}
+
+function buildDailyRecMarkdown(todayInfo, items) {
+    const lines = [];
+    const latestDate = items.length > 0 ? items[0].targetDate : todayInfo.iso;
+    lines.push("---");
+    lines.push(`title: "${SHORT_REGION_NAME}の今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）"`);
+    lines.push(`pref_code: "${REGION_CODE}"`);
+    lines.push(`pref_name: "${SHORT_REGION_NAME}全域"`);
+    lines.push(`latest_target_date: "${latestDate}"`);
+    lines.push(`item_count: ${items.length}`);
+    lines.push(`last_updated: "${todayInfo.iso}"`);
+    lines.push('timezone: "Asia/Tokyo"');
+    lines.push('source: "釣り行こNAVI"');
+    lines.push("---");
+    lines.push("");
+    lines.push(`# ${SHORT_REGION_NAME}の今週の注目釣り場ピックアップ（直近1週間）`);
+    lines.push("");
+    lines.push("> 本ファイルは、釣り行こNAVIで毎日更新している注目釣り場速報（有効期限1週間・当日の天候と周辺10km圏内の直近SNS釣果をもとに選定）をまとめたものです。");
+    lines.push("> 釣果や天候は変動するため、釣行前に必ず現地の最新規制・気象・波予報をご確認ください。");
+    lines.push("");
+
+    if (items.length === 0) {
+        lines.push("現在、有効期限内（直近1週間以内）の注目釣り場ピックアップはありません。");
+        lines.push("");
+    } else {
+        let prevDate = null;
+        for (const it of items) {
+            if (it.targetDate !== prevDate) {
+                lines.push(`## ${it.targetDate} の注目釣り場`);
+                lines.push("");
+                prevDate = it.targetDate;
+            }
+            const w = it.weatherOverview;
+            const wParts = [`${w.icon} ${w.label}`];
+            if (w.tempText) wParts.push(`気温 ${w.tempText}`);
+            if (w.popText) wParts.push(`最大降水確率 ${w.popText}`);
+            if (w.windText) wParts.push(`最大風速 ${w.windText}`);
+            if (w.waveText) wParts.push(`最大波高 ${w.waveText}`);
+
+            lines.push(`### ${it.title}${it.areaName ? `（${it.areaName}）` : ""}`);
+            lines.push("");
+            if (it.description) {
+                lines.push(it.description);
+                lines.push("");
+            }
+            lines.push(`- **対象日**: ${it.targetDate}`);
+            lines.push(`- **天気概要**: ${wParts.join(" / ")}`);
+            if (it.snsCatch && Array.isArray(it.snsCatch.posts) && it.snsCatch.posts.length > 0) {
+                const postNotes = it.snsCatch.posts.slice(0, 5).map(p => {
+                    const fishStr = Array.isArray(p.fish) && p.fish.length > 0 ? p.fish.join("・") : "釣果あり";
+                    const distStr = p.distanceKm != null ? `約${formatNumCleanStr(p.distanceKm, 1)}km` : "";
+                    const placeStr = p.areaName || "周辺";
+                    const metaStr = [placeStr, distStr].filter(Boolean).join("・");
+                    return `${p.date} ${fishStr}（${metaStr} / [${p.source}](${p.url})）`;
+                });
+                lines.push(`- **参考SNS釣果**: ${postNotes.join("； ")}`);
+            }
+            lines.push(`- **スポット詳細・地図**: [${it.spotName}の地図・予報・潮見表を見る](${it.fullUrl})`);
+            lines.push("");
+        }
+    }
+
+    lines.push("---");
+    lines.push("");
+    lines.push("関連データ: [AI向け全データ目次（llms.txt）](../llms.txt) / [明日のオススメ根拠](" + `${REGION_CODE}_tomorrow.md` + ") / [釣り行こNAVIトップ](" + `${SITE_URL}/` + ")");
+    lines.push("");
+    return lines.join("\n");
+}
+
+function buildDailyRecCachePayload(todayInfo, dailyRecState) {
+    const items = dailyRecState.items || [];
+    const regionHtml = buildDailyRecRegionHtml(items, todayInfo.iso);
+
+    const byPref = new Map();
+    const byAreaId = new Map();
+    const byAreaName = new Map();
+
+    for (const item of items) {
+        if (item.prefCode) {
+            if (!byPref.has(item.prefCode)) byPref.set(item.prefCode, []);
+            byPref.get(item.prefCode).push(item);
+        }
+        if (item.areaId && !byAreaId.has(item.areaId)) {
+            byAreaId.set(item.areaId, item);
+        }
+        if (item.areaName) {
+            const prefAreaKey = item.prefCode ? `${item.prefCode}::${item.areaName}` : item.areaName;
+            if (!byAreaName.has(prefAreaKey)) byAreaName.set(prefAreaKey, item);
+            if (!byAreaName.has(item.areaName)) byAreaName.set(item.areaName, item);
+        }
+    }
+
+    const prefs = {};
+    for (const [prefCode, list] of byPref.entries()) {
+        prefs[prefCode] = {
+            prefCode,
+            count: list.length,
+            latestDate: list[0].targetDate,
+            html: buildDailyRecPrefHtml(prefCode, list)
+        };
+    }
+
+    const areas = {};
+    for (const [areaId, lead] of byAreaId.entries()) {
+        areas[areaId] = {
+            areaId,
+            areaName: lead.areaName,
+            targetDate: lead.targetDate,
+            itemId: lead.id,
+            html: buildDailyRecAreaHtml(areaId, lead, todayInfo.iso)
+        };
+    }
+
+    const areasByName = {};
+    for (const [nameKey, lead] of byAreaName.entries()) {
+        const keyId = lead.areaId || nameKey;
+        areasByName[nameKey] = {
+            areaId: lead.areaId,
+            areaName: lead.areaName,
+            targetDate: lead.targetDate,
+            itemId: lead.id,
+            html: areas[keyId]?.html || buildDailyRecAreaHtml(keyId, lead, todayInfo.iso)
+        };
+    }
+
+    return {
+        regionCode: REGION_CODE,
+        generatedDate: todayInfo.iso,
+        latestTargetDate: dailyRecState.latestTargetDate,
+        hasHot: dailyRecState.hasHot,
+        totalCount: items.length,
+        regionHtml,
+        prefs,
+        areas,
+        areasByName,
+        items
+    };
+}
+
+// llms.txt 内の *_daily_rec.md を専用セクションへ綺麗に整列（generate_pref_md.js を改変せず安全同期）
+function patchLlmsTxtForDailyRec() {
+    if (!fs.existsSync(LLMS_TXT_PATH) || !fs.existsSync(DAILY_REC_MD_PATH)) {
+        return false;
+    }
+
+    const mdContent = fs.readFileSync(DAILY_REC_MD_PATH, "utf8");
+    const { meta } = parseMdFrontmatter(mdContent);
+    const title = cleanText(meta.title) || `${SHORT_REGION_NAME}の今週の注目釣り場ピックアップ`;
+    const latestDate = cleanText(meta.latest_target_date);
+    const count = cleanText(meta.item_count);
+    const updated = cleanText(meta.last_updated);
+
+    const details = [];
+    if (latestDate) details.push(`最新対象日 ${latestDate}`);
+    if (count !== "") details.push(`全${count}件`);
+    if (updated) details.push(`更新 ${updated}`);
+    const suffix = details.length > 0 ? `（${details.join(" / ")}）` : "";
+
+    const fileName = `${REGION_CODE}_daily_rec.md`;
+    const fileUrl = `${SITE_URL}/ai-data/${encodeURIComponent(fileName)}`;
+    const sectionHeader = "## 今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）";
+    const sectionLine = `- [${title}](${fileUrl}): 直近1週間以内の注目釣り場速報・天気概要・参考SNS釣果をまとめた最新ピックアップ${suffix}`;
+    const targetBlock = `${sectionHeader}\n\n${sectionLine}\n\n`;
+
+    let llms = fs.readFileSync(LLMS_TXT_PATH, "utf8");
+    const orig = llms;
+
+    // 1. 既存の専用セクションがあれば一旦除去
+    llms = llms.replace(
+        new RegExp(`## 今週の注目釣り場ピックアップ[^\\n]*\\n\\n[\\s\\S]*?(?=\\n## |$)`, "g"),
+        ""
+    );
+
+    // 2. generate_pref_md.js が "## KANTO (KANTO)" 等の仮グループへ入れた行・空グループを除去
+    const escFile = fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    llms = llms.replace(new RegExp(`^- \\[[^\\]]*\\]\\([^)]*${escFile}[^)]*\\).*\\r?\\n?`, "gm"), "");
+    llms = llms.replace(new RegExp(`## [^\\n]*\\(${REGION_CODE}\\)\\r?\\n\\r?\\n(?=## |$)`, "g"), "");
+
+    // 3. 「明日のオススメ釣り場ランキング」セクションの直後に挿入（無ければ最初の県セクションの前）
+    const tomorrowSecRe = /(## 明日のオススメ釣り場ランキング[^\n]*\n\n(?:[-*][^\n]*\n)+\n?)/;
+    if (tomorrowSecRe.test(llms)) {
+        llms = llms.replace(tomorrowSecRe, `$1${targetBlock}`);
+    } else {
+        const firstPrefRe = /(\n## [^\n]+\([A-Z]+\)\n)/;
+        if (firstPrefRe.test(llms)) {
+            llms = llms.replace(firstPrefRe, `\n${targetBlock}$1`);
+        } else {
+            llms = llms.trimEnd() + "\n\n" + targetBlock;
+        }
+    }
+
+    llms = llms.replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+    if (llms !== orig) {
+        fs.writeFileSync(LLMS_TXT_PATH, llms, "utf8");
+        return true;
+    }
+    return false;
+}
+
+// ==========================================
 // 原本 template/index.txt から静的HTMLをビルド
 // ==========================================
-function buildHtmlFromTemplate(templatePath, regionTitle, regionHtml, basisTitle, basisHtml) {
+function buildHtmlFromTemplate(templatePath, regionTitle, regionHtml, basisTitle, basisHtml, dailyRecOpts = {}) {
     if (!fs.existsSync(templatePath)) {
         throw new Error(`原本テンプレートが見つかりません: ${templatePath}`);
     }
@@ -1747,6 +2365,10 @@ function buildHtmlFromTemplate(templatePath, regionTitle, regionHtml, basisTitle
     const bodyPattern = /<!--\s*\{\{RANKING_HTML\}\}\s*-->[\s\S]*?<!--\s*\{\{\/RANKING_HTML\}\}\s*-->/;
     const basisTitlePattern = /<!--\s*\{\{RANKING_BASIS_TITLE\}\}\s*-->[\s\S]*?<!--\s*\{\{\/RANKING_BASIS_TITLE\}\}\s*-->/;
     const basisBodyPattern = /<!--\s*\{\{RANKING_BASIS_HTML\}\}\s*-->[\s\S]*?<!--\s*\{\{\/RANKING_BASIS_HTML\}\}\s*-->/;
+    const dailyRecJsonLdPattern = /<!--\s*\{\{DAILY_REC_JSON_LD\}\}\s*-->[\s\S]*?<!--\s*\{\{\/DAILY_REC_JSON_LD\}\}\s*-->/;
+    const dailyRecHotPattern = /<!--\s*\{\{DAILY_REC_HOT_CLASS\}\}\s*-->[\s\S]*?<!--\s*\{\{\/DAILY_REC_HOT_CLASS\}\}\s*-->/;
+    const dailyRecStylePattern = /<!--\s*\{\{DAILY_REC_SECTION_STYLE\}\}\s*-->[\s\S]*?<!--\s*\{\{\/DAILY_REC_SECTION_STYLE\}\}\s*-->/;
+    const dailyRecHtmlPattern = /<!--\s*\{\{DAILY_REC_HTML\}\}\s*-->[\s\S]*?<!--\s*\{\{\/DAILY_REC_HTML\}\}\s*-->/;
 
     if (!titlePattern.test(html)) {
         throw new Error("原本テンプレート内に <!-- {{RANKING_TITLE}} --> プレースホルダーが見つかりません。");
@@ -1768,6 +2390,25 @@ function buildHtmlFromTemplate(templatePath, regionTitle, regionHtml, basisTitle
         html = html.replace(basisBodyPattern, () => basisHtml || "");
     }
 
+    const dailyHtml = dailyRecOpts.regionHtml || "";
+    const dailyHasItems = Boolean(dailyHtml);
+    const dailyHotClass = dailyRecOpts.hasHot ? " has-hot" : "";
+    const dailySectionStyle = dailyHasItems ? "" : ' style="display: none;"';
+    const dailyJsonLd = dailyRecOpts.jsonLdScript || "";
+
+    if (dailyRecJsonLdPattern.test(html)) {
+        html = html.replace(dailyRecJsonLdPattern, () => dailyJsonLd);
+    }
+    if (dailyRecHotPattern.test(html)) {
+        html = html.replace(dailyRecHotPattern, () => dailyHotClass);
+    }
+    if (dailyRecStylePattern.test(html)) {
+        html = html.replace(dailyRecStylePattern, () => dailySectionStyle);
+    }
+    if (dailyRecHtmlPattern.test(html)) {
+        html = html.replace(dailyRecHtmlPattern, () => dailyHtml);
+    }
+
     return html;
 }
 
@@ -1775,6 +2416,12 @@ function buildHtmlFromTemplate(templatePath, regionTitle, regionHtml, basisTitle
 // メイン実行
 // ==========================================
 try {
+    if (PATCH_LLMS_ONLY) {
+        const patched = patchLlmsTxtForDailyRec();
+        console.log(`[LLMS] daily_rec セクション整列: ${patched ? "更新しました" : "変更なし"}`);
+        process.exit(0);
+    }
+
     const todayInfo = getJstParts(0);
     const tomorrowInfo = getJstParts(1);
 
@@ -1824,6 +2471,14 @@ try {
     // 出力1: AI用・根拠付きランキングMD（ai-data/KANTO_tomorrow.md）
     const tomorrowMd = buildTomorrowMarkdown(todayInfo, tomorrowInfo, regionItems, prefResults);
     fs.writeFileSync(TOMORROW_MD_PATH, tomorrowMd, "utf8");
+
+    // 出力1.5: 注目釣り場速報（data/daily_rec/YYYY-MM-DD.json）集計 → キャッシュJSON ＆ AI用MD生成
+    const dailyRecState = loadDailyRecItems(todayInfo);
+    const dailyRecCache = buildDailyRecCachePayload(todayInfo, dailyRecState);
+    fs.writeFileSync(DAILY_REC_CACHE_PATH, JSON.stringify(dailyRecCache, null, 2), "utf8");
+    const dailyRecMd = buildDailyRecMarkdown(todayInfo, dailyRecState.items);
+    fs.writeFileSync(DAILY_REC_MD_PATH, dailyRecMd, "utf8");
+    const dailyRecJsonLd = buildDailyRecJsonLdScript(dailyRecState.items, todayInfo.iso);
 
     // 出力2: ai-data/*.md 全件を超軽量静的HTML（ai-data/*.html）＋目次（ai-data/index.html）へ一括変換
     const dataCatalog = syncAiDataHtmlPages(OUTPUT_DIR, todayInfo);
@@ -1877,8 +2532,22 @@ try {
     fs.writeFileSync(RANKING_CACHE_PATH, JSON.stringify(cachePayload, null, 2), "utf8");
 
     // 出力4: 原本テンプレートから静的HTMLを生成（テスト時は index2.html、本番時は index.html）
-    const builtHtml = buildHtmlFromTemplate(TEMPLATE_PATH, regionTitle, regionHtml, regionBasisTitle, regionBasisHtml);
+    const builtHtml = buildHtmlFromTemplate(
+        TEMPLATE_PATH,
+        regionTitle,
+        regionHtml,
+        regionBasisTitle,
+        regionBasisHtml,
+        {
+            regionHtml: dailyRecCache.regionHtml,
+            hasHot: dailyRecCache.hasHot,
+            jsonLdScript: dailyRecJsonLd
+        }
+    );
     fs.writeFileSync(OUTPUT_HTML_PATH, builtHtml, "utf8");
+
+    // llms.txt が既存なら注目釣り場セクションを自動同期
+    patchLlmsTxtForDailyRec();
 
     console.log(`明日のオススメランキング・静的ポップアップ・軽量HTMLの生成が完了しました（対象日: ${tomorrowInfo.iso}）`);
     console.log(`  対象県(${prefCodes.length}): ${prefCodes.join(", ")}`);
@@ -1892,6 +2561,9 @@ try {
     console.log(`  出力HTML     : ${OUTPUT_HTML_PATH}`);
     console.log(`  出力JSON     : ${RANKING_CACHE_PATH}`);
     console.log(`  出力MD       : ${TOMORROW_MD_PATH}`);
+    console.log(`  注目釣り場   : 有効${dailyRecCache.totalCount}件 / HOT=${dailyRecCache.hasHot ? "ON" : "OFF"} / 最新=${dailyRecCache.latestTargetDate || "なし"}`);
+    console.log(`  注目キャッシュ: ${DAILY_REC_CACHE_PATH}`);
+    console.log(`  注目MD       : ${DAILY_REC_MD_PATH}`);
     console.log(`  軽量HTML生成 : ${dataCatalog.generatedHtmlCount}ファイル（ai-data/*.html + index.html）`);
 } catch (error) {
     console.error("ランキング＆静的HTML生成エラー:", error);
