@@ -525,7 +525,8 @@ function buildAreaSeoHtmlString(mainData, currentArea, areasData, spotsData) {
         html += `<div class="area-seo-other-title">${safeAreaEscapeHtml(prefName)}の他の釣りエリア</div>`;
         html += '<div class="area-seo-other-links">';
         otherAreas.forEach(other => {
-            const areaUrl = `/?region=${encodeURIComponent(regionName)}&pref=${encodeURIComponent(prefName)}&area=${encodeURIComponent(other.name)}`;
+            const areaUrl = (typeof window.buildGuideAreaUrl === 'function' && window.buildGuideAreaUrl(other.name))
+                || `/?region=${encodeURIComponent(regionName)}&pref=${encodeURIComponent(prefName)}&area=${encodeURIComponent(other.name)}`;
             html += `<a href="${areaUrl}" class="area-seo-other-pill" data-area-indiv-id="${safeAreaEscapeHtml(other.individualId)}">${safeAreaEscapeHtml(other.name)}</a>`;
         });
         html += '</div>';

@@ -2038,7 +2038,7 @@ function updateSnsSonarOnZoom() {
 //   AREA   : regionLoader.js + areaLoader.js のみ最優先（通常ブラウザは描画後に prefLoader / spotLoader を裏ロード）
 //   SPOT   : regionLoader.js + spotLoader.js を最優先（通常ブラウザは描画後に残りJSを裏ロード）
 // ==========================================
-const ASSET_VERSION = window.__ASSET_VERSION__ || '20261223b';
+const ASSET_VERSION = window.__ASSET_VERSION__ || '20261224c';
 const withAssetVersion = (src) => {
   if (!src || src.includes('?')) return src;
   return `${src}?v=${ASSET_VERSION}`;
@@ -2993,8 +2993,9 @@ function updateSeoMeta() {
         }
 
         if (area) {
-            const areaUrl = isGuideOnlyUrl
-                ? `${siteOrigin}/?guide=${encodeURIComponent(guideInfo.area)}`
+            const useGuideBc = isGuideOnlyUrl || !!(spotName && window.__GUIDE_AREA_MAP__ && window.__GUIDE_AREA_MAP__[area]);
+            const areaUrl = useGuideBc
+                ? `${siteOrigin}/?guide=${encodeURIComponent(area)}`
                 : (pref
                     ? `${siteOrigin}/?region=${encodedRegion}&pref=${encodeURIComponent(pref)}&area=${encodeURIComponent(area)}`
                     : `${siteOrigin}/?region=${encodedRegion}&area=${encodeURIComponent(area)}`);
@@ -3051,6 +3052,17 @@ function getRegionDisplayName(regionCode = window.currentRegion) {
     return '関東地方';
 }
 
+function isCurrentAreaMatchingGuide(guideInfo) {
+    if (!guideInfo || !window.currentAreaId) return false;
+    if (String(window.currentPref || '') !== String(guideInfo.prefCode || '')) return false;
+    const areas = Array.isArray(window.areaData) ? window.areaData : [];
+    const cur = areas.find(a =>
+        String(a.areaId + '_' + a.individualId) === String(window.currentAreaId) ||
+        String(a._areaKey || '') === String(window.currentAreaId)
+    );
+    return !!(cur && String(cur.name || '').trim() === String(guideInfo.area || '').trim());
+}
+
 function setIdealQuery(type, value) {
     const url = new URL(location.href);
     const activeGuide = typeof window.resolveGuideArea === 'function'
@@ -3058,27 +3070,27 @@ function setIdealQuery(type, value) {
         : null;
 
     if (activeGuide && !url.searchParams.get('pref') && !url.searchParams.get('area') && !url.searchParams.get('spot')) {
-        // /?guide=つくばエリア 直打ち滞在中の内部同期（area_management等）はガイドURLを維持する
-        if (type === 'spot' && !value) {
+        const sameGuideArea = isCurrentAreaMatchingGuide(activeGuide);
+        // /?guide=〇〇 直打ち滞在中の同一エリア内部同期（area_management等）のみガイドURLを維持する
+        if (type === 'spot' && !value && sameGuideArea && !window.currentSpotId) {
             clearTimeout(_titleUpdateTimer);
             _titleUpdateTimer = setTimeout(updateSeoMeta, 50);
             return;
         }
-        if (type === 'area' && value && String(value).trim() === activeGuide.area) {
+        if (type === 'area' && value && String(value).trim() === activeGuide.area && sameGuideArea && !window.currentSpotId) {
             clearTimeout(_titleUpdateTimer);
             _titleUpdateTimer = setTimeout(updateSeoMeta, 50);
             return;
         }
         if (type === 'pref' && value) {
             const targetPrefCode = typeof resolvePrefCodeFast === 'function' ? resolvePrefCodeFast(value) : '';
-            const samePref = targetPrefCode === activeGuide.prefCode || String(window.currentPref || '') === activeGuide.prefCode;
-            if (samePref && window.currentAreaId && !window.currentSpotId) {
+            if (targetPrefCode === activeGuide.prefCode && sameGuideArea && !window.currentSpotId) {
                 clearTimeout(_titleUpdateTimer);
                 _titleUpdateTimer = setTimeout(updateSeoMeta, 50);
                 return;
             }
         }
-        // スポット詳細・別エリア・県画面・トップへ手動遷移する際は guide を解除し、通常の region/pref/area/spot 体系へ戻す
+        // 別エリア・他県・スポット詳細・県画面・トップへ手動遷移する際は guide を解除し、通常の region/pref/area/spot 体系へ戻す
         url.searchParams.delete('guide');
         const resolvedPrefName = (window.prefData && window.prefData.notes) || activeGuide.pref;
         if (type === 'spot' && value) {
@@ -5068,31 +5080,34 @@ window.selectPrefecture = async function (csvParam, fallbackPrefName, options = 
         }
     }
 
-    if (prefName) {
-        setIdealQuery('pref', prefName);
-    } else {
-        setIdealQuery('pref', prefCode);
+    if (!skipCamera) {
+        if (prefName) {
+            setIdealQuery('pref', prefName);
+        } else {
+            setIdealQuery('pref', prefCode);
+        }
+        setIdealQuery('area', null);
+        setIdealQuery('spot', null);
+        if (typeof syncGuideSections === 'function') syncGuideSections();
     }
 
-    setIdealQuery('area', null);
-    setIdealQuery('spot', null);
-    if (!skipCamera && typeof syncGuideSections === 'function') syncGuideSections();
-
-    // ★ skipCamera: true の場合はカメラ移動(drawLocation)やPREF画面UI展開を行わず、
-    //   既存の loadPrefectureData(prefCode) で対象県データ一式のみロード＆状態同期して即返却する
+    // ★ skipCamera: true の場合はカメラ移動(drawLocation)やPREF画面UI/URL/ランキング展開を行わず、
+    //   対象県データ一式のみ静かにロードして呼び出し元（県跨ぎAREA/Phase2遷移）へ即返却する
     if (skipCamera) {
         window._prefBgGen = (window._prefBgGen || 0) + 1;
-        if (typeof loadPrefectureData === 'function') {
-            await loadPrefectureData(prefCode);
-        } else {
-            if (typeof loadPrefectureSpots === 'function') await loadPrefectureSpots(prefCode, 'select');
-            if (typeof loadLocationJSON === 'function') await loadLocationJSON();
-        }
-        if (window.prefData && window.prefData.notes) {
-            setIdealQuery('pref', window.prefData.notes);
+        const prevAreaBooting = !!window._isAreaBooting;
+        window._isAreaBooting = true;
+        try {
+            if (typeof loadPrefectureData === 'function') {
+                await loadPrefectureData(prefCode);
+            } else {
+                if (typeof loadPrefectureSpots === 'function') await loadPrefectureSpots(prefCode, 'select');
+                if (typeof loadLocationJSON === 'function') await loadLocationJSON();
+            }
+        } finally {
+            window._isAreaBooting = prevAreaBooting;
         }
         if (typeof showPrefSpots === 'function') showPrefSpots();
-        if (typeof renderSpotRanking === 'function') renderSpotRanking();
         return !!window.prefData;
     }
 
@@ -6277,7 +6292,8 @@ function syncSpotBackToAreaButton() {
     }
 
     const regionName = typeof getRegionDisplayName === 'function' ? getRegionDisplayName() : '関東地方';
-    const areaHref = `/?region=${encodeURIComponent(regionName)}&pref=${encodeURIComponent(prefName)}&area=${encodeURIComponent(areaName)}`;
+    const areaHref = (typeof window.buildGuideAreaUrl === 'function' && window.buildGuideAreaUrl(areaName))
+        || `/?region=${encodeURIComponent(regionName)}&pref=${encodeURIComponent(prefName)}&area=${encodeURIComponent(areaName)}`;
     btn.setAttribute('href', areaHref);
     btn.textContent = `← ${areaName}の釣り場マップへ戻る`;
     wrap.style.display = 'block';

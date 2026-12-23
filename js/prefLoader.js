@@ -1229,7 +1229,8 @@ function buildPrefSeoMeta(prefName, currentUrl) {
     const encPref = encodeURIComponent(prefName || (window.prefData && window.prefData.notes) || '');
 
     const itemListElements = areas.map((areaObj, idxPos) => {
-        const areaUrl = `${siteOrigin}/?region=${encRegion}&pref=${encPref}&area=${encodeURIComponent(areaObj.name)}`;
+        const areaUrl = (typeof window.buildGuideAreaUrl === 'function' && window.buildGuideAreaUrl(areaObj.name, siteOrigin))
+            || `${siteOrigin}/?region=${encRegion}&pref=${encPref}&area=${encodeURIComponent(areaObj.name)}`;
         const areaKey = `${areaObj.areaId}_${areaObj.individualId}`;
         const areaSummary = collectAreaWatersAndCoops(areaKey, zoomedSpots);
         const areaWaters = areaSummary.waters.map(w => w.name);
@@ -1331,7 +1332,8 @@ function renderPrefHubGuide(options = {}) {
             const areaKey = `${area.areaId}_${area.individualId}`;
             const areaSpots = zoomedSpots.filter(s => String(s.areaId || '').trim() === areaKey);
             const areaSummary = hasDict ? collectWatersAndCoopsFromSpots(areaSpots) : { waters: [], coops: [] };
-            const areaUrl = `/?region=${encRegion}&pref=${encPref}&area=${encodeURIComponent(area.name)}`;
+            const areaUrl = (typeof window.buildGuideAreaUrl === 'function' && window.buildGuideAreaUrl(area.name))
+                || `/?region=${encRegion}&pref=${encPref}&area=${encodeURIComponent(area.name)}`;
 
             const waterListText = areaSummary.waters.map(w => w.name).join('・');
             const shortCoopsUnique = [...new Set(areaSummary.coops.map(c => c.shortName).filter(Boolean))];
