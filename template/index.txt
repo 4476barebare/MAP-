@@ -676,7 +676,8 @@ window.detachSiteGuideBox = function() {
 <!-- ★ deferを付けず実行順序を100%維持（Leaflet・polyline-encodedは自前配信、regionLoader.jsは全画面必須の共通コア） -->
 <script src="/lib/leaflet/leaflet.js?v=1.9.4"></script>
 <script src="/lib/leaflet/Polyline.encoded.js?v=0.0.9"></script>
-<script src="/js/header.js?v=20261223"></script>
+<script src="/js/header.js?v=20261224"></script>
+<script src="/js/dailyRecFeed.js?v=20261224"></script>
 <script src="/js/regionLoader.js?v=20261223b"></script>
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
