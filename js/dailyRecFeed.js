@@ -1,18 +1,14 @@
 // ==========================================
-// dailyRecFeed.js
-// 毎日のおすすめスポット速報（data/daily_rec/YYYY-MM-DD.json）
+// dailyRecFeed.js (SSG静的HTMLハイドレート＋単一キャッシュ対応版)
 //
 // 仕様:
-//  - JST当日〜7日前（計8日分）を並列フェッチし、404（スキップ日）と期限切れを自動除外
-//  - ヘッダーへ「注目釣り場」ボタン（新着連動の極小赤HOTバッジ付き）を自動追加
-//  - 地図直下（#page-main-heading-wrap 直後）へデフォルト展開・▼開閉トグル付きで表示
-//      REGION : 上部航空写真イメージ＋見出し＋気象欄＋本文全文の新聞一面記事デザイン
-//               （記事エリア全体タップで対象スポットへ直接リンク／下部に一覧モーダル導線）
-//      PREF   : 該当県のニュース一覧を箇条書き（text-article-card準拠）表示
-//      AREA   : 該当エリアの新着1件のみ表示
-//      SPOT   : 非表示
-//  - PREF / AREA / 一覧モーダルからの各記事クリックで汎用詳細モーダルを表示
-//    （新聞記事風デザインで記事全体タップ→スポットへ直接リンク＋下部にソース元SNS釣果一覧）
+//  - /ai-data/daily_rec_cache.json を1回だけ取得（404並列fetch廃止・未生成時のみフォールバック）
+//  - REGION画面：index.html に焼き込まれた静的HTMLをハイドレート（CLS/FOUCゼロ）
+//  - PREF画面  ：該当県の事前生成HTML（<a href>内部リンク箇条書き）へ即時差し替え
+//  - AREA画面  ：該当エリアの事前生成HTML（<a href>内部リンク1件）へ即時差し替え
+//  - SPOT画面  ：非表示
+//  - 通常タップで詳細モーダル（新聞記事風＋ソース元SNS釣果一覧）、修飾キー／ボットはスポット直リンク
+//  - ヘッダー「注目釣り場（HOT）」ボタン＆1週間一覧モーダル（トップ・記事ページ共通）
 // ==========================================
 (function initDailyRecFeedModule() {
   'use strict';
@@ -20,8 +16,8 @@
   if (window.__dailyRecFeedInitialized) return;
   window.__dailyRecFeedInitialized = true;
 
-  const LOOKBACK_MAX_DAYS = 7; // 当日(0)〜7日前まで取得し、1週間(7日)超過は除外
-  const HOT_MAX_AGE_DAYS = 1;  // 当日または前日の有効記事がある時のみHOT点灯
+  const LOOKBACK_MAX_DAYS = 7;
+  const HOT_MAX_AGE_DAYS = 1;
   const COLLAPSE_STORAGE_KEY = 'turiiko_daily_rec_collapsed';
   const WEEK_JA = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -50,7 +46,9 @@
     '群馬県': 'SAITAMA'
   };
 
+  let _cacheData = null;
   let _feedItems = [];
+  let _itemsById = new Map();
   let _feedLoaded = false;
   let _feedPromise = null;
   let _lastViewKey = '';
@@ -75,11 +73,15 @@
     return /\/articles(\/|$)/i.test(window.location.pathname || '');
   }
 
+  function getCacheJsonUrl(cacheKey) {
+    const base = isArticlesPage() ? '../ai-data/daily_rec_cache.json' : '/ai-data/daily_rec_cache.json';
+    return base + '?v=' + cacheKey;
+  }
+
   function getDataBaseUrl() {
     return isArticlesPage() ? '../data/daily_rec/' : '/data/daily_rec/';
   }
 
-  // JST（UTC+9）の現在情報を返す
   function getJstNowParts(offsetDays) {
     const ms = Date.now() + 9 * 3600000 + (offsetDays || 0) * 86400000;
     const d = new Date(ms);
@@ -93,7 +95,6 @@
     };
   }
 
-  // YYYY-MM-DD 同士の日数差（dateA - dateB）
   function diffIsoDays(isoA, isoB) {
     const ma = String(isoA || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const mb = String(isoB || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -120,7 +121,6 @@
     return formatShortDateJa(isoDate, false);
   }
 
-  // 県名を含めない安全な見出し生成（spot.name優先）
   function getCleanTitle(item) {
     const spotName = item && item.spot && item.spot.name ? String(item.spot.name).trim() : '';
     if (spotName) return spotName + 'のおすすめ';
@@ -134,8 +134,8 @@
     return getCleanTitle(item).replace(/のおすすめ$/, '');
   }
 
-  // 正規スポットURL組み立て（prefはサイト正規値を使用）
   function buildSpotHref(item) {
+    if (item && item.href) return String(item.href);
     const prefCode = String((item && item.prefCode) || '').trim().toUpperCase();
     const canonicalPref = PREF_CANONICAL_URL_MAP[prefCode] || '';
     const areaName = String((item && item.areaName) || '').trim();
@@ -160,7 +160,6 @@
     return '/';
   }
 
-  // 緯度経度から国土地理院3x2ワイド航空写真モザイクHTMLを生成（新聞一面イメージ用）
   function buildGsiHeroMosaicHtml(lat, lng, spotName) {
     const nLat = Number(lat);
     const nLng = Number(lng);
@@ -176,7 +175,6 @@
     const fx = xFloat - cx;
     const fy = yFloat - cy;
 
-    // 3列(cx-1..cx+1) x 2行(中心が常に縦25%〜75%に収まる2行)
     const rowStart = fy < 0.5 ? cy - 1 : cy;
     const offsetX = Math.round((1 + fx) * 256);
     const offsetY = Math.round(((cy - rowStart) + fy) * 256);
@@ -198,7 +196,6 @@
     return '<div class="daily-rec-hero-mosaic" style="transform:translate(-' + offsetX + 'px,-' + offsetY + 'px);">' + imgs.join('') + '</div>';
   }
 
-  // WMO weatherCode → アイコン・ラベル
   function wmoToWeatherInfo(code) {
     const c = Number(code);
     if (!Number.isFinite(c)) return { icon: '☀️', label: '晴れ' };
@@ -220,7 +217,6 @@
     return n.toFixed(decimals).replace(/\.?0+$/, '');
   }
 
-  // SNS種別 → ヘッダーSNSモーダル共通クラス＆ラベル
   function getSnsClass(source) {
     const s = String(source || '').toLowerCase();
     if (s.indexOf('instagram') !== -1) return 'sns-instagram';
@@ -239,12 +235,13 @@
     return source ? String(source) : 'SNS';
   }
 
-  // 天気概要オブジェクトを抽出（詳細時間帯は使わず概要のみ）
   function extractWeatherOverview(item) {
+    if (item && item.weatherOverview && item.weatherOverview.label) {
+      return item.weatherOverview;
+    }
     const w = (item && item.weather) || {};
     const hours = Array.isArray(w.representativeHours) ? w.representativeHours : [];
 
-    // 12:00優先、なければ先頭のweatherCodeを代表天気とする
     let repCode = null;
     const noon = hours.find(function(h) { return h && String(h.time || '').indexOf('12:') === 0; });
     if (noon && Number.isFinite(Number(noon.weatherCode))) {
@@ -287,672 +284,59 @@
   }
 
   // ------------------------------------------
-  // スタイル自動注入（main.css / fish_article.css 非依存）
+  // 記事ページ専用フォールバックCSS注入（トップページはmain.css側で0ms適用済み）
   // ------------------------------------------
-  function injectStyles() {
+  function injectFallbackStylesIfNeeded() {
     if (document.getElementById('daily-rec-feed-style')) return;
+    // main.css を読み込んでいるトップページでは二重CSS注入をスキップ
+    if (document.querySelector('link[href*="/css/main.css"]')) return;
 
     const css = [
-      /* ヘッダーボタン（スマホ・記事ページ・PCサイドバー共通） */
-      'body > header .nav {',
-      '  gap: 8px;',
-      '}',
-      '@media (max-width: 380px) {',
-      '  body > header .nav { gap: 6px; }',
-      '  body > header .nav a { font-size: 0.72rem; }',
-      '}',
-      'body > header .nav a.daily-rec-nav-btn {',
-      '  position: relative;',
-      '  display: inline-flex;',
-      '  align-items: center;',
-      '  white-space: nowrap;',
-      '}',
-      '.daily-rec-hot-badge {',
-      '  display: none;',
-      '  position: absolute;',
-      '  top: -7px;',
-      '  right: -5px;',
-      '  font-size: 7.5px;',
-      '  font-weight: 900;',
-      '  line-height: 1;',
-      '  letter-spacing: 0.03em;',
-      '  color: #e60033;',
-      '  pointer-events: none;',
-      '  user-select: none;',
-      '  text-shadow: 0 0 2px #fff, 0 0 2px #fff;',
-      '}',
-      'body > header .nav a.daily-rec-nav-btn.has-hot .daily-rec-hot-badge {',
-      '  display: inline-block;',
-      '}',
-      /* 記事ページの .nav a padding(8px 6px) 時のHOT微調整 */
-      'body:not(:has(#lf-map)) > header .nav a.daily-rec-nav-btn .daily-rec-hot-badge {',
-      '  top: 1px;',
-      '  right: 1px;',
-      '}',
-      /* PC・タブレット左サイドバー時 */
+      'body > header .nav { gap: 4px; }',
+      '@media (max-width: 380px) { body > header .nav a { font-size: 0.72rem; padding: 8px 4px; } }',
+      'body > header .nav a.daily-rec-nav-btn { position: relative; display: inline-flex; align-items: center; white-space: nowrap; }',
+      '.daily-rec-hot-badge { display: none; position: absolute; top: 1px; right: 1px; font-size: 7.5px; font-weight: 900; line-height: 1; letter-spacing: 0.03em; color: #e60033; pointer-events: none; user-select: none; text-shadow: 0 0 2px #fff, 0 0 2px #fff; }',
+      'body > header .nav a.daily-rec-nav-btn.has-hot .daily-rec-hot-badge { display: inline-block; }',
       '@media (min-width: 768px) and (min-height: 550px) {',
       '  body > header .nav { gap: 2px; }',
       '  body > header .nav a.daily-rec-nav-btn { font-size: 13.5px; }',
-      '  body > header .nav a#dailyRecBtn::before {',
-      '    background-image: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23191970\' stroke-width=\'2.1\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M12 2l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9L12 2z\'/%3E%3C/svg%3E");',
-      '  }',
-      '  body > header .nav a.daily-rec-nav-btn .daily-rec-hot-badge,',
-      '  body:not(:has(#lf-map)) > header .nav a.daily-rec-nav-btn .daily-rec-hot-badge {',
-      '    position: static;',
-      '    margin-left: auto;',
-      '    padding: 1px 5px;',
-      '    font-size: 9px;',
-      '    color: #e60033;',
-      '    background: rgba(230, 0, 51, 0.09);',
-      '    border: 1px solid rgba(230, 0, 51, 0.25);',
-      '    border-radius: 999px;',
-      '    text-shadow: none;',
-      '  }',
+      '  body > header .nav a#dailyRecBtn::before { background-image: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23191970\' stroke-width=\'2.1\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M12 2l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9L12 2z\'/%3E%3C/svg%3E"); }',
+      '  body > header .nav a.daily-rec-nav-btn .daily-rec-hot-badge { position: static; margin-left: auto; padding: 1px 5px; font-size: 9px; color: #e60033; background: rgba(230, 0, 51, 0.09); border: 1px solid rgba(230, 0, 51, 0.25); border-radius: 999px; text-shadow: none; }',
+      '  #dailyRecListModal .modal-content, #dailyRecDetailModal .modal-content { width: min(92vw, 520px); }',
       '}',
-
-      /* 地図直下 注目釣り場セクション（既存白カード浮遊スタイルに完全統一） */
-      '#daily-rec-section {',
-      '  background: #fff;',
-      '  padding: 10px 16px 2px 16px;',
-      '  color: #191970;',
-      '  box-sizing: border-box;',
-      '}',
-      '.daily-rec-box {',
-      '  background: #ffffff;',
-      '  border: none;',
-      '  border-radius: 10px;',
-      '  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);',
-      '  overflow: hidden;',
-      '  box-sizing: border-box;',
-      '}',
-      /* ヘッダーバー（特徴と使い方と同じ ▼ トグルデザイン＋バー全体タップで開閉） */
-      '.daily-rec-bar {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: space-between;',
-      '  gap: 8px;',
-      '  width: 100%;',
-      '  margin: 0;',
-      '  padding: 12px 14px;',
-      '  border: none;',
-      '  border-bottom: 1px solid rgba(25, 25, 112, 0.1);',
-      '  background: #ffffff;',
-      '  color: #191970;',
-      '  font-family: inherit;',
-      '  text-align: left;',
-      '  cursor: pointer;',
-      '  user-select: none;',
-      '  box-sizing: border-box;',
-      '  transition: background-color 0.15s ease;',
-      '  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);',
-      '}',
-      '.daily-rec-bar:active {',
-      '  background: #f5f8ff;',
-      '}',
-      '@media (hover: hover) and (pointer: fine) {',
-      '  .daily-rec-bar:hover { background: #fafcff; }',
-      '}',
-      '.daily-rec-bar::after {',
-      '  content: "▼";',
-      '  font-size: 10px;',
-      '  line-height: 1;',
-      '  flex-shrink: 0;',
-      '  color: #191970;',
-      '  opacity: 0.75;',
-      '  transform: rotate(180deg);',
-      '  transition: transform 0.2s ease;',
-      '}',
-      '#daily-rec-section.is-collapsed .daily-rec-bar {',
-      '  border-bottom: none;',
-      '}',
-      '#daily-rec-section.is-collapsed .daily-rec-bar::after {',
-      '  transform: rotate(0deg);',
-      '}',
-      '.daily-rec-bar-left {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  gap: 7px;',
-      '  min-width: 0;',
-      '  flex: 1 1 auto;',
-      '}',
-      '.daily-rec-heading {',
-      '  margin: 0;',
-      '  padding-left: 8px;',
-      '  border-left: 4px solid #191970;',
-      '  font-size: 15px;',
-      '  font-weight: 700;',
-      '  line-height: 1.3;',
-      '  color: #191970;',
-      '  white-space: nowrap;',
-      '  overflow: hidden;',
-      '  text-overflow: ellipsis;',
-      '}',
-      '.daily-rec-fresh-tag {',
-      '  flex: 0 0 auto;',
-      '  font-size: 9.5px;',
-      '  font-weight: 800;',
-      '  line-height: 1.3;',
-      '  padding: 1px 6px;',
-      '  border-radius: 999px;',
-      '  color: #e60033;',
-      '  background: rgba(230, 0, 51, 0.08);',
-      '  border: 1px solid rgba(230, 0, 51, 0.22);',
-      '  white-space: nowrap;',
-      '}',
-      '#daily-rec-section.is-collapsed .daily-rec-body {',
-      '  display: none;',
-      '}',
-
-      /* =========================================
-         新聞一面記事風レイアウト（REGION画面・詳細モーダル共通）
-         （上部航空写真イメージ＋見出し＋気象欄＋全文／全体がスポット直接リンク）
-      ========================================= */
-      'a.daily-rec-newspaper-link {',
-      '  display: block;',
-      '  width: 100%;',
-      '  text-decoration: none;',
-      '  color: #191970;',
-      '  background: #fff;',
-      '  box-sizing: border-box;',
-      '  transition: background-color 0.15s ease;',
-      '  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);',
-      '}',
-      'a.daily-rec-newspaper-link:active {',
-      '  background: #f5f8ff;',
-      '}',
-      '@media (hover: hover) and (pointer: fine) {',
-      '  a.daily-rec-newspaper-link:hover { background: #fafcff; }',
-      '  a.daily-rec-newspaper-link:hover .daily-rec-news-headline { text-decoration: underline; text-underline-offset: 3px; }',
-      '}',
-
-      /* モーダル内の新聞記事ラッパー（白カード浮遊統一） */
-      '.daily-rec-modal-paper {',
-      '  background: #ffffff;',
-      '  border: none;',
-      '  border-radius: 10px;',
-      '  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);',
-      '  overflow: hidden;',
-      '  box-sizing: border-box;',
-      '}',
-
-      /* 上側イメージ写真エリア（3x2国土地理院航空写真モザイク） */
-      '.daily-rec-news-hero {',
-      '  position: relative;',
-      '  width: 100%;',
-      '  height: 162px;',
-      '  overflow: hidden;',
-      '  background: linear-gradient(135deg, #1b2f4e 0%, #2d4c78 100%);',
-      '}',
-      '.daily-rec-modal-paper .daily-rec-news-hero {',
-      '  height: 148px;',
-      '}',
-      '.daily-rec-hero-mosaic {',
-      '  position: absolute;',
-      '  left: 50%;',
-      '  top: 50%;',
-      '  width: 768px;',
-      '  height: 512px;',
-      '  display: grid;',
-      '  grid-template-columns: repeat(3, 256px);',
-      '  grid-template-rows: repeat(2, 256px);',
-      '  pointer-events: none;',
-      '}',
-      '.daily-rec-hero-tile {',
-      '  display: block;',
-      '  width: 256px;',
-      '  height: 256px;',
-      '  margin: 0;',
-      '  padding: 0;',
-      '  border: none;',
-      '}',
-      '.daily-rec-news-hero::after {',
-      '  content: "";',
-      '  position: absolute;',
-      '  inset: 0;',
-      '  background: linear-gradient(to bottom, rgba(10, 18, 42, 0.28) 0%, rgba(10, 18, 42, 0) 42%, rgba(10, 18, 42, 0.48) 100%);',
-      '  pointer-events: none;',
-      '  z-index: 1;',
-      '}',
-      '.daily-rec-hero-badge {',
-      '  position: absolute;',
-      '  top: 8px;',
-      '  left: 10px;',
-      '  z-index: 2;',
-      '  display: inline-flex;',
-      '  align-items: center;',
-      '  gap: 5px;',
-      '  padding: 2px 8px;',
-      '  font-size: 10.5px;',
-      '  font-weight: 800;',
-      '  line-height: 1.4;',
-      '  letter-spacing: 0.04em;',
-      '  color: #fff;',
-      '  background: rgba(25, 25, 112, 0.84);',
-      '  border: 1px solid rgba(255, 255, 255, 0.35);',
-      '  border-radius: 3px;',
-      '  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);',
-      '  pointer-events: none;',
-      '}',
-      '.daily-rec-hero-caption {',
-      '  position: absolute;',
-      '  left: 10px;',
-      '  bottom: 7px;',
-      '  z-index: 2;',
-      '  max-width: calc(100% - 110px);',
-      '  font-size: 11px;',
-      '  font-weight: 700;',
-      '  line-height: 1.3;',
-      '  color: #fff;',
-      '  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);',
-      '  white-space: nowrap;',
-      '  overflow: hidden;',
-      '  text-overflow: ellipsis;',
-      '  pointer-events: none;',
-      '}',
-      '.daily-rec-hero-attr {',
-      '  position: absolute;',
-      '  right: 0;',
-      '  bottom: 0;',
-      '  z-index: 2;',
-      '  padding: 2px 5px;',
-      '  font-size: 8px;',
-      '  line-height: 1.15;',
-      '  color: #222;',
-      '  background: rgba(255, 255, 255, 0.78);',
-      '  pointer-events: none;',
-      '}',
-
-      /* 新聞本文エリア */
-      '.daily-rec-news-body {',
-      '  padding: 12px 14px 11px;',
-      '  background: #fff;',
-      '}',
-      '.daily-rec-news-headline {',
-      '  margin: 0;',
-      '  padding-bottom: 7px;',
-      '  border-bottom: 3px double rgba(25, 25, 112, 0.28);',
-      '  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;',
-      '  font-size: 17px;',
-      '  font-weight: 800;',
-      '  line-height: 1.38;',
-      '  letter-spacing: 0.02em;',
-      '  color: #191970;',
-      '}',
-      '.daily-rec-news-meta {',
-      '  display: flex;',
-      '  flex-wrap: wrap;',
-      '  align-items: center;',
-      '  gap: 4px 10px;',
-      '  padding: 6px 0;',
-      '  border-bottom: 1px solid rgba(25, 25, 112, 0.14);',
-      '  font-size: 11px;',
-      '  font-weight: 700;',
-      '  line-height: 1.4;',
-      '  color: #344569;',
-      '}',
-      '.daily-rec-news-meta-item {',
-      '  display: inline-flex;',
-      '  align-items: center;',
-      '  gap: 3px;',
-      '  white-space: nowrap;',
-      '}',
-      '.daily-rec-news-article {',
-      '  margin: 9px 0 0 0;',
-      '  font-size: 13px;',
-      '  line-height: 1.78;',
-      '  color: #1e2638;',
-      '  text-align: justify;',
-      '  word-break: break-word;',
-      '}',
-      '.daily-rec-news-foot {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: flex-end;',
-      '  gap: 4px;',
-      '  margin-top: 9px;',
-      '  padding-top: 7px;',
-      '  border-top: 1px dashed rgba(25, 25, 112, 0.18);',
-      '  font-size: 11.5px;',
-      '  font-weight: 700;',
-      '  color: #191970;',
-      '}',
-
-      /* AREA画面用コンパクトカード（モーダル経由） */
-      '.daily-rec-front-card {',
-      '  display: block;',
-      '  width: 100%;',
-      '  padding: 11px 14px 10px;',
-      '  border: none;',
-      '  background: #fff;',
-      '  color: #191970;',
-      '  text-align: left;',
-      '  font-family: inherit;',
-      '  cursor: pointer;',
-      '  box-sizing: border-box;',
-      '  transition: background-color 0.15s ease;',
-      '  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);',
-      '}',
-      '.daily-rec-front-card:active {',
-      '  background: #f0f4ff;',
-      '}',
-      '@media (hover: hover) and (pointer: fine) {',
-      '  .daily-rec-front-card:hover { background: #f8faff; }',
-      '}',
-      '.daily-rec-front-meta {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: space-between;',
-      '  gap: 8px;',
-      '  margin-bottom: 4px;',
-      '}',
-      '.daily-rec-date-pill {',
-      '  display: inline-block;',
-      '  padding: 1px 7px;',
-      '  font-size: 10px;',
-      '  font-weight: 700;',
-      '  line-height: 1.45;',
-      '  color: #191970;',
-      '  background: #eef2ff;',
-      '  border-radius: 999px;',
-      '  white-space: nowrap;',
-      '}',
-      '.daily-rec-weather-inline {',
-      '  font-size: 11px;',
-      '  font-weight: 700;',
-      '  color: #2f4375;',
-      '  white-space: nowrap;',
-      '  overflow: hidden;',
-      '  text-overflow: ellipsis;',
-      '}',
-      '.daily-rec-front-title {',
-      '  margin: 0 0 5px 0;',
-      '  font-size: 15px;',
-      '  font-weight: 800;',
-      '  line-height: 1.38;',
-      '  color: #191970;',
-      '}',
-      '.daily-rec-front-desc {',
-      '  margin: 0;',
-      '  font-size: 12.5px;',
-      '  line-height: 1.6;',
-      '  color: #2b344d;',
-      '  display: -webkit-box;',
-      '  -webkit-line-clamp: 3;',
-      '  line-clamp: 3;',
-      '  -webkit-box-orient: vertical;',
-      '  overflow: hidden;',
-      '}',
-      '.daily-rec-front-cta {',
-      '  margin-top: 7px;',
-      '  text-align: right;',
-      '  font-size: 11.5px;',
-      '  font-weight: 700;',
-      '  color: #191970;',
-      '}',
-      '.daily-rec-more-bar {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: center;',
-      '  width: 100%;',
-      '  padding: 10px 14px;',
-      '  border: none;',
-      '  border-top: 1px solid rgba(25, 25, 112, 0.1);',
-      '  background: #ffffff;',
-      '  color: #191970;',
-      '  font-family: inherit;',
-      '  font-size: 12px;',
-      '  font-weight: 700;',
-      '  cursor: pointer;',
-      '  box-sizing: border-box;',
-      '  transition: background-color 0.15s ease;',
-      '}',
-      '.daily-rec-more-bar:active {',
-      '  background: #f0f4ff;',
-      '}',
-      '@media (hover: hover) and (pointer: fine) {',
-      '  .daily-rec-more-bar:hover { background: #f8faff; }',
-      '}',
-
-      /* PREF画面 箇条書き（記事カード text スタイル準拠） */
-      '.daily-rec-text-list {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  min-width: 0;',
-      '  background: #fff;',
-      '}',
-      '.daily-rec-text-item {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  gap: 8px;',
-      '  width: 100%;',
-      '  min-width: 0;',
-      '  min-height: 42px;',
-      '  padding: 10px 12px 10px 14px;',
-      '  border: none;',
-      '  border-bottom: 1px solid rgba(25, 25, 112, 0.1);',
-      '  background: #fff;',
-      '  color: #191970;',
-      '  font-family: inherit;',
-      '  text-align: left;',
-      '  cursor: pointer;',
-      '  box-sizing: border-box;',
-      '  transition: background-color 0.15s ease;',
-      '  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);',
-      '}',
-      '.daily-rec-text-item:last-child {',
-      '  border-bottom: none;',
-      '}',
-      '.daily-rec-text-item:active {',
-      '  background: #f0f4ff;',
-      '}',
-      '@media (hover: hover) and (pointer: fine) {',
-      '  .daily-rec-text-item:hover { background: #f5f8fc; }',
-      '  .daily-rec-text-item:hover .daily-rec-text-arrow { opacity: 0.85; transform: translateX(2px); }',
-      '}',
-      '.daily-rec-text-date {',
-      '  flex: 0 0 auto;',
-      '  padding: 1px 6px;',
-      '  font-size: 10px;',
-      '  font-weight: 700;',
-      '  line-height: 1.45;',
-      '  color: #191970;',
-      '  background: #eef2ff;',
-      '  border-radius: 4px;',
-      '  white-space: nowrap;',
-      '}',
-      '.daily-rec-text-title {',
-      '  flex: 1 1 auto;',
-      '  min-width: 0;',
-      '  font-size: 13.5px;',
-      '  font-weight: 700;',
-      '  line-height: 1.4;',
-      '  color: #191970;',
-      '  white-space: nowrap;',
-      '  overflow: hidden;',
-      '  text-overflow: ellipsis;',
-      '}',
-      '.daily-rec-text-arrow {',
-      '  flex: 0 0 auto;',
-      '  font-size: 16px;',
-      '  line-height: 1;',
-      '  color: #191970;',
-      '  opacity: 0.45;',
-      '  transition: transform 0.15s ease, opacity 0.15s ease;',
-      '}',
-
-      /* 共通モーダル枠（#dailyRecListModal / #dailyRecDetailModal） */
-      '#dailyRecListModal,',
-      '#dailyRecDetailModal {',
-      '  display: none;',
-      '  position: fixed;',
-      '  inset: 0;',
-      '  z-index: 9999;',
-      '  overflow: hidden;',
-      '  background: rgba(10, 10, 50, 0.55);',
-      '  -webkit-backdrop-filter: blur(2px);',
-      '  backdrop-filter: blur(2px);',
-      '  overscroll-behavior: contain;',
-      '  touch-action: none;',
-      '}',
-      '#dailyRecListModal .modal-content,',
-      '#dailyRecDetailModal .modal-content {',
-      '  width: min(92vw, 560px);',
-      '  max-height: 78vh;',
-      '  max-height: 78dvh;',
-      '  margin: 11vh auto 0;',
-      '  margin: 11dvh auto 0;',
-      '  padding: 0 10px 14px;',
-      '  overflow-y: auto;',
-      '  overscroll-behavior: contain;',
-      '  -webkit-overflow-scrolling: touch;',
-      '  touch-action: pan-y;',
-      '  background: #f4f7fd;',
-      '  border-radius: 14px;',
-      '  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);',
-      '  box-sizing: border-box;',
-      '}',
-      '@media (min-width: 768px) and (min-height: 550px) {',
-      '  #dailyRecListModal .modal-content,',
-      '  #dailyRecDetailModal .modal-content {',
-      '    width: min(92vw, 520px);',
-      '  }',
-      '}',
+      '#dailyRecListModal, #dailyRecDetailModal { display: none; position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: rgba(10, 10, 50, 0.55); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); overscroll-behavior: contain; touch-action: none; }',
+      '#dailyRecListModal .modal-content, #dailyRecDetailModal .modal-content { width: min(92vw, 560px); max-height: 78vh; max-height: 78dvh; margin: 11vh auto 0; margin: 11dvh auto 0; padding: 0 10px 14px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; background: #f4f7fd; border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); box-sizing: border-box; }',
       '#dailyRecListModal .modal-content::before { content: "今週の注目釣り場ピックアップ ・ 外側タップで閉じる"; }',
       '#dailyRecDetailModal .modal-content::before { content: "注目釣り場ピックアップ ・ 外側タップで閉じる"; }',
-      '#dailyRecListModal .modal-content::before,',
-      '#dailyRecDetailModal .modal-content::before {',
-      '  position: sticky;',
-      '  top: 0;',
-      '  z-index: 4;',
-      '  display: block;',
-      '  margin: 0 -10px 8px;',
-      '  padding: 10px 14px 8px;',
-      '  background: #f4f7fd;',
-      '  color: #191970;',
-      '  font-size: 12px;',
-      '  font-weight: bold;',
-      '  letter-spacing: 0.5px;',
-      '  border-bottom: 1px solid rgba(25, 25, 112, 0.15);',
-      '}',
-
-      /* 一覧モーダル内カード */
-      '#dailyRecListBody {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 6px;',
-      '  font-size: 12px;',
-      '  color: #191970;',
-      '}',
-      '.daily-rec-list-note {',
-      '  font-size: 11px;',
-      '  line-height: 1.5;',
-      '  color: #4a556e;',
-      '  padding: 2px 4px 4px;',
-      '}',
-      '.daily-rec-list-card {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 4px;',
-      '  width: 100%;',
-      '  padding: 9px 10px 9px 11px;',
-      '  background: #fff;',
-      '  border: 1px solid rgba(25, 25, 112, 0.12);',
-      '  border-left: 3px solid #191970;',
-      '  border-radius: 6px;',
-      '  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);',
-      '  color: #191970;',
-      '  font-family: inherit;',
-      '  text-align: left;',
-      '  cursor: pointer;',
-      '  box-sizing: border-box;',
-      '  transition: background-color 0.15s ease;',
-      '}',
-      '.daily-rec-list-card:active {',
-      '  background: #f0f4ff;',
-      '}',
-      '@media (hover: hover) and (pointer: fine) {',
-      '  .daily-rec-list-card:hover { background: #f6f9ff; }',
-      '}',
-      '.daily-rec-list-top {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: space-between;',
-      '  gap: 8px;',
-      '}',
-      '.daily-rec-list-title {',
-      '  font-size: 13.5px;',
-      '  font-weight: 800;',
-      '  line-height: 1.35;',
-      '  color: #191970;',
-      '  min-width: 0;',
-      '  overflow: hidden;',
-      '  text-overflow: ellipsis;',
-      '  white-space: nowrap;',
-      '}',
-      '.daily-rec-list-snippet {',
-      '  font-size: 11.5px;',
-      '  line-height: 1.5;',
-      '  color: #3a455e;',
-      '  display: -webkit-box;',
-      '  -webkit-line-clamp: 2;',
-      '  line-clamp: 2;',
-      '  -webkit-box-orient: vertical;',
-      '  overflow: hidden;',
-      '}',
-      '.daily-rec-empty {',
-      '  padding: 20px 12px;',
-      '  background: #fff;',
-      '  border: 1px solid rgba(25, 25, 112, 0.12);',
-      '  border-radius: 8px;',
-      '  font-size: 12px;',
-      '  color: #4a556e;',
-      '  text-align: center;',
-      '  line-height: 1.6;',
-      '}',
-
-      /* 汎用詳細モーダル */
-      '#dailyRecDetailBody {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 10px;',
-      '  color: #191970;',
-      '}',
-      '.daily-rec-back-btn {',
-      '  align-self: flex-start;',
-      '  padding: 4px 10px;',
-      '  font-family: inherit;',
-      '  font-size: 11.5px;',
-      '  font-weight: 700;',
-      '  color: #191970;',
-      '  background: #fff;',
-      '  border: 1px solid rgba(25, 25, 112, 0.22);',
-      '  border-radius: 999px;',
-      '  cursor: pointer;',
-      '}',
-
-      /* 詳細モーダル内：ソース元SNS釣果一覧（ヘッダーSNSモーダル .sns-modal-row と完全統一） */
-      '.daily-rec-sns-section {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 6px;',
-      '  margin-top: 2px;',
-      '}',
-      '.daily-rec-sns-heading {',
-      '  margin: 0;',
-      '  padding-left: 8px;',
-      '  border-left: 3px solid #191970;',
-      '  font-size: 12px;',
-      '  font-weight: 800;',
-      '  line-height: 1.35;',
-      '  color: #191970;',
-      '}',
-      '.daily-rec-sns-list {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 5px;',
-      '  font-size: 12px;',
-      '  color: #191970;',
-      '}'
+      '#dailyRecListModal .modal-content::before, #dailyRecDetailModal .modal-content::before { position: sticky; top: 0; z-index: 4; display: block; margin: 0 -10px 8px; padding: 10px 14px 8px; background: #f4f7fd; color: #191970; font-size: 12px; font-weight: bold; letter-spacing: 0.5px; border-bottom: 1px solid rgba(25, 25, 112, 0.15); }',
+      '#dailyRecListBody { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #191970; }',
+      '.daily-rec-list-note { font-size: 11px; line-height: 1.5; color: #4a556e; padding: 2px 4px 4px; }',
+      '.daily-rec-list-card { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 9px 10px 9px 11px; background: #fff; border: 1px solid rgba(25, 25, 112, 0.12); border-left: 3px solid #191970; border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); color: #191970; font-family: inherit; text-align: left; cursor: pointer; box-sizing: border-box; }',
+      '.daily-rec-list-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }',
+      '.daily-rec-date-pill { display: inline-block; padding: 1px 7px; font-size: 10px; font-weight: 700; line-height: 1.45; color: #191970; background: #eef2ff; border-radius: 999px; white-space: nowrap; }',
+      '.daily-rec-weather-inline { font-size: 11px; font-weight: 700; color: #2f4375; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '.daily-rec-list-title { font-size: 13.5px; font-weight: 800; line-height: 1.35; color: #191970; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.daily-rec-list-snippet { font-size: 11.5px; line-height: 1.5; color: #3a455e; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
+      '.daily-rec-empty { padding: 20px 12px; background: #fff; border: 1px solid rgba(25, 25, 112, 0.12); border-radius: 8px; font-size: 12px; color: #4a556e; text-align: center; line-height: 1.6; }',
+      '#dailyRecDetailBody { display: flex; flex-direction: column; gap: 10px; color: #191970; }',
+      '.daily-rec-back-btn { align-self: flex-start; padding: 4px 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; color: #191970; background: #fff; border: 1px solid rgba(25, 25, 112, 0.22); border-radius: 999px; cursor: pointer; }',
+      '.daily-rec-modal-paper { background: #ffffff; border: none; border-radius: 10px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); overflow: hidden; box-sizing: border-box; }',
+      'a.daily-rec-newspaper-link { display: block; width: 100%; text-decoration: none; color: #191970; background: #fff; box-sizing: border-box; }',
+      '.daily-rec-news-hero { position: relative; width: 100%; height: 148px; overflow: hidden; background: linear-gradient(135deg, #1b2f4e 0%, #2d4c78 100%); }',
+      '.daily-rec-hero-mosaic { position: absolute; left: 50%; top: 50%; width: 768px; height: 512px; display: grid; grid-template-columns: repeat(3, 256px); grid-template-rows: repeat(2, 256px); pointer-events: none; }',
+      '.daily-rec-hero-tile { display: block; width: 256px; height: 256px; margin: 0; padding: 0; border: none; }',
+      '.daily-rec-news-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(10, 18, 42, 0.28) 0%, rgba(10, 18, 42, 0) 42%, rgba(10, 18, 42, 0.48) 100%); pointer-events: none; z-index: 1; }',
+      '.daily-rec-hero-badge { position: absolute; top: 8px; left: 10px; z-index: 2; padding: 2px 8px; font-size: 10.5px; font-weight: 800; line-height: 1.4; color: #fff; background: rgba(25, 25, 112, 0.84); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 3px; pointer-events: none; }',
+      '.daily-rec-hero-caption { position: absolute; left: 10px; bottom: 7px; z-index: 2; max-width: calc(100% - 110px); font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }',
+      '.daily-rec-hero-attr { position: absolute; right: 0; bottom: 0; z-index: 2; padding: 2px 5px; font-size: 8px; color: #222; background: rgba(255, 255, 255, 0.78); pointer-events: none; }',
+      '.daily-rec-news-body { padding: 12px 14px 11px; background: #fff; }',
+      '.daily-rec-news-headline { margin: 0; padding-bottom: 7px; border-bottom: 3px double rgba(25, 25, 112, 0.28); font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif; font-size: 17px; font-weight: 800; line-height: 1.38; color: #191970; }',
+      '.daily-rec-news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; border-bottom: 1px solid rgba(25, 25, 112, 0.14); font-size: 11px; font-weight: 700; color: #344569; }',
+      '.daily-rec-news-article { margin: 9px 0 0 0; font-size: 13px; line-height: 1.78; color: #1e2638; text-align: justify; }',
+      '.daily-rec-news-foot { display: flex; align-items: center; justify-content: flex-end; margin-top: 9px; padding-top: 7px; border-top: 1px dashed rgba(25, 25, 112, 0.18); font-size: 11.5px; font-weight: 700; color: #191970; }',
+      '.daily-rec-sns-section { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }',
+      '.daily-rec-sns-heading { margin: 0; padding-left: 8px; border-left: 3px solid #191970; font-size: 12px; font-weight: 800; line-height: 1.35; color: #191970; }',
+      '.daily-rec-sns-list { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #191970; }'
     ].join('\n');
 
     const styleEl = document.createElement('style');
@@ -962,8 +346,108 @@
   }
 
   // ------------------------------------------
-  // データ取得（当日〜7日前を並列遡りフェッチ＋1週間期限切れ除外）
+  // データ取得（単一キャッシュ daily_rec_cache.json 優先 → 未生成時のみフォールバック）
   // ------------------------------------------
+  function normalizeAndStoreItems(rawItems, todayIso, nowMs) {
+    const valid = [];
+    const seen = new Set();
+
+    (Array.isArray(rawItems) ? rawItems : []).forEach(function(item, idx) {
+      if (!item || typeof item !== 'object') return;
+      const targetDate = String(item.targetDate || '').trim();
+      if (item.expiresAt) {
+        const expMs = Date.parse(item.expiresAt);
+        if (Number.isFinite(expMs) && nowMs > expMs) return;
+      }
+      const ageDays = diffIsoDays(todayIso, targetDate);
+      if (Number.isFinite(ageDays) && ageDays > LOOKBACK_MAX_DAYS) return;
+
+      const id = String(item.id || (targetDate + '_' + (item.prefCode || 'X') + '_' + idx));
+      if (seen.has(id)) return;
+      seen.add(id);
+
+      valid.push({
+        id: id,
+        targetDate: targetDate,
+        generatedAt: String(item.generatedAt || ''),
+        expiresAt: String(item.expiresAt || ''),
+        prefCode: String(item.prefCode || '').trim().toUpperCase(),
+        areaId: String(item.areaId || '').trim().toUpperCase(),
+        areaName: String(item.areaName || '').trim(),
+        title: getCleanTitle(item),
+        spotName: getSpotName(item),
+        spot: item.spot || {},
+        snsCatch: item.snsCatch || null,
+        weather: item.weather || {},
+        weatherOverview: extractWeatherOverview(item),
+        description: String(item.description || '').trim(),
+        href: buildSpotHref(item),
+        _orderInDay: Number.isFinite(Number(item._orderInDay)) ? Number(item._orderInDay) : idx
+      });
+    });
+
+    valid.sort(function(a, b) {
+      if (a.targetDate !== b.targetDate) {
+        return a.targetDate < b.targetDate ? 1 : -1;
+      }
+      return a._orderInDay - b._orderInDay;
+    });
+
+    _feedItems = valid;
+    _itemsById = new Map();
+    valid.forEach(function(it) {
+      _itemsById.set(it.id, it);
+    });
+    _feedLoaded = true;
+    window.dailyRecFeedItems = valid;
+    updateHotBadgeState();
+    return valid;
+  }
+
+  function fetchFallbackDailyFiles(todayIso, cacheKey, nowMs) {
+    const baseDir = getDataBaseUrl();
+    const dateList = [];
+    for (let offset = 0; offset <= LOOKBACK_MAX_DAYS; offset++) {
+      dateList.push(getJstNowParts(-offset).isoDate);
+    }
+
+    return Promise.allSettled(
+      dateList.map(function(isoDate) {
+        return fetch(baseDir + isoDate + '.json?v=' + cacheKey, { priority: 'low' })
+          .then(function(res) { return res.ok ? res.json() : null; })
+          .then(function(json) { return { isoDate: isoDate, json: json }; })
+          .catch(function() { return null; });
+      })
+    ).then(function(results) {
+      const flat = [];
+      results.forEach(function(res) {
+        if (!res || res.status !== 'fulfilled' || !res.value || !res.value.json) return;
+        const payload = res.value.json;
+        const tDate = String(payload.targetDate || res.value.isoDate || '').trim();
+        const recs = Array.isArray(payload.recommendations) ? payload.recommendations : [];
+        recs.forEach(function(rec, idx) {
+          if (!rec || typeof rec !== 'object') return;
+          flat.push({
+            id: rec.id || (tDate + '_' + (rec.prefCode || 'X') + '_' + idx),
+            targetDate: tDate,
+            generatedAt: payload.generatedAt || '',
+            expiresAt: payload.expiresAt || '',
+            prefCode: rec.prefCode,
+            areaId: rec.areaId,
+            areaName: rec.areaName,
+            title: rec.title,
+            spot: rec.spot,
+            snsCatch: rec.snsCatch,
+            weather: rec.weather,
+            description: rec.description,
+            _orderInDay: idx
+          });
+        });
+      });
+      return normalizeAndStoreItems(flat, todayIso, nowMs);
+    });
+  }
+
   function loadDailyRecFeed() {
     if (_feedLoaded) return Promise.resolve(_feedItems);
     if (_feedPromise) return _feedPromise;
@@ -971,100 +455,37 @@
     const nowJst = getJstNowParts(0);
     const todayIso = nowJst.isoDate;
     const cacheKey = nowJst.cacheKey;
-    const baseDir = getDataBaseUrl();
     const nowMs = Date.now();
 
-    const dateList = [];
-    for (let offset = 0; offset <= LOOKBACK_MAX_DAYS; offset++) {
-      dateList.push(getJstNowParts(-offset).isoDate);
-    }
-
-    _feedPromise = Promise.allSettled(
-      dateList.map(function(isoDate) {
-        const url = baseDir + isoDate + '.json?v=' + cacheKey;
-        return fetch(url, { priority: 'low' })
-          .then(function(res) {
-            if (!res.ok) return null;
-            return res.json();
-          })
-          .then(function(json) {
-            return { isoDate: isoDate, json: json };
-          })
-          .catch(function() {
-            return null;
-          });
+    _feedPromise = fetch(getCacheJsonUrl(cacheKey), { priority: 'low' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('cache_not_found');
+        return res.json();
       })
-    ).then(function(results) {
-      const collected = [];
-      const seenIds = new Set();
-
-      results.forEach(function(res) {
-        if (!res || res.status !== 'fulfilled' || !res.value || !res.value.json) return;
-        const payload = res.value.json;
-        const fileTargetDate = String(payload.targetDate || res.value.isoDate || '').trim();
-
-        // 有効期限チェック（expiresAt優先、なければtargetDateから7日以内）
-        if (payload.expiresAt) {
-          const expMs = Date.parse(payload.expiresAt);
-          if (Number.isFinite(expMs) && nowMs > expMs) return;
+      .then(function(cacheJson) {
+        if (!cacheJson || !Array.isArray(cacheJson.items)) {
+          throw new Error('invalid_cache');
         }
-        const ageDays = diffIsoDays(todayIso, fileTargetDate);
-        if (Number.isFinite(ageDays) && ageDays > LOOKBACK_MAX_DAYS) return;
-
-        const recs = Array.isArray(payload.recommendations) ? payload.recommendations : [];
-        recs.forEach(function(rec, idx) {
-          if (!rec || typeof rec !== 'object') return;
-          const itemId = String(rec.id || (fileTargetDate + '_' + (rec.prefCode || 'X') + '_' + idx));
-          if (seenIds.has(itemId)) return;
-          seenIds.add(itemId);
-
-          collected.push({
-            id: itemId,
-            targetDate: fileTargetDate,
-            generatedAt: String(payload.generatedAt || ''),
-            expiresAt: String(payload.expiresAt || ''),
-            prefCode: String(rec.prefCode || '').trim().toUpperCase(),
-            areaId: String(rec.areaId || '').trim().toUpperCase(),
-            areaName: String(rec.areaName || '').trim(),
-            title: getCleanTitle(rec),
-            spotName: getSpotName(rec),
-            spot: rec.spot || {},
-            snsCatch: rec.snsCatch || null,
-            weather: rec.weather || {},
-            weatherOverview: extractWeatherOverview(rec),
-            description: String(rec.description || '').trim(),
-            href: buildSpotHref(rec),
-            _orderInDay: idx
-          });
-        });
+        _cacheData = cacheJson;
+        return normalizeAndStoreItems(cacheJson.items, todayIso, nowMs);
+      })
+      .catch(function() {
+        _cacheData = null;
+        return fetchFallbackDailyFiles(todayIso, cacheKey, nowMs);
+      })
+      .catch(function(err) {
+        console.warn('dailyRecFeed 取得スキップ:', err);
+        _feedItems = [];
+        _feedLoaded = true;
+        return [];
       });
-
-      // 日付降順 → 同日内はJSON配列順
-      collected.sort(function(a, b) {
-        if (a.targetDate !== b.targetDate) {
-          return a.targetDate < b.targetDate ? 1 : -1;
-        }
-        return a._orderInDay - b._orderInDay;
-      });
-
-      _feedItems = collected;
-      _feedLoaded = true;
-      window.dailyRecFeedItems = collected;
-      updateHotBadgeState();
-      return collected;
-    }).catch(function(err) {
-      console.warn('dailyRecFeed 取得スキップ:', err);
-      _feedItems = [];
-      _feedLoaded = true;
-      return [];
-    });
 
     return _feedPromise;
   }
   window.loadDailyRecFeed = loadDailyRecFeed;
 
   // ------------------------------------------
-  // 共通：新聞一面記事風ブロック生成（REGION画面・詳細モーダル共通）
+  // 共通：新聞一面記事風ブロック＆ソース元SNS一覧生成
   // ------------------------------------------
   function buildNewspaperLink(item, todayIso, opts) {
     const o = opts || {};
@@ -1073,18 +494,10 @@
 
     const metaItems = [];
     metaItems.push('<span class="daily-rec-news-meta-item">' + escHtml(w.icon + ' ' + w.label) + '</span>');
-    if (w.tempText) {
-      metaItems.push('<span class="daily-rec-news-meta-item">気温 ' + escHtml(w.tempText) + '</span>');
-    }
-    if (w.popText) {
-      metaItems.push('<span class="daily-rec-news-meta-item">降水 ' + escHtml(w.popText) + '</span>');
-    }
-    if (w.windText) {
-      metaItems.push('<span class="daily-rec-news-meta-item">風 ' + escHtml(w.windText) + '</span>');
-    }
-    if (w.waveText) {
-      metaItems.push('<span class="daily-rec-news-meta-item">波 ' + escHtml(w.waveText) + '</span>');
-    }
+    if (w.tempText) metaItems.push('<span class="daily-rec-news-meta-item">気温 ' + escHtml(w.tempText) + '</span>');
+    if (w.popText) metaItems.push('<span class="daily-rec-news-meta-item">降水 ' + escHtml(w.popText) + '</span>');
+    if (w.windText) metaItems.push('<span class="daily-rec-news-meta-item">風 ' + escHtml(w.windText) + '</span>');
+    if (w.waveText) metaItems.push('<span class="daily-rec-news-meta-item">波 ' + escHtml(w.waveText) + '</span>');
 
     const badgeText = o.badgeText || formatRelativeBadge(item.targetDate, todayIso);
     const heroHtml = mosaicHtml
@@ -1111,7 +524,6 @@
     return link;
   }
 
-  // ソース元SNS投稿一覧セクション（ヘッダーSNSモーダル .sns-modal-row と同一デザイン）
   function buildSourceSnsSection(item) {
     const rawPosts = item && item.snsCatch && Array.isArray(item.snsCatch.posts)
       ? item.snsCatch.posts
@@ -1122,7 +534,6 @@
     });
     if (!validPosts.length) return null;
 
-    // 日付降順 → 同日はスポットからの距離が近い順
     const sorted = validPosts.slice().sort(function(a, b) {
       const da = String(a.date || '').replace(/-/g, '/');
       const db = String(b.date || '').replace(/-/g, '/');
@@ -1243,7 +654,6 @@
     return { listModal: listModal, detailModal: detailModal };
   }
 
-  // 汎用詳細モーダルを開く（新聞記事風統一＋記事全体がスポットリンク＋ソース元SNS釣果一覧）
   function openDetailModal(item, fromList) {
     if (!item) return;
     const modals = ensureModals();
@@ -1271,7 +681,6 @@
       body.appendChild(backBtn);
     }
 
-    // 1. 新聞記事風カード（全体タップで対象スポットへ直接遷移）
     const paperWrap = document.createElement('div');
     paperWrap.className = 'daily-rec-modal-paper';
     paperWrap.appendChild(buildNewspaperLink(item, todayIso, {
@@ -1279,7 +688,6 @@
     }));
     body.appendChild(paperWrap);
 
-    // 2. ソース元のSNSリンク一覧（ヘッダーSNSモーダルと同一デザイン）
     const snsSection = buildSourceSnsSection(item);
     if (snsSection) {
       body.appendChild(snsSection);
@@ -1288,7 +696,6 @@
     openModal(modals.detailModal);
   }
 
-  // ヘッダー独立ボタン用：直近1週間の全一覧モーダルを開く
   function openListModal() {
     const modals = ensureModals();
     const body = document.getElementById('dailyRecListBody');
@@ -1357,7 +764,7 @@
   }
 
   // ------------------------------------------
-  // ヘッダーボタン（注目釣り場 ＋ 赤HOTバッジ）注入＆点灯制御
+  // ヘッダーボタン（静的HTMLがあればイベント紐付けのみ、記事ページでは自動追加）
   // ------------------------------------------
   function ensureHeaderButton() {
     const nav = document.querySelector('body > header .nav');
@@ -1373,9 +780,11 @@
       btn.innerHTML =
         '<span class="daily-rec-nav-label">注目釣り場</span>' +
         '<span class="daily-rec-hot-badge" aria-hidden="true">HOT</span>';
-
       nav.insertBefore(btn, nav.firstChild);
+    }
 
+    if (!btn.dataset.dailyRecBound) {
+      btn.dataset.dailyRecBound = '1';
       btn.addEventListener('click', function(e) {
         e.preventDefault();
         openListModal();
@@ -1409,14 +818,12 @@
     const areaParam = (sp.get('area') || '').trim() || (guideInfo ? String(guideInfo.area || '').trim() : '');
     const prefParam = (sp.get('pref') || '').trim() || (guideInfo ? String(guideInfo.pref || '').trim() : '');
 
-    // SPOT画面判定
     const accessBox = document.getElementById('accessInfoBox');
     const isAccessVisible = !!(accessBox && accessBox.style.display === 'block');
     if (spotParam || window.currentSpotId || isAccessVisible) {
       return { mode: 'SPOT', prefCode: '', areaId: '', areaName: '' };
     }
 
-    // prefCode の解決
     let prefCode = '';
     if (prefParam && PREF_ALIAS_TO_CODE[prefParam]) {
       prefCode = PREF_ALIAS_TO_CODE[prefParam];
@@ -1429,23 +836,20 @@
       prefCode = PREF_ALIAS_TO_CODE[cp] || PREF_ALIAS_TO_CODE[cp.toUpperCase()] || cp.toUpperCase();
     }
 
-    // AREA画面判定
     if (areaParam) {
       const areaId = window.currentAreaId ? String(window.currentAreaId).trim().toUpperCase() : '';
       return { mode: 'AREA', prefCode: prefCode, areaId: areaId, areaName: areaParam };
     }
 
-    // PREF画面判定
     if (prefParam || prefCode) {
       return { mode: 'PREF', prefCode: prefCode, areaId: '', areaName: '' };
     }
 
-    // REGION画面（トップ）
     return { mode: 'REGION', prefCode: '', areaId: '', areaName: '' };
   }
 
   // ------------------------------------------
-  // 地図直下セクション描画（デフォルト開＋▼トグルボタン）
+  // 地図直下セクション：開閉状態・ハイドレート＆イベント委譲
   // ------------------------------------------
   function isUserCollapsed() {
     try {
@@ -1462,6 +866,27 @@
     } catch (e) {}
   }
 
+  function applyCollapseState(sec) {
+    if (!sec) return;
+    const collapsed = isUserCollapsed();
+    sec.classList.toggle('is-collapsed', collapsed);
+    const toggleBtn = sec.querySelector('#dailyRecToggleBtn');
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+    }
+  }
+
+  function toggleSectionCollapse(sec) {
+    if (!sec) return;
+    const next = !sec.classList.contains('is-collapsed');
+    sec.classList.toggle('is-collapsed', next);
+    setUserCollapsed(next);
+    const toggleBtn = sec.querySelector('#dailyRecToggleBtn');
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-expanded', String(!next));
+    }
+  }
+
   function ensureBelowMapSection() {
     if (!document.getElementById('lf-map')) return null;
 
@@ -1469,6 +894,7 @@
     if (!sec) {
       sec = document.createElement('aside');
       sec.id = 'daily-rec-section';
+      sec.className = 'daily-rec-section';
       sec.setAttribute('aria-label', '今週の注目釣り場ピックアップ');
       sec.style.display = 'none';
 
@@ -1482,64 +908,70 @@
         }
       }
     }
+
+    // 1回だけイベント委譲をバインド（SSGハイドレート＆キャッシュ差し替え両対応）
+    if (!sec.dataset.dailyRecDelegated) {
+      sec.dataset.dailyRecDelegated = '1';
+
+      sec.addEventListener('click', function(e) {
+        const toggleBar = e.target.closest('#dailyRecToggleBtn');
+        if (toggleBar && sec.contains(toggleBar)) {
+          e.preventDefault();
+          toggleSectionCollapse(sec);
+          return;
+        }
+
+        const moreBtn = e.target.closest('[data-daily-rec-action="open-list"]');
+        if (moreBtn && sec.contains(moreBtn)) {
+          e.preventDefault();
+          openListModal();
+          return;
+        }
+
+        const modalTrigger = e.target.closest('[data-daily-rec-id]');
+        if (modalTrigger && sec.contains(modalTrigger)) {
+          // Ctrl/Cmd/Shift/中クリック時は通常の<a href>遷移（別タブ等）を尊重
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+          const itemId = modalTrigger.getAttribute('data-daily-rec-id');
+          const found = _itemsById.get(itemId);
+          if (found) {
+            e.preventDefault();
+            openDetailModal(found, false);
+          }
+        }
+      });
+
+      sec.addEventListener('keydown', function(e) {
+        const toggleBar = e.target.closest('#dailyRecToggleBtn');
+        if (toggleBar && sec.contains(toggleBar) && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          toggleSectionCollapse(sec);
+        }
+      });
+    }
+
     return sec;
   }
 
-  function renderSectionShell(sec, opts) {
-    const collapsed = isUserCollapsed();
-    sec.classList.toggle('is-collapsed', collapsed);
-
+  // フォールバック用（キャッシュJSONが無い環境での動的描画）
+  function renderSectionShellFallback(sec, opts) {
     const freshTagHtml = opts.freshLabel
       ? '<span class="daily-rec-fresh-tag">' + escHtml(opts.freshLabel) + '</span>'
       : '';
 
     sec.innerHTML =
       '<div class="daily-rec-box">' +
-        '<button type="button" class="daily-rec-bar" id="dailyRecToggleBtn" aria-expanded="' + String(!collapsed) + '" aria-controls="dailyRecBody">' +
-          '<span class="daily-rec-bar-left">' +
+        '<div class="daily-rec-bar" role="button" tabindex="0" id="dailyRecToggleBtn" aria-expanded="true" aria-controls="dailyRecBody">' +
+          '<div class="daily-rec-bar-left">' +
             '<h2 class="daily-rec-heading">' + escHtml(opts.heading) + '</h2>' +
             freshTagHtml +
-          '</span>' +
-        '</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="daily-rec-body" id="dailyRecBody"></div>' +
       '</div>';
 
-    const toggleBtn = document.getElementById('dailyRecToggleBtn');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', function() {
-        const next = !sec.classList.contains('is-collapsed');
-        sec.classList.toggle('is-collapsed', next);
-        setUserCollapsed(next);
-        toggleBtn.setAttribute('aria-expanded', String(!next));
-      });
-    }
-
+    applyCollapseState(sec);
     return document.getElementById('dailyRecBody');
-  }
-
-  // AREA画面用コンパクトカード（モーダル経由）
-  function buildFrontArticleButton(item, todayIso) {
-    const w = item.weatherOverview || extractWeatherOverview(item);
-    const weatherParts = [w.icon + ' ' + w.label];
-    if (w.tempText) weatherParts.push(w.tempText);
-    if (w.windText) weatherParts.push('風' + w.windText);
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'daily-rec-front-card';
-    btn.innerHTML =
-      '<div class="daily-rec-front-meta">' +
-        '<span class="daily-rec-date-pill">' + escHtml(formatRelativeBadge(item.targetDate, todayIso)) + '</span>' +
-        '<span class="daily-rec-weather-inline">' + escHtml(weatherParts.join(' / ')) + '</span>' +
-      '</div>' +
-      '<h3 class="daily-rec-front-title">' + escHtml(item.title) + '</h3>' +
-      '<p class="daily-rec-front-desc">' + escHtml(item.description) + '</p>' +
-      '<div class="daily-rec-front-cta">概要と釣り場詳細を見る ›</div>';
-
-    btn.addEventListener('click', function() {
-      openDetailModal(item, false);
-    });
-    return btn;
   }
 
   function renderBelowMapFeed(force) {
@@ -1560,36 +992,56 @@
 
     const todayIso = getJstNowParts(0).isoDate;
 
-    // 1. REGION画面：新聞一面記事風（上側航空写真イメージ＋全文表示＋全体タップでスポット直リンク）
+    // 1. REGION画面：ビルド時焼き込みHTMLがあればそのままハイドレート、なければキャッシュHTMLを差し込み
     if (view.mode === 'REGION') {
-      const lead = _feedItems[0];
-      if (!lead) {
-        sec.style.display = 'none';
+      const existingBox = sec.querySelector('.daily-rec-box[data-ssg-daily-rec="REGION"]');
+      if (existingBox && sec.style.display !== 'none') {
+        applyCollapseState(sec);
+        return;
+      }
+      if (_cacheData && _cacheData.regionHtml) {
+        sec.innerHTML = _cacheData.regionHtml;
+        applyCollapseState(sec);
+        sec.style.display = 'block';
+        return;
+      }
+      if (window._initialSsgDailyRecHtml && window._initialSsgDailyRecHtml.indexOf('data-ssg-daily-rec="REGION"') !== -1) {
+        sec.innerHTML = window._initialSsgDailyRecHtml;
+        applyCollapseState(sec);
+        sec.style.display = 'block';
         return;
       }
 
-      const body = renderSectionShell(sec, {
+      // キャッシュ未生成時のフォールバック描画
+      const lead = _feedItems[0];
+      if (!lead) { sec.style.display = 'none'; return; }
+      const body = renderSectionShellFallback(sec, {
         heading: '今週の注目釣り場',
         freshLabel: formatShortDateJa(lead.targetDate, false) + '更新'
       });
-
       body.appendChild(buildNewspaperLink(lead, todayIso));
-
       if (_feedItems.length > 1) {
         const moreBtn = document.createElement('button');
         moreBtn.type = 'button';
         moreBtn.className = 'daily-rec-more-bar';
+        moreBtn.setAttribute('data-daily-rec-action', 'open-list');
         moreBtn.textContent = '直近1週間の注目釣り場一覧（全' + _feedItems.length + '件）を見る ›';
-        moreBtn.addEventListener('click', openListModal);
         body.appendChild(moreBtn);
       }
-
       sec.style.display = 'block';
       return;
     }
 
-    // 2. PREF画面：該当県のニュース一覧を箇条書き（text-article-card準拠）
+    // 2. PREF画面：事前生成キャッシュHTML（<a href>内部リンク箇条書き）へ即時差し替え
     if (view.mode === 'PREF') {
+      const prefCache = _cacheData && _cacheData.prefs && view.prefCode ? _cacheData.prefs[view.prefCode] : null;
+      if (prefCache && prefCache.html) {
+        sec.innerHTML = prefCache.html;
+        applyCollapseState(sec);
+        sec.style.display = 'block';
+        return;
+      }
+
       const matched = _feedItems.filter(function(item) {
         return view.prefCode && item.prefCode === view.prefCode;
       });
@@ -1598,36 +1050,46 @@
         return;
       }
 
-      const body = renderSectionShell(sec, {
+      const body = renderSectionShellFallback(sec, {
         heading: '今週の注目釣り場',
         freshLabel: matched.length + '件'
       });
-
       const listEl = document.createElement('div');
       listEl.className = 'daily-rec-text-list';
-
       matched.forEach(function(item) {
-        const row = document.createElement('button');
-        row.type = 'button';
+        const row = document.createElement('a');
+        row.href = item.href;
         row.className = 'daily-rec-text-item';
+        row.setAttribute('data-daily-rec-id', item.id);
         row.innerHTML =
           '<span class="daily-rec-text-date">' + escHtml(formatShortDateJa(item.targetDate, false)) + '</span>' +
           '<span class="daily-rec-text-title">' + escHtml(item.title) + '</span>' +
           '<span class="daily-rec-text-arrow" aria-hidden="true">›</span>';
-
-        row.addEventListener('click', function() {
-          openDetailModal(item, false);
-        });
         listEl.appendChild(row);
       });
-
       body.appendChild(listEl);
       sec.style.display = 'block';
       return;
     }
 
-    // 3. AREA画面：該当エリアの新着1件のみ表示
+    // 3. AREA画面：事前生成キャッシュHTML（<a href>内部リンク1件）へ即時差し替え
     if (view.mode === 'AREA') {
+      let areaCache = null;
+      if (_cacheData) {
+        if (view.areaId && _cacheData.areas && _cacheData.areas[view.areaId]) {
+          areaCache = _cacheData.areas[view.areaId];
+        } else if (view.areaName && _cacheData.areasByName) {
+          const prefAreaKey = (view.prefCode ? view.prefCode + '::' : '') + view.areaName;
+          areaCache = _cacheData.areasByName[prefAreaKey] || _cacheData.areasByName[view.areaName] || null;
+        }
+      }
+      if (areaCache && areaCache.html) {
+        sec.innerHTML = areaCache.html;
+        applyCollapseState(sec);
+        sec.style.display = 'block';
+        return;
+      }
+
       const matched = _feedItems.filter(function(item) {
         if (view.areaId && item.areaId && item.areaId === view.areaId) return true;
         if (view.areaName && item.areaName && item.areaName === view.areaName) {
@@ -1635,19 +1097,34 @@
         }
         return false;
       });
-
       if (!matched.length) {
         sec.style.display = 'none';
         return;
       }
 
       const lead = matched[0];
-      const body = renderSectionShell(sec, {
+      const w = lead.weatherOverview || extractWeatherOverview(lead);
+      const weatherParts = [w.icon + ' ' + w.label];
+      if (w.tempText) weatherParts.push(w.tempText);
+      if (w.windText) weatherParts.push('風' + w.windText);
+
+      const body = renderSectionShellFallback(sec, {
         heading: 'このエリアの注目釣り場',
         freshLabel: formatShortDateJa(lead.targetDate, false)
       });
-
-      body.appendChild(buildFrontArticleButton(lead, todayIso));
+      const card = document.createElement('a');
+      card.href = lead.href;
+      card.className = 'daily-rec-front-card';
+      card.setAttribute('data-daily-rec-id', lead.id);
+      card.innerHTML =
+        '<div class="daily-rec-front-meta">' +
+          '<span class="daily-rec-date-pill">' + escHtml(formatRelativeBadge(lead.targetDate, todayIso)) + '</span>' +
+          '<span class="daily-rec-weather-inline">' + escHtml(weatherParts.join(' / ')) + '</span>' +
+        '</div>' +
+        '<h3 class="daily-rec-front-title">' + escHtml(lead.title) + '</h3>' +
+        '<p class="daily-rec-front-desc">' + escHtml(lead.description) + '</p>' +
+        '<div class="daily-rec-front-cta">概要と釣り場詳細を見る ›</div>';
+      body.appendChild(card);
       sec.style.display = 'block';
       return;
     }
@@ -1669,7 +1146,6 @@
       });
     };
 
-    // history.pushState / replaceState フック
     ['pushState', 'replaceState'].forEach(function(method) {
       const orig = window.history && window.history[method];
       if (typeof orig === 'function' && !orig.__dailyRecWrapped) {
@@ -1685,7 +1161,6 @@
 
     window.addEventListener('popstate', scheduleRefresh);
 
-    // 既存の syncPageMainHeading フック（全画面遷移時に呼ばれる）
     if (typeof window.syncPageMainHeading === 'function' && !window.syncPageMainHeading.__dailyRecWrapped) {
       const origSync = window.syncPageMainHeading;
       const wrappedSync = function() {
@@ -1697,14 +1172,12 @@
       window.syncPageMainHeading = wrappedSync;
     }
 
-    // SPOT画面への切替検知（#accessInfoBox の表示切替を監視）
     const accessBox = document.getElementById('accessInfoBox');
     if (accessBox && typeof MutationObserver !== 'undefined') {
       const obs = new MutationObserver(scheduleRefresh);
       obs.observe(accessBox, { attributes: true, attributeFilter: ['style'] });
     }
 
-    // Escapeキーでモーダルを閉じる
     document.addEventListener('keydown', function(e) {
       if (e.key !== 'Escape') return;
       const detailModal = document.getElementById('dailyRecDetailModal');
@@ -1721,9 +1194,10 @@
   // 初期化エントリポイント
   // ------------------------------------------
   function boot() {
-    injectStyles();
+    injectFallbackStylesIfNeeded();
     ensureHeaderButton();
     ensureModals();
+    ensureBelowMapSection(); // 静的焼き込みHTMLの開閉トグルをデータ取得前でも即座に操作可能にする
     bindNavigationHooks();
 
     loadDailyRecFeed().then(function() {
