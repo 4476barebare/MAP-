@@ -1089,6 +1089,10 @@ function makeCanonicalRelativeUrl({ region, pref, area, spot } = {}) {
     return "/?" + params.toString();
 }
 
+function makeGuideAreaRelativeUrl(areaName) {
+    return "/?guide=" + encodeURIComponent(cleanText(areaName));
+}
+
 function parseArticlesFromSingleSitemapXml(sitemapXmlPath) {
     if (!sitemapXmlPath || !fs.existsSync(sitemapXmlPath)) return [];
     let xmlText = "";
@@ -1165,7 +1169,7 @@ function buildHtmlSitemap(regionDir, updatedDate) {
             activeAreas.push({
                 areaKey: areaInfo.areaKey,
                 name: areaInfo.name,
-                url: makeCanonicalRelativeUrl({ region: REGION_NAME, pref: info.prefName, area: areaInfo.name }),
+                url: makeGuideAreaRelativeUrl(areaInfo.name),
                 spots: areaSpots.map(s => ({
                     name: cleanText(s.name),
                     url: makeCanonicalRelativeUrl({
