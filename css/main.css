@@ -5801,3 +5801,757 @@ a.spot-history-item:active {
     pointer-events: none;
   }
 }
+
+/* =========================================================
+   注目釣り場速報（dailyRecFeed / 静的HTML＋キャッシュ対応）
+   ・ヘッダー「注目釣り場（HOT）」ボタン（スマホ・PC左サイドバー）
+   ・地図直下セクション（新聞一面記事風・PREF箇条書き・AREA1件）
+   ・一覧モーダル / 詳細モーダル（新聞記事風＋ソース元SNS釣果一覧）
+========================================================= */
+
+/* ヘッダーボタン（スマホ） */
+body > header .nav {
+  gap: 8px;
+}
+
+@media (max-width: 380px) {
+  body > header .nav {
+    gap: 6px;
+  }
+  body > header .nav a {
+    font-size: 0.72rem;
+  }
+}
+
+body > header .nav a.daily-rec-nav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.daily-rec-hot-badge {
+  display: none;
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  font-size: 7.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: #e60033;
+  pointer-events: none;
+  user-select: none;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+}
+
+body > header .nav a.daily-rec-nav-btn.has-hot .daily-rec-hot-badge {
+  display: inline-block;
+}
+
+/* 地図直下 注目釣り場セクション（既存白カード浮遊スタイルに統一） */
+#daily-rec-section {
+  background: #fff;
+  padding: 10px 16px 2px 16px;
+  color: #191970;
+  box-sizing: border-box;
+}
+
+.daily-rec-box {
+  background: #ffffff;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* ヘッダーバー（特徴と使い方と同じ ▼ トグルデザイン＋バー全体タップで開閉） */
+.daily-rec-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: none;
+  border-bottom: 1px solid rgba(25, 25, 112, 0.1);
+  background: #ffffff;
+  color: #191970;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
+}
+
+.daily-rec-bar:active {
+  background: #f5f8ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .daily-rec-bar:hover {
+    background: #fafcff;
+  }
+}
+
+.daily-rec-bar::after {
+  content: "▼";
+  font-size: 10px;
+  line-height: 1;
+  flex-shrink: 0;
+  color: #191970;
+  opacity: 0.75;
+  transform: rotate(180deg);
+  transition: transform 0.2s ease;
+}
+
+#daily-rec-section.is-collapsed .daily-rec-bar {
+  border-bottom: none;
+}
+
+#daily-rec-section.is-collapsed .daily-rec-bar::after {
+  transform: rotate(0deg);
+}
+
+.daily-rec-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.daily-rec-heading {
+  margin: 0;
+  padding-left: 8px;
+  border-left: 4px solid #191970;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #191970;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.daily-rec-fresh-tag {
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #e60033;
+  background: rgba(230, 0, 51, 0.08);
+  border: 1px solid rgba(230, 0, 51, 0.22);
+  white-space: nowrap;
+}
+
+#daily-rec-section.is-collapsed .daily-rec-body {
+  display: none;
+}
+
+/* 新聞一面記事風レイアウト（REGION画面・詳細モーダル共通） */
+a.daily-rec-newspaper-link {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+  color: #191970;
+  background: #fff;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
+}
+
+a.daily-rec-newspaper-link:active {
+  background: #f5f8ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.daily-rec-newspaper-link:hover {
+    background: #fafcff;
+  }
+  a.daily-rec-newspaper-link:hover .daily-rec-news-headline {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* モーダル内の新聞記事ラッパー */
+.daily-rec-modal-paper {
+  background: #ffffff;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* 上側イメージ写真エリア（3x2国土地理院航空写真モザイク） */
+.daily-rec-news-hero {
+  position: relative;
+  width: 100%;
+  height: 162px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1b2f4e 0%, #2d4c78 100%);
+}
+
+.daily-rec-modal-paper .daily-rec-news-hero {
+  height: 148px;
+}
+
+.daily-rec-hero-mosaic {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 768px;
+  height: 512px;
+  display: grid;
+  grid-template-columns: repeat(3, 256px);
+  grid-template-rows: repeat(2, 256px);
+  pointer-events: none;
+}
+
+.daily-rec-hero-tile {
+  display: block;
+  width: 256px;
+  height: 256px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.daily-rec-news-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(10, 18, 42, 0.28) 0%, rgba(10, 18, 42, 0) 42%, rgba(10, 18, 42, 0.48) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.daily-rec-hero-badge {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: rgba(25, 25, 112, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.daily-rec-hero-caption {
+  position: absolute;
+  left: 10px;
+  bottom: 7px;
+  z-index: 2;
+  max-width: calc(100% - 110px);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.daily-rec-hero-attr {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 2px 5px;
+  font-size: 8px;
+  line-height: 1.15;
+  color: #222;
+  background: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+}
+
+/* 新聞本文エリア */
+.daily-rec-news-body {
+  padding: 12px 14px 11px;
+  background: #fff;
+}
+
+.daily-rec-news-headline {
+  margin: 0;
+  padding-bottom: 7px;
+  border-bottom: 3px double rgba(25, 25, 112, 0.28);
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: 0.02em;
+  color: #191970;
+}
+
+.daily-rec-news-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(25, 25, 112, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #344569;
+}
+
+.daily-rec-news-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.daily-rec-news-article {
+  margin: 9px 0 0 0;
+  font-size: 13px;
+  line-height: 1.78;
+  color: #1e2638;
+  text-align: justify;
+  word-break: break-word;
+}
+
+.daily-rec-news-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(25, 25, 112, 0.18);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #191970;
+}
+
+/* AREA画面用コンパクトカード（<a>内部リンク＋通常タップはモーダル経由） */
+.daily-rec-front-card,
+a.daily-rec-front-card {
+  display: block;
+  width: 100%;
+  padding: 11px 14px 10px;
+  border: none;
+  background: #fff;
+  color: #191970;
+  text-decoration: none;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
+}
+
+.daily-rec-front-card:active {
+  background: #f0f4ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .daily-rec-front-card:hover {
+    background: #f8faff;
+  }
+}
+
+.daily-rec-front-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.daily-rec-date-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #191970;
+  background: #eef2ff;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.daily-rec-weather-inline {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2f4375;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.daily-rec-front-title {
+  margin: 0 0 5px 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.38;
+  color: #191970;
+}
+
+.daily-rec-front-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #2b344d;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.daily-rec-front-cta {
+  margin-top: 7px;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #191970;
+}
+
+.daily-rec-more-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-top: 1px solid rgba(25, 25, 112, 0.1);
+  background: #ffffff;
+  color: #191970;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+}
+
+.daily-rec-more-bar:active {
+  background: #f0f4ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .daily-rec-more-bar:hover {
+    background: #f8faff;
+  }
+}
+
+/* PREF画面 箇条書き（記事カード text スタイル準拠・<a>内部リンク化） */
+.daily-rec-text-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+}
+
+.daily-rec-text-item,
+a.daily-rec-text-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px 10px 14px;
+  border: none;
+  border-bottom: 1px solid rgba(25, 25, 112, 0.1);
+  background: #fff;
+  color: #191970;
+  text-decoration: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
+}
+
+.daily-rec-text-item:last-child {
+  border-bottom: none;
+}
+
+.daily-rec-text-item:active {
+  background: #f0f4ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .daily-rec-text-item:hover {
+    background: #f5f8fc;
+  }
+  .daily-rec-text-item:hover .daily-rec-text-arrow {
+    opacity: 0.85;
+    transform: translateX(2px);
+  }
+}
+
+.daily-rec-text-date {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #191970;
+  background: #eef2ff;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.daily-rec-text-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #191970;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.daily-rec-text-arrow {
+  flex: 0 0 auto;
+  font-size: 16px;
+  line-height: 1;
+  color: #191970;
+  opacity: 0.45;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+/* 共通モーダル枠（#dailyRecListModal / #dailyRecDetailModal） */
+#dailyRecListModal,
+#dailyRecDetailModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: rgba(10, 10, 50, 0.55);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+#dailyRecListModal .modal-content,
+#dailyRecDetailModal .modal-content {
+  width: min(92vw, 560px);
+  max-height: 78vh;
+  max-height: 78dvh;
+  margin: 11vh auto 0;
+  margin: 11dvh auto 0;
+  padding: 0 10px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  background: #f4f7fd;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+#dailyRecListModal .modal-content::before {
+  content: "今週の注目釣り場ピックアップ ・ 外側タップで閉じる";
+}
+
+#dailyRecDetailModal .modal-content::before {
+  content: "注目釣り場ピックアップ ・ 外側タップで閉じる";
+}
+
+#dailyRecListModal .modal-content::before,
+#dailyRecDetailModal .modal-content::before {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: block;
+  margin: 0 -10px 8px;
+  padding: 10px 14px 8px;
+  background: #f4f7fd;
+  color: #191970;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(25, 25, 112, 0.15);
+}
+
+/* 一覧モーダル内カード */
+#dailyRecListBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #191970;
+}
+
+.daily-rec-list-note {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #4a556e;
+  padding: 2px 4px 4px;
+}
+
+.daily-rec-list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 10px 9px 11px;
+  background: #fff;
+  border: 1px solid rgba(25, 25, 112, 0.12);
+  border-left: 3px solid #191970;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  color: #191970;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+}
+
+.daily-rec-list-card:active {
+  background: #f0f4ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .daily-rec-list-card:hover {
+    background: #f6f9ff;
+  }
+}
+
+.daily-rec-list-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.daily-rec-list-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #191970;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daily-rec-list-snippet {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #3a455e;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.daily-rec-empty {
+  padding: 20px 12px;
+  background: #fff;
+  border: 1px solid rgba(25, 25, 112, 0.12);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #4a556e;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* 汎用詳細モーダル */
+#dailyRecDetailBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #191970;
+}
+
+.daily-rec-back-btn {
+  align-self: flex-start;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #191970;
+  background: #fff;
+  border: 1px solid rgba(25, 25, 112, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* 詳細モーダル内：ソース元SNS釣果一覧 */
+.daily-rec-sns-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.daily-rec-sns-heading {
+  margin: 0;
+  padding-left: 8px;
+  border-left: 3px solid #191970;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #191970;
+}
+
+.daily-rec-sns-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: #191970;
+}
+
+/* PC・タブレット左サイドバー＆モーダル幅調整 */
+@media (min-width: 768px) and (min-height: 550px) {
+  body > header .nav {
+    gap: 2px;
+  }
+  body > header .nav a.daily-rec-nav-btn {
+    font-size: 13.5px;
+  }
+  body > header .nav a#dailyRecBtn::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23191970' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9L12 2z'/%3E%3C/svg%3E");
+  }
+  body > header .nav a.daily-rec-nav-btn .daily-rec-hot-badge {
+    position: static;
+    margin-left: auto;
+    padding: 1px 5px;
+    font-size: 9px;
+    color: #e60033;
+    background: rgba(230, 0, 51, 0.09);
+    border: 1px solid rgba(230, 0, 51, 0.25);
+    border-radius: 999px;
+    text-shadow: none;
+  }
+  #dailyRecListModal .modal-content,
+  #dailyRecDetailModal .modal-content {
+    width: min(92vw, 520px);
+  }
+}
