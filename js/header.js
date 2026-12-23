@@ -1134,3 +1134,20 @@ document.addEventListener("keydown", (e) => {
 });
 
 });
+
+// ==========================================
+// 毎日のおすすめスポット速報（dailyRecFeed.js）自動ロード
+//  ・トップページ（index.html）で既に読み込み済みの場合は重複ロードしない
+//  ・記事ページ（/articles/）等でもヘッダー「注目釣場（HOT）」を共通表示する
+// ==========================================
+(function ensureDailyRecFeedLoaded() {
+  if (window.__dailyRecFeedInitialized) return;
+  if (document.querySelector('script[src*="dailyRecFeed.js"]')) return;
+
+  const isArticlesDir = /\/articles(\/|$)/i.test(window.location.pathname || "");
+  const ver = encodeURIComponent(window.__ASSET_VERSION__ || "20261224");
+  const script = document.createElement("script");
+  script.src = (isArticlesDir ? "../js/dailyRecFeed.js" : "/js/dailyRecFeed.js") + "?v=" + ver;
+  script.async = true;
+  (document.head || document.body || document.documentElement).appendChild(script);
+})();
