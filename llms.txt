@@ -16,10 +16,6 @@
 
 - [明日（12月25日）関東のおすすめ釣り場ランキングと天気・釣果根拠](https://turiiko-navi.com/ai-data/KANTO_tomorrow.md): 明日の天気予報詳細（時間帯別の天気・気温・降水・風速・波高）と周辺10km圏内の直近SNS釣果を備考としてまとめた最新おすすめランキング（対象日 2026-12-25 / 更新 2026-12-24）
 
-## 今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）
-
-- [関東の今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）](https://turiiko-navi.com/ai-data/KANTO_daily_rec.md): 直近1週間以内の注目釣り場速報・天気概要・参考SNS釣果をまとめた最新ピックアップ（最新対象日 2026-12-23 / 全8件 / 更新 2026-12-24）
-
 ## 千葉県 (CHIBA)
 
 - [千葉県の釣りスポット情報](https://turiiko-navi.com/ai-data/CHIBA.md): 千葉県のスポット概要・エリア別詳細ファイルへのハブ
@@ -56,3 +52,7 @@
 - [茨城県栃木県 霞ヶ浦エリアの釣りスポット情報](https://turiiko-navi.com/ai-data/IBARAKI_KASUMIGAURA.md): 霞ヶ浦エリアの個別スポット詳細（21スポット）
 - [茨城県栃木県 栃木鬼怒川エリアの釣りスポット情報](https://turiiko-navi.com/ai-data/IBARAKI_TOCHIGI.md): 栃木鬼怒川エリアの個別スポット詳細（19スポット）
 - [茨城県栃木県 つくばエリアの釣りスポット情報](https://turiiko-navi.com/ai-data/IBARAKI_TSUKUBA.md): つくばエリアの個別スポット詳細（7スポット）
+
+## 関東全域 (KANTO)
+
+- [関東の今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）](https://turiiko-navi.com/ai-data/KANTO_daily_rec.md): 関東の今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）の個別スポット詳細

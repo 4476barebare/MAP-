@@ -5,7 +5,7 @@ pref_name: "千葉県"
 area_id: "CHIBA_SOTOBOU"
 area_name: "外房エリア"
 spot_count: 27
-last_updated: "2026-12-22"
+last_updated: "2026-12-24"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
