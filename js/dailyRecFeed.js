@@ -12,7 +12,7 @@
 //      AREA   : 該当エリアの新着1件のみ表示
 //      SPOT   : 非表示
 //  - PREF / AREA / 一覧モーダルからの各記事クリックで汎用詳細モーダルを表示
-//    （県名非表示・本文＋天気概要のみ＋スポットカードでゼロクリック防止）
+//    （新聞記事風デザインで記事全体タップ→スポットへ直接リンク＋下部にソース元SNS釣果一覧）
 // ==========================================
 (function initDailyRecFeedModule() {
   'use strict';
@@ -160,30 +160,7 @@
     return '/';
   }
 
-  // 緯度経度から国土地理院タイルサムネイル情報を算出（60x60カード用）
-  function buildGsiTileInfo(lat, lng) {
-    const nLat = Number(lat);
-    const nLng = Number(lng);
-    if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) return null;
-
-    const z = 15;
-    const n = Math.pow(2, z);
-    const xFloat = ((nLng + 180) / 360) * n;
-    const latRad = (nLat * Math.PI) / 180;
-    const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
-    const x = Math.floor(xFloat);
-    const y = Math.floor(yFloat);
-    const posX = Math.max(0, Math.min(100, (xFloat - x) * 100));
-    const posY = Math.max(0, Math.min(100, (yFloat - y) * 100));
-
-    return {
-      thumbUrl: 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/' + z + '/' + x + '/' + y + '.jpg',
-      fallbackUrl: 'https://cyberjapandata.gsi.go.jp/xyz/ort/' + z + '/' + x + '/' + y + '.jpg',
-      objectPosition: posX.toFixed(1) + '% ' + posY.toFixed(1) + '%'
-    };
-  }
-
-  // 緯度経度から国土地理院3x2ワイド航空写真モザイクHTMLを生成（REGION新聞一面イメージ用）
+  // 緯度経度から国土地理院3x2ワイド航空写真モザイクHTMLを生成（新聞一面イメージ用）
   function buildGsiHeroMosaicHtml(lat, lng, spotName) {
     const nLat = Number(lat);
     const nLng = Number(lng);
@@ -241,6 +218,25 @@
     if (!Number.isFinite(n)) return '';
     if (decimals === 0) return String(Math.round(n));
     return n.toFixed(decimals).replace(/\.?0+$/, '');
+  }
+
+  // SNS種別 → ヘッダーSNSモーダル共通クラス＆ラベル
+  function getSnsClass(source) {
+    const s = String(source || '').toLowerCase();
+    if (s.indexOf('instagram') !== -1) return 'sns-instagram';
+    if (s === 'x' || s.indexOf('twitter') !== -1) return 'sns-x';
+    if (s.indexOf('facebook') !== -1) return 'sns-facebook';
+    if (s.indexOf('threads') !== -1) return 'sns-threads';
+    return 'sns-default';
+  }
+
+  function getSnsDisplayName(source) {
+    const s = String(source || '').toLowerCase();
+    if (s.indexOf('instagram') !== -1) return 'Instagram';
+    if (s === 'x' || s.indexOf('twitter') !== -1) return 'X';
+    if (s.indexOf('facebook') !== -1) return 'Facebook';
+    if (s.indexOf('threads') !== -1) return 'Threads';
+    return source ? String(source) : 'SNS';
   }
 
   // 天気概要オブジェクトを抽出（詳細時間帯は使わず概要のみ）
@@ -448,7 +444,7 @@
       '}',
 
       /* =========================================
-         REGION画面専用：新聞一面記事風レイアウト
+         新聞一面記事風レイアウト（REGION画面・詳細モーダル共通）
          （上部航空写真イメージ＋見出し＋気象欄＋全文／全体がスポット直接リンク）
       ========================================= */
       'a.daily-rec-newspaper-link {',
@@ -469,6 +465,16 @@
       '  a.daily-rec-newspaper-link:hover .daily-rec-news-headline { text-decoration: underline; text-underline-offset: 3px; }',
       '}',
 
+      /* モーダル内の新聞記事ラッパー（白カード浮遊統一） */
+      '.daily-rec-modal-paper {',
+      '  background: #ffffff;',
+      '  border: none;',
+      '  border-radius: 10px;',
+      '  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);',
+      '  overflow: hidden;',
+      '  box-sizing: border-box;',
+      '}',
+
       /* 上側イメージ写真エリア（3x2国土地理院航空写真モザイク） */
       '.daily-rec-news-hero {',
       '  position: relative;',
@@ -476,6 +482,9 @@
       '  height: 162px;',
       '  overflow: hidden;',
       '  background: linear-gradient(135deg, #1b2f4e 0%, #2d4c78 100%);',
+      '}',
+      '.daily-rec-modal-paper .daily-rec-news-hero {',
+      '  height: 148px;',
       '}',
       '.daily-rec-hero-mosaic {',
       '  position: absolute;',
@@ -814,7 +823,7 @@
       '#dailyRecDetailModal .modal-content::before {',
       '  position: sticky;',
       '  top: 0;',
-      '  z-index: 2;',
+      '  z-index: 4;',
       '  display: block;',
       '  margin: 0 -10px 8px;',
       '  padding: 10px 14px 8px;',
@@ -920,165 +929,29 @@
       '  border-radius: 999px;',
       '  cursor: pointer;',
       '}',
-      '.daily-rec-detail-card {',
-      '  background: #fff;',
-      '  border: 1px solid rgba(25, 25, 112, 0.12);',
-      '  border-left: 3px solid #191970;',
-      '  border-radius: 6px;',
-      '  padding: 12px;',
-      '  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);',
-      '}',
-      '.daily-rec-detail-date {',
-      '  display: inline-block;',
-      '  padding: 2px 8px;',
-      '  margin-bottom: 6px;',
-      '  font-size: 10.5px;',
-      '  font-weight: 700;',
-      '  color: #191970;',
-      '  background: #eef2ff;',
-      '  border-radius: 999px;',
-      '}',
-      '.daily-rec-detail-title {',
-      '  margin: 0 0 8px 0;',
-      '  font-size: 16px;',
-      '  font-weight: 800;',
-      '  line-height: 1.4;',
-      '  color: #191970;',
-      '}',
-      '.daily-rec-detail-desc {',
-      '  margin: 0;',
-      '  font-size: 13px;',
-      '  line-height: 1.7;',
-      '  color: #222b40;',
-      '}',
-      '.daily-rec-weather-box {',
-      '  background: #fff;',
-      '  border: 1px solid rgba(25, 25, 112, 0.12);',
-      '  border-radius: 6px;',
-      '  padding: 10px 12px;',
-      '  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);',
-      '}',
-      '.daily-rec-weather-heading {',
-      '  font-size: 11.5px;',
-      '  font-weight: 800;',
-      '  color: #191970;',
-      '  margin: 0 0 8px 0;',
-      '  padding-left: 7px;',
-      '  border-left: 3px solid #191970;',
-      '}',
-      '.daily-rec-weather-grid {',
-      '  display: grid;',
-      '  grid-template-columns: repeat(2, minmax(0, 1fr));',
-      '  gap: 6px;',
-      '}',
-      '.daily-rec-weather-stat {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 1px;',
-      '  padding: 6px 8px;',
-      '  background: #f5f8fc;',
-      '  border-radius: 6px;',
-      '}',
-      '.daily-rec-weather-label {',
-      '  font-size: 10px;',
-      '  color: #5b6782;',
-      '  font-weight: 600;',
-      '}',
-      '.daily-rec-weather-val {',
-      '  font-size: 12.5px;',
-      '  font-weight: 800;',
-      '  color: #191970;',
-      '}',
 
-      /* モーダル下部スポットカード（既存 .menu-card と完全統一） */
-      '.daily-rec-spot-cta-label {',
-      '  font-size: 11px;',
-      '  font-weight: 700;',
-      '  color: #4a556e;',
-      '  margin: 2px 0 -4px 2px;',
-      '}',
-      'a.daily-rec-spot-card {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  gap: 12px;',
-      '  padding: 8px;',
-      '  background: #fff;',
-      '  border: none;',
-      '  border-radius: 10px;',
-      '  text-decoration: none;',
-      '  color: #191970;',
-      '  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);',
-      '  box-sizing: border-box;',
-      '  transition: transform 0.15s ease, box-shadow 0.15s ease;',
-      '}',
-      'a.daily-rec-spot-card:active {',
-      '  transform: translateY(1px) scale(0.98);',
-      '  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);',
-      '}',
-      '@media (hover: hover) and (pointer: fine) {',
-      '  a.daily-rec-spot-card:hover {',
-      '    transform: translateY(-3px);',
-      '    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);',
-      '  }',
-      '}',
-      '.daily-rec-spot-thumb {',
-      '  position: relative;',
-      '  width: 60px;',
-      '  height: 60px;',
-      '  flex-shrink: 0;',
-      '  border-radius: 6px;',
-      '  overflow: hidden;',
-      '  background: #eef3f8;',
-      '}',
-      '.daily-rec-spot-thumb img {',
-      '  width: 100%;',
-      '  height: 100%;',
-      '  object-fit: cover;',
-      '  display: block;',
-      '}',
-      '.daily-rec-spot-attr {',
-      '  position: absolute;',
-      '  right: 0;',
-      '  bottom: 0;',
-      '  background: rgba(255, 255, 255, 0.75);',
-      '  color: #333;',
-      '  font-size: 6px;',
-      '  line-height: 1.1;',
-      '  padding: 1px 2px;',
-      '  white-space: nowrap;',
-      '  pointer-events: none;',
-      '  transform: scale(0.75);',
-      '  transform-origin: right bottom;',
-      '}',
-      '.daily-rec-spot-info {',
-      '  flex: 1 1 auto;',
-      '  min-width: 0;',
+      /* 詳細モーダル内：ソース元SNS釣果一覧（ヘッダーSNSモーダル .sns-modal-row と完全統一） */
+      '.daily-rec-sns-section {',
       '  display: flex;',
       '  flex-direction: column;',
-      '  gap: 3px;',
+      '  gap: 6px;',
+      '  margin-top: 2px;',
       '}',
-      '.daily-rec-spot-name {',
-      '  font-size: 14px;',
-      '  font-weight: 700;',
-      '  line-height: 1.4;',
-      '  color: #191970;',
-      '  overflow: hidden;',
-      '  text-overflow: ellipsis;',
-      '  white-space: nowrap;',
-      '}',
-      '.daily-rec-spot-sub {',
-      '  font-size: 11.5px;',
-      '  font-weight: 600;',
-      '  color: #2f4375;',
+      '.daily-rec-sns-heading {',
+      '  margin: 0;',
+      '  padding-left: 8px;',
+      '  border-left: 3px solid #191970;',
+      '  font-size: 12px;',
+      '  font-weight: 800;',
       '  line-height: 1.35;',
-      '}',
-      '.daily-rec-spot-go {',
-      '  flex: 0 0 auto;',
-      '  font-size: 18px;',
-      '  font-weight: 700;',
       '  color: #191970;',
-      '  opacity: 0.45;',
-      '  padding-right: 4px;',
+      '}',
+      '.daily-rec-sns-list {',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 5px;',
+      '  font-size: 12px;',
+      '  color: #191970;',
       '}'
     ].join('\n');
 
@@ -1156,6 +1029,7 @@
             title: getCleanTitle(rec),
             spotName: getSpotName(rec),
             spot: rec.spot || {},
+            snsCatch: rec.snsCatch || null,
             weather: rec.weather || {},
             weatherOverview: extractWeatherOverview(rec),
             description: String(rec.description || '').trim(),
@@ -1188,6 +1062,128 @@
     return _feedPromise;
   }
   window.loadDailyRecFeed = loadDailyRecFeed;
+
+  // ------------------------------------------
+  // 共通：新聞一面記事風ブロック生成（REGION画面・詳細モーダル共通）
+  // ------------------------------------------
+  function buildNewspaperLink(item, todayIso, opts) {
+    const o = opts || {};
+    const w = item.weatherOverview || extractWeatherOverview(item);
+    const mosaicHtml = buildGsiHeroMosaicHtml(item.spot && item.spot.lat, item.spot && item.spot.lng, item.spotName);
+
+    const metaItems = [];
+    metaItems.push('<span class="daily-rec-news-meta-item">' + escHtml(w.icon + ' ' + w.label) + '</span>');
+    if (w.tempText) {
+      metaItems.push('<span class="daily-rec-news-meta-item">気温 ' + escHtml(w.tempText) + '</span>');
+    }
+    if (w.popText) {
+      metaItems.push('<span class="daily-rec-news-meta-item">降水 ' + escHtml(w.popText) + '</span>');
+    }
+    if (w.windText) {
+      metaItems.push('<span class="daily-rec-news-meta-item">風 ' + escHtml(w.windText) + '</span>');
+    }
+    if (w.waveText) {
+      metaItems.push('<span class="daily-rec-news-meta-item">波 ' + escHtml(w.waveText) + '</span>');
+    }
+
+    const badgeText = o.badgeText || formatRelativeBadge(item.targetDate, todayIso);
+    const heroHtml = mosaicHtml
+      ? '<div class="daily-rec-news-hero">' +
+          mosaicHtml +
+          '<span class="daily-rec-hero-badge">' + escHtml(badgeText) + '</span>' +
+          '<span class="daily-rec-hero-caption">' + escHtml(item.spotName) + (item.areaName ? '（' + escHtml(item.areaName) + '）' : '') + '</span>' +
+          '<span class="daily-rec-hero-attr">Leaflet | © 国土地理院</span>' +
+        '</div>'
+      : '';
+
+    const link = document.createElement('a');
+    link.href = item.href;
+    link.className = 'daily-rec-newspaper-link';
+    link.innerHTML =
+      heroHtml +
+      '<article class="daily-rec-news-body">' +
+        '<h3 class="daily-rec-news-headline">' + escHtml(item.title) + '</h3>' +
+        '<div class="daily-rec-news-meta">' + metaItems.join('') + '</div>' +
+        '<p class="daily-rec-news-article">' + escHtml(item.description || '最新の天気・釣果状況をもとにピックアップしたスポットです。') + '</p>' +
+        '<div class="daily-rec-news-foot">' + escHtml(item.spotName) + 'の地図・予報・潮見表へ ›</div>' +
+      '</article>';
+
+    return link;
+  }
+
+  // ソース元SNS投稿一覧セクション（ヘッダーSNSモーダル .sns-modal-row と同一デザイン）
+  function buildSourceSnsSection(item) {
+    const rawPosts = item && item.snsCatch && Array.isArray(item.snsCatch.posts)
+      ? item.snsCatch.posts
+      : [];
+
+    const validPosts = rawPosts.filter(function(p) {
+      return p && typeof p === 'object' && p.url;
+    });
+    if (!validPosts.length) return null;
+
+    // 日付降順 → 同日はスポットからの距離が近い順
+    const sorted = validPosts.slice().sort(function(a, b) {
+      const da = String(a.date || '').replace(/-/g, '/');
+      const db = String(b.date || '').replace(/-/g, '/');
+      if (da !== db) return da < db ? 1 : -1;
+      const distA = Number.isFinite(Number(a.distanceKm)) ? Number(a.distanceKm) : 999;
+      const distB = Number.isFinite(Number(b.distanceKm)) ? Number(b.distanceKm) : 999;
+      return distA - distB;
+    });
+
+    const sec = document.createElement('section');
+    sec.className = 'daily-rec-sns-section';
+    sec.setAttribute('aria-label', 'ソース元のSNS釣果投稿');
+
+    const heading = document.createElement('h4');
+    heading.className = 'daily-rec-sns-heading';
+    heading.textContent = '参考SNS釣果（' + sorted.length + '件）';
+    sec.appendChild(heading);
+
+    const listEl = document.createElement('div');
+    listEl.className = 'daily-rec-sns-list';
+
+    let prevDateKey = null;
+    sorted.forEach(function(post) {
+      const dateRaw = String(post.date || '').trim();
+      const dateText = dateRaw ? dateRaw.replace(/-/g, '/') : '-';
+      const dateKey = dateText.slice(0, 10);
+
+      if (prevDateKey !== null && dateKey !== prevDateKey) {
+        const divider = document.createElement('div');
+        divider.className = 'modal-date-divider';
+        divider.setAttribute('aria-hidden', 'true');
+        listEl.appendChild(divider);
+      }
+      prevDateKey = dateKey;
+
+      const fishText = Array.isArray(post.fish)
+        ? post.fish.map(function(f) { return String(f || '').trim(); }).filter(Boolean).join('・')
+        : String(post.fish || '-').trim();
+      const distNum = Number(post.distanceKm);
+      const distText = Number.isFinite(distNum) ? ('約' + formatNumClean(distNum, 1) + 'km') : '';
+      const placeName = String(post.areaName || post.area_name || post.place || '周辺エリア').trim();
+      const snsName = getSnsDisplayName(post.source);
+      const snsClass = getSnsClass(post.source);
+      const linkUrl = String(post.url || '#').trim();
+
+      const row = document.createElement('div');
+      row.className = 'sns-modal-row';
+      row.innerHTML =
+        '<span class="sns-col-date">' + escHtml(dateText) + '</span>' +
+        '<span class="sns-col-pref">' + escHtml(distText) + '</span>' +
+        '<span class="sns-col-place" title="' + escHtml(placeName) + '">' + escHtml(placeName) + '</span>' +
+        '<span class="sns-col-fish" title="' + escHtml(fishText || '-') + '">' + escHtml(fishText || '-') + '</span>' +
+        '<span class="sns-col-source ' + snsClass + '">' + escHtml(snsName) + '</span>' +
+        '<a class="sns-col-link ' + snsClass + '" href="' + escHtml(linkUrl) + '" target="_blank" rel="noopener noreferrer">リンク↗</a>';
+
+      listEl.appendChild(row);
+    });
+
+    sec.appendChild(listEl);
+    return sec;
+  }
 
   // ------------------------------------------
   // モーダル共通制御
@@ -1247,7 +1243,7 @@
     return { listModal: listModal, detailModal: detailModal };
   }
 
-  // 汎用詳細モーダルを開く（県名なし・本文＋天気概要のみ＋スポットカード）
+  // 汎用詳細モーダルを開く（新聞記事風統一＋記事全体がスポットリンク＋ソース元SNS釣果一覧）
   function openDetailModal(item, fromList) {
     if (!item) return;
     const modals = ensureModals();
@@ -1259,67 +1255,34 @@
       modals.listModal.style.display = 'none';
     }
 
-    const w = item.weatherOverview || extractWeatherOverview(item);
-    const tile = buildGsiTileInfo(item.spot && item.spot.lat, item.spot && item.spot.lng);
-    const dateLabel = formatShortDateJa(item.targetDate, true) + ' 対象';
+    const todayIso = getJstNowParts(0).isoDate;
+    body.innerHTML = '';
 
-    let weatherStatsHtml = '';
-    weatherStatsHtml += '<div class="daily-rec-weather-stat"><span class="daily-rec-weather-label">天気</span><span class="daily-rec-weather-val">' + escHtml(w.icon + ' ' + w.label) + '</span></div>';
-    if (w.tempText) {
-      weatherStatsHtml += '<div class="daily-rec-weather-stat"><span class="daily-rec-weather-label">気温</span><span class="daily-rec-weather-val">' + escHtml(w.tempText) + '</span></div>';
-    }
-    if (w.popText) {
-      weatherStatsHtml += '<div class="daily-rec-weather-stat"><span class="daily-rec-weather-label">降水確率（最大）</span><span class="daily-rec-weather-val">' + escHtml(w.popText) + '</span></div>';
-    }
-    if (w.windText) {
-      weatherStatsHtml += '<div class="daily-rec-weather-stat"><span class="daily-rec-weather-label">最大風速</span><span class="daily-rec-weather-val">' + escHtml(w.windText) + '</span></div>';
-    }
-    if (w.waveText) {
-      weatherStatsHtml += '<div class="daily-rec-weather-stat"><span class="daily-rec-weather-label">最大波高</span><span class="daily-rec-weather-val">' + escHtml(w.waveText) + '</span></div>';
-    }
-
-    let thumbHtml = '';
-    if (tile) {
-      thumbHtml =
-        '<div class="daily-rec-spot-thumb">' +
-          '<img src="' + escHtml(tile.thumbUrl) + '" alt="' + escHtml(item.spotName) + '" loading="lazy" decoding="async" style="object-position:' + escHtml(tile.objectPosition) + ';" onerror="this.onerror=null;this.src=\'' + escHtml(tile.fallbackUrl) + '\';">' +
-          '<span class="daily-rec-spot-attr">Leaflet | © 国土地理院</span>' +
-        '</div>';
-    }
-
-    let html = '';
     if (_detailReturnToList) {
-      html += '<button type="button" class="daily-rec-back-btn" id="dailyRecBackToListBtn">← 一覧に戻る</button>';
-    }
-
-    html +=
-      '<div class="daily-rec-detail-card">' +
-        '<div class="daily-rec-detail-date">' + escHtml(dateLabel) + '</div>' +
-        '<h3 class="daily-rec-detail-title">' + escHtml(item.title) + '</h3>' +
-        '<p class="daily-rec-detail-desc">' + escHtml(item.description || '最新の天気・釣果状況をもとにピックアップしたスポットです。') + '</p>' +
-      '</div>' +
-      '<div class="daily-rec-weather-box">' +
-        '<div class="daily-rec-weather-heading">天気概要</div>' +
-        '<div class="daily-rec-weather-grid">' + weatherStatsHtml + '</div>' +
-      '</div>' +
-      '<div class="daily-rec-spot-cta-label">詳しい予報・潮見表・釣果はこちら</div>' +
-      '<a href="' + escHtml(item.href) + '" class="daily-rec-spot-card">' +
-        thumbHtml +
-        '<div class="daily-rec-spot-info">' +
-          '<div class="daily-rec-spot-name">' + escHtml(item.spotName) + '</div>' +
-          '<div class="daily-rec-spot-sub">2時間天気・潮見表・最新釣果を見る</div>' +
-        '</div>' +
-        '<span class="daily-rec-spot-go" aria-hidden="true">›</span>' +
-      '</a>';
-
-    body.innerHTML = html;
-
-    const backBtn = document.getElementById('dailyRecBackToListBtn');
-    if (backBtn) {
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'daily-rec-back-btn';
+      backBtn.id = 'dailyRecBackToListBtn';
+      backBtn.textContent = '← 一覧に戻る';
       backBtn.addEventListener('click', function() {
         modals.detailModal.style.display = 'none';
         openListModal();
       });
+      body.appendChild(backBtn);
+    }
+
+    // 1. 新聞記事風カード（全体タップで対象スポットへ直接遷移）
+    const paperWrap = document.createElement('div');
+    paperWrap.className = 'daily-rec-modal-paper';
+    paperWrap.appendChild(buildNewspaperLink(item, todayIso, {
+      badgeText: formatShortDateJa(item.targetDate, true) + ' 対象'
+    }));
+    body.appendChild(paperWrap);
+
+    // 2. ソース元のSNSリンク一覧（ヘッダーSNSモーダルと同一デザイン）
+    const snsSection = buildSourceSnsSection(item);
+    if (snsSection) {
+      body.appendChild(snsSection);
     }
 
     openModal(modals.detailModal);
@@ -1554,50 +1517,6 @@
     return document.getElementById('dailyRecBody');
   }
 
-  // REGION画面専用：新聞一面記事風ブロック（上側イメージ写真＋全文表示＋全体タップでスポット直リンク）
-  function buildRegionNewspaperLink(item, todayIso) {
-    const w = item.weatherOverview || extractWeatherOverview(item);
-    const mosaicHtml = buildGsiHeroMosaicHtml(item.spot && item.spot.lat, item.spot && item.spot.lng, item.spotName);
-
-    const metaItems = [];
-    metaItems.push('<span class="daily-rec-news-meta-item">' + escHtml(w.icon + ' ' + w.label) + '</span>');
-    if (w.tempText) {
-      metaItems.push('<span class="daily-rec-news-meta-item">気温 ' + escHtml(w.tempText) + '</span>');
-    }
-    if (w.popText) {
-      metaItems.push('<span class="daily-rec-news-meta-item">降水 ' + escHtml(w.popText) + '</span>');
-    }
-    if (w.windText) {
-      metaItems.push('<span class="daily-rec-news-meta-item">風 ' + escHtml(w.windText) + '</span>');
-    }
-    if (w.waveText) {
-      metaItems.push('<span class="daily-rec-news-meta-item">波 ' + escHtml(w.waveText) + '</span>');
-    }
-
-    const heroHtml = mosaicHtml
-      ? '<div class="daily-rec-news-hero">' +
-          mosaicHtml +
-          '<span class="daily-rec-hero-badge">' + escHtml(formatRelativeBadge(item.targetDate, todayIso)) + '</span>' +
-          '<span class="daily-rec-hero-caption">' + escHtml(item.spotName) + (item.areaName ? '（' + escHtml(item.areaName) + '）' : '') + '</span>' +
-          '<span class="daily-rec-hero-attr">Leaflet | © 国土地理院</span>' +
-        '</div>'
-      : '';
-
-    const link = document.createElement('a');
-    link.href = item.href;
-    link.className = 'daily-rec-newspaper-link';
-    link.innerHTML =
-      heroHtml +
-      '<article class="daily-rec-news-body">' +
-        '<h3 class="daily-rec-news-headline">' + escHtml(item.title) + '</h3>' +
-        '<div class="daily-rec-news-meta">' + metaItems.join('') + '</div>' +
-        '<p class="daily-rec-news-article">' + escHtml(item.description || '最新の天気・釣果状況をもとにピックアップしたスポットです。') + '</p>' +
-        '<div class="daily-rec-news-foot">' + escHtml(item.spotName) + 'の地図・予報・潮見表へ ›</div>' +
-      '</article>';
-
-    return link;
-  }
-
   // AREA画面用コンパクトカード（モーダル経由）
   function buildFrontArticleButton(item, todayIso) {
     const w = item.weatherOverview || extractWeatherOverview(item);
@@ -1654,7 +1573,7 @@
         freshLabel: formatShortDateJa(lead.targetDate, false) + '更新'
       });
 
-      body.appendChild(buildRegionNewspaperLink(lead, todayIso));
+      body.appendChild(buildNewspaperLink(lead, todayIso));
 
       if (_feedItems.length > 1) {
         const moreBtn = document.createElement('button');
