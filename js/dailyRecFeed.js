@@ -6,12 +6,13 @@
 //  - JST当日〜7日前（計8日分）を並列フェッチし、404（スキップ日）と期限切れを自動除外
 //  - ヘッダーへ「注目釣場」ボタン（新着連動の極小赤HOTバッジ付き）を自動追加
 //  - 地図直下（#page-main-heading-wrap 直後）へデフォルト展開・閉じるボタン付きで表示
-//      REGION : 最先端の1件を一面記事カード表示（＋一覧モーダル導線）
+//      REGION : 上部航空写真イメージ＋見出し＋気象欄＋本文全文の新聞一面記事デザイン
+//               （記事エリア全体タップで対象スポットへ直接リンク／下部に一覧モーダル導線）
 //      PREF   : 該当県のニュース一覧を箇条書き（text-article-card準拠）表示
 //      AREA   : 該当エリアの新着1件のみ表示
 //      SPOT   : 非表示
-//  - 各記事クリックで汎用モーダルを表示（県名非表示・本文＋天気概要のみ＋スポットカード）
-//  - ゼロクリック防止のため時間帯別詳細やSNS個別投稿URLは出さずスポット画面へ誘導
+//  - PREF / AREA / 一覧モーダルからの各記事クリックで汎用詳細モーダルを表示
+//    （県名非表示・本文＋天気概要のみ＋スポットカードでゼロクリック防止）
 // ==========================================
 (function initDailyRecFeedModule() {
   'use strict';
@@ -182,6 +183,44 @@
     };
   }
 
+  // 緯度経度から国土地理院3x2ワイド航空写真モザイクHTMLを生成（REGION新聞一面イメージ用）
+  function buildGsiHeroMosaicHtml(lat, lng, spotName) {
+    const nLat = Number(lat);
+    const nLng = Number(lng);
+    if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) return '';
+
+    const z = 15;
+    const n = Math.pow(2, z);
+    const xFloat = ((nLng + 180) / 360) * n;
+    const latRad = (nLat * Math.PI) / 180;
+    const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+    const cx = Math.floor(xFloat);
+    const cy = Math.floor(yFloat);
+    const fx = xFloat - cx;
+    const fy = yFloat - cy;
+
+    // 3列(cx-1..cx+1) x 2行(中心が常に縦25%〜75%に収まる2行)
+    const rowStart = fy < 0.5 ? cy - 1 : cy;
+    const offsetX = Math.round((1 + fx) * 256);
+    const offsetY = Math.round(((cy - rowStart) + fy) * 256);
+
+    const imgs = [];
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        const tx = cx - 1 + c;
+        const ty = rowStart + r;
+        const src = 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/' + z + '/' + tx + '/' + ty + '.jpg';
+        const fb = 'https://cyberjapandata.gsi.go.jp/xyz/ort/' + z + '/' + tx + '/' + ty + '.jpg';
+        const altAttr = (r === (cy - rowStart) && c === 1) ? escHtml(spotName + 'の航空写真') : '';
+        imgs.push(
+          '<img class="daily-rec-hero-tile" src="' + escHtml(src) + '" alt="' + altAttr + '" width="256" height="256" loading="eager" decoding="async" onerror="this.onerror=null;this.src=\'' + escHtml(fb) + '\';">'
+        );
+      }
+    }
+
+    return '<div class="daily-rec-hero-mosaic" style="transform:translate(-' + offsetX + 'px,-' + offsetY + 'px);">' + imgs.join('') + '</div>';
+  }
+
   // WMO weatherCode → アイコン・ラベル
   function wmoToWeatherInfo(code) {
     const c = Number(code);
@@ -326,7 +365,7 @@
       '  background: #fff;',
       '  border-radius: 10px;',
       '  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);',
-      '  border: 1px solid rgba(25, 25, 112, 0.12);',
+      '  border: 1px solid rgba(25, 25, 112, 0.14);',
       '  overflow: hidden;',
       '  box-sizing: border-box;',
       '}',
@@ -337,7 +376,7 @@
       '  gap: 8px;',
       '  padding: 8px 10px 8px 12px;',
       '  background: #f4f7fd;',
-      '  border-bottom: 1px solid rgba(25, 25, 112, 0.12);',
+      '  border-bottom: 1px solid rgba(25, 25, 112, 0.14);',
       '}',
       '#daily-rec-section.is-collapsed .daily-rec-bar {',
       '  border-bottom: none;',
@@ -399,7 +438,169 @@
       '  display: none;',
       '}',
 
-      /* 一面記事カード（REGION・AREA共通） */
+      /* =========================================
+         REGION画面専用：新聞一面記事風レイアウト
+         （上部航空写真イメージ＋見出し＋気象欄＋全文／全体がスポット直接リンク）
+      ========================================= */
+      'a.daily-rec-newspaper-link {',
+      '  display: block;',
+      '  width: 100%;',
+      '  text-decoration: none;',
+      '  color: #191970;',
+      '  background: #fff;',
+      '  box-sizing: border-box;',
+      '  transition: background-color 0.15s ease;',
+      '  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);',
+      '}',
+      'a.daily-rec-newspaper-link:active {',
+      '  background: #f5f8ff;',
+      '}',
+      '@media (hover: hover) and (pointer: fine) {',
+      '  a.daily-rec-newspaper-link:hover { background: #fafcff; }',
+      '  a.daily-rec-newspaper-link:hover .daily-rec-news-headline { text-decoration: underline; text-underline-offset: 3px; }',
+      '}',
+
+      /* 上側イメージ写真エリア（3x2国土地理院航空写真モザイク） */
+      '.daily-rec-news-hero {',
+      '  position: relative;',
+      '  width: 100%;',
+      '  height: 162px;',
+      '  overflow: hidden;',
+      '  background: linear-gradient(135deg, #1b2f4e 0%, #2d4c78 100%);',
+      '  border-bottom: 1px solid rgba(25, 25, 112, 0.14);',
+      '}',
+      '.daily-rec-hero-mosaic {',
+      '  position: absolute;',
+      '  left: 50%;',
+      '  top: 50%;',
+      '  width: 768px;',
+      '  height: 512px;',
+      '  display: grid;',
+      '  grid-template-columns: repeat(3, 256px);',
+      '  grid-template-rows: repeat(2, 256px);',
+      '  pointer-events: none;',
+      '}',
+      '.daily-rec-hero-tile {',
+      '  display: block;',
+      '  width: 256px;',
+      '  height: 256px;',
+      '  margin: 0;',
+      '  padding: 0;',
+      '  border: none;',
+      '}',
+      '.daily-rec-news-hero::after {',
+      '  content: "";',
+      '  position: absolute;',
+      '  inset: 0;',
+      '  background: linear-gradient(to bottom, rgba(10, 18, 42, 0.28) 0%, rgba(10, 18, 42, 0) 42%, rgba(10, 18, 42, 0.48) 100%);',
+      '  pointer-events: none;',
+      '  z-index: 1;',
+      '}',
+      '.daily-rec-hero-badge {',
+      '  position: absolute;',
+      '  top: 8px;',
+      '  left: 10px;',
+      '  z-index: 2;',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 5px;',
+      '  padding: 2px 8px;',
+      '  font-size: 10.5px;',
+      '  font-weight: 800;',
+      '  line-height: 1.4;',
+      '  letter-spacing: 0.04em;',
+      '  color: #fff;',
+      '  background: rgba(25, 25, 112, 0.84);',
+      '  border: 1px solid rgba(255, 255, 255, 0.35);',
+      '  border-radius: 3px;',
+      '  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);',
+      '  pointer-events: none;',
+      '}',
+      '.daily-rec-hero-caption {',
+      '  position: absolute;',
+      '  left: 10px;',
+      '  bottom: 7px;',
+      '  z-index: 2;',
+      '  max-width: calc(100% - 110px);',
+      '  font-size: 11px;',
+      '  font-weight: 700;',
+      '  line-height: 1.3;',
+      '  color: #fff;',
+      '  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);',
+      '  white-space: nowrap;',
+      '  overflow: hidden;',
+      '  text-overflow: ellipsis;',
+      '  pointer-events: none;',
+      '}',
+      '.daily-rec-hero-attr {',
+      '  position: absolute;',
+      '  right: 0;',
+      '  bottom: 0;',
+      '  z-index: 2;',
+      '  padding: 2px 5px;',
+      '  font-size: 8px;',
+      '  line-height: 1.15;',
+      '  color: #222;',
+      '  background: rgba(255, 255, 255, 0.78);',
+      '  pointer-events: none;',
+      '}',
+
+      /* 新聞本文エリア */
+      '.daily-rec-news-body {',
+      '  padding: 12px 14px 11px;',
+      '  background: #fff;',
+      '}',
+      '.daily-rec-news-headline {',
+      '  margin: 0;',
+      '  padding-bottom: 7px;',
+      '  border-bottom: 3px double rgba(25, 25, 112, 0.28);',
+      '  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;',
+      '  font-size: 17px;',
+      '  font-weight: 800;',
+      '  line-height: 1.38;',
+      '  letter-spacing: 0.02em;',
+      '  color: #191970;',
+      '}',
+      '.daily-rec-news-meta {',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  gap: 4px 10px;',
+      '  padding: 6px 0;',
+      '  border-bottom: 1px solid rgba(25, 25, 112, 0.14);',
+      '  font-size: 11px;',
+      '  font-weight: 700;',
+      '  line-height: 1.4;',
+      '  color: #344569;',
+      '}',
+      '.daily-rec-news-meta-item {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 3px;',
+      '  white-space: nowrap;',
+      '}',
+      '.daily-rec-news-article {',
+      '  margin: 9px 0 0 0;',
+      '  font-size: 13px;',
+      '  line-height: 1.78;',
+      '  color: #1e2638;',
+      '  text-align: justify;',
+      '  word-break: break-word;',
+      '}',
+      '.daily-rec-news-foot {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: flex-end;',
+      '  gap: 4px;',
+      '  margin-top: 9px;',
+      '  padding-top: 7px;',
+      '  border-top: 1px dashed rgba(25, 25, 112, 0.18);',
+      '  font-size: 11.5px;',
+      '  font-weight: 700;',
+      '  color: #191970;',
+      '}',
+
+      /* AREA画面用コンパクトカード（モーダル経由） */
       '.daily-rec-front-card {',
       '  display: block;',
       '  width: 100%;',
@@ -476,10 +677,10 @@
       '  align-items: center;',
       '  justify-content: center;',
       '  width: 100%;',
-      '  padding: 8px 12px;',
+      '  padding: 9px 12px;',
       '  border: none;',
-      '  border-top: 1px solid rgba(25, 25, 112, 0.1);',
-      '  background: #f9fbff;',
+      '  border-top: 1px solid rgba(25, 25, 112, 0.12);',
+      '  background: #f4f7fd;',
       '  color: #191970;',
       '  font-family: inherit;',
       '  font-size: 12px;',
@@ -489,10 +690,10 @@
       '  transition: background-color 0.15s ease;',
       '}',
       '.daily-rec-more-bar:active {',
-      '  background: #edf2ff;',
+      '  background: #e8eefc;',
       '}',
       '@media (hover: hover) and (pointer: fine) {',
-      '  .daily-rec-more-bar:hover { background: #f0f4ff; }',
+      '  .daily-rec-more-bar:hover { background: #edf2ff; }',
       '}',
 
       /* PREF画面 箇条書き（記事カード text スタイル準拠） */
@@ -1363,6 +1564,51 @@
     return document.getElementById('dailyRecBody');
   }
 
+  // REGION画面専用：新聞一面記事風ブロック（上側イメージ写真＋全文表示＋全体タップでスポット直リンク）
+  function buildRegionNewspaperLink(item, todayIso) {
+    const w = item.weatherOverview || extractWeatherOverview(item);
+    const mosaicHtml = buildGsiHeroMosaicHtml(item.spot && item.spot.lat, item.spot && item.spot.lng, item.spotName);
+
+    const metaItems = [];
+    metaItems.push('<span class="daily-rec-news-meta-item">' + escHtml(w.icon + ' ' + w.label) + '</span>');
+    if (w.tempText) {
+      metaItems.push('<span class="daily-rec-news-meta-item">気温 ' + escHtml(w.tempText) + '</span>');
+    }
+    if (w.popText) {
+      metaItems.push('<span class="daily-rec-news-meta-item">降水 ' + escHtml(w.popText) + '</span>');
+    }
+    if (w.windText) {
+      metaItems.push('<span class="daily-rec-news-meta-item">風 ' + escHtml(w.windText) + '</span>');
+    }
+    if (w.waveText) {
+      metaItems.push('<span class="daily-rec-news-meta-item">波 ' + escHtml(w.waveText) + '</span>');
+    }
+
+    const heroHtml = mosaicHtml
+      ? '<div class="daily-rec-news-hero">' +
+          mosaicHtml +
+          '<span class="daily-rec-hero-badge">' + escHtml(formatRelativeBadge(item.targetDate, todayIso)) + '</span>' +
+          '<span class="daily-rec-hero-caption">' + escHtml(item.spotName) + (item.areaName ? '（' + escHtml(item.areaName) + '）' : '') + '</span>' +
+          '<span class="daily-rec-hero-attr">Leaflet | © 国土地理院</span>' +
+        '</div>'
+      : '';
+
+    const link = document.createElement('a');
+    link.href = item.href;
+    link.className = 'daily-rec-newspaper-link';
+    link.innerHTML =
+      heroHtml +
+      '<article class="daily-rec-news-body">' +
+        '<h3 class="daily-rec-news-headline">' + escHtml(item.title) + '</h3>' +
+        '<div class="daily-rec-news-meta">' + metaItems.join('') + '</div>' +
+        '<p class="daily-rec-news-article">' + escHtml(item.description || '最新の天気・釣果状況をもとにピックアップしたスポットです。') + '</p>' +
+        '<div class="daily-rec-news-foot">' + escHtml(item.spotName) + 'の地図・予報・潮見表へ ›</div>' +
+      '</article>';
+
+    return link;
+  }
+
+  // AREA画面用コンパクトカード（モーダル経由）
   function buildFrontArticleButton(item, todayIso) {
     const w = item.weatherOverview || extractWeatherOverview(item);
     const weatherParts = [w.icon + ' ' + w.label];
@@ -1405,7 +1651,7 @@
 
     const todayIso = getJstNowParts(0).isoDate;
 
-    // 1. REGION画面：最先端1件を一面記事カード表示
+    // 1. REGION画面：新聞一面記事風（上側航空写真イメージ＋全文表示＋全体タップでスポット直リンク）
     if (view.mode === 'REGION') {
       const lead = _feedItems[0];
       if (!lead) {
@@ -1414,11 +1660,11 @@
       }
 
       const body = renderSectionShell(sec, {
-        heading: '今週の注目釣り場ピックアップ',
+        heading: '今週の注目釣り場',
         freshLabel: formatShortDateJa(lead.targetDate, false) + '更新'
       });
 
-      body.appendChild(buildFrontArticleButton(lead, todayIso));
+      body.appendChild(buildRegionNewspaperLink(lead, todayIso));
 
       if (_feedItems.length > 1) {
         const moreBtn = document.createElement('button');
@@ -1444,7 +1690,7 @@
       }
 
       const body = renderSectionShell(sec, {
-        heading: '今週の注目釣り場ピックアップ',
+        heading: '今週の注目釣り場',
         freshLabel: matched.length + '件'
       });
 
