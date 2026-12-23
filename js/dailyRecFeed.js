@@ -4,8 +4,8 @@
 //
 // 仕様:
 //  - JST当日〜7日前（計8日分）を並列フェッチし、404（スキップ日）と期限切れを自動除外
-//  - ヘッダーへ「注目釣場」ボタン（新着連動の極小赤HOTバッジ付き）を自動追加
-//  - 地図直下（#page-main-heading-wrap 直後）へデフォルト展開・閉じるボタン付きで表示
+//  - ヘッダーへ「注目釣り場」ボタン（新着連動の極小赤HOTバッジ付き）を自動追加
+//  - 地図直下（#page-main-heading-wrap 直後）へデフォルト展開・▼開閉トグル付きで表示
 //      REGION : 上部航空写真イメージ＋見出し＋気象欄＋本文全文の新聞一面記事デザイン
 //               （記事エリア全体タップで対象スポットへ直接リンク／下部に一覧モーダル導線）
 //      PREF   : 該当県のニュース一覧を箇条書き（text-article-card準拠）表示
@@ -299,11 +299,11 @@
     const css = [
       /* ヘッダーボタン（スマホ・記事ページ・PCサイドバー共通） */
       'body > header .nav {',
-      '  gap: 10px;',
+      '  gap: 8px;',
       '}',
-      '@media (max-width: 375px) {',
-      '  body > header .nav { gap: 7px; }',
-      '  body > header .nav a { font-size: 0.74rem; }',
+      '@media (max-width: 380px) {',
+      '  body > header .nav { gap: 6px; }',
+      '  body > header .nav a { font-size: 0.72rem; }',
       '}',
       'body > header .nav a.daily-rec-nav-btn {',
       '  position: relative;',
@@ -354,38 +354,68 @@
       '  }',
       '}',
 
-      /* 地図直下 注目釣り場セクション */
+      /* 地図直下 注目釣り場セクション（既存白カード浮遊スタイルに完全統一） */
       '#daily-rec-section {',
       '  background: #fff;',
-      '  padding: 10px 16px 4px 16px;',
+      '  padding: 10px 16px 2px 16px;',
       '  color: #191970;',
       '  box-sizing: border-box;',
       '}',
       '.daily-rec-box {',
-      '  background: #fff;',
+      '  background: #ffffff;',
+      '  border: none;',
       '  border-radius: 10px;',
       '  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);',
-      '  border: 1px solid rgba(25, 25, 112, 0.14);',
       '  overflow: hidden;',
       '  box-sizing: border-box;',
       '}',
+      /* ヘッダーバー（特徴と使い方と同じ ▼ トグルデザイン＋バー全体タップで開閉） */
       '.daily-rec-bar {',
       '  display: flex;',
       '  align-items: center;',
       '  justify-content: space-between;',
       '  gap: 8px;',
-      '  padding: 8px 10px 8px 12px;',
-      '  background: #f4f7fd;',
-      '  border-bottom: 1px solid rgba(25, 25, 112, 0.14);',
+      '  width: 100%;',
+      '  margin: 0;',
+      '  padding: 12px 14px;',
+      '  border: none;',
+      '  border-bottom: 1px solid rgba(25, 25, 112, 0.1);',
+      '  background: #ffffff;',
+      '  color: #191970;',
+      '  font-family: inherit;',
+      '  text-align: left;',
+      '  cursor: pointer;',
+      '  user-select: none;',
+      '  box-sizing: border-box;',
+      '  transition: background-color 0.15s ease;',
+      '  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);',
+      '}',
+      '.daily-rec-bar:active {',
+      '  background: #f5f8ff;',
+      '}',
+      '@media (hover: hover) and (pointer: fine) {',
+      '  .daily-rec-bar:hover { background: #fafcff; }',
+      '}',
+      '.daily-rec-bar::after {',
+      '  content: "▼";',
+      '  font-size: 10px;',
+      '  line-height: 1;',
+      '  flex-shrink: 0;',
+      '  color: #191970;',
+      '  opacity: 0.75;',
+      '  transform: rotate(180deg);',
+      '  transition: transform 0.2s ease;',
       '}',
       '#daily-rec-section.is-collapsed .daily-rec-bar {',
       '  border-bottom: none;',
-      '  cursor: pointer;',
+      '}',
+      '#daily-rec-section.is-collapsed .daily-rec-bar::after {',
+      '  transform: rotate(0deg);',
       '}',
       '.daily-rec-bar-left {',
       '  display: flex;',
       '  align-items: center;',
-      '  gap: 6px;',
+      '  gap: 7px;',
       '  min-width: 0;',
       '  flex: 1 1 auto;',
       '}',
@@ -393,8 +423,8 @@
       '  margin: 0;',
       '  padding-left: 8px;',
       '  border-left: 4px solid #191970;',
-      '  font-size: 13.5px;',
-      '  font-weight: 800;',
+      '  font-size: 15px;',
+      '  font-weight: 700;',
       '  line-height: 1.3;',
       '  color: #191970;',
       '  white-space: nowrap;',
@@ -412,27 +442,6 @@
       '  background: rgba(230, 0, 51, 0.08);',
       '  border: 1px solid rgba(230, 0, 51, 0.22);',
       '  white-space: nowrap;',
-      '}',
-      '.daily-rec-toggle-btn {',
-      '  flex: 0 0 auto;',
-      '  display: inline-flex;',
-      '  align-items: center;',
-      '  gap: 3px;',
-      '  padding: 3px 8px;',
-      '  font-family: inherit;',
-      '  font-size: 11px;',
-      '  font-weight: 700;',
-      '  line-height: 1.3;',
-      '  color: #191970;',
-      '  background: #fff;',
-      '  border: 1px solid rgba(25, 25, 112, 0.22);',
-      '  border-radius: 999px;',
-      '  cursor: pointer;',
-      '  white-space: nowrap;',
-      '  transition: background-color 0.15s ease;',
-      '}',
-      '.daily-rec-toggle-btn:active {',
-      '  background: #eef2ff;',
       '}',
       '#daily-rec-section.is-collapsed .daily-rec-body {',
       '  display: none;',
@@ -467,7 +476,6 @@
       '  height: 162px;',
       '  overflow: hidden;',
       '  background: linear-gradient(135deg, #1b2f4e 0%, #2d4c78 100%);',
-      '  border-bottom: 1px solid rgba(25, 25, 112, 0.14);',
       '}',
       '.daily-rec-hero-mosaic {',
       '  position: absolute;',
@@ -604,7 +612,7 @@
       '.daily-rec-front-card {',
       '  display: block;',
       '  width: 100%;',
-      '  padding: 11px 12px 10px;',
+      '  padding: 11px 14px 10px;',
       '  border: none;',
       '  background: #fff;',
       '  color: #191970;',
@@ -677,10 +685,10 @@
       '  align-items: center;',
       '  justify-content: center;',
       '  width: 100%;',
-      '  padding: 9px 12px;',
+      '  padding: 10px 14px;',
       '  border: none;',
-      '  border-top: 1px solid rgba(25, 25, 112, 0.12);',
-      '  background: #f4f7fd;',
+      '  border-top: 1px solid rgba(25, 25, 112, 0.1);',
+      '  background: #ffffff;',
       '  color: #191970;',
       '  font-family: inherit;',
       '  font-size: 12px;',
@@ -690,10 +698,10 @@
       '  transition: background-color 0.15s ease;',
       '}',
       '.daily-rec-more-bar:active {',
-      '  background: #e8eefc;',
+      '  background: #f0f4ff;',
       '}',
       '@media (hover: hover) and (pointer: fine) {',
-      '  .daily-rec-more-bar:hover { background: #edf2ff; }',
+      '  .daily-rec-more-bar:hover { background: #f8faff; }',
       '}',
 
       /* PREF画面 箇条書き（記事カード text スタイル準拠） */
@@ -710,7 +718,7 @@
       '  width: 100%;',
       '  min-width: 0;',
       '  min-height: 42px;',
-      '  padding: 9px 10px 9px 12px;',
+      '  padding: 10px 12px 10px 14px;',
       '  border: none;',
       '  border-bottom: 1px solid rgba(25, 25, 112, 0.1);',
       '  background: #fff;',
@@ -916,7 +924,7 @@
       '  background: #fff;',
       '  border: 1px solid rgba(25, 25, 112, 0.12);',
       '  border-left: 3px solid #191970;',
-      '  border-radius: 8px;',
+      '  border-radius: 6px;',
       '  padding: 12px;',
       '  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);',
       '}',
@@ -946,8 +954,9 @@
       '.daily-rec-weather-box {',
       '  background: #fff;',
       '  border: 1px solid rgba(25, 25, 112, 0.12);',
-      '  border-radius: 8px;',
+      '  border-radius: 6px;',
       '  padding: 10px 12px;',
+      '  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);',
       '}',
       '.daily-rec-weather-heading {',
       '  font-size: 11.5px;',
@@ -981,7 +990,7 @@
       '  color: #191970;',
       '}',
 
-      /* モーダル下部スポットカード（.menu-card 統一） */
+      /* モーダル下部スポットカード（既存 .menu-card と完全統一） */
       '.daily-rec-spot-cta-label {',
       '  font-size: 11px;',
       '  font-weight: 700;',
@@ -992,23 +1001,24 @@
       '  display: flex;',
       '  align-items: center;',
       '  gap: 12px;',
-      '  padding: 9px;',
+      '  padding: 8px;',
       '  background: #fff;',
-      '  border: 1px solid rgba(25, 25, 112, 0.16);',
+      '  border: none;',
       '  border-radius: 10px;',
       '  text-decoration: none;',
       '  color: #191970;',
-      '  box-shadow: 0 4px 10px rgba(25, 25, 112, 0.1);',
+      '  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);',
       '  box-sizing: border-box;',
       '  transition: transform 0.15s ease, box-shadow 0.15s ease;',
       '}',
       'a.daily-rec-spot-card:active {',
       '  transform: translateY(1px) scale(0.98);',
+      '  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);',
       '}',
       '@media (hover: hover) and (pointer: fine) {',
       '  a.daily-rec-spot-card:hover {',
-      '    transform: translateY(-2px);',
-      '    box-shadow: 0 6px 14px rgba(25, 25, 112, 0.16);',
+      '    transform: translateY(-3px);',
+      '    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);',
       '  }',
       '}',
       '.daily-rec-spot-thumb {',
@@ -1048,9 +1058,9 @@
       '  gap: 3px;',
       '}',
       '.daily-rec-spot-name {',
-      '  font-size: 14.5px;',
-      '  font-weight: 800;',
-      '  line-height: 1.35;',
+      '  font-size: 14px;',
+      '  font-weight: 700;',
+      '  line-height: 1.4;',
       '  color: #191970;',
       '  overflow: hidden;',
       '  text-overflow: ellipsis;',
@@ -1058,7 +1068,7 @@
       '}',
       '.daily-rec-spot-sub {',
       '  font-size: 11.5px;',
-      '  font-weight: 700;',
+      '  font-weight: 600;',
       '  color: #2f4375;',
       '  line-height: 1.35;',
       '}',
@@ -1067,8 +1077,8 @@
       '  font-size: 18px;',
       '  font-weight: 700;',
       '  color: #191970;',
-      '  opacity: 0.65;',
-      '  padding-right: 2px;',
+      '  opacity: 0.45;',
+      '  padding-right: 4px;',
       '}'
     ].join('\n');
 
@@ -1384,7 +1394,7 @@
   }
 
   // ------------------------------------------
-  // ヘッダーボタン（注目釣場 ＋ 赤HOTバッジ）注入＆点灯制御
+  // ヘッダーボタン（注目釣り場 ＋ 赤HOTバッジ）注入＆点灯制御
   // ------------------------------------------
   function ensureHeaderButton() {
     const nav = document.querySelector('body > header .nav');
@@ -1398,7 +1408,7 @@
       btn.className = 'daily-rec-nav-btn';
       btn.setAttribute('aria-label', '今週の注目釣り場ピックアップ');
       btn.innerHTML =
-        '<span class="daily-rec-nav-label">注目釣場</span>' +
+        '<span class="daily-rec-nav-label">注目釣り場</span>' +
         '<span class="daily-rec-hot-badge" aria-hidden="true">HOT</span>';
 
       nav.insertBefore(btn, nav.firstChild);
@@ -1472,7 +1482,7 @@
   }
 
   // ------------------------------------------
-  // 地図直下セクション描画（デフォルト開＋閉じるボタン）
+  // 地図直下セクション描画（デフォルト開＋▼トグルボタン）
   // ------------------------------------------
   function isUserCollapsed() {
     try {
@@ -1519,45 +1529,25 @@
     const freshTagHtml = opts.freshLabel
       ? '<span class="daily-rec-fresh-tag">' + escHtml(opts.freshLabel) + '</span>'
       : '';
-    const toggleLabel = collapsed ? '開く ▼' : '閉じる ×';
 
     sec.innerHTML =
       '<div class="daily-rec-box">' +
-        '<div class="daily-rec-bar" id="dailyRecBar">' +
-          '<div class="daily-rec-bar-left">' +
+        '<button type="button" class="daily-rec-bar" id="dailyRecToggleBtn" aria-expanded="' + String(!collapsed) + '" aria-controls="dailyRecBody">' +
+          '<span class="daily-rec-bar-left">' +
             '<h2 class="daily-rec-heading">' + escHtml(opts.heading) + '</h2>' +
             freshTagHtml +
-          '</div>' +
-          '<button type="button" class="daily-rec-toggle-btn" id="dailyRecToggleBtn" aria-expanded="' + String(!collapsed) + '">' + toggleLabel + '</button>' +
-        '</div>' +
+          '</span>' +
+        '</button>' +
         '<div class="daily-rec-body" id="dailyRecBody"></div>' +
       '</div>';
 
-    const toggleCollapse = function() {
-      const next = !sec.classList.contains('is-collapsed');
-      sec.classList.toggle('is-collapsed', next);
-      setUserCollapsed(next);
-      const tBtn = document.getElementById('dailyRecToggleBtn');
-      if (tBtn) {
-        tBtn.textContent = next ? '開く ▼' : '閉じる ×';
-        tBtn.setAttribute('aria-expanded', String(!next));
-      }
-    };
-
     const toggleBtn = document.getElementById('dailyRecToggleBtn');
     if (toggleBtn) {
-      toggleBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        toggleCollapse();
-      });
-    }
-
-    const bar = document.getElementById('dailyRecBar');
-    if (bar) {
-      bar.addEventListener('click', function() {
-        if (sec.classList.contains('is-collapsed')) {
-          toggleCollapse();
-        }
+      toggleBtn.addEventListener('click', function() {
+        const next = !sec.classList.contains('is-collapsed');
+        sec.classList.toggle('is-collapsed', next);
+        setUserCollapsed(next);
+        toggleBtn.setAttribute('aria-expanded', String(!next));
       });
     }
 
