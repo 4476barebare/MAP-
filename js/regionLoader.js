@@ -2038,7 +2038,7 @@ function updateSnsSonarOnZoom() {
 //   AREA   : regionLoader.js + areaLoader.js のみ最優先（通常ブラウザは描画後に prefLoader / spotLoader を裏ロード）
 //   SPOT   : regionLoader.js + spotLoader.js を最優先（通常ブラウザは描画後に残りJSを裏ロード）
 // ==========================================
-const ASSET_VERSION = window.__ASSET_VERSION__ || '20261221';
+const ASSET_VERSION = window.__ASSET_VERSION__ || '20261223b';
 const withAssetVersion = (src) => {
   if (!src || src.includes('?')) return src;
   return `${src}?v=${ASSET_VERSION}`;
@@ -2099,9 +2099,10 @@ window.ensureSpotLoader = () => window.loadScriptOnce(withAssetVersion('/js/spot
 
 window.detectRouteTypeFromUrl = function() {
   const params = new URLSearchParams(window.location.search);
-  const hasPref = !!(window.currentPref || params.get('pref'));
+  const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+  const hasPref = !!(window.currentPref || params.get('pref') || guideInfo);
   const hasSpot = !!(window.currentSpotId || params.get('spot'));
-  const hasArea = !!(window.currentAreaId || params.get('area'));
+  const hasArea = !!(window.currentAreaId || params.get('area') || guideInfo);
   if (!hasPref) return 'region';
   if (hasSpot) return 'spot';
   if (hasArea) return 'area';
@@ -2398,9 +2399,10 @@ if ('serviceWorker' in navigator) {
 // ==========================================
 function isAreaOnlyScreen() {
     const params = new URLSearchParams(window.location.search);
-    const hasPref = !!(window.currentPref || params.get('pref'));
+    const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+    const hasPref = !!(window.currentPref || params.get('pref') || guideInfo);
     const hasSpot = !!(window.currentSpotId || params.get('spot'));
-    const hasArea = !!window.currentAreaId || (!!window.isInitialMapLoad && !!params.get('area'));
+    const hasArea = !!window.currentAreaId || (!!window.isInitialMapLoad && !!(params.get('area') || guideInfo));
     return hasPref && hasArea && !hasSpot;
 }
 window.isAreaOnlyScreen = isAreaOnlyScreen;
@@ -2733,9 +2735,13 @@ window.escapeSeoHtml = escapeSeoHtml;
 // ==========================================
 function updateSeoMeta() {
     const params = new URLSearchParams(window.location.search);
-    const pref = params.get('pref');
-    const area = params.get('area');
+    const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+    const rawPrefParam = (params.get('pref') || '').trim();
+    const rawAreaParam = (params.get('area') || '').trim();
     const spotName = params.get('spot');
+    const isGuideOnlyUrl = !!(guideInfo && !rawPrefParam && !rawAreaParam && !spotName);
+    const pref = rawPrefParam || (guideInfo ? ((window.prefData && window.prefData.notes) || guideInfo.pref) : null);
+    const area = rawAreaParam || (guideInfo ? guideInfo.area : null);
 
     // 1. 基本のセット（広域トップ・場所探し＆さかな地図クエリ最適化）
     let newTitle = "関東の釣り場マップ・最新釣果さかな地図｜明日行ける釣りスポット探し【釣り行こNAVI】";
@@ -2836,6 +2842,19 @@ function updateSeoMeta() {
         if (el) el.setAttribute(attr, value);
     };
 
+    const isNoindexArea = !!(
+        rawAreaParam &&
+        !spotName &&
+        !guideInfo &&
+        !window.currentSpotId &&
+        window.__NOINDEX_AREA_SET__ &&
+        window.__NOINDEX_AREA_SET__[rawAreaParam]
+    );
+    setMeta(
+        'meta[name="robots"]',
+        'content',
+        isNoindexArea ? 'noindex, follow, max-image-preview:large' : 'index, follow, max-image-preview:large'
+    );
     setMeta('meta[name="description"]', 'content', newDesc);
     let canonicalLinkEl = document.querySelector('link[rel="canonical"]');
     if (!canonicalLinkEl) {
@@ -2974,9 +2993,11 @@ function updateSeoMeta() {
         }
 
         if (area) {
-            const areaUrl = pref
-                ? `${siteOrigin}/?region=${encodedRegion}&pref=${encodeURIComponent(pref)}&area=${encodeURIComponent(area)}`
-                : `${siteOrigin}/?region=${encodedRegion}&area=${encodeURIComponent(area)}`;
+            const areaUrl = isGuideOnlyUrl
+                ? `${siteOrigin}/?guide=${encodeURIComponent(guideInfo.area)}`
+                : (pref
+                    ? `${siteOrigin}/?region=${encodedRegion}&pref=${encodeURIComponent(pref)}&area=${encodeURIComponent(area)}`
+                    : `${siteOrigin}/?region=${encodedRegion}&area=${encodeURIComponent(area)}`);
             breadcrumbItems.push({
                 "@type": "ListItem",
                 "position": breadcrumbItems.length + 1,
@@ -3032,6 +3053,46 @@ function getRegionDisplayName(regionCode = window.currentRegion) {
 
 function setIdealQuery(type, value) {
     const url = new URL(location.href);
+    const activeGuide = typeof window.resolveGuideArea === 'function'
+        ? window.resolveGuideArea(url.searchParams)
+        : null;
+
+    if (activeGuide && !url.searchParams.get('pref') && !url.searchParams.get('area') && !url.searchParams.get('spot')) {
+        // /?guide=つくばエリア 直打ち滞在中の内部同期（area_management等）はガイドURLを維持する
+        if (type === 'spot' && !value) {
+            clearTimeout(_titleUpdateTimer);
+            _titleUpdateTimer = setTimeout(updateSeoMeta, 50);
+            return;
+        }
+        if (type === 'area' && value && String(value).trim() === activeGuide.area) {
+            clearTimeout(_titleUpdateTimer);
+            _titleUpdateTimer = setTimeout(updateSeoMeta, 50);
+            return;
+        }
+        if (type === 'pref' && value) {
+            const targetPrefCode = typeof resolvePrefCodeFast === 'function' ? resolvePrefCodeFast(value) : '';
+            const samePref = targetPrefCode === activeGuide.prefCode || String(window.currentPref || '') === activeGuide.prefCode;
+            if (samePref && window.currentAreaId && !window.currentSpotId) {
+                clearTimeout(_titleUpdateTimer);
+                _titleUpdateTimer = setTimeout(updateSeoMeta, 50);
+                return;
+            }
+        }
+        // スポット詳細・別エリア・県画面・トップへ手動遷移する際は guide を解除し、通常の region/pref/area/spot 体系へ戻す
+        url.searchParams.delete('guide');
+        const resolvedPrefName = (window.prefData && window.prefData.notes) || activeGuide.pref;
+        if (type === 'spot' && value) {
+            url.searchParams.set('region', getRegionDisplayName());
+            url.searchParams.set('pref', resolvedPrefName);
+            url.searchParams.set('area', activeGuide.area);
+        } else if (type === 'area' && value) {
+            url.searchParams.set('region', getRegionDisplayName());
+            url.searchParams.set('pref', resolvedPrefName);
+        } else if (type === 'area' && !value && window.currentPref) {
+            url.searchParams.set('region', getRegionDisplayName());
+            url.searchParams.set('pref', resolvedPrefName);
+        }
+    }
 
     if (value) {
         // トップ画面がクエリなし(/)のままでも、pref/area/spot遷移時にregionを自動補完してURL体系を維持する
@@ -3239,7 +3300,8 @@ function resolveActiveAreaForSpot() {
         if (byIndiv) return byIndiv;
     }
 
-    const qArea = params.get('area');
+    const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+    const qArea = params.get('area') || (guideInfo ? guideInfo.area : null);
     if (qArea) {
         const byName = window.areaData.find(a => a.name === qArea);
         if (byName) return byName;
@@ -3260,7 +3322,8 @@ function syncSeoSpotList(options = {}) {
     if (!detailsEl || !titleSpan || !container) return;
 
     const params = new URLSearchParams(window.location.search);
-    const hasPref = !!(window.currentPref || params.get('pref'));
+    const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+    const hasPref = !!(window.currentPref || params.get('pref') || guideInfo);
     const hasSpot = !!(window.currentSpotId || params.get('spot'));
     const hasArea = !!window.currentAreaId;
     const isAreaScreen = hasPref && hasArea && !hasSpot;
@@ -4481,13 +4544,14 @@ window.resolvePrefCodeFast = resolvePrefCodeFast;
 // ==========================================
 async function applyQueryToStateFromCsv() {
     const params = new URLSearchParams(window.location.search);
-    const qPref = params.get('pref');
-    const qArea = params.get('area');
+    const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+    const qPref = params.get('pref') || (guideInfo ? guideInfo.pref : null);
+    const qArea = params.get('area') || (guideInfo ? guideInfo.area : null);
     const qSpot = params.get('spot');
 
     if (!qPref) return;
 
-    const fastPrefCode = resolvePrefCodeFast(qPref);
+    const fastPrefCode = (guideInfo && !params.get('pref') && guideInfo.prefCode) || resolvePrefCodeFast(qPref);
     if (fastPrefCode) {
         window.currentPref = fastPrefCode;
         window.prefLocationUrl = `/${window.currentRegion}/${window.currentPref}_location.json`;
@@ -4585,13 +4649,17 @@ async function applyQueryToStateFromCsv() {
 async function runInitialAppBoot() {
     window._headerDomListenersReady = true;
     const params = new URLSearchParams(window.location.search);
+    const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+    const hasInitPref = !!(params.get('pref') || guideInfo);
+    const hasInitArea = !!(params.get('area') || guideInfo);
+    const hasInitSpot = !!params.get('spot');
 
     // header.js のDOMContentLoaded登録完了直後に、下層ページで不要な共通モーダルDOMを退避（クリック時に自動復元）
-    if (params.get('pref') || params.get('area') || params.get('spot')) {
+    if (hasInitPref || hasInitArea || hasInitSpot) {
         if (typeof window.detachCommonModalDomForSubpage === 'function') {
             window.detachCommonModalDomForSubpage();
         }
-        if (params.get('pref') && params.get('area') && !params.get('spot') && typeof window.detachRankingDomForArea === 'function') {
+        if (hasInitPref && hasInitArea && !hasInitSpot && typeof window.detachRankingDomForArea === 'function') {
             window.detachRankingDomForArea();
         }
     }
@@ -4615,13 +4683,13 @@ async function runInitialAppBoot() {
         !window.currentHash
     );
 
-    if (params.get('pref') || params.get('area') || params.get('spot')) {
+    if (hasInitPref || hasInitArea || hasInitSpot) {
         if (typeof loadSitemapArticles === 'function') {
             loadSitemapArticles({ priority: 'high' });
         }
     }
 
-    if (params.get('pref')) {
+    if (hasInitPref) {
         await applyQueryToStateFromCsv();
     }
 
@@ -4672,8 +4740,9 @@ async function routeUpdate() {
     if (regionName) setIdealQuery('region', regionName);
 
     const urlParams = new URLSearchParams(window.location.search);
-    const qPrefName = urlParams.get('pref');
-    const qAreaName = urlParams.get('area');
+    const routeGuideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(urlParams) : null;
+    const qPrefName = urlParams.get('pref') || (routeGuideInfo ? routeGuideInfo.pref : null);
+    const qAreaName = urlParams.get('area') || (routeGuideInfo ? routeGuideInfo.area : null);
     const qSpotName = urlParams.get('spot');
 
     // URLにprefクエリがあるのに未解決のままなら1回だけ再解決し、それでも不可ならTOP画面(region_management)へ誤遷移しない
@@ -6231,16 +6300,17 @@ window.syncSpotBackToAreaButton = syncSpotBackToAreaButton;
 // ==========================================
 function resolveCurrentContextForRelatedArticles() {
     const params = new URLSearchParams(window.location.search);
-    const hasPref = !!(window.currentPref || params.get('pref'));
+    const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+    const hasPref = !!(window.currentPref || params.get('pref') || guideInfo);
     const hasSpot = !!(window.currentSpotId || params.get('spot'));
-    const hasArea = !!(window.currentAreaId || (!hasSpot && params.get('area')));
+    const hasArea = !!(window.currentAreaId || (!hasSpot && (params.get('area') || guideInfo)));
 
     if (!hasPref) {
         return { mode: 'region', prefCode: '', prefName: '', areaName: '', spotName: '' };
     }
 
-    const prefCode = String(window.currentPref || '').trim();
-    const prefName = String((window.prefData && window.prefData.notes) || params.get('pref') || '').trim();
+    const prefCode = String(window.currentPref || (guideInfo ? guideInfo.prefCode : '') || '').trim();
+    const prefName = String((window.prefData && window.prefData.notes) || params.get('pref') || (guideInfo ? guideInfo.pref : '') || '').trim();
 
     let spotName = '';
     if (hasSpot) {
@@ -6263,7 +6333,7 @@ function resolveCurrentContextForRelatedArticles() {
         const activeArea = typeof resolveActiveAreaForSpot === 'function'
             ? resolveActiveAreaForSpot()
             : null;
-        areaName = String((activeArea && activeArea.name) || params.get('area') || '').trim();
+        areaName = String((activeArea && activeArea.name) || params.get('area') || (guideInfo ? guideInfo.area : '') || '').trim();
     }
 
     const mode = hasSpot ? 'spot' : (hasArea ? 'area' : 'pref');
@@ -6425,7 +6495,8 @@ function syncGuideSections(options = {}) {
     const belowMap = document.getElementById('page-below-map');
 
     const params = new URLSearchParams(window.location.search);
-    const hasPref = !!(window.currentPref || params.get('pref'));
+    const guideInfo = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(params) : null;
+    const hasPref = !!(window.currentPref || params.get('pref') || guideInfo);
     const hasSpot = !!(window.currentSpotId || params.get('spot'));
     const hasArea = !!window.currentAreaId;
     const isAreaScreen = hasPref && hasArea && !hasSpot;
