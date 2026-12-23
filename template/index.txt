@@ -61,6 +61,7 @@
     ]
   }
   </script>
+  <!-- {{DAILY_REC_JSON_LD}} --><!-- {{/DAILY_REC_JSON_LD}} -->
 
   <!-- OGP -->
   <meta property="og:type" content="website">
@@ -198,6 +199,8 @@
 
         var baseLd = document.getElementById('base-json-ld');
         if (baseLd) baseLd.remove();
+        var dailyRecLd = document.getElementById('daily-rec-json-ld');
+        if (dailyRecLd) dailyRecLd.remove();
 
         // 0ms同期パンくず構造化データ（BreadcrumbList）生成（外部JS遅延・キャッシュ事故時もパンくずを確実に維持）
         var oldBc0 = document.getElementById('seo-breadcrumb-ld');
@@ -281,7 +284,7 @@
   <link rel="preload" href="/lib/leaflet/leaflet.js?v=1.9.4" as="script">
   <link rel="preload" href="/js/regionLoader.js?v=20261223b" as="script">
 
-  <link rel="stylesheet" href="/css/main.css?v=20261223">
+  <link rel="stylesheet" href="/css/main.css?v=20261224">
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css?v=1.9.4"/>
 
   <!-- Google tag (gtag.js) - GA4 -->
@@ -303,6 +306,7 @@
   <div class="header-inner">
     <div class="logo">釣り行こNAVI</div>
     <nav class="nav">
+    <a href="#" id="dailyRecBtn" class="daily-rec-nav-btn<!-- {{DAILY_REC_HOT_CLASS}} --><!-- {{/DAILY_REC_HOT_CLASS}} -->" aria-label="今週の注目釣り場ピックアップ"><span class="daily-rec-nav-label">注目釣り場</span><span class="daily-rec-hot-badge" aria-hidden="true">HOT</span></a>
     <a href="#" id="calendarBtn">カレンダー</a>
     <a href="#" id="newsBtn">釣りNEWS</a>
     <a href="#" id="snsBtn">SNS釣果</a>
@@ -378,6 +382,10 @@
   </button>
   <h1 id="page-main-h1" class="page-main-h1">関東の釣り場マップ・天気と最新釣果で明日のおすすめランキング</h1>
 </div>
+<!-- 👇 地図直下：今週の注目釣り場ピックアップ（REGION時は静的HTML埋め込み・PREF/AREA時はキャッシュ切替・SPOT時は非表示） -->
+<aside id="daily-rec-section" class="daily-rec-section" aria-label="今週の注目釣り場ピックアップ"<!-- {{DAILY_REC_SECTION_STYLE}} --> style="display: none;"<!-- {{/DAILY_REC_SECTION_STYLE}} -->>
+<!-- {{DAILY_REC_HTML}} --><!-- {{/DAILY_REC_HTML}} -->
+</aside>
 <!-- 👇 地図外展開：週間天気・2時間毎天気パネル（SPOT画面のみ表示） -->
 <section id="spot-weather-panel" class="spot-weather-panel" aria-label="週間天気・2時間ごと天気" style="display: none;">
   <div class="spot-weather-card">
@@ -626,7 +634,7 @@ window.detachSiteGuideBox = function() {
   }
 };
 
-// PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」の物理退避とH1タグ/テキストの反映を即座に行う
+// PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」「注目釣り場一面記事」の物理退避とH1タグ/テキストの反映を即座に行う
 (function() {
   const initialParams = new URLSearchParams(window.location.search);
   const initialGuide = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(initialParams) : null;
@@ -637,9 +645,16 @@ window.detachSiteGuideBox = function() {
   const recContainer0 = document.getElementById('spot-ranking-container');
   const basisTitle0 = document.getElementById('rankingBasisModalTitle');
   const basisBody0 = document.getElementById('rankingBasisBody');
+  const dailyRecSec0 = document.getElementById('daily-rec-section');
 
   if (initHasPref || initHasArea || initHasSpot) {
     window.detachSiteGuideBox();
+    // 下層ページにトップの一面記事本文が重複混入するのを0msで防止（PREF/AREAはキャッシュから該当分を描画、SPOTは非表示）
+    if (dailyRecSec0) {
+      window._initialSsgDailyRecHtml = dailyRecSec0.innerHTML || '';
+      dailyRecSec0.innerHTML = '';
+      dailyRecSec0.style.display = 'none';
+    }
     window._initialSsgRanking = {
       title: recTitle0 ? recTitle0.textContent : '',
       html: recContainer0 ? recContainer0.innerHTML : '',
@@ -650,6 +665,15 @@ window.detachSiteGuideBox = function() {
       title: window._initialSsgRanking.basisTitle,
       html: window._initialSsgRanking.basisHtml
     };
+  } else if (dailyRecSec0) {
+    // REGION直打ち時：折りたたみ状態を0msで適用してチラつきを防止
+    try {
+      if (sessionStorage.getItem('turiiko_daily_rec_collapsed') === '1') {
+        dailyRecSec0.classList.add('is-collapsed');
+        const tBtn0 = document.getElementById('dailyRecToggleBtn');
+        if (tBtn0) tBtn0.setAttribute('aria-expanded', 'false');
+      }
+    } catch (e) {}
   }
   const belowMapEl = document.getElementById('page-below-map');
   if (belowMapEl && initHasPref && !initHasSpot) {
@@ -677,7 +701,7 @@ window.detachSiteGuideBox = function() {
 <script src="/lib/leaflet/leaflet.js?v=1.9.4"></script>
 <script src="/lib/leaflet/Polyline.encoded.js?v=0.0.9"></script>
 <script src="/js/header.js?v=20261224"></script>
-<script src="/js/dailyRecFeed.js?v=20261224"></script>
+<script src="/js/dailyRecFeed.js?v=20261224b"></script>
 <script src="/js/regionLoader.js?v=20261223b"></script>
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
