@@ -443,10 +443,11 @@ body > header,
  }
 }
 
-/* 楽天アフィリエイト本家（画像とテキスト <table> 形式）を既存デザインへ統一（タグ無改変・パターンA） */
+/* 楽天アフィリエイト本家（画像とテキスト <table> 形式）を既存デザインへ統一（タグ無改変・原寸表示＋行間詰め） */
 .af-inline-item:has(> table),
 .af-inline-row:has(> table) {
- padding: 11px 0;
+ min-height: 0;
+ padding: 8px 0;
 }
 
 .af-inline-item > table,
@@ -476,7 +477,7 @@ body > header,
  background: transparent !important;
 }
 
-/* 楽天標準の280pxグレー枠を透明化・幅100%化 */
+/* 楽天標準の固定幅グレー枠を透明化・幅100%化 */
 .af-inline-item > table > tbody > tr > td > div,
 .af-inline-row > table > tbody > tr > td > div {
  width: 100% !important;
@@ -501,7 +502,7 @@ body > header,
  padding: 0 !important;
 }
 
-/* 内側テーブル：左80px画像＋右テキスト縦中央揃え */
+/* 内側テーブル：左・原寸画像（128px/80px自動追従）＋右テキスト縦中央揃え */
 .af-inline-item > table table,
 .af-inline-row > table table {
  width: 100% !important;
@@ -524,20 +525,18 @@ body > header,
 .af-inline-row > table table tr {
  display: flex !important;
  align-items: center !important;
- gap: 12px !important;
+ gap: 10px !important;
  width: 100% !important;
  box-sizing: border-box !important;
 }
 
+/* 左セルは楽天タグのインライン width（128px / 80px）をそのまま活かして原寸表示＋上下の左端揃え */
 .af-inline-item > table table td:first-child:not(:last-child),
 .af-inline-row > table table td:first-child:not(:last-child) {
  display: flex !important;
  align-items: center !important;
  justify-content: center !important;
- flex: 0 0 80px !important;
- width: 80px !important;
- min-width: 80px !important;
- max-width: 80px !important;
+ flex: 0 0 auto !important;
  padding: 0 !important;
  margin: 0 !important;
  border: none !important;
@@ -552,15 +551,15 @@ body > header,
  transition: opacity 0.15s ease;
 }
 
+/* 画像は強制リサイズせず原寸のまま表示 */
 .article .af-inline-item > table table img,
 .af-inline-item > table table img,
 .article .af-inline-row > table table img,
 .af-inline-row > table table img {
  display: block !important;
- width: 80px !important;
- height: 80px !important;
- max-width: 80px !important;
- object-fit: contain !important;
+ width: auto !important;
+ height: auto !important;
+ max-width: none !important;
  margin: 0 !important;
  padding: 0 !important;
  border: none !important;
@@ -587,26 +586,23 @@ body > header,
 .af-inline-row > table table p {
  margin: 0 !important;
  padding: 0 !important;
- font-size: 11.5px !important;
- line-height: 1.45 !important;
+ font-size: 11px !important;
+ line-height: 1.28 !important;
  text-align: left !important;
  color: var(--text-sub, #5f6378) !important;
  word-break: break-word !important;
  overflow-wrap: anywhere !important;
 }
 
+/* 商品名：省略せず全文表示しつつ行間を詰めて128px枠にスッキリ収める */
 .af-inline-item > table table p > a,
 .af-inline-row > table table p > a {
- display: -webkit-box !important;
- -webkit-box-orient: vertical !important;
- -webkit-line-clamp: 3 !important;
- line-clamp: 3 !important;
- overflow: hidden !important;
+ display: block !important;
  color: var(--navy, #191970) !important;
  text-decoration: none !important;
- font-size: 13px !important;
- line-height: 1.48 !important;
- margin: 0 0 3px 0 !important;
+ font-size: 12px !important;
+ line-height: 1.3 !important;
+ margin: 0 0 4px 0 !important;
  padding: 0 !important;
  word-break: break-word !important;
  overflow-wrap: anywhere !important;
@@ -620,7 +616,8 @@ body > header,
 
 .af-inline-item > table table p > span:first-of-type,
 .af-inline-row > table table p > span:first-of-type {
- font-size: 11.5px !important;
+ font-size: 11px !important;
+ line-height: 1.28 !important;
  font-weight: 600 !important;
  color: var(--navy, #191970) !important;
  opacity: 0.85;
@@ -628,7 +625,8 @@ body > header,
 
 .af-inline-item > table table p > span:nth-of-type(2),
 .af-inline-row > table table p > span:nth-of-type(2) {
- font-size: 10.5px !important;
+ font-size: 10px !important;
+ line-height: 1.28 !important;
  color: var(--text-sub, #5f6378) !important;
  opacity: 0.72;
  margin-left: 4px;
