@@ -5222,6 +5222,214 @@ a.spot-history-item:active {
   }
 }
 
+/* 楽天アフィリエイト本家（画像とテキスト <table> 形式）を既存デザインへ統一（タグ無改変・パターンA） */
+.af-inline-item:has(> table),
+.af-inline-row:has(> table) {
+  padding: 11px 0;
+}
+
+.af-inline-item > table,
+.af-inline-row > table {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.af-inline-item > table > tbody,
+.af-inline-row > table > tbody,
+.af-inline-item > table > tbody > tr,
+.af-inline-row > table > tbody > tr,
+.af-inline-item > table > tbody > tr > td,
+.af-inline-row > table > tbody > tr > td {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+/* 楽天標準の280pxグレー枠を透明化・幅100%化 */
+.af-inline-item > table > tbody > tr > td > div,
+.af-inline-row > table > tbody > tr > td > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+/* 楽天タグ末尾の余分な空行（<br><p></p>）を除去 */
+.af-inline-item > table > tbody > tr > td > br,
+.af-inline-row > table > tbody > tr > td > br,
+.af-inline-item > table > tbody > tr > td > p,
+.af-inline-row > table > tbody > tr > td > p {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 内側テーブル：左80px画像＋右テキスト縦中央揃え */
+.af-inline-item > table table,
+.af-inline-row > table table {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.af-inline-item > table table tbody,
+.af-inline-row > table table tbody {
+  display: block !important;
+  width: 100% !important;
+}
+
+.af-inline-item > table table tr,
+.af-inline-row > table table tr {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.af-inline-item > table table td:first-child:not(:last-child),
+.af-inline-row > table table td:first-child:not(:last-child) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 80px !important;
+  width: 80px !important;
+  min-width: 80px !important;
+  max-width: 80px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.af-inline-item > table table td:first-child:not(:last-child) a,
+.af-inline-row > table table td:first-child:not(:last-child) a {
+  display: block !important;
+  line-height: 0 !important;
+  text-decoration: none !important;
+  transition: opacity 0.15s ease;
+}
+
+.article .af-inline-item > table table img,
+.af-inline-item > table table img,
+.article .af-inline-row > table table img,
+.af-inline-row > table table img {
+  display: block !important;
+  width: 80px !important;
+  height: 80px !important;
+  max-width: 80px !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+}
+
+.af-inline-item > table table td:last-child:not(:first-child),
+.af-inline-row > table table td:last-child:not(:first-child) {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  vertical-align: middle !important;
+}
+
+.article-section .af-inline-item > table table p,
+.af-inline-item > table table p,
+.article-section .af-inline-row > table table p,
+.af-inline-row > table table p {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  text-align: left !important;
+  color: var(--text-sub, #5f6378) !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+}
+
+.af-inline-item > table table p > a,
+.af-inline-row > table table p > a {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  line-clamp: 3 !important;
+  overflow: hidden !important;
+  color: var(--navy, #191970) !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
+  line-height: 1.48 !important;
+  margin: 0 0 3px 0 !important;
+  padding: 0 !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  transition: opacity 0.15s ease;
+}
+
+.af-inline-item > table table p > br,
+.af-inline-row > table table p > br {
+  display: none !important;
+}
+
+.af-inline-item > table table p > span:first-of-type,
+.af-inline-row > table table p > span:first-of-type {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: var(--navy, #191970) !important;
+  opacity: 0.85;
+}
+
+.af-inline-item > table table p > span:nth-of-type(2),
+.af-inline-row > table table p > span:nth-of-type(2) {
+  font-size: 10.5px !important;
+  color: var(--text-sub, #5f6378) !important;
+  opacity: 0.72;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.af-inline-item > table table a:active,
+.af-inline-row > table table a:active {
+  opacity: 0.65;
+}
+
+@media (hover: hover) {
+  .af-inline-item > table table a:hover,
+  .af-inline-row > table table a:hover {
+  opacity: 0.78;
+  }
+  .af-inline-item > table table p > a:hover,
+  .af-inline-row > table table p > a:hover {
+  text-decoration: underline !important;
+  }
+}
+
 /* --- SPOT画面専用：method連動 動的アフィリエイト＋関連記事カード枠 --- */
 .spot-dynamic-af-section {
   margin: 0;
