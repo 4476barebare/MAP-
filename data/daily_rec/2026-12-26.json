@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T08:07:50+09:00",
+  "targetDate": "2026-12-26",
+  "timezone": "Asia/Tokyo",
+  "expiresAt": "2027-01-02T06:00:00+09:00",
+  "sourceData": {
+    "snsCatch": "KANTO/integrated_catch.json",
+    "weather": [
+      "data/CHIBA_weather_v2.json",
+      "data/KANAGAWA_weather_v2.json",
+      "data/TOKYO_weather_v2.json",
+      "data/IBARAKI_weather_v2.json"
+    ],
+    "locations": [
+      "KANTO/CHIBA_location_v2.json",
+      "KANTO/KANAGAWA_location_v2.json",
+      "KANTO/TOKYO_location_v2.json",
+      "KANTO/IBARAKI_location_v2.json"
+    ],
+    "fishMaster": "data/fish_master.json",
+    "weatherSourceDate": "2026-12-26",
+    "snsLatestDate": "2026-12-24",
+    "snsRadiusKm": 10,
+    "snsLookbackDays": 14,
+    "sourceShas": {
+      "KANTO/integrated_catch.json": "ead53ed5bc79e7512b045bbbbcd5d7eecaa4b3f4",
+      "data/CHIBA_weather_v2.json": "850b1e1d9e60d9de49d0caaaa42ad250a0974305",
+      "data/KANAGAWA_weather_v2.json": "88a6cabdfe606e176f09db5e68803f2aef92cad7",
+      "data/TOKYO_weather_v2.json": "464d8f0578bd54d915ed43b4e383d02682b5aaff",
+      "data/IBARAKI_weather_v2.json": "cb50afaa39455a23ef5a69516748e3bec1aac391",
+      "KANTO/CHIBA_location_v2.json": "7d3381c6ff5de6590e4fd1cab62a04f94ac92cb4",
+      "KANTO/KANAGAWA_location_v2.json": "bd232f5caa43fa762e09a40404aaa697e6413d96",
+      "KANTO/TOKYO_location_v2.json": "1f01fed4389067c639123bddc658c61db9263040",
+      "KANTO/IBARAKI_location_v2.json": "71024855dc1a0844f17f35cec434205238eee598",
+      "data/fish_master.json": "5683044b9df38ac3588ab33c7c418783b48d2a12"
+    }
+  },
+  "recommendations": [
+    {
+      "id": "20261226_CHIBA_71",
+      "title": "夷隅川河口のおすすめ",
+      "prefCode": "CHIBA",
+      "prefName": "千葉県",
+      "areaId": "CHIBA_SOTOBOU",
+      "areaName": "外房エリア",
+      "spot": {
+        "name": "夷隅川河口",
+        "id": "71",
+        "lat": 35.295512,
+        "lng": 140.403578,
+        "tags": [
+          "汽水",
+          "閑静",
+          "河口"
+        ],
+        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E5%A4%96%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%B7%E9%9A%85%E5%B7%9D%E6%B2%B3%E5%8F%A3"
+      },
+      "fishSpecies": [
+        "アジ",
+        "イワシ"
+      ],
+      "fishingMethods": [
+        "サビキ釣り"
+      ],
+      "snsCatch": {
+        "latestDate": "2026-12-13",
+        "nearestPostDistanceKm": 4.9,
+        "nearestPostArea": "大原漁港",
+        "uniquePostCount14d": 1,
+        "posts": [
+          {
+            "date": "2026-12-13",
+            "areaName": "大原漁港",
+            "source": "X",
+            "url": "https://x.com/912Hikari/status/2132100191373447432",
+            "distanceKm": 4.9,
+            "fish": [
+              "アジ",
+              "イワシ"
+            ]
+          }
+        ]
+      },
+      "weather": {
+        "sourceDate": "2026-12-26",
+        "targetDate": "2026-12-26",
+        "minTemperatureC": 3.9,
+        "maxTemperatureC": 12.2,
+        "maxPrecipitationProbabilityPct": 12,
+        "averagePrecipitationProbabilityPct": 3.2,
+        "maxWindSpeedMs": 6.7,
+        "maxWaveHeightM": null,
+        "representativeHours": [
+          {
+            "time": "06:00",
+            "weatherCode": 0,
+            "temperatureC": 9.1,
+            "precipitationProbabilityPct": 0,
+            "windSpeedMs": 6.7,
+            "windDirectionDegrees": 331,
+            "waveHeightM": null
+          },
+          {
+            "time": "12:00",
+            "weatherCode": 2,
+            "temperatureC": 7.4,
+            "precipitationProbabilityPct": 3,
+            "windSpeedMs": 4.5,
+            "windDirectionDegrees": 335,
+            "waveHeightM": null
+          },
+          {
+            "time": "18:00",
+            "weatherCode": 1,
+            "temperatureC": 5.2,
+            "precipitationProbabilityPct": 12,
+            "windSpeedMs": 5.2,
+            "windDirectionDegrees": 349,
+            "waveHeightM": null
+          }
+        ]
+      },
+      "description": "近隣の大原漁港では12月13日にアジとイワシの釣果投稿があり、河口周辺で回遊魚の動きを探る参考になります。朝は比較的暖かく、昼から夕方にかけて気温が下がる予報。風はやや吹くものの降水確率は低く、雨の心配は小さそうです。汽水域の流れの変化を見ながら、足場に注意して探りたい一日です。"
+    },
+    {
+      "id": "20261226_KANAGAWA_63",
+      "title": "本牧海釣り施設のおすすめ",
+      "prefCode": "KANAGAWA",
+      "prefName": "神奈川県",
+      "areaId": "KANAGAWA_YOKOHAMA",
+      "areaName": "川崎横浜エリア",
+      "spot": {
+        "name": "本牧海釣り施設",
+        "id": "63",
+        "lat": 35.428558,
+        "lng": 139.686769,
+        "tags": [
+          "海水",
+          "有料施設"
+        ],
+        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%9C%AC%E7%89%A7%E6%B5%B7%E9%87%A3%E3%82%8A%E6%96%BD%E8%A8%AD"
+      },
+      "fishSpecies": [
+        "アジ",
+        "イワシ",
+        "クロダイ",
+        "シーバス"
+      ],
+      "fishingMethods": [
+        "サビキ釣り"
+      ],
+      "snsCatch": {
+        "latestDate": "2026-12-23",
+        "nearestPostDistanceKm": 1.5,
+        "nearestPostArea": "本牧海づり施設",
+        "uniquePostCount14d": 23,
+        "posts": [
+          {
+            "date": "2026-12-23",
+            "areaName": "東京湾",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/p/DhVEJzHDyL_/",
+            "distanceKm": 8.2,
+            "fish": [
+              "シーバス"
+            ]
+          },
+          {
+            "date": "2026-12-22",
+            "areaName": "本牧海づり施設",
+            "source": "X",
+            "url": "https://x.com/fishing_catch55/status/2135339770746437687",
+            "distanceKm": 1.5,
+            "fish": [
+              "イワシ",
+              "アジ"
+            ]
+          },
+          {
+            "date": "2026-12-22",
+            "areaName": "横浜港",
+            "source": "X",
+            "url": "https://x.com/TAKOG20/status/2135462019033960821",
+            "distanceKm": 4.7,
+            "fish": [
+              "シーバス"
+            ]
+          },
+          {
+            "date": "2026-12-21",
+            "areaName": "本牧海づり施設",
+            "source": "X",
+            "url": "https://x.com/sakana_datahook/status/2134986180685074524",
+            "distanceKm": 1.5,
+            "fish": [
+              "アジ",
+              "イワシ"
+            ]
+          },
+          {
+            "date": "2026-12-21",
+            "areaName": "東京湾",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/p/DhNS7g_RTuo/",
+            "distanceKm": 8.2,
+            "fish": [
+              "シーバス"
+            ]
+          },
+          {
+            "date": "2026-12-21",
+            "areaName": "東京湾",
+            "source": "Threads",
+            "url": "https://www.threads.com/@glory_fishing/post/DhLrpYyEiDr",
+            "distanceKm": 8.2,
+            "fish": [
+              "シーバス"
+            ]
+          },
+          {
+            "date": "2026-12-20",
+            "areaName": "本牧海づり施設",
+            "source": "X",
+            "url": "https://x.com/fishing_catch55/status/2134614970549882880",
+            "distanceKm": 1.5,
+            "fish": [
+              "イワシ",
+              "アジ"
+            ]
+          },
+          {
+            "date": "2026-12-20",
+            "areaName": "本牧海づり施設",
+            "source": "X",
+            "url": "https://x.com/sakana_datahook/status/2134623814688604546",
+            "distanceKm": 1.5,
+            "fish": [
+              "イワシ",
+              "アジ"
+            ]
+          }
+        ]
+      },
+      "weather": {
+        "sourceDate": "2026-12-26",
+        "targetDate": "2026-12-26",
+        "minTemperatureC": 2.9,
+        "maxTemperatureC": 7.2,
+        "maxPrecipitationProbabilityPct": 69,
+        "averagePrecipitationProbabilityPct": 26.9,
+        "maxWindSpeedMs": 5.1,
+        "maxWaveHeightM": 1.1,
+        "representativeHours": [
+          {
+            "time": "06:00",
+            "weatherCode": 0,
+            "temperatureC": 6.8,
+            "precipitationProbabilityPct": 1,
+            "windSpeedMs": 4.7,
+            "windDirectionDegrees": 341,
+            "waveHeightM": 0.95
+          },
+          {
+            "time": "12:00",
+            "weatherCode": 3,
+            "temperatureC": 7.1,
+            "precipitationProbabilityPct": 35,
+            "windSpeedMs": 3.9,
+            "windDirectionDegrees": 359,
+            "waveHeightM": 0.51
+          },
+          {
+            "time": "18:00",
+            "weatherCode": 1,
+            "temperatureC": 4.3,
+            "precipitationProbabilityPct": 69,
+            "windSpeedMs": 4.5,
+            "windDirectionDegrees": 360,
+            "waveHeightM": 0.44
+          }
+        ]
+      },
+      "description": "本牧海づり施設では12月21〜22日の投稿にアジとイワシが記録され、近場の岸壁での釣果を確認できます。朝から昼は風が比較的弱く、夕方にかけて冷え込みと降水確率が上がる見込み。波は次第に落ち着く予報ですが、帰り際の雨に備えたい一日です。回遊魚の接岸状況を見ながら、足元の安全にも気を配りたいところです。"
+    }
+  ]
+}
