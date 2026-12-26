@@ -4,7 +4,7 @@ pref_code: "KANTO"
 pref_name: "関東全域"
 latest_target_date: "2026-12-26"
 item_count: 9
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
