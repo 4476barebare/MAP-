@@ -2,8 +2,8 @@
 title: "関東の今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）"
 pref_code: "KANTO"
 pref_name: "関東全域"
-latest_target_date: "2026-12-27"
-item_count: 13
+latest_target_date: "2026-12-28"
+item_count: 17
 last_updated: "2026-12-28"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
@@ -13,6 +13,44 @@ source: "釣り行こNAVI"
 
 > 本ファイルは、釣り行こNAVIで毎日更新している注目釣り場速報（有効期限1週間・当日の天候と周辺10km圏内の直近SNS釣果をもとに選定）をまとめたものです。
 > 釣果や天候は変動するため、釣行前に必ず現地の最新規制・気象・波予報をご確認ください。
+
+## 2026-12-28 の注目釣り場
+
+### 旧江戸川河口のおすすめ（東京湾内房エリア）
+
+旧江戸川河口の周辺では、若洲海浜公園からサッパとイワシの釣果が届いています。河口の汽水域では潮の満ち引きで流れが変わるため、流心と岸寄りの境目を見比べたいところ。朝は冷え込みますが、日中は気温が上がり、風も比較的穏やかな予報です。足元の流れを確かめながら、サビキや小型ルアーで回遊の気配を探るのがよさそうです。
+
+- **対象日**: 2026-12-28
+- **天気概要**: ☀️ 快晴 / 気温 1〜9.9℃ / 最大降水確率 0% / 最大風速 3.7m/s
+- **参考SNS釣果**: 2026-12-20 サッパ・イワシ（若洲海浜公園・約5.1km / [X](https://x.com/wakasupark/status/2134525259718308120)）； 2026-12-19 サッパ（若洲海浜公園・約5.1km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-19 タチウオ（東京湾・約5.5km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-18 マダイ（東京湾・約5.5km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（東京湾・約5.5km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
+- **スポット詳細・地図**: [旧江戸川河口の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%97%A7%E6%B1%9F%E6%88%B8%E5%B7%9D%E6%B2%B3%E5%8F%A3)
+
+### うみかぜ公園のおすすめ（三浦半島エリア）
+
+うみかぜ公園の近隣では、新安浦港のアジ、金沢八景周辺のタチウオが投稿されています。堤防に面した公園で、回遊魚の接岸を意識しながら足元から沖側まで探れる場所です。朝は冷え込み、日中は暖かくなる一方、夕方は風と波がやや増す予報。防寒を整え、風向きと波の変化を見ながらサビキやルアーで狙いたいところです。
+
+- **対象日**: 2026-12-28
+- **天気概要**: ☀️ 快晴 / 気温 2.8〜10℃ / 最大降水確率 0% / 最大風速 5.7m/s / 最大波高 1.06m
+- **参考SNS釣果**: 2026-12-22 アジ（新安浦港・約0.4km / [Instagram](https://www.instagram.com/p/DhPZAvINIOq/)）； 2026-12-22 タチウオ（金沢八景・約7.4km / [Facebook](https://www.facebook.com/groups/202296006887161/permalink/2683544562095614/)）； 2026-12-20 アジ・コノシロ・ウミタナゴ（東扇島西公園・約4.8km / [X](https://x.com/DSbYejRhxiPPEs8/status/2134471413650370875)）； 2026-12-19 メジナ（東扇島西公園・約4.8km / [X](https://x.com/vellfire1222/status/2134268076195733885)）； 2026-12-19 タチウオ（東京湾・約9.7km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）
+- **スポット詳細・地図**: [うみかぜ公園の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E3%81%86%E3%81%BF%E3%81%8B%E3%81%9C%E5%85%AC%E5%9C%92)
+
+### 若洲海浜公園のおすすめ（臨海都心エリア）
+
+若洲海浜公園では、12月20日にサッパとイワシの釣果投稿がありました。海に面した公園の護岸で、回遊の有無を見ながら足元から沖側まで探りたいポイントです。朝は冷え込みますが、日中にかけて気温は上向き、風も弱めで波は穏やかな予報。手元を冷やさない準備をして、サビキ仕掛けで群れの回遊を待ちたい一日です。
+
+- **対象日**: 2026-12-28
+- **天気概要**: ☀️ 快晴 / 気温 1.4〜10.1℃ / 最大降水確率 0% / 最大風速 3.6m/s / 最大波高 0.43m
+- **参考SNS釣果**: 2026-12-20 サッパ・イワシ（若洲海浜公園・約0.6km / [X](https://x.com/wakasupark/status/2134525259718308120)）； 2026-12-19 サッパ（若洲海浜公園・約0.6km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-19 タチウオ（東京湾・約6.4km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）； 2026-12-18 マダイ（東京湾・約6.4km / [Instagram](https://www.instagram.com/p/DhFNeofOxt5/)）； 2026-12-17 アジ（東京湾・約6.4km / [Threads](https://www.threads.com/@goose.3023930/post/DhC0BVIFsZB)）
+- **スポット詳細・地図**: [若洲海浜公園の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92)
+
+### 鹿島釣り園のおすすめ（霞ヶ浦エリア）
+
+鹿島港魚釣園では12月26日にウミタナゴとメジナ、前日までにはイナダやメバルの釣果も投稿されています。海に面した有料釣り施設で、足元の魚から回遊魚まで魚種を絞って狙えるのが特徴です。朝は冷えますが日中は暖かく、風と波はやや出る予報。防寒を整え、波しぶきに注意しながら釣り座を選びたいところです。
+
+- **対象日**: 2026-12-28
+- **天気概要**: ☀️ 快晴 / 気温 2.4〜9.5℃ / 最大降水確率 0% / 最大風速 5.4m/s / 最大波高 1.02m
+- **参考SNS釣果**: 2026-12-26 ウミタナゴ・メジナ（鹿島港魚釣園・約2.2km / [X](https://x.com/KashimaUoturien/status/2136722121128833318)）； 2026-12-24 イナダ・メバル（鹿島港魚釣園・約2.2km / [X](https://x.com/KashimaUoturien/status/2136012186543894614)）； 2026-12-23 イナダ・ワラサ・メバル・ウミタナゴ・メジナ（鹿島港魚釣園・約2.2km / [X](https://x.com/KashimaUoturien/status/2135649019385041130)）； 2026-12-19 カサゴ（鹿島港魚釣園・約2.2km / [X](https://x.com/KashimaUoturien/status/2134185353292746900)）； 2026-12-19 ワラサ・カサゴ（鹿島港魚釣園・約2.2km / [X](https://x.com/KashimaUoturien/status/2134205169185550481)）
+- **スポット詳細・地図**: [鹿島釣り園の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E9%9C%9E%E3%83%B6%E6%B5%A6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%B9%BF%E5%B3%B6%E9%87%A3%E3%82%8A%E5%9C%92)
 
 ## 2026-12-27 の注目釣り場
 
