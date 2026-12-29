@@ -5,9 +5,29 @@
   <!-- 記事一覧 -->
   <!-- ======================== -->
   <url>
-    <loc>https://turiiko-navi.com/articles/sotobou.html</loc>
-    <lastmod>2026-12-17</lastmod>
-    <!-- ARTICLE_DATA: {"title": "【千葉・外房】勝浦〜小湊・天津の釣り場完全ガイド｜一級4港の攻略と24時間補給・寄り道・温泉まで", "description": "千葉・外房（勝浦漁港・小湊港・興津港・天津漁港）の一級4港を比較解説。風向き別の逃げ場や季節の狙い目、最新規制、24時間営業のアタック5大原・鴨川店、勝浦海中公園や山側釣り堀、勝浦つるんつるん温泉、外房エリア全スポット案内まで遠征の1日を網羅します。", "image": "articles/webp/sotobou.webp", "category": "エリア攻略ガイド", "style": "list", "areas": ["外房エリア"], "prefs": ["千葉県"]} -->
+    <loc>https://turiiko-navi.com/articles/2027KANTO_firstquarter1.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【初釣り2027年1〜4月 関東海況】なぜ今年の海は暖かいのか？ エルニーニョ・黒潮小蛇行・続流北上から読み解く冬〜春の水温シナリオ", "description": "2027年の初釣りから春先（1〜4月）の関東（茨城〜東京湾・房総・三浦・相模湾）の海はどう動くのか。過去最大級のエルニーニョ現象、黒潮接岸と黒潮小蛇行、茨城沖の黒潮続流北上という3つの仕組みを噛み砕き、近年平均との比較から冬〜春の水温見通しと急変パターンを読み解きます。", "image": "articles/webp/2027KANTO_firstquarter1.webp", "category": "サイエンス", "style": "compact"} -->
+  </url>
+  <url>
+    <loc>https://turiiko-navi.com/articles/2027KANTO_firstquarter2.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【初釣り2027年1〜4月 関東釣果予測】いつまで狙えて、いつから始まる？ 暖冬・高水温で変わる人気5魚種（アジ・メジナ・シーバス・クロダイ・カレイ）の季節シナリオ", "description": "2027年の初釣りから春先（1〜4月）の関東海釣りはどう変わるのか。近年比の水温シナリオをもとに、アジ・メジナ・シーバス・クロダイ・カレイの人気5魚種について「いつまで冬組が狙え、いつからバチ抜け・乗っ込み・花見ガレイが始まるか」を水温しきい値と月別シフトで予測します。", "image": "articles/webp/2027KANTO_firstquarter2.webp", "category": "サイエンス", "style": "compact"} -->
+  </url>
+  <url>
+    <loc>https://turiiko-navi.com/articles/tide-timing.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実", "description": "「大潮が一番釣れる」「潮止まりは釣れない」は本当か？約2.8万件の船釣りデータと海洋物理学・魚類生態学の文献から、潮周り・上げ下げ・潮止まりの真実を科学的に解き明かします。", "image": "articles/webp/TaideAndMoon.webp", "category": "サイエンス", "style": "text"} -->
+  </url>
+  <url>
+    <loc>https://turiiko-navi.com/articles/tide-current.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【現場の潮読み科学】釣り人を翻弄する「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス", "description": "海面と海底で潮の向きや速さがズレる「二枚潮」の4つの物理メカニズムを海洋学の文献から解説。上潮・底潮の違いや、磯・港湾・河口・サーフの地形別攻略、13魚種の実践マトリクスまで網羅します。", "image": "articles/webp/VerticalVelocityShear.webp", "category": "サイエンス", "style": "text"} -->
+  </url>
+  <url>
+    <loc>https://turiiko-navi.com/articles/saba2.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【現代科学】判明したサバの生態と未知の領域", "description": "サバはどこで生まれ、なぜ港に湧いて消えるのか。釣るとすぐ弱る生理学的理由やとろ鯖の脂質差、現代科学でも未解明な回遊と産卵の謎まで最新研究をもとに解説。", "image": "articles/webp/saba2.webp", "category": "サイエンス", "style": "text"} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/beginner-fishing.html</loc>
@@ -40,19 +60,9 @@
     <!-- ARTICLE_DATA: {"title": "【完全版】堤防から船まで！アジ（マアジ）の生態と実践的釣り方ガイド", "description": "堤防から船まで人気のアジ（マアジ）の生態・黒アジと金アジの違い・常夜灯やタナの考え方から、サビキ・ウキ釣り・アジング・ビシ釣り攻略、関東釣果マップまで解説。", "image": "articles/webp/aji.webp", "category": "サビキで釣れる魚", "style": "compact"} -->
   </url>
   <url>
-    <loc>https://turiiko-navi.com/articles/tide-timing.html</loc>
-    <lastmod>2026-11-30</lastmod>
-    <!-- ARTICLE_DATA: {"title": "【現代科学とデータ】大潮は本当に一番釣れるのか？ 潮周り・上げ下げ・潮止まりの真実", "description": "「大潮が一番釣れる」「潮止まりは釣れない」は本当か？約2.8万件の船釣りデータと海洋物理学・魚類生態学の文献から、潮周り・上げ下げ・潮止まりの真実を科学的に解き明かします。", "image": "articles/webp/TaideAndMoon.webp", "category": "サイエンス", "style": "text"} -->
-  </url>
-  <url>
-    <loc>https://turiiko-navi.com/articles/tide-current.html</loc>
-    <lastmod>2026-11-30</lastmod>
-    <!-- ARTICLE_DATA: {"title": "【現場の潮読み科学】釣り人を翻弄する「二枚潮」の物理学と、上潮・底潮・地形×魚種の攻略マトリクス", "description": "海面と海底で潮の向きや速さがズレる「二枚潮」の4つの物理メカニズムを海洋学の文献から解説。上潮・底潮の違いや、磯・港湾・河口・サーフの地形別攻略、13魚種の実践マトリクスまで網羅します。", "image": "articles/webp/VerticalVelocityShear.webp", "category": "サイエンス", "style": "text"} -->
-  </url>
-  <url>
-    <loc>https://turiiko-navi.com/articles/saba2.html</loc>
-    <lastmod>2026-11-30</lastmod>
-    <!-- ARTICLE_DATA: {"title": "【現代科学】判明したサバの生態と未知の領域", "description": "サバはどこで生まれ、なぜ港に湧いて消えるのか。釣るとすぐ弱る生理学的理由やとろ鯖の脂質差、現代科学でも未解明な回遊と産卵の謎まで最新研究をもとに解説。", "image": "articles/webp/saba2.webp", "category": "サイエンス", "style": "text"} -->
+    <loc>https://turiiko-navi.com/articles/sotobou.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <!-- ARTICLE_DATA: {"title": "【千葉・外房】勝浦〜小湊・天津の釣り場完全ガイド｜一級4港の攻略と24時間補給・寄り道・温泉まで", "description": "千葉・外房（勝浦漁港・小湊港・興津港・天津漁港）の一級4港を比較解説。風向き別の逃げ場や季節の狙い目、最新規制、24時間営業のアタック5大原・鴨川店、勝浦海中公園や山側釣り堀、勝浦つるんつるん温泉、外房エリア全スポット案内まで遠征の1日を網羅します。", "image": "articles/webp/sotobou.webp", "category": "エリア攻略ガイド", "style": "list", "areas": ["外房エリア"], "prefs": ["千葉県"]} -->
   </url>
   <url>
     <loc>https://turiiko-navi.com/articles/saba.html</loc>
