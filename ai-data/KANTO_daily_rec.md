@@ -2,8 +2,8 @@
 title: "関東の今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）"
 pref_code: "KANTO"
 pref_name: "関東全域"
-latest_target_date: "2026-12-29"
-item_count: 14
+latest_target_date: "2026-12-30"
+item_count: 18
 last_updated: "2026-12-30"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
@@ -13,6 +13,44 @@ source: "釣り行こNAVI"
 
 > 本ファイルは、釣り行こNAVIで毎日更新している注目釣り場速報（有効期限1週間・当日の天候と周辺10km圏内の直近SNS釣果をもとに選定）をまとめたものです。
 > 釣果や天候は変動するため、釣行前に必ず現地の最新規制・気象・波予報をご確認ください。
+
+## 2026-12-30 の注目釣り場
+
+### 養老川のおすすめ（外房エリア）
+
+養老川水系ではブラックバスの釣果が続き、川筋の淡水域で魚の反応を探る一日になりそうです。朝は冷え込みますが、日中は日差しでいくらか和らぐ予報。流れの変化や護岸際を丁寧に探るルアー釣りが候補になります。夕方は再び冷えるため、防寒を整えて臨みたいところです。
+
+- **対象日**: 2026-12-30
+- **天気概要**: ☀️ 快晴 / 気温 5〜9℃ / 最大降水確率 1% / 最大風速 5m/s
+- **参考SNS釣果**: 2026-12-28 ブラックバス（養老川水系・約7.6km / [Threads](https://www.threads.com/@ootsu_norihiko/post/Dhe65JVkkeH)）； 2026-12-23 ブラックバス（高滝湖・約5km / [X](https://x.com/35UmpCDrisFVy9u/status/2135680474244858195)）
+- **スポット詳細・地図**: [養老川の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E5%A4%96%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%A4%8A%E8%80%81%E5%B7%9D)
+
+### 横須賀海辺つり公園のおすすめ（三浦半島エリア）
+
+横須賀海辺つり公園周辺ではカサゴやウミタナゴの釣果が確認され、近隣の岸壁でも根魚や回遊魚に目を向けたい時期です。公園の堤防では足元を探る胴付き仕掛けやウキ釣りが組み立てやすく、ルアーも選択肢。朝夕の冷え込みに備え、風と波の変化を見ながら楽しみたい一日です。
+
+- **対象日**: 2026-12-30
+- **天気概要**: ☀️ 快晴 / 気温 5.2〜8.7℃ / 最大降水確率 0% / 最大風速 4.1m/s / 最大波高 0.56m
+- **参考SNS釣果**: 2026-12-27 カサゴ・ウミタナゴ（海辺つり公園・約0.6km / [X](https://x.com/skullgirls4/status/2137169432418161109)）； 2026-12-27 アジ（横浜・約9.1km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（横浜・約9.1km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-26 オニカサゴ・ユメカサゴ（東京湾・約9km / [Instagram](https://www.instagram.com/p/Dhac-r1CGFC/)）； 2026-12-25 シーバス（三浦半島・約1.9km / [Instagram](https://www.instagram.com/p/DhVg9FZMTBY/)）
+- **スポット詳細・地図**: [横須賀海辺つり公園の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92)
+
+### 若洲海浜公園のおすすめ（臨海都心エリア）
+
+若洲海浜公園周辺ではイワシやアジ、シーバスなどの釣果がまとまっており、湾奥の岸釣りにも魚の気配が残っています。公園の護岸では回遊魚をサビキで待つ釣りや、シーバスを狙うルアー釣りが候補。朝は冷えますが日中は比較的穏やかで、夕方は再び気温が下がる予報です。
+
+- **対象日**: 2026-12-30
+- **天気概要**: ☀️ 快晴 / 気温 3.4〜9℃ / 最大降水確率 0% / 最大風速 3.5m/s / 最大波高 0.25m
+- **参考SNS釣果**: 2026-12-27 イワシ（若洲海浜公園・約0.6km / [X](https://x.com/nobee1023/status/2137168282037932503)）； 2026-12-26 オニカサゴ・ユメカサゴ（東京湾・約6.4km / [Instagram](https://www.instagram.com/p/Dhac-r1CGFC/)）； 2026-12-25 シーバス（東京湾・約6.4km / [Instagram](https://www.instagram.com/reel/DhYY4fEzten/)）； 2026-12-23 シーバス（東京湾・約6.4km / [Instagram](https://www.instagram.com/p/DhVEJzHDyL_/)）； 2026-12-21 シーバス（東京湾・約6.4km / [Instagram](https://www.instagram.com/p/DhNS7g_RTuo/)）
+- **スポット詳細・地図**: [若洲海浜公園の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92)
+
+### 那珂川河口のおすすめ（北茨城エリア）
+
+那珂川河口ではシーバスの釣果が続き、河口の汽水域で流れの変化を探る釣りに期待が持てます。朝は冷え込み、日中も気温は低めながら、降水の心配は小さい予報。河口の流れや岸際の変化を見ながらルアーを通す組み立てが候補です。風が強まる時間帯には無理をせず、暖かい装備で臨みたいところです。
+
+- **対象日**: 2026-12-30
+- **天気概要**: ☀️ 快晴 / 気温 3〜7.6℃ / 最大降水確率 6% / 最大風速 7.4m/s
+- **参考SNS釣果**: 2026-12-28 シーバス（那珂川・約0.5km / [Threads](https://www.threads.com/@stand_by_jii/post/DhfwKbLGBGY)）； 2026-12-26 シーバス（那珂川・約0.5km / [Threads](https://www.threads.com/@stand_by_jii/post/Dhaxtebmukn)）； 2026-12-25 シーバス（那珂川河口・約0.7km / [Instagram](https://www.instagram.com/reel/DhYB2n4OfcH/)）； 2026-12-24 シーバス（那珂川河口・約0.7km / [Instagram](https://www.instagram.com/p/DhTuEOWEoUg/)）； 2026-12-19 シーバス（那珂川・約0.5km / [Threads](https://www.threads.com/@stand_by_jii/post/DhIwYS4mq1i)）
+- **スポット詳細・地図**: [那珂川河口の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%82%A3%E7%8F%82%E5%B7%9D%E6%B2%B3%E5%8F%A3)
 
 ## 2026-12-29 の注目釣り場
 
