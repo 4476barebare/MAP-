@@ -3,8 +3,8 @@ title: "関東の今週の注目釣り場ピックアップ（直近1週間・�
 pref_code: "KANTO"
 pref_name: "関東全域"
 latest_target_date: "2026-12-29"
-item_count: 17
-last_updated: "2026-12-29"
+item_count: 14
+last_updated: "2026-12-30"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
@@ -147,35 +147,6 @@ source: "釣り行こNAVI"
 - **天気概要**: ☁️ 曇り / 気温 2.9〜7.2℃ / 最大降水確率 69% / 最大風速 5.1m/s / 最大波高 1.1m
 - **参考SNS釣果**: 2026-12-23 シーバス（東京湾・約8.2km / [Instagram](https://www.instagram.com/p/DhVEJzHDyL_/)）； 2026-12-22 イワシ・アジ（本牧海づり施設・約1.5km / [X](https://x.com/fishing_catch55/status/2135339770746437687)）； 2026-12-22 シーバス（横浜港・約4.7km / [X](https://x.com/TAKOG20/status/2135462019033960821)）； 2026-12-21 アジ・イワシ（本牧海づり施設・約1.5km / [X](https://x.com/sakana_datahook/status/2134986180685074524)）； 2026-12-21 シーバス（東京湾・約8.2km / [Instagram](https://www.instagram.com/p/DhNS7g_RTuo/)）
 - **スポット詳細・地図**: [本牧海釣り施設の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%9C%AC%E7%89%A7%E6%B5%B7%E9%87%A3%E3%82%8A%E6%96%BD%E8%A8%AD)
-
-## 2026-12-23 の注目釣り場
-
-### 旧江戸川河口のおすすめ（東京湾内房エリア）
-
-河口域でシーバスの実績があり、対岸の若洲周辺でも直近12月19〜20日にイワシやサッパの回遊が確認されている注目スポットです。この日は晴れ間が広がって日中の風も1m/s前後まで収まる穏やかな予報。朝夕の冷え込みに備えつつ、流れのヨレや潮目の変化をルアーで探る釣行や、回遊次第のサビキ釣りで狙ってみたい条件です。
-
-- **対象日**: 2026-12-23
-- **天気概要**: ☀️ 快晴 / 気温 3.5〜12.1℃ / 最大降水確率 3% / 最大風速 2.6m/s
-- **参考SNS釣果**: 2026-12-21 シーバス（東京湾・約5.5km / [Instagram](https://www.instagram.com/p/DhNS7g_RTuo/)）； 2026-12-21 シーバス（東京湾・約5.5km / [Threads](https://www.threads.com/@glory_fishing/post/DhLrpYyEiDr)）； 2026-12-20 イワシ・サッパ（若洲海浜公園・約5.1km / [X](https://x.com/wakasupark/status/2134525259718308120)）； 2026-12-19 サッパ（若洲海浜公園・約5.1km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-19 タチウオ（東京湾・約5.5km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）
-- **スポット詳細・地図**: [旧江戸川河口の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%97%A7%E6%B1%9F%E6%88%B8%E5%B7%9D%E6%B2%B3%E5%8F%A3)
-
-### 若洲海浜公園のおすすめ（臨海都心エリア）
-
-公園周辺では12月19〜20日にかけてサッパやイワシの釣果が相次いでおり、直近のコノシロやシーバスの報告も合わせてベイトの動きが感じられる状況です。日中は風速1m/s前後、波も0.1m未満の穏やかなベタ凪予報で釣りやすさは抜群。足元のサビキ釣りを軸に、夕マズメ前後はルアーでシーバスを狙うプランも面白そうです。
-
-- **対象日**: 2026-12-23
-- **天気概要**: ☀️ 快晴 / 気温 3.9〜12℃ / 最大降水確率 4% / 最大風速 2.6m/s / 最大波高 0.09m
-- **参考SNS釣果**: 2026-12-21 シーバス（東京湾・約6.4km / [Instagram](https://www.instagram.com/p/DhNS7g_RTuo/)）； 2026-12-21 シーバス（東京湾・約6.4km / [Threads](https://www.threads.com/@glory_fishing/post/DhLrpYyEiDr)）； 2026-12-20 イワシ・サッパ（若洲海浜公園・約0.6km / [X](https://x.com/wakasupark/status/2134525259718308120)）； 2026-12-19 サッパ（若洲海浜公園・約0.6km / [X](https://x.com/wakasupark/status/2134192110639481306)）； 2026-12-19 タチウオ（東京湾・約6.4km / [Facebook](https://www.facebook.com/petershinkoda/posts/pfbid033Qatz4JDHVRNH3jcHEDPmnL1hb2y1j9GLe88L4qzTjWX9KwMcF3ry81Da5rJuJtul)）
-- **スポット詳細・地図**: [若洲海浜公園の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92)
-
-### 那珂川河口のおすすめ（北茨城エリア）
-
-すぐそばの那珂川では12月19日にシーバスが報告されているほか、隣接する那珂湊港周辺でもイワシやコノシロの回遊が確認されています。朝方は北西の風がやや吹くものの、日中は晴れ間とともに気温が13℃前後まで上がり、夕方にかけて風も穏やかになる予報。川の流れが効くタイミングを狙い、シーバスルアーでじっくり探ってみたい一日です。
-
-- **対象日**: 2026-12-23
-- **天気概要**: 🌤️ 晴れ / 気温 5.5〜13.2℃ / 最大降水確率 0% / 最大風速 4.3m/s
-- **参考SNS釣果**: 2026-12-19 シーバス（那珂川・約0.5km / [Threads](https://www.threads.com/@stand_by_jii/post/DhIwYS4mq1i)）； 2026-12-14 イワシ・コノシロ（那珂湊港・約0.6km / [X](https://x.com/tsuri_map/status/2132385227804672280)）； 2026-12-11 シーバス（那珂川・約0.5km / [Threads](https://www.threads.com/@stand_by_jii/post/Dg0U7fTmsTB)）
-- **スポット詳細・地図**: [那珂川河口の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%82%A3%E7%8F%82%E5%B7%9D%E6%B2%B3%E5%8F%A3)
 
 ---
 
