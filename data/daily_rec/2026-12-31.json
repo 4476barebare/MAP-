@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-31T08:11:07+09:00",
+  "targetDate": "2026-12-31",
+  "timezone": "Asia/Tokyo",
+  "expiresAt": "2027-01-07T06:00:00+09:00",
+  "sourceData": {
+    "snsCatch": "KANTO/integrated_catch.json",
+    "weather": [
+      "data/CHIBA_weather_v2.json",
+      "data/KANAGAWA_weather_v2.json",
+      "data/TOKYO_weather_v2.json",
+      "data/IBARAKI_weather_v2.json"
+    ],
+    "locations": [
+      "KANTO/CHIBA_location_v2.json",
+      "KANTO/KANAGAWA_location_v2.json",
+      "KANTO/TOKYO_location_v2.json",
+      "KANTO/IBARAKI_location_v2.json"
+    ],
+    "fishMaster": "data/fish_master.json",
+    "weatherSourceDate": "2026-12-31",
+    "snsLatestDate": "2026-12-24",
+    "snsRadiusKm": 10,
+    "snsLookbackDays": 14,
+    "sourceShas": {
+      "KANTO/integrated_catch.json": "c27954beadf893cf507c93dd1a7858de430e3fe9",
+      "data/CHIBA_weather_v2.json": "7982f924973bd4c6bb8606d4980437a1bf3a82ef",
+      "data/KANAGAWA_weather_v2.json": "07c0fe004a236b6b9a0d8298b285be0315aad582",
+      "data/TOKYO_weather_v2.json": "b3baeb5b4915ff2379bfb5b8b2f42b695238baba",
+      "data/IBARAKI_weather_v2.json": "2bb57a927ca2390c90280a4da88537ab532efada",
+      "KANTO/CHIBA_location_v2.json": "7d3381c6ff5de6590e4fd1cab62a04f94ac92cb4",
+      "KANTO/KANAGAWA_location_v2.json": "bd232f5caa43fa762e09a40404aaa697e6413d96",
+      "KANTO/TOKYO_location_v2.json": "1f01fed4389067c639123bddc658c61db9263040",
+      "KANTO/IBARAKI_location_v2.json": "71024855dc1a0844f17f35cec434205238eee598",
+      "data/fish_master.json": "5683044b9df38ac3588ab33c7c418783b48d2a12"
+    }
+  },
+  "recommendations": [
+    {
+      "id": "20261231_IBARAKI_6",
+      "title": "日立港のおすすめ",
+      "prefCode": "IBARAKI",
+      "prefName": "茨城県",
+      "areaId": "IBARAKI_HITACHI",
+      "areaName": "北茨城エリア",
+      "spot": {
+        "name": "日立港",
+        "id": "6",
+        "lat": 36.486081,
+        "lng": 140.617137,
+        "tags": [
+          "海水",
+          "市街地",
+          "港"
+        ],
+        "url": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%97%A5%E7%AB%8B%E6%B8%AF"
+      },
+      "fishSpecies": [
+        "ヒラメ",
+        "イナダ",
+        "マゴチ"
+      ],
+      "fishingMethods": [
+        "ルアー釣り"
+      ],
+      "snsCatch": {
+        "latestDate": "2026-12-24",
+        "nearestPostDistanceKm": 0.5,
+        "nearestPostArea": "久慈漁港",
+        "uniquePostCount14d": 2,
+        "posts": [
+          {
+            "date": "2026-12-24",
+            "areaName": "日立久慈漁港",
+            "source": "Facebook",
+            "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02iZcWVAkMCegiEvX2LPNivzzkoG2CDo4wg7vrbpVRdtinsKpffYzPvtw9RL9a1g2jl&id=100039585686099",
+            "distanceKm": 0.6,
+            "fish": [
+              "ヒラメ",
+              "イナダ",
+              "マゴチ"
+            ]
+          },
+          {
+            "date": "2026-12-18",
+            "areaName": "久慈漁港",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/p/DhFYMJIB4dv/",
+            "distanceKm": 0.5,
+            "fish": [
+              "アマダイ"
+            ]
+          }
+        ]
+      },
+      "weather": {
+        "sourceDate": "2026-12-31",
+        "targetDate": "2026-12-31",
+        "minTemperatureC": 5.5,
+        "maxTemperatureC": 10.9,
+        "maxPrecipitationProbabilityPct": 68,
+        "averagePrecipitationProbabilityPct": 15.25,
+        "maxWindSpeedMs": 4.8,
+        "maxWaveHeightM": 0.88,
+        "representativeHours": [
+          {
+            "time": "06:00",
+            "weatherCode": 2,
+            "temperatureC": 6.3,
+            "precipitationProbabilityPct": 37,
+            "windSpeedMs": 4.1,
+            "windDirectionDegrees": 40,
+            "waveHeightM": 0.74
+          },
+          {
+            "time": "12:00",
+            "weatherCode": 1,
+            "temperatureC": 9.7,
+            "precipitationProbabilityPct": 4,
+            "windSpeedMs": 2.2,
+            "windDirectionDegrees": 28,
+            "waveHeightM": 0.88
+          },
+          {
+            "time": "18:00",
+            "weatherCode": 2,
+            "temperatureC": 10.1,
+            "precipitationProbabilityPct": 6,
+            "windSpeedMs": 3.5,
+            "windDirectionDegrees": 250,
+            "waveHeightM": 0.86
+          }
+        ]
+      },
+      "description": "近隣の日立久慈漁港では、12月24日にヒラメ、イナダ、マゴチの釣果投稿がありました。日立港は海水域の港。朝は冷え込むものの昼にかけて気温が上がり、風も弱まる予報で、波も比較的穏やかです。ヒラメやマゴチを意識したルアー釣りを軸に、港内の状況を見ながら探りたい一日。夕方は風向きが変わるため、無理のない時間帯に楽しみたいところです。"
+    }
+  ]
+}
