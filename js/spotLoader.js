@@ -4705,6 +4705,11 @@ function resolveSpotMethodsForDisplay(spot, dictEntry = null) {
     return [...new Set(arr.map(m => String(m || '').trim()).filter(Boolean))];
 }
 
+function formatSpotFishMethodsText(methods) {
+    if (!Array.isArray(methods) || methods.length === 0) return '';
+    return `おすすめ：${methods.join('・')}など`;
+}
+
 function syncSpotFishMethodsLine(spot) {
     const fishDiv = document.getElementById('spot-fish-section');
     if (!fishDiv) return;
@@ -4717,7 +4722,7 @@ function syncSpotFishMethodsLine(spot) {
         }
         return;
     }
-    const methodText = methods.join('・');
+    const methodText = formatSpotFishMethodsText(methods);
     if (!methodEl) {
         methodEl = document.createElement('div');
         methodEl.className = 'spot-fish-methods';
@@ -4768,7 +4773,7 @@ function renderFishSection(uniqueNames, targetSpot = null) {
         fishDiv.classList.add('is-methods-only');
     }
     if (methods.length > 0) {
-        html += `<div class="spot-fish-methods">${escapeSpotHtml(methods.join('・'))}</div>`;
+        html += `<div class="spot-fish-methods">${escapeSpotHtml(formatSpotFishMethodsText(methods))}</div>`;
     }
 
     fishDiv.innerHTML = html;
