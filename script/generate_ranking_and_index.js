@@ -40,6 +40,8 @@ const REGION_NAME = REGION_NAME_MAP[REGION_CODE] || REGION_CODE;
 const SHORT_REGION_NAME = REGION_NAME.replace("地方", "");
 const SITE_URL = "https://turiiko-navi.com";
 const SNS_CATCH_RADIUS_KM = 10;
+const SPOT_SNS_CATCH_MAX_DAYS = 14;
+const SPOT_SNS_CATCH_MAX_PER_SPOT = 5;
 const AREA_SPLIT_THRESHOLD = 15;
 
 const REGION_DIR = path.join(ROOT, REGION_CODE);
@@ -585,6 +587,88 @@ function extractRecentSnsFishes(posts, maxCount = 3) {
         }
     }
     return fishes;
+}
+
+// ==========================================
+// 県別スポット画面用：軽量・正規化SNS釣果JSONビルダー
+// （ランキング計上と完全同一の条件：半径10km以内・直近14日以内・水域適合・同一URL統合・最新日付順/同日距離順・最大5件）
+// ※ 天候による除外はかけず、実在スポット（zoomあり・代表/補助地点除く）全件を対象にする
+// ==========================================
+function buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitatCtx) {
+    const posts = [];
+    const postIndexMap = new Map();
+    const spots = {};
+    let matchedSpotCount = 0;
+
+    const targetSpots = Array.isArray(prefData?.spots) ? prefData.spots : [];
+
+    for (const spot of targetSpots) {
+        if (!spot || !spot.name) continue;
+        if (spot.type === "pref" || spot.type === "area") continue;
+        const typeParts = String(spot.type || "").split("$");
+        if (typeParts.includes("representative") ||
+            typeParts.includes("assistant") ||
+            typeParts.includes("substitute")) continue;
+
+        if (!hasZoom(spot.zoom)) continue;
+        if (!spot.icon || String(spot.icon).trim() === "") continue;
+
+        const nearbyPosts = getNearbySnsCatchRecords(
+            spot,
+            snsCatchData,
+            todayInfo.utcMs,
+            SNS_CATCH_RADIUS_KM,
+            habitatCtx
+        );
+
+        const recentPosts = nearbyPosts
+            .filter(p => p && p.ageDays <= SPOT_SNS_CATCH_MAX_DAYS)
+            .slice(0, SPOT_SNS_CATCH_MAX_PER_SPOT);
+
+        if (recentPosts.length === 0) continue;
+
+        const refs = [];
+        for (const p of recentPosts) {
+            const postKey = p.url
+                ? `u:${p.url}`
+                : `r:${p.dateIso}|${p.areaName || ""}|${p.source || "SNS"}|${(p.fishes || []).join(",")}`;
+
+            let postIdx = postIndexMap.get(postKey);
+            if (postIdx === undefined) {
+                postIdx = posts.length;
+                postIndexMap.set(postKey, postIdx);
+                posts.push({
+                    d: p.dateIso,
+                    f: Array.isArray(p.fishes) ? p.fishes : [],
+                    a: p.areaName || "",
+                    s: p.source || "SNS",
+                    u: p.url || ""
+                });
+            }
+            const distKm = Math.round(Number(p.distanceKm || 0) * 10) / 10;
+            refs.push([postIdx, distKm]);
+        }
+
+        if (refs.length > 0) {
+            spots[spot.name] = refs;
+            matchedSpotCount++;
+        }
+    }
+
+    return {
+        payload: {
+            v: 1,
+            pref: prefData.prefCode,
+            updated: todayInfo.iso,
+            radiusKm: SNS_CATCH_RADIUS_KM,
+            maxDays: SPOT_SNS_CATCH_MAX_DAYS,
+            maxPerSpot: SPOT_SNS_CATCH_MAX_PER_SPOT,
+            posts,
+            spots
+        },
+        matchedSpotCount,
+        uniquePostCount: posts.length
+    };
 }
 
 // ==========================================
@@ -2468,6 +2552,21 @@ try {
 
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
+    // 出力0: スポット画面用の県別軽量SNS釣果JSON（ai-data/{PREF}_spot_sns_catch.json）
+    const spotSnsCatchSummary = [];
+    for (const prefData of prefDataList) {
+        const built = buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitatCtx);
+        const outPath = path.join(OUTPUT_DIR, `${prefData.prefCode}_spot_sns_catch.json`);
+        const jsonStr = JSON.stringify(built.payload);
+        fs.writeFileSync(outPath, jsonStr, "utf8");
+        spotSnsCatchSummary.push({
+            prefCode: prefData.prefCode,
+            matchedSpotCount: built.matchedSpotCount,
+            uniquePostCount: built.uniquePostCount,
+            bytes: Buffer.byteLength(jsonStr, "utf8")
+        });
+    }
+
     // 出力1: AI用・根拠付きランキングMD（ai-data/KANTO_tomorrow.md）
     const tomorrowMd = buildTomorrowMarkdown(todayInfo, tomorrowInfo, regionItems, prefResults);
     fs.writeFileSync(TOMORROW_MD_PATH, tomorrowMd, "utf8");
@@ -2560,6 +2659,7 @@ try {
     }
     console.log(`  出力HTML     : ${OUTPUT_HTML_PATH}`);
     console.log(`  出力JSON     : ${RANKING_CACHE_PATH}`);
+    console.log(`  スポットSNS  : ${spotSnsCatchSummary.map(s => `${s.prefCode}(${s.matchedSpotCount}箇所/${s.uniquePostCount}投稿/${(s.bytes / 1024).toFixed(1)}KB)`).join(" / ")}`);
     console.log(`  出力MD       : ${TOMORROW_MD_PATH}`);
     console.log(`  注目釣り場   : 有効${dailyRecCache.totalCount}件 / HOT=${dailyRecCache.hasHot ? "ON" : "OFF"} / 最新=${dailyRecCache.latestTargetDate || "なし"}`);
     console.log(`  注目キャッシュ: ${DAILY_REC_CACHE_PATH}`);
