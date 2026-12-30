@@ -6917,3 +6917,17 @@ a.daily-rec-text-item {
   line-height: 1.5;
   color: #4a556e;
 }
+/* SPOT画面：主な対象魚枠内の最終行・右揃えmethod名称 */
+#spot-fish-section .spot-fish-methods {
+  margin-top: 4px;
+  text-align: right;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #191970;
+  opacity: 0.78;
+  word-break: break-word;
+}
+
+#spot-fish-section.is-methods-only .spot-fish-methods {
+  margin-top: 0;
+}
