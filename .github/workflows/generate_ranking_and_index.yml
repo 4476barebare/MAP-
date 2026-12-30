@@ -96,6 +96,9 @@ jobs:
           if compgen -G "ai-data/*.html" > /dev/null; then
             git add -- ai-data/*.html
           fi
+          if compgen -G "ai-data/*_spot_sns_catch.json" > /dev/null; then
+            git add -- ai-data/*_spot_sns_catch.json
+          fi
           if [ -f "llms.txt" ]; then
             git add -- llms.txt
           fi
