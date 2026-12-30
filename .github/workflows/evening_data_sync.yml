@@ -43,14 +43,14 @@ jobs:
           echo "| :--- | :--- | :--- | :--- |" >> "$GITHUB_STEP_SUMMARY"
 
       # ========================================================
-      # 1. SNS釣果データの回収 (汎用GAS: Gemini/integrated_catch.json)
+      # 1. SNS釣果データの回収 (汎用GAS: ルートフォルダ/integrated_catch.json)
       # ========================================================
-      - name: "1. Fetch SNS Catch Data (GAS: Gemini folder)"
+      - name: "1. Fetch SNS Catch Data (GAS: Root folder)"
         continue-on-error: true
         env:
           GAS_URL: ${{ secrets.DRIVE_FETCHER_GAS_URL }}
           SECRET_KEY: "aZ3kP9xQw7LmN2vB8tRc"
-          FOLDER_NAME: "Gemini"
+          FOLDER_NAME: ""
           FILE_NAME: "integrated_catch.json"
         run: |
           mkdir -p KANTO
@@ -64,10 +64,10 @@ jobs:
             exit 1
           fi
 
-          if ! jq -e 'type == "array"' "$TMP_FILE" > /dev/null 2>&1; then
-            echo "❌ [SNS Catch] 取得データがJSON配列ではありません"
+          if ! jq -e 'type == "array" and length > 0' "$TMP_FILE" > /dev/null 2>&1; then
+            echo "❌ [SNS Catch] 取得データが有効なJSON配列（1件以上）ではありません"
             head -n 10 "$TMP_FILE" || true
-            echo "| 1. SNS釣果データ | \`KANTO/integrated_catch.json\` | ❌ 失敗 | JSON配列検証NG |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| 1. SNS釣果データ | \`KANTO/integrated_catch.json\` | ❌ 失敗 | JSON配列検証NG（空配列または不正） |" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
