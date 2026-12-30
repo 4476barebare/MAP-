@@ -220,7 +220,7 @@ source: "釣り行こNAVI"
 - **総合スコア**: 98点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-13% × 風速減点-0%[日中4m以上:0/8コマ]）
 - **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜12°C / 最大降水確率 60% / 最大風速 3m/s / 最大波高 0.3m / 平均水温 13°C
 - **時間帯別の予報詳細**: 6時: 🌤主に晴れ / 4°C / 降水8% / 風北2m/s / 波0.3m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南1m/s / 波0.1m ｜ 18時: ☀️快晴 / 12°C / 降水21% / 風南西3m/s / 波0.1m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-27 アジ（投稿地: 横浜 / 約8.7km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約8.7km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-22 シーバス（投稿地: 多摩川 / 約2.2km / [X](https://x.com/ICDGYOTAKU/status/2135246781957255399)）； 2026-12-20 アジ・ウミタナゴ・コノシロ・ボラ（投稿地: 東扇島西公園 / 約6.2km / [X](https://x.com/DSbYejRhxiPPEs8/status/2134471413650370875)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-27 アジ（投稿地: 横浜 / 約8.7km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約8.7km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-22 シーバス（投稿地: 多摩川 / 約2.2km / [X](https://x.com/ICDGYOTAKU/status/2135246781957255399)）； 2026-12-19 クロダイ（投稿地: 多摩川 / 約2.2km / [X](https://x.com/tanabe_fishing/status/2134594985882517675)）
 - **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%9A%E6%91%A9%E5%B7%9D%E5%A4%A7%E5%B8%AB%E6%A9%8B)
 
 ### 茨城県栃木県（6件）
