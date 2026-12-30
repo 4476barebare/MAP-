@@ -103,6 +103,7 @@ function renderAccessInfo(spot) {
     }
     try {
         if (typeof syncSpotTideCtaButton === 'function') syncSpotTideCtaButton(spot);
+        if (typeof renderSpotSnsCatchSection === 'function') renderSpotSnsCatchSection(spot);
         if (typeof renderSpotDynamicAffiliateSection === 'function') renderSpotDynamicAffiliateSection(spot);
         if (typeof renderNearbySpotsSection === 'function') renderNearbySpotsSection(spot);
         if (typeof showSpotActionBar === 'function') showSpotActionBar(spot);
@@ -241,7 +242,7 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
     setIdealQuery('spot', spot.name);
     if (typeof updateSeoMeta === 'function') updateSeoMeta();
 
-    // ---------- 2. drawLocation と並行して「逆引き辞書の取得・描画・SEO確定」だけを最優先完了 ----------
+    // ---------- 2. drawLocation と並行して「逆引き辞書・県別SNS釣果JSONの取得・描画・SEO確定」を最優先完了 ----------
     renderAccessInfo(spot);
     const dictPromise = loadPrefDictionaryJson(prefCode).then(dict => {
         if (dict && window.currentSpotId && String(window.currentSpotId) === String(spot.individualId)) {
@@ -250,6 +251,15 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
         }
         return dict;
     });
+
+    const spotSnsCatchPromise = typeof loadPrefSpotSnsCatchJson === 'function'
+        ? loadPrefSpotSnsCatchJson(prefCode, { priority: 'high' }).then(data => {
+            if (data && window.currentSpotId && String(window.currentSpotId) === String(spot.individualId)) {
+                renderSpotSnsCatchSection(spot);
+            }
+            return data;
+        })
+        : Promise.resolve(null);
 
     const drawPromise = typeof drawLocation === 'function'
         ? drawLocation(spot.name, Number(spot.lat), Number(spot.lng), targetZoom)
@@ -358,6 +368,7 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
 
     const selectedPrefDonePromise = Promise.allSettled([
         dictPromise,
+        spotSnsCatchPromise,
         icPromise,
         prefReturnReadyPromise,
         fishPromise,
@@ -495,6 +506,13 @@ function zoomToSpot(spot, options = {}) {
             if (dict && window.currentSpotId && String(window.currentSpotId) === String(spot.individualId)) {
                 renderAccessInfo(spot);
                 if (typeof updateSeoMeta === 'function') updateSeoMeta();
+            }
+        });
+    }
+    if (typeof loadPrefSpotSnsCatchJson === 'function' && targetPrefCode) {
+        loadPrefSpotSnsCatchJson(targetPrefCode, { priority: 'high' }).then(data => {
+            if (data && window.currentSpotId && String(window.currentSpotId) === String(spot.individualId)) {
+                renderSpotSnsCatchSection(spot);
             }
         });
     }
@@ -4003,7 +4021,7 @@ function renderShopSection(spot) {
 
     html += `</div>`;
     shopDiv.innerHTML = html;
-    const nextSection = document.getElementById('spot-fish-section') || document.getElementById('spot-catch-section');
+    const nextSection = document.getElementById('spot-fish-section') || document.getElementById('spot-sns-catch-section') || document.getElementById('spot-catch-section');
     if (nextSection && nextSection.parentNode === accessBox) {
         accessBox.insertBefore(shopDiv, nextSection);
     } else {
@@ -4045,7 +4063,259 @@ function loadCompiledCatchData(retries = 1) {
 }
 
 // ==========================================
-// ★ 新規：10km圏内のリアルタイム釣果を描画する関数（多重挿入ガード＆Promise共有版）
+// ★ 県別・軽量SNS釣果JSON (/ai-data/{PREF}_spot_sns_catch.json) 取得＆スポット画面描画
+//   ・ランキング計上と同一条件（10km圏内・直近14日・水域整合・同一URL統合・最新日付順/同日近い順・最大5件）
+//   ・ヘッダーSNS一覧 (.sns-modal-row) と統一した2段スリムカード
+//   ・最新日（最大2件）を初期表示し、残りは <details> で折りたたみ
+// ==========================================
+window.prefSpotSnsCatchCache = window.prefSpotSnsCatchCache || {};
+window.prefSpotSnsCatchPromises = window.prefSpotSnsCatchPromises || {};
+const SPOT_SNS_CATCH_MAX_DISPLAY = 5;
+const SPOT_SNS_CATCH_INITIAL_MAX_SAME_DAY = 2;
+
+function normalizeSpotSnsPrefCode(rawPref) {
+    let clean = String(rawPref || '').trim();
+    if (!clean) return '';
+    if (clean.includes('/')) {
+        clean = clean.split('/').pop().split('_')[0];
+    } else if (clean.includes('_')) {
+        const parts = clean.split('_');
+        clean = (parts[0].toUpperCase() === 'KANTO') ? parts[1] : parts[0];
+    }
+    return clean.trim().toUpperCase();
+}
+
+function loadPrefSpotSnsCatchJson(prefCode = window.currentPref, options = {}) {
+    const cleanPref = normalizeSpotSnsPrefCode(prefCode);
+    if (!cleanPref) return Promise.resolve(null);
+
+    if (Object.prototype.hasOwnProperty.call(window.prefSpotSnsCatchCache, cleanPref)) {
+        return Promise.resolve(window.prefSpotSnsCatchCache[cleanPref]);
+    }
+    if (window.prefSpotSnsCatchPromises[cleanPref]) {
+        return window.prefSpotSnsCatchPromises[cleanPref];
+    }
+
+    const url = `/ai-data/${cleanPref}_spot_sns_catch.json`;
+    const priority = (options && options.priority) ? options.priority : 'high';
+
+    const doFetch = (attempt) => fetch(url, { priority })
+        .then(res => {
+            if (res.status === 404) {
+                return { v: 1, pref: cleanPref, posts: [], spots: {} };
+            }
+            if (!res.ok) throw new Error('spot_sns_catch HTTP ' + res.status);
+            return res.json();
+        })
+        .then(data => {
+            const normalized = (data && typeof data === 'object' && Array.isArray(data.posts) && data.spots && typeof data.spots === 'object')
+                ? data
+                : { v: 1, pref: cleanPref, posts: [], spots: {} };
+            window.prefSpotSnsCatchCache[cleanPref] = normalized;
+            return normalized;
+        })
+        .catch(() => {
+            if (attempt < 1) {
+                return new Promise(resolve => setTimeout(resolve, 250))
+                    .then(() => doFetch(attempt + 1));
+            }
+            delete window.prefSpotSnsCatchPromises[cleanPref];
+            return null;
+        });
+
+    window.prefSpotSnsCatchPromises[cleanPref] = doFetch(0);
+    return window.prefSpotSnsCatchPromises[cleanPref];
+}
+
+function resolveSpotSnsColorClass(source) {
+    const s = String(source || '').toLowerCase();
+    if (s.includes('instagram')) return 'sns-instagram';
+    if (s === 'x' || s.includes('twitter')) return 'sns-x';
+    if (s.includes('facebook')) return 'sns-facebook';
+    if (s.includes('threads')) return 'sns-threads';
+    return 'sns-default';
+}
+
+function resolveSpotSnsDisplayName(source) {
+    const s = String(source || '').toLowerCase();
+    if (s.includes('instagram')) return 'Instagram';
+    if (s === 'x' || s.includes('twitter')) return 'X';
+    if (s.includes('facebook')) return 'Facebook';
+    if (s.includes('threads')) return 'Threads';
+    return source ? String(source) : 'SNS';
+}
+
+function getSpotSnsCatchEntries(spot, prefData) {
+    if (!spot || !spot.name || !prefData || !Array.isArray(prefData.posts) || !prefData.spots) {
+        return [];
+    }
+    const refs = prefData.spots[spot.name];
+    if (!Array.isArray(refs) || refs.length === 0) return [];
+
+    const out = [];
+    for (let i = 0; i < refs.length && out.length < SPOT_SNS_CATCH_MAX_DISPLAY; i++) {
+        const ref = refs[i];
+        if (!Array.isArray(ref) || ref.length < 1) continue;
+        const post = prefData.posts[ref[0]];
+        if (!post || typeof post !== 'object') continue;
+        const distNum = Number(ref[1]);
+        out.push({
+            date: String(post.d || '').trim(),
+            fishes: Array.isArray(post.f) ? post.f.filter(Boolean) : [],
+            areaName: String(post.a || '').trim(),
+            source: String(post.s || 'SNS').trim(),
+            url: String(post.u || '').trim(),
+            distanceKm: Number.isFinite(distNum) ? distNum : null
+        });
+    }
+    return out;
+}
+
+function buildSpotSnsRowsHtml(entries, prevDateKeyInit = null) {
+    let html = '';
+    let prevDateKey = prevDateKeyInit;
+
+    for (let i = 0; i < entries.length; i++) {
+        const item = entries[i];
+        const rawDate = item.date || '';
+        const dateKey = rawDate.replace(/-/g, '/').slice(0, 10);
+        const dateDisplay = dateKey || '-';
+
+        if (prevDateKey !== null && dateKey && dateKey !== prevDateKey) {
+            html += '<div class="spot-sns-date-divider" aria-hidden="true"></div>';
+        }
+        if (dateKey) prevDateKey = dateKey;
+
+        const fishText = item.fishes.length > 0 ? item.fishes.join('・') : '釣果あり';
+        const placeText = item.areaName || '周辺エリア';
+        const distText = item.distanceKm != null
+            ? (item.distanceKm < 0.1 ? '0.1km未満' : `約${item.distanceKm.toFixed(1)}km`)
+            : '';
+        const snsClass = resolveSpotSnsColorClass(item.source);
+        const snsName = resolveSpotSnsDisplayName(item.source);
+        const safeUrl = item.url && /^https?:\/\//i.test(item.url) ? item.url : '';
+        const linkHtml = safeUrl
+            ? `<a class="sns-col-link ${snsClass}" href="${escapeSpotHtml(safeUrl)}" target="_blank" rel="noopener noreferrer nofollow">リンク↗</a>`
+            : '';
+
+        html += `
+          <div class="sns-modal-row spot-sns-catch-row">
+            <span class="sns-col-fish" title="${escapeSpotHtml(fishText)}">${escapeSpotHtml(fishText)}</span>
+            <span class="sns-col-source ${snsClass}">${escapeSpotHtml(snsName)}</span>
+            ${linkHtml}
+            <span class="sns-col-date">${escapeSpotHtml(dateDisplay)}</span>
+            <span class="sns-col-place" title="${escapeSpotHtml(placeText)}">${escapeSpotHtml(placeText)}</span>
+            ${distText ? `<span class="spot-sns-col-dist">${escapeSpotHtml(distText)}</span>` : ''}
+          </div>
+        `;
+    }
+
+    return { html, lastDateKey: prevDateKey };
+}
+
+function renderSpotSnsCatchSection(spot) {
+    const accessBox = document.getElementById('accessInfoBox');
+    if (!accessBox || !spot || !spot.name) return;
+
+    const prefCode = normalizeSpotSnsPrefCode(
+        spot._prefCode ||
+        (spot.areaId ? String(spot.areaId).split('_')[0] : '') ||
+        window.currentPref
+    );
+    if (!prefCode) return;
+
+    const spotKey = `${prefCode}|${String(spot.individualId || spot.name || '')}`;
+
+    const existingBefore = document.getElementById('spot-sns-catch-section');
+    if (existingBefore && existingBefore.dataset.spotKey !== spotKey) {
+        existingBefore.remove();
+    }
+
+    // 未取得の場合は非同期取得して到着後に再描画
+    if (!Object.prototype.hasOwnProperty.call(window.prefSpotSnsCatchCache, prefCode)) {
+        loadPrefSpotSnsCatchJson(prefCode, { priority: 'high' }).then(data => {
+            if (!data) return;
+            if (typeof window.isSpotScreen === 'function' && !window.isSpotScreen()) return;
+            if (window.currentSpotId && spot.individualId != null && String(window.currentSpotId) !== String(spot.individualId)) return;
+            renderSpotSnsCatchSection(spot);
+        });
+        return;
+    }
+
+    const prefData = window.prefSpotSnsCatchCache[prefCode];
+    const entries = getSpotSnsCatchEntries(spot, prefData);
+    const existing = document.getElementById('spot-sns-catch-section');
+
+    if (entries.length === 0) {
+        if (existing) existing.remove();
+        return;
+    }
+
+    const renderSig = `${spotKey}::${entries.map(e => `${e.date}|${e.url}|${e.fishes.join(',')}`).join(';')}`;
+    if (existing && existing.dataset.renderSig === renderSig) {
+        return;
+    }
+    if (existing) existing.remove();
+
+    // 最新日（最大2件）を初期表示し、それ以外（過去日または同日3件目以降）を折りたたみ
+    const latestDateKey = entries[0].date.replace(/-/g, '/').slice(0, 10);
+    const visibleEntries = [];
+    const hiddenEntries = [];
+    for (let i = 0; i < entries.length; i++) {
+        const curDateKey = entries[i].date.replace(/-/g, '/').slice(0, 10);
+        if (curDateKey === latestDateKey && visibleEntries.length < SPOT_SNS_CATCH_INITIAL_MAX_SAME_DAY) {
+            visibleEntries.push(entries[i]);
+        } else {
+            hiddenEntries.push(entries[i]);
+        }
+    }
+
+    const visibleBuilt = buildSpotSnsRowsHtml(visibleEntries, null);
+    let moreHtml = '';
+    if (hiddenEntries.length > 0) {
+        const hiddenBuilt = buildSpotSnsRowsHtml(hiddenEntries, null);
+        moreHtml = `
+          <details class="spot-sns-more-details">
+            <summary class="spot-sns-more-summary">他の周辺SNS釣果（あと${hiddenEntries.length}件）を見る</summary>
+            <div class="spot-sns-catch-list is-more">${hiddenBuilt.html}</div>
+          </details>
+        `;
+    }
+
+    const radiusKm = Number(prefData.radiusKm) || 10;
+    const maxDays = Number(prefData.maxDays) || 14;
+
+    const snsDiv = document.createElement('div');
+    snsDiv.id = 'spot-sns-catch-section';
+    snsDiv.className = 'spot-sns-catch-section';
+    snsDiv.dataset.spotKey = spotKey;
+    snsDiv.dataset.renderSig = renderSig;
+    snsDiv.innerHTML = `
+      <div class="spot-sns-catch-head">
+        <span class="spot-sns-catch-title">📡 周辺の最新SNS釣果</span>
+        <span class="spot-sns-catch-meta">${radiusKm}km圏内・直近${maxDays}日</span>
+      </div>
+      <div class="spot-sns-catch-list">${visibleBuilt.html}</div>
+      ${moreHtml}
+    `;
+
+    const blogSection = document.getElementById('spot-catch-section');
+    const fishSection = document.getElementById('spot-fish-section');
+    const shopSection = document.getElementById('spot-shop-section');
+
+    if (blogSection && blogSection.parentNode === accessBox) {
+        accessBox.insertBefore(snsDiv, blogSection);
+    } else if (fishSection && fishSection.parentNode === accessBox) {
+        fishSection.parentNode.insertBefore(snsDiv, fishSection.nextSibling);
+    } else if (shopSection && shopSection.parentNode === accessBox) {
+        shopSection.parentNode.insertBefore(snsDiv, shopSection.nextSibling);
+    } else {
+        accessBox.appendChild(snsDiv);
+    }
+}
+
+// ==========================================
+// ★ ブログ由来：10km圏内の周辺最新釣果（小さめテキスト別枠・将来独立廃止可能）
 // ==========================================
 async function renderRecentCatches(spot) {
     const accessBox = document.getElementById('accessInfoBox');
@@ -4080,7 +4350,7 @@ async function renderRecentCatches(spot) {
     const nearbyCatches = allCatches.filter(c => {
         if (!c.lat || !c.lng || !c.fish) return false;
         const dist = calcDistanceMeters(Number(spot.lat), Number(spot.lng), Number(c.lat), Number(c.lng));
-        return dist <= 10000; 
+        return dist <= 10000;
     });
 
     if (nearbyCatches.length === 0) return;
@@ -4089,25 +4359,25 @@ async function renderRecentCatches(spot) {
     const fishNames = [...new Set(nearbyCatches.map(c => c.fish))];
     fishNames.sort((a, b) => a.localeCompare(b, 'ja'));
 
-    // HTMLの構築
+    // サブ枠として小さめテキストで独立生成（将来廃止する場合はこの関数呼び出しだけ削除）
     const catchDiv = document.createElement('div');
     catchDiv.id = 'spot-catch-section';
+    catchDiv.className = 'spot-blog-catch-section';
     catchDiv.dataset.spotKey = spotKey;
-    catchDiv.style.marginTop = '12px';
-    catchDiv.style.paddingTop = '10px';
-    catchDiv.style.borderTop = '1px dashed rgba(25, 25, 112, 0.2)';
+    catchDiv.innerHTML = `
+      <div class="spot-blog-catch-heading">他、周辺最新釣果</div>
+      <div class="spot-blog-catch-text">周辺10km圏内の釣果報告：${escapeSpotHtml(fishNames.join('、'))}</div>
+    `;
 
-    let html = `<div style="font-weight: bold; font-size: 13px; color: #191970; margin-bottom: 4px;">🎣 最新の釣果情報</div>`;
-    html += `<div style="font-size: 13px; line-height: 1.5;">いまこの周辺で <strong>${fishNames.join('、')}</strong> が釣れてます</div>`;
-    catchDiv.innerHTML = html;
-
-    // setTimeout を廃止し、即座に挿入
+    const snsSection = document.getElementById('spot-sns-catch-section');
     const fishSection = document.getElementById('spot-fish-section');
     const shopSection = document.getElementById('spot-shop-section');
-    
-    if (fishSection) {
+
+    if (snsSection && snsSection.parentNode === accessBox) {
+        snsSection.parentNode.insertBefore(catchDiv, snsSection.nextSibling);
+    } else if (fishSection && fishSection.parentNode === accessBox) {
         fishSection.parentNode.insertBefore(catchDiv, fishSection.nextSibling);
-    } else if (shopSection) {
+    } else if (shopSection && shopSection.parentNode === accessBox) {
         shopSection.parentNode.insertBefore(catchDiv, shopSection.nextSibling);
     } else {
         accessBox.appendChild(catchDiv);
@@ -4433,7 +4703,7 @@ function renderFishSection(uniqueNames) {
     html += `<div style="font-size: 13px; line-height: 1.5;">${finalFishList.join('、')}</div>`;
 
     fishDiv.innerHTML = html;
-    const catchSection = document.getElementById('spot-catch-section');
+    const catchSection = document.getElementById('spot-sns-catch-section') || document.getElementById('spot-catch-section');
     if (catchSection && catchSection.parentNode === accessBox) {
         accessBox.insertBefore(fishDiv, catchSection);
     } else {
@@ -5550,6 +5820,8 @@ window.closeTideGraphOverlay = closeTideGraphOverlay;
 window.calcAccessInfo = calcAccessInfo;
 window.renderShopSection = renderShopSection;
 window.loadCompiledCatchData = loadCompiledCatchData;
+window.loadPrefSpotSnsCatchJson = loadPrefSpotSnsCatchJson;
+window.renderSpotSnsCatchSection = renderSpotSnsCatchSection;
 window.renderRecentCatches = renderRecentCatches;
 window.clearAccessInfo = clearAccessInfo;
 window.resetSpotLayers = resetSpotLayers;
