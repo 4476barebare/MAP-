@@ -736,3 +736,4 @@ window.detachSiteGuideBox = function() {
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
 </body>
+</html>
