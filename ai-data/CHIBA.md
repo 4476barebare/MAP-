@@ -3,7 +3,7 @@ title: "千葉県の釣りスポット情報"
 pref_code: "CHIBA"
 pref_name: "千葉県"
 split_by_area: true
-last_updated: "2026-12-24"
+last_updated: "2026-12-30"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
 ---
@@ -22,6 +22,7 @@ source: "釣り行こNAVI"
 - 正規スポット数: 154件（4エリア）
 - 解説・逆引き辞書登録スポット: 154件
 - 環境・地形タグ登録スポット: 154件
+- 主な釣法登録スポット: 154件
 - 登録魚種があるスポット: 154件
 - 登録魚種の種類数: 64種
 - 地図サイト（千葉県）: https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C
