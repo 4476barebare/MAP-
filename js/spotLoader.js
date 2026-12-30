@@ -102,6 +102,7 @@ function renderAccessInfo(spot) {
         renderShopSection(spot);
     }
     try {
+        if (typeof syncSpotTideCtaButton === 'function') syncSpotTideCtaButton(spot);
         if (typeof renderSpotDynamicAffiliateSection === 'function') renderSpotDynamicAffiliateSection(spot);
         if (typeof renderNearbySpotsSection === 'function') renderNearbySpotsSection(spot);
         if (typeof showSpotActionBar === 'function') showSpotActionBar(spot);
@@ -309,6 +310,7 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
                 }
                 if (typeof closeTideGraphOverlay === 'function') closeTideGraphOverlay();
             }
+            if (typeof syncSpotTideCtaButton === 'function') syncSpotTideCtaButton(spot);
             if (typeof isSeafloorSupportedSpot === 'function' && !isSeafloorSupportedSpot(spot)) {
                 const sb = document.getElementById('map-seafloor-btn');
                 if (sb) {
@@ -2754,6 +2756,189 @@ async function toggleTideGraphMode(forceState) {
   openTideGraphOverlay(spot, tideDays, dayIdx, { morphFrom: 'flat' });
 }
 
+// ============================================================================
+// ★ 天気直下：タイドグラフ（潮見表）表示ショートカットボタン制御
+//    ・対象：zoom あり ＆ 非内陸（海水・汽水）スポットのみ表示
+//    ・タイミング：renderAccessInfo（最速処理組）で即時表示し、クローラーにも確実に認識させる
+//    ・挙動：地図最上部へスムーズスクロールで戻り、タイドグラフを強制ONで展開
+// ============================================================================
+const SPOT_TIDE_CTA_LABEL = '↑ タイドグラフ（潮見表）を見る';
+window._tideCtaOpenGen = window._tideCtaOpenGen || 0;
+window._tideCtaScrollRafId = null;
+
+function shouldShowSpotTideCta(spot) {
+  if (!spot) return false;
+  const hasSpotZoom = !!(spot.zoom != null && String(spot.zoom).trim() !== '');
+  if (!hasSpotZoom) return false;
+  if (typeof isInlandFishingSpot === 'function' && isInlandFishingSpot(spot)) return false;
+  return true;
+}
+
+function cancelPendingTideCtaOpen() {
+  window._tideCtaOpenGen = (window._tideCtaOpenGen || 0) + 1;
+  if (window._tideCtaScrollRafId) {
+    cancelAnimationFrame(window._tideCtaScrollRafId);
+    window._tideCtaScrollRafId = null;
+  }
+}
+
+function hideSpotTideCtaButton() {
+  cancelPendingTideCtaOpen();
+  const wrap = document.getElementById('spot-tide-cta-wrap');
+  const btn = document.getElementById('spot-tide-cta-btn');
+  if (wrap) wrap.style.display = 'none';
+  if (btn) btn.textContent = '';
+}
+
+function ensureSpotTideCtaDom() {
+  let wrap = document.getElementById('spot-tide-cta-wrap');
+  let btn = document.getElementById('spot-tide-cta-btn');
+
+  if (!wrap) {
+    const weatherPanel = document.getElementById('spot-weather-panel');
+    const accessBox = document.getElementById('accessInfoBox');
+    const parent = (weatherPanel && weatherPanel.parentNode) || (accessBox && accessBox.parentNode);
+    if (!parent) return { wrap: null, btn: null };
+
+    wrap = document.createElement('div');
+    wrap.id = 'spot-tide-cta-wrap';
+    wrap.className = 'spot-tide-cta-wrap';
+    wrap.style.display = 'none';
+
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'spot-tide-cta-btn';
+    btn.className = 'spot-nav-card-btn spot-tide-cta-btn';
+    btn.setAttribute('aria-label', '地図へ戻ってタイドグラフ（潮見表）を表示');
+    wrap.appendChild(btn);
+
+    if (weatherPanel && weatherPanel.parentNode) {
+      weatherPanel.insertAdjacentElement('afterend', wrap);
+    } else if (accessBox && accessBox.parentNode) {
+      accessBox.parentNode.insertBefore(wrap, accessBox);
+    }
+  } else if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'spot-tide-cta-btn';
+    btn.className = 'spot-nav-card-btn spot-tide-cta-btn';
+    btn.setAttribute('aria-label', '地図へ戻ってタイドグラフ（潮見表）を表示');
+    wrap.appendChild(btn);
+  }
+
+  if (btn && !btn.dataset.tideCtaListenerAdded) {
+    btn.dataset.tideCtaListenerAdded = 'true';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTideGraphFromCta();
+    });
+  }
+
+  return { wrap, btn };
+}
+
+function syncSpotTideCtaButton(spot) {
+  const { wrap, btn } = ensureSpotTideCtaDom();
+  if (!wrap || !btn) return;
+
+  if (!shouldShowSpotTideCta(spot)) {
+    wrap.style.display = 'none';
+    btn.textContent = '';
+    return;
+  }
+
+  if (btn.textContent !== SPOT_TIDE_CTA_LABEL) {
+    btn.textContent = SPOT_TIDE_CTA_LABEL;
+  }
+  wrap.style.display = 'block';
+}
+
+function waitScrollTopForTideCta(openGen, maxWaitMs = 420) {
+  const startY = window.scrollY || window.pageYOffset || 0;
+  if (startY <= 8) return Promise.resolve();
+
+  try {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    window.scrollTo(0, 0);
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve) => {
+    const startedAt = performance.now();
+    const minWaitMs = Math.min(280, Math.max(160, Math.round(startY * 0.35)));
+
+    const tick = (now) => {
+      if (window._tideCtaOpenGen !== openGen) {
+        window._tideCtaScrollRafId = null;
+        resolve();
+        return;
+      }
+      const elapsed = now - startedAt;
+      const curY = window.scrollY || window.pageYOffset || 0;
+      if ((curY <= 6 && elapsed >= 120) || elapsed >= maxWaitMs || (curY <= 2 && elapsed >= minWaitMs)) {
+        window._tideCtaScrollRafId = null;
+        resolve();
+        return;
+      }
+      window._tideCtaScrollRafId = requestAnimationFrame(tick);
+    };
+
+    window._tideCtaScrollRafId = requestAnimationFrame(tick);
+  });
+}
+
+async function openTideGraphFromCta() {
+  const spot = getCurrentActiveSpotObj();
+  if (!shouldShowSpotTideCta(spot)) {
+    hideSpotTideCtaButton();
+    return false;
+  }
+
+  cancelPendingTideCtaOpen();
+  const openGen = window._tideCtaOpenGen;
+
+  // スクロールと並列で潮汐データを先行取得
+  const tideDaysPromise = getSpotTideDaysV2(spot.name, spot._prefCode || window.currentPref);
+
+  await waitScrollTopForTideCta(openGen, 420);
+  if (window._tideCtaOpenGen !== openGen) return false;
+  if (typeof window.isSpotScreen === 'function' && !window.isSpotScreen()) return false;
+
+  const latestSpot = getCurrentActiveSpotObj();
+  if (!latestSpot || String(latestSpot.individualId) !== String(spot.individualId) || !shouldShowSpotTideCta(latestSpot)) {
+    return false;
+  }
+
+  const tideDays = await tideDaysPromise;
+  if (window._tideCtaOpenGen !== openGen) return false;
+  if (!tideDays || tideDays.length === 0) return false;
+
+  const initialIdx = (window.activeCol != null && window.activeCol >= 0)
+    ? window.activeCol
+    : (window._tideGraphDayIndex || 0);
+  const dayIdx = Math.min(initialIdx, tideDays.length - 1);
+
+  const st = window._tideOverlayState;
+  const alreadyOpen = !!(window._tideGraphEnabled && st && st.isOpen);
+
+  window._tideGraphEnabled = true;
+  const tideBtn = ensureTideToggleBtn();
+  if (tideBtn) {
+    tideBtn.classList.add('active');
+  }
+
+  if (alreadyOpen && st.dayIndex === dayIdx && st.spot && String(st.spot.individualId) === String(latestSpot.individualId)) {
+    updateTideToggleBtnLabel(dayIdx);
+    return true;
+  }
+
+  openTideGraphOverlay(latestSpot, tideDays, dayIdx, {
+    morphFrom: alreadyOpen ? 'reverse' : 'flat'
+  });
+  return true;
+}
+
 function getCurrentActiveSpotObj() {
   if (!window.currentSpotId || !Array.isArray(window.spotData)) return null;
   const parts = String(window.currentSpotId).split('_');
@@ -2893,6 +3078,7 @@ function openTideGraphOverlay(spot, tideDays, dayIndex = 0, options = {}) {
 }
 
 function closeTideGraphOverlay() {
+  if (typeof cancelPendingTideCtaOpen === 'function') cancelPendingTideCtaOpen();
   if (window._tideOverlayState.morphRafId) {
     cancelAnimationFrame(window._tideOverlayState.morphRafId);
     window._tideOverlayState.morphRafId = null;
@@ -3935,6 +4121,7 @@ function clearAccessInfo() {
         container.style.display = 'none';
     }
     try {
+        if (typeof hideSpotTideCtaButton === 'function') hideSpotTideCtaButton();
         if (typeof clearSpotDynamicAffiliateSection === 'function') clearSpotDynamicAffiliateSection();
         if (typeof clearNearbySpotsSection === 'function') clearNearbySpotsSection();
         if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
@@ -3970,6 +4157,7 @@ function clearSpotUI() {
     // -------------------------
     // UI
     // -------------------------
+    if (typeof hideSpotTideCtaButton === 'function') {hideSpotTideCtaButton();}
     if (typeof clearSpotWeatherV2 === 'function') {clearSpotWeatherV2();}
     if (typeof toggleTideGraphMode === 'function') {toggleTideGraphMode(false);}
     if (typeof toggleSeafloorMode === 'function') {toggleSeafloorMode(false);}
@@ -5353,6 +5541,10 @@ window.ensureFishToggleBtn = ensureFishToggleBtn;
 window.toggleFishMarkersVisible = toggleFishMarkersVisible;
 window.ensureTideToggleBtn = ensureTideToggleBtn;
 window.toggleTideGraphMode = toggleTideGraphMode;
+window.shouldShowSpotTideCta = shouldShowSpotTideCta;
+window.syncSpotTideCtaButton = syncSpotTideCtaButton;
+window.hideSpotTideCtaButton = hideSpotTideCtaButton;
+window.openTideGraphFromCta = openTideGraphFromCta;
 window.openTideGraphOverlay = openTideGraphOverlay;
 window.closeTideGraphOverlay = closeTideGraphOverlay;
 window.calcAccessInfo = calcAccessInfo;
