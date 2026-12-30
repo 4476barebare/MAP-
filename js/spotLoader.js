@@ -103,6 +103,7 @@ function renderAccessInfo(spot) {
     }
     try {
         if (typeof syncSpotTideCtaButton === 'function') syncSpotTideCtaButton(spot);
+        if (typeof syncSpotFishMethodsLine === 'function') syncSpotFishMethodsLine(spot);
         if (typeof renderSpotSnsCatchSection === 'function') renderSpotSnsCatchSection(spot);
         if (typeof renderSpotDynamicAffiliateSection === 'function') renderSpotDynamicAffiliateSection(spot);
         if (typeof renderNearbySpotsSection === 'function') renderNearbySpotsSection(spot);
@@ -4540,9 +4541,9 @@ function waitAndRenderSpotDetails(spotName, retryCount = 0) {
         uniqueNames = [...new Set(names)];
     }
 
-    // ① 主な対象魚を描画
+    // ① 主な対象魚（＋最終行右揃えのmethod名称）を描画
     if (typeof renderFishSection === 'function') {
-        renderFishSection(uniqueNames);
+        renderFishSection(uniqueNames, targetSpot);
     }
 
     // ② 最新の釣果情報を描画（対象魚が無いスポットでも独立して実行）
@@ -4623,6 +4624,26 @@ function waitAndRenderSpotDetails(spotName, retryCount = 0) {
                         "value": tag
                     }));
                 }
+                const spotMethods = resolveSpotMethodsForDisplay(targetSpot, dictEntry);
+                if (typeof window.applySpotMethodsToJsonLd === 'function') {
+                    window.applySpotMethodsToJsonLd(ldData, spotMethods);
+                } else if (spotMethods.length > 0) {
+                    const existingKw = typeof ldData.keywords === 'string'
+                        ? ldData.keywords.split(/[,、]/).map(s => s.trim()).filter(Boolean)
+                        : [];
+                    ldData.keywords = [...new Set([...existingKw, ...spotMethods])].join(', ');
+                    const baseProps = Array.isArray(ldData.additionalProperty)
+                        ? ldData.additionalProperty.filter(p => !(p && p.name === '主な釣法'))
+                        : [];
+                    ldData.additionalProperty = [
+                        ...baseProps,
+                        ...spotMethods.map(m => ({
+                            "@type": "PropertyValue",
+                            "name": "主な釣法",
+                            "value": m
+                        }))
+                    ];
+                }
                 ldScript.textContent = JSON.stringify(ldData);
             } catch (e) {}
         }
@@ -4668,9 +4689,46 @@ function loadICData(retries = 1) {
 }
 
 // ==========================================
-// ★ 対象魚種データを描画する関数（元データ事前正規化済みのため無変換表示）
+// ★ 対象魚種データ（＋最終行右揃えのmethod名称）を描画する関数
 // ==========================================
-function renderFishSection(uniqueNames) {
+function resolveSpotMethodsForDisplay(spot, dictEntry = null) {
+    const targetSpot = spot || (typeof getCurrentActiveSpotObj === 'function' ? getCurrentActiveSpotObj() : null);
+    if (typeof window.getSpotMethodsList === 'function') {
+        return window.getSpotMethodsList(targetSpot, dictEntry);
+    }
+    const entry = dictEntry || (targetSpot && typeof getSpotDictionaryEntry === 'function' ? getSpotDictionaryEntry(targetSpot) : null);
+    const raw = (entry && entry.method != null && entry.method !== '')
+        ? entry.method
+        : (targetSpot && targetSpot.method != null ? targetSpot.method : null);
+    if (!raw) return [];
+    const arr = Array.isArray(raw) ? raw : String(raw).split(/[、,，/／・\n]+/);
+    return [...new Set(arr.map(m => String(m || '').trim()).filter(Boolean))];
+}
+
+function syncSpotFishMethodsLine(spot) {
+    const fishDiv = document.getElementById('spot-fish-section');
+    if (!fishDiv) return;
+    const methods = resolveSpotMethodsForDisplay(spot);
+    let methodEl = fishDiv.querySelector('.spot-fish-methods');
+    if (methods.length === 0) {
+        if (methodEl) methodEl.remove();
+        if (fishDiv.classList.contains('is-methods-only')) {
+            fishDiv.remove();
+        }
+        return;
+    }
+    const methodText = methods.join('・');
+    if (!methodEl) {
+        methodEl = document.createElement('div');
+        methodEl.className = 'spot-fish-methods';
+        fishDiv.appendChild(methodEl);
+    }
+    if (methodEl.textContent !== methodText) {
+        methodEl.textContent = methodText;
+    }
+}
+
+function renderFishSection(uniqueNames, targetSpot = null) {
     const accessBox = document.getElementById('accessInfoBox');
     if (!accessBox) return;
 
@@ -4678,19 +4736,22 @@ function renderFishSection(uniqueNames) {
     const oldFishArea = document.getElementById('spot-fish-section');
     if (oldFishArea) oldFishArea.remove();
 
-    if (!uniqueNames || uniqueNames.length === 0) return;
-
     // 1. 全角カタカナ（と長音符）のみにフィルターし、ボート店・漁協などを弾く
-    const fishOnly = uniqueNames
-        .map(name => String(name || '').trim())
-        .filter(name => /^[ァ-ヴー]+$/.test(name));
+    const fishOnly = Array.isArray(uniqueNames)
+        ? uniqueNames
+            .map(name => String(name || '').trim())
+            .filter(name => /^[ァ-ヴー]+$/.test(name))
+        : [];
 
     // 2. 重複を除外し、元データの魚種名をそのまま五十音順にソートする
     const finalFishList = [...new Set(fishOnly)];
     finalFishList.sort((a, b) => a.localeCompare(b, 'ja'));
 
-    // 魚種が1つも残らなかった場合は表示せずに終了
-    if (finalFishList.length === 0) return;
+    // 3. 逆引き辞書の method 名称を取得（同じ枠内の最終行に右揃えで控えめに追記）
+    const methods = resolveSpotMethodsForDisplay(targetSpot);
+
+    // 魚種もmethodも無い場合は表示せずに終了
+    if (finalFishList.length === 0 && methods.length === 0) return;
 
     // 魚種表示用のコンテナを生成
     const fishDiv = document.createElement('div');
@@ -4699,8 +4760,16 @@ function renderFishSection(uniqueNames) {
     fishDiv.style.paddingTop = '10px';
     fishDiv.style.borderTop = '1px dashed rgba(25, 25, 112, 0.2)';
 
-    let html = `<div style="font-weight: bold; font-size: 13px; margin-bottom: 4px;">🐟 主な対象魚</div>`;
-    html += `<div style="font-size: 13px; line-height: 1.5;">${finalFishList.join('、')}</div>`;
+    let html = '';
+    if (finalFishList.length > 0) {
+        html += `<div style="font-weight: bold; font-size: 13px; margin-bottom: 4px;">🐟 主な対象魚</div>`;
+        html += `<div style="font-size: 13px; line-height: 1.5;">${finalFishList.join('、')}</div>`;
+    } else {
+        fishDiv.classList.add('is-methods-only');
+    }
+    if (methods.length > 0) {
+        html += `<div class="spot-fish-methods">${escapeSpotHtml(methods.join('・'))}</div>`;
+    }
 
     fishDiv.innerHTML = html;
     const catchSection = document.getElementById('spot-sns-catch-section') || document.getElementById('spot-catch-section');
@@ -5830,6 +5899,7 @@ window.buildSpotRestoreObject = buildSpotRestoreObject;
 window.waitAndRenderSpotDetails = waitAndRenderSpotDetails;
 window.loadICData = loadICData;
 window.renderFishSection = renderFishSection;
+window.syncSpotFishMethodsLine = syncSpotFishMethodsLine;
 window.startZoomGuard = startZoomGuard;
 window.isZoomGuardFailed = isZoomGuardFailed;
 window.stopZoomGuard = stopZoomGuard;

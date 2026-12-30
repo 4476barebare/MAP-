@@ -2038,7 +2038,7 @@ function updateSnsSonarOnZoom() {
 //   AREA   : regionLoader.js + areaLoader.js のみ最優先（通常ブラウザは描画後に prefLoader / spotLoader を裏ロード）
 //   SPOT   : regionLoader.js + spotLoader.js を最優先（通常ブラウザは描画後に残りJSを裏ロード）
 // ==========================================
-const ASSET_VERSION = window.__ASSET_VERSION__ || '20261224c';
+const ASSET_VERSION = window.__ASSET_VERSION__ || '20261230c';
 const withAssetVersion = (src) => {
   if (!src || src.includes('?')) return src;
   return `${src}?v=${ASSET_VERSION}`;
@@ -2575,6 +2575,55 @@ function applySpotTagsToJsonLd(jsonLdData, tags) {
 }
 window.applySpotTagsToJsonLd = applySpotTagsToJsonLd;
 
+function getSpotMethodsList(spot, dictEntry = null) {
+    const entry = dictEntry || (spot && typeof getSpotDictionaryEntry === 'function' ? getSpotDictionaryEntry(spot) : null);
+    const raw = (entry && entry.method != null && entry.method !== '')
+        ? entry.method
+        : (spot && spot.method != null ? spot.method : null);
+    if (!raw) return [];
+    const arr = Array.isArray(raw)
+        ? raw
+        : String(raw).split(/[、,，/／・\n]+/);
+    const seen = new Set();
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+        const m = String(arr[i] == null ? '' : arr[i]).trim();
+        if (!m || seen.has(m)) continue;
+        seen.add(m);
+        out.push(m);
+    }
+    return out;
+}
+window.getSpotMethodsList = getSpotMethodsList;
+
+function applySpotMethodsToJsonLd(jsonLdData, methods) {
+    if (!jsonLdData || !Array.isArray(methods) || methods.length === 0) return jsonLdData;
+    const cleanMethods = [...new Set(methods.map(m => String(m || '').trim()).filter(Boolean))];
+    if (cleanMethods.length === 0) return jsonLdData;
+
+    const existingKw = typeof jsonLdData.keywords === 'string'
+        ? jsonLdData.keywords.split(/[,、]/).map(s => s.trim()).filter(Boolean)
+        : (Array.isArray(jsonLdData.keywords) ? jsonLdData.keywords.map(s => String(s || '').trim()).filter(Boolean) : []);
+    const mergedKw = [...new Set([...existingKw, ...cleanMethods])];
+    if (mergedKw.length > 0) {
+        jsonLdData.keywords = mergedKw.join(', ');
+    }
+
+    const baseProps = Array.isArray(jsonLdData.additionalProperty)
+        ? jsonLdData.additionalProperty.filter(p => !(p && p.name === '主な釣法'))
+        : [];
+    jsonLdData.additionalProperty = [
+        ...baseProps,
+        ...cleanMethods.map(method => ({
+            "@type": "PropertyValue",
+            "name": "主な釣法",
+            "value": method
+        }))
+    ];
+    return jsonLdData;
+}
+window.applySpotMethodsToJsonLd = applySpotMethodsToJsonLd;
+
 // 淡水スポット判定（tagsの「淡水」「海水」「汽水」を最優先し、未設定時は内陸判定にフォールバック）
 function isFreshwaterSpot(spot) {
     if (!spot) return false;
@@ -2936,6 +2985,8 @@ function updateSeoMeta() {
             }
         }
         applySpotTagsToJsonLd(jsonLdData, targetSpotTags);
+        const targetSpotMethods = getSpotMethodsList(targetSpot, dictEntry);
+        applySpotMethodsToJsonLd(jsonLdData, targetSpotMethods);
 
         const script = document.createElement('script');
         script.setAttribute('type', 'application/ld+json');
