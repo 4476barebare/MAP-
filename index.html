@@ -79,7 +79,7 @@
   <!-- 0ms同期SEOブートストラップ（生HTMLの静的canonical="/"を廃止し、外部通信ゼロで正規URL・基本メタを即時確定） -->
   <script>
     (function() {
-      window.__ASSET_VERSION__ = '20261224c';
+      window.__ASSET_VERSION__ = '20261230';
       var SITE_ORIGIN = 'https://turiiko-navi.com';
       var REGION_ALIAS = { KANTO: '関東地方' };
       // 単独guideクエリマップ（全13エリアを/?guide=エリア名で独立表示・インデックス対象化）
@@ -310,7 +310,7 @@
   <link rel="preload" href="/lib/leaflet/leaflet.js?v=1.9.4" as="script">
   <link rel="preload" href="/js/regionLoader.js?v=20261224c" as="script">
 
-  <link rel="stylesheet" href="/css/main.css?v=20261224">
+  <link rel="stylesheet" href="/css/main.css?v=20261230">
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css?v=1.9.4"/>
 
   <!-- Google tag (gtag.js) - GA4 -->
@@ -419,6 +419,10 @@
     <div id="spot-week-v2" class="spot-week-v2"></div>
   </div>
 </section>
+<!-- 👇 SPOT画面専用：タイドグラフ（潮見表）表示ボタン（zoomあり・非内陸スポットで最速表示） -->
+<div id="spot-tide-cta-wrap" class="spot-tide-cta-wrap" style="display: none;">
+  <button type="button" id="spot-tide-cta-btn" class="spot-nav-card-btn spot-tide-cta-btn" aria-label="地図へ戻ってタイドグラフ（潮見表）を表示"></button>
+</div>
 <!-- 👇 サイト案内（「釣り行こNAVI」の特徴と使い方：REGION画面のみ表示・Safari誤判定防止のためdetails折りたたみ） -->
 <aside class="access-info" id="siteGuideBox" aria-label="サイト案内">
   <details id="default-site-guide" class="site-guide-details">
@@ -469,7 +473,7 @@
 
 <!-- 👇 SPOT画面専用：エリア画面（Phase1）に戻るリンクボタン（明日ランキング直下） -->
 <div id="spot-back-to-area-wrap" class="spot-back-to-area-wrap" style="display: none;">
-  <a id="spot-back-to-area-btn" class="spot-back-to-area-btn" href="/"></a>
+  <a id="spot-back-to-area-btn" class="spot-nav-card-btn spot-back-to-area-btn" href="/"></a>
 </div>
 
 <aside id="area-guide" class="guide-collapse collapsed-mode" style="display: none;"></aside>
