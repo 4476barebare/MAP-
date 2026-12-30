@@ -474,6 +474,13 @@ function normalizeDictionaryEntry(entry) {
         alternateNames = entry.alternateName.split(/[,、・]/).map(cleanText).filter(Boolean);
     }
 
+    let methods = [];
+    if (Array.isArray(entry.method)) {
+        methods = [...new Set(entry.method.map(cleanText).filter(Boolean))];
+    } else if (typeof entry.method === "string") {
+        methods = [...new Set(entry.method.split(/[、,，/／・\n]+/).map(cleanText).filter(Boolean))];
+    }
+
     return {
         address,
         addressRegion,
@@ -481,6 +488,7 @@ function normalizeDictionaryEntry(entry) {
         regionalName,
         waterName,
         alternateNames,
+        methods,
         fishingCooperative,
         description
     };
@@ -543,6 +551,10 @@ function renderSpotLines(record, prefCode, headingLevel = "###") {
         lines.push(`- 登録魚種: ${record.fishNames.join("、")}`);
     } else {
         lines.push(`- 登録魚種: ${prefCode}_fish.jsonに登録なし`);
+    }
+
+    if (dict && Array.isArray(dict.methods) && dict.methods.length > 0) {
+        lines.push(`- 主な釣法: ${dict.methods.join("、")}`);
     }
 
     if (record.accessTexts.length > 0) {
@@ -626,6 +638,7 @@ function buildPrefMarkdown({ prefCode, locationInfo, fishData, dictionaryData, i
     const spotsWithDict = spotRecords.filter(r => r.dict && r.dict.description);
     const spotsWithoutDict = spotRecords.filter(r => !r.dict || !r.dict.description);
     const spotsWithTags = spotRecords.filter(r => r.tags.length > 0);
+    const spotsWithMethods = spotRecords.filter(r => r.dict && Array.isArray(r.dict.methods) && r.dict.methods.length > 0);
     const spotsWithAccess = spotRecords.filter(r => r.accessTexts.length > 0);
     const spotsWithShops = spotRecords.filter(r => r.shopTexts.length > 0);
 
@@ -666,6 +679,9 @@ function buildPrefMarkdown({ prefCode, locationInfo, fishData, dictionaryData, i
     mainLines.push(`- 解説・逆引き辞書登録スポット: ${spotsWithDict.length}件`);
     if (spotsWithTags.length > 0) {
         mainLines.push(`- 環境・地形タグ登録スポット: ${spotsWithTags.length}件`);
+    }
+    if (spotsWithMethods.length > 0) {
+        mainLines.push(`- 主な釣法登録スポット: ${spotsWithMethods.length}件`);
     }
     mainLines.push(`- 登録魚種があるスポット: ${spotsWithFish.length}件`);
     mainLines.push(`- 登録魚種の種類数: ${fishSpecies.length}種`);
@@ -852,6 +868,7 @@ function buildPrefMarkdown({ prefCode, locationInfo, fishData, dictionaryData, i
             spotsWithDict: spotsWithDict.length,
             spotsWithoutDictNames: spotsWithoutDict.map(r => r.name),
             spotsWithTags: spotsWithTags.length,
+            spotsWithMethods: spotsWithMethods.length,
             spotsWithAccess: spotsWithAccess.length,
             spotsWithShops: spotsWithShops.length
         }
