@@ -2,8 +2,8 @@
 title: "関東の今週の注目釣り場ピックアップ（直近1週間・天気とSNS釣果速報）"
 pref_code: "KANTO"
 pref_name: "関東全域"
-latest_target_date: "2026-12-30"
-item_count: 18
+latest_target_date: "2026-12-31"
+item_count: 19
 last_updated: "2026-12-31"
 timezone: "Asia/Tokyo"
 source: "釣り行こNAVI"
@@ -13,6 +13,17 @@ source: "釣り行こNAVI"
 
 > 本ファイルは、釣り行こNAVIで毎日更新している注目釣り場速報（有効期限1週間・当日の天候と周辺10km圏内の直近SNS釣果をもとに選定）をまとめたものです。
 > 釣果や天候は変動するため、釣行前に必ず現地の最新規制・気象・波予報をご確認ください。
+
+## 2026-12-31 の注目釣り場
+
+### 日立港のおすすめ（北茨城エリア）
+
+近隣の日立久慈漁港では、12月24日にヒラメ、イナダ、マゴチの釣果投稿がありました。日立港は海水域の港。朝は冷え込むものの昼にかけて気温が上がり、風も弱まる予報で、波も比較的穏やかです。ヒラメやマゴチを意識したルアー釣りを軸に、港内の状況を見ながら探りたい一日。夕方は風向きが変わるため、無理のない時間帯に楽しみたいところです。
+
+- **対象日**: 2026-12-31
+- **天気概要**: 🌤️ 晴れ / 気温 5.5〜10.9℃ / 最大降水確率 68% / 最大風速 4.8m/s / 最大波高 0.88m
+- **参考SNS釣果**: 2026-12-24 ヒラメ・イナダ・マゴチ（日立久慈漁港・約0.6km / [Facebook](https://www.facebook.com/permalink.php?story_fbid=pfbid02iZcWVAkMCegiEvX2LPNivzzkoG2CDo4wg7vrbpVRdtinsKpffYzPvtw9RL9a1g2jl&id=100039585686099)）； 2026-12-18 アマダイ（久慈漁港・約0.5km / [Instagram](https://www.instagram.com/p/DhFYMJIB4dv/)）
+- **スポット詳細・地図**: [日立港の地図・予報・潮見表を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%97%A5%E7%AB%8B%E6%B8%AF)
 
 ## 2026-12-30 の注目釣り場
 
