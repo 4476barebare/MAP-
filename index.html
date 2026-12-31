@@ -308,9 +308,9 @@
   <link rel="preconnect" href="https://cyberjapandata.gsi.go.jp" crossorigin>
   <link rel="dns-prefetch" href="https://cyberjapandata.gsi.go.jp">
   <link rel="preload" href="/lib/leaflet/leaflet.js?v=1.9.4" as="script">
-  <link rel="preload" href="/js/regionLoader.js?v=20261230d" as="script">
+  <link rel="preload" href="/js/regionLoader.js?v=20270101" as="script">
 
-  <link rel="stylesheet" href="/css/main.css?v=20261230d">
+  <link rel="stylesheet" href="/css/main.css?v=20270101">
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css?v=1.9.4"/>
 
   <!-- Google tag (gtag.js) - GA4 -->
@@ -445,6 +445,8 @@
 </aside>
 <!-- 👇 スポット詳細・アクセス情報表示エリア（SPOT画面のみ表示） -->
 <aside class="access-info" id="accessInfoBox" aria-label="スポット詳細・アクセス情報" style="display: none;"></aside>
+<!-- 👇 SPOT画面専用：周辺の釣行動画（YouTube最新1本遅延埋め込み＋オンデマンド一覧） -->
+<aside id="spot-youtube-section" class="spot-youtube-section" aria-label="周辺の釣行動画" style="display: none;"></aside>
 <!-- 👇 SPOT画面専用：method連動 動的アフィリエイト（2商品縦並び）＋関連記事カード（最大2件） -->
 <aside id="spot-dynamic-af-section" class="spot-dynamic-af-section" aria-label="おすすめ釣具・関連ガイド" style="display: none;"></aside>
 <!-- 👇 SPOT画面専用：周辺の釣り場スポットリンクカード（ランキング直上・最大2件／10km以内なし時は最寄り1件） -->
@@ -579,12 +581,12 @@
       <h2>2. 掲載情報について</h2>
       <p>掲載している釣りスポット情報は、公開情報および独自調査に基づくものであり、現地の状況（立入可否・規制・安全性・工事等）により変更される場合があります。利用前に必ず現地の最新情報をご確認ください。</p>
       <h2>3. 釣行データについて</h2>
-      <p>当サイトの釣行データは過去の記録に基づくものであり、現在の釣果や釣りの可否を保証するものではありません。また海洋環境や生態系の状態を保証するものではありません。</p>
+      <p>当サイトの釣行データは公開SNS投稿・YouTube動画等の過去の記録に基づくものであり、現在の釣果や釣りの可否を保証するものではありません。また海洋環境や生態系の状態を保証するものではありません。掲載リンク・埋め込みの修正や取り下げをご希望の投稿者様は、お問い合わせ窓口よりご連絡ください。</p>
       <h2>4. 安全について</h2>
       <p>釣りを行う際は安全に十分配慮してください。釣り場所によっては管理者の許可が必要な場合があります。必ず現地のルールに従ってください。</p>
       <h2>5. 広告・アフィリエイトプログラムについて</h2>
       <p>当サイトは、もしもアフィリエイト、A8.net、楽天市場等のアフィリエイトプログラムに参加しており、適格販売により収入を得ています。リンク先の商品・サービスに関するご購入手続きやお問い合わせは、各販売店・提供元へ直接お願いいたします。</p>
-      <p>最終更新日：2026年12月10日</p>
+      <p>最終更新日：2027年1月1日</p>
     </div>
 
     <!-- お問い合わせ -->
@@ -798,9 +800,9 @@ window.detachSiteGuideBox = function() {
 <!-- ★ deferを付けず実行順序を100%維持（Leaflet・polyline-encodedは自前配信、regionLoader.jsは全画面必須の共通コア） -->
 <script src="/lib/leaflet/leaflet.js?v=1.9.4"></script>
 <script src="/lib/leaflet/Polyline.encoded.js?v=0.0.9"></script>
-<script src="/js/header.js?v=20261231"></script>
+<script src="/js/header.js?v=20270101"></script>
 <script src="/js/dailyRecFeed.js?v=20261231"></script>
-<script src="/js/regionLoader.js?v=20261230d"></script>
+<script src="/js/regionLoader.js?v=20270101"></script>
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
 </body>
