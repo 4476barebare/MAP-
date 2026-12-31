@@ -664,15 +664,20 @@ window.detachSiteGuideBox = function() {
   }
 };
 
-// PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」「注目釣り場一面記事」の物理退避とH1タグ/テキストの反映を即座に行う
+// PREF/AREA/SPOTのURL直打ち時は初期描画時点で「特徴と使い方」「注目釣り場一面記事」「関東トップランキング・根拠モーダル」を物理退避し、H1タグ/テキストとスポット最小枠を0msで確定する
 (function() {
   const initialParams = new URLSearchParams(window.location.search);
   const initialGuide = typeof window.resolveGuideArea === 'function' ? window.resolveGuideArea(initialParams) : null;
-  const initHasPref = !!(initialParams.get('pref') || initialGuide);
-  const initHasArea = !!(initialParams.get('area') || initialGuide);
-  const initHasSpot = !!initialParams.get('spot');
+  const initPrefName = (initialParams.get('pref') || (initialGuide ? initialGuide.pref : '') || '').trim();
+  const initAreaName = (initialParams.get('area') || (initialGuide ? initialGuide.area : '') || '').trim();
+  const initSpotName = (initialParams.get('spot') || '').trim();
+  const initHasPref = !!initPrefName;
+  const initHasArea = !!initAreaName;
+  const initHasSpot = !!initSpotName;
+  const recSec0 = document.getElementById('fishing-recommend-section');
   const recTitle0 = document.getElementById('spot-ranking-title');
   const recContainer0 = document.getElementById('spot-ranking-container');
+  const basisModal0 = document.getElementById('rankingBasisModal');
   const basisTitle0 = document.getElementById('rankingBasisModalTitle');
   const basisBody0 = document.getElementById('rankingBasisBody');
   const dailyRecSec0 = document.getElementById('daily-rec-section');
@@ -695,6 +700,61 @@ window.detachSiteGuideBox = function() {
       title: window._initialSsgRanking.basisTitle,
       html: window._initialSsgRanking.basisHtml
     };
+    // 関東トップのSSGランキング＆選出根拠モーダルを0msで退避・空化（外部JS遅延・欠落時でもトップ丸コピー重複を完全防止）
+    if (recSec0) recSec0.style.display = 'none';
+    if (recTitle0) recTitle0.textContent = '';
+    if (recContainer0) recContainer0.innerHTML = '';
+    if (basisModal0 && !window._detachedRankingBasisContent) {
+      const basisContent0 = basisModal0.querySelector('.modal-content');
+      if (basisContent0 && basisContent0.parentNode) {
+        window._detachedRankingBasisContent = basisContent0;
+        basisContent0.remove();
+      }
+    }
+    if (initHasPref && initHasArea && !initHasSpot) {
+      window._rankingClearedByArea = true;
+      if (basisTitle0) basisTitle0.textContent = '';
+      if (basisBody0) basisBody0.innerHTML = '';
+    }
+    // SPOT直打ち時：外部JS到着前でも唯一のH1と固有紹介・エリア戻り導線を0msで確定（spotLoader.js起動時に完全版へ置換）
+    if (initHasSpot) {
+      const accessBox0 = document.getElementById('accessInfoBox');
+      if (accessBox0) {
+        let mainBlock0 = document.getElementById('spot-access-main');
+        if (!mainBlock0 || mainBlock0.parentNode !== accessBox0) {
+          mainBlock0 = document.createElement('div');
+          mainBlock0.id = 'spot-access-main';
+          accessBox0.insertBefore(mainBlock0, accessBox0.firstChild);
+        }
+        const headerWrap0 = document.createElement('div');
+        headerWrap0.className = 'spot-header-wrap';
+        const h1El0 = document.createElement('h1');
+        h1El0.className = 'spot-main-title';
+        const nameSpan0 = document.createElement('span');
+        nameSpan0.className = 'spot-main-name';
+        nameSpan0.textContent = initSpotName;
+        h1El0.appendChild(nameSpan0);
+        headerWrap0.appendChild(h1El0);
+        const descP0 = document.createElement('p');
+        descP0.className = 'spot-description';
+        descP0.textContent = initPrefName + initAreaName + 'にある「' + initSpotName + '」の釣りポイント、対象魚やアクセス情報を空撮マップで解説。最新釣果・ピンポイント天気・潮見表を写真地図で掲載。';
+        mainBlock0.innerHTML = '';
+        mainBlock0.appendChild(headerWrap0);
+        mainBlock0.appendChild(descP0);
+        accessBox0.style.display = 'block';
+      }
+      if (initHasPref && initHasArea) {
+        const backAreaWrap0 = document.getElementById('spot-back-to-area-wrap');
+        const backAreaBtn0 = document.getElementById('spot-back-to-area-btn');
+        if (backAreaWrap0 && backAreaBtn0) {
+          const areaHref0 = (typeof window.buildGuideAreaUrl === 'function' && window.buildGuideAreaUrl(initAreaName))
+            || ('/?region=' + encodeURIComponent('関東地方') + '&pref=' + encodeURIComponent(initPrefName) + '&area=' + encodeURIComponent(initAreaName));
+          backAreaBtn0.setAttribute('href', areaHref0);
+          backAreaBtn0.textContent = '← ' + initAreaName + 'の釣り場マップへ戻る';
+          backAreaWrap0.style.display = 'block';
+        }
+      }
+    }
   } else if (dailyRecSec0) {
     // REGION直打ち時：折りたたみ状態を0msで適用してチラつきを防止
     try {
@@ -713,16 +773,6 @@ window.detachSiteGuideBox = function() {
       belowMapEl.classList.add('is-pref-layout');
     }
   }
-  // AREA直打ち時はPREF/REGIONとの重複テキスト排除のため、県ランキング＆選出根拠モーダルを即座に空化・非表示にする
-  if (initHasPref && initHasArea && !initHasSpot) {
-    const recSec = document.getElementById('fishing-recommend-section');
-    window._rankingClearedByArea = true;
-    if (recSec) recSec.style.display = 'none';
-    if (recTitle0) recTitle0.textContent = '';
-    if (recContainer0) recContainer0.innerHTML = '';
-    if (basisTitle0) basisTitle0.textContent = '';
-    if (basisBody0) basisBody0.innerHTML = '';
-  }
   syncPageMainHeading(initialParams);
 })();
 </script>
@@ -730,8 +780,8 @@ window.detachSiteGuideBox = function() {
 <!-- ★ deferを付けず実行順序を100%維持（Leaflet・polyline-encodedは自前配信、regionLoader.jsは全画面必須の共通コア） -->
 <script src="/lib/leaflet/leaflet.js?v=1.9.4"></script>
 <script src="/lib/leaflet/Polyline.encoded.js?v=0.0.9"></script>
-<script src="/js/header.js?v=20261224"></script>
-<script src="/js/dailyRecFeed.js?v=20261224b"></script>
+<script src="/js/header.js?v=20261231"></script>
+<script src="/js/dailyRecFeed.js?v=20261231"></script>
 <script src="/js/regionLoader.js?v=20261230d"></script>
 <!-- areaLoader.js / prefLoader.js / spotLoader.js は画面種別に応じて regionLoader.js から動的ロード -->
 
