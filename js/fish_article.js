@@ -93,6 +93,7 @@ function getSonarAgeScale(dateStr) {
 
 function getSnsColorClass(source) {
     const s = String(source || '').toLowerCase();
+    if (s.includes('youtube')) return 'sns-youtube';
     if (s.includes('instagram')) return 'sns-instagram';
     if (s === 'x' || s.includes('twitter')) return 'sns-x';
     if (s.includes('facebook')) return 'sns-facebook';
@@ -197,11 +198,68 @@ function formatCatchDateJP(dateStr) {
 function resolveSnsSourceName(item) {
     if (item && item.source) return String(item.source).trim();
     const url = String(item?.url || '').toLowerCase();
+    if (url.includes('youtube.com') || url.includes('youtu.be')) return 'YouTube';
     if (url.includes('instagram.com')) return 'Instagram';
     if (url.includes('x.com') || url.includes('twitter.com')) return 'X';
     if (url.includes('threads.net') || url.includes('threads.com')) return 'Threads';
     if (url.includes('facebook.com')) return 'Facebook';
     return 'SNS';
+}
+
+// ★ YouTube動画ID抽出ヘルパー
+function extractArticleYouTubeVideoId(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u) return '';
+    let m = u.match(/[?&]v=([A-Za-z0-9_-]{8,15})/);
+    if (m) return m[1];
+    m = u.match(/youtu\.be\/([A-Za-z0-9_-]{8,15})/);
+    if (m) return m[1];
+    m = u.match(/youtube\.com\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{8,15})/);
+    if (m) return m[1];
+    return '';
+}
+
+// ★ 検索ボット・計測ボット判定（iframe遅延読み込み保護用）
+function isArticleSearchBot() {
+    if (typeof window.isSearchBot === 'function') {
+        try { return Boolean(window.isSearchBot()); } catch (e) {}
+    }
+    const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+    return /bot|crawl|spider|slurp|lighthouse|pagespeed|gtmetrix|headless/i.test(ua);
+}
+
+// ★ 記事ページ用：YouTube直近30日データの安全取得（header.jsキャッシュ優先・フォールバック対応）
+function fetchArticleYoutubeRecentData(regionCode) {
+    const targetRegion = regionCode || window._articleRegionCode || window.TARGET_REGION_CODE || 'KANTO';
+    if (typeof window.loadYoutubeRecentData === 'function') {
+        return window.loadYoutubeRecentData(targetRegion)
+            .then(list => (Array.isArray(list) ? list : []))
+            .catch(() => []);
+    }
+    const prefix = resolveSiteRootPrefix();
+    return fetch(`${prefix}ai-data/${targetRegion}_youtube_recent.json`, { priority: 'low' })
+        .then(res => (res && res.ok ? res.json() : []))
+        .then(data => (Array.isArray(data) ? data : []))
+        .catch(() => []);
+}
+
+// ★ 記事ページ用：SNS(X/Meta)＋YouTube直近30日の統合取得
+function fetchArticleCombinedCatchData(regionCode) {
+    const targetRegion = regionCode || window._articleRegionCode || window.TARGET_REGION_CODE || 'KANTO';
+    if (typeof window.loadCombinedSnsCatchData === 'function') {
+        return window.loadCombinedSnsCatchData(targetRegion)
+            .then(list => (Array.isArray(list) ? list : []))
+            .catch(() => []);
+    }
+    return Promise.all([
+        typeof window.loadSnsCatchData === 'function'
+            ? window.loadSnsCatchData(targetRegion).catch(() => [])
+            : Promise.resolve([]),
+        fetchArticleYoutubeRecentData(targetRegion)
+    ]).then(([snsList, ytList]) => [
+        ...(Array.isArray(snsList) ? snsList : []),
+        ...(Array.isArray(ytList) ? ytList : [])
+    ]);
 }
 
 // ★ 対象魚種に応じたソナー設定を取得
@@ -403,6 +461,11 @@ window.renderSnsNearestSpotCards = function(targetContainer, maxCount = 1, targe
         const altText = `${safeSpot}の画像`;
         const safeDate = String(item.dateText).replace(/[<>&"']/g, '');
         const safeSource = String(item.sourceName).replace(/[<>&"']/g, '');
+        const isYoutube = safeSource.toLowerCase().includes('youtube');
+        const cardClass = isYoutube ? 'menu-card is-youtube-card' : 'menu-card';
+        const statusText = isYoutube
+            ? `この付近で${safeDate} YouTubeで釣行動画あり`
+            : `この付近で${safeDate} ${safeSource}で投稿あり`;
         const posStyle = item.objectPosition ? ` style="object-position: ${item.objectPosition};"` : '';
         const onErrorAttr = item.fallbackThumbUrl
             ? ` onerror="this.onerror=null;this.src='${item.fallbackThumbUrl}';"`
@@ -410,13 +473,13 @@ window.renderSnsNearestSpotCards = function(targetContainer, maxCount = 1, targe
 
         return `
 <div class="sns-spot-wrap">
-  <a href="${item.href}" class="menu-card">
+  <a href="${item.href}" class="${cardClass}">
     <div class="menu-thumb">
       <img src="${item.thumbUrl}" alt="${altText}" loading="lazy" decoding="async"${posStyle}${onErrorAttr}>
       <span class="thumb-attribution">Leaflet | © 国土地理院</span>
     </div>
     <div class="menu-text">
-      <h2>${fullSpotTitle}<br>この付近で${safeDate} ${safeSource}で投稿あり</h2>
+      <h2>${fullSpotTitle}<br>${statusText}</h2>
     </div>
   </a>
 </div>`;
@@ -764,6 +827,326 @@ window.renderSpotCardsByName = function(targetContainer, spotNames, options = {}
     opt.spot = Array.isArray(spotNames) ? spotNames.join(',') : String(spotNames || '');
     return window.renderRegisteredFishSpotCards(targetContainer, opt.count ?? null, opt.index ?? null, opt);
 };
+
+
+// ==========================================
+// ★ 記事ページ用：対象魚・エリア別の直近YouTube釣行動画プレイヤー枠
+// ・SPOT画面（#spot-youtube-section）と完全統一デザイン
+// ・IntersectionObserver遅延iframe生成（初期表示・LCP非阻害）＋ボット時は軽量リンク表示
+// ・2本目以降は折りたたみリストの行タップで1枠プレイヤーを差し替え再生
+// ==========================================
+window._articleYoutubeRecent = [];
+
+function normalizeArticleYoutubeVideos(rawList, options = {}) {
+    const list = Array.isArray(rawList) ? rawList : [];
+    const filterFishRaw = String(options.fish || '').trim();
+    const filterFishArray = filterFishRaw
+        ? filterFishRaw.split(/[・,、／/]/).map(f => normalizeFishName(f)).filter(Boolean)
+        : (Array.isArray(options.targetFishArray) ? options.targetFishArray : []);
+    const filterAreaRaw = String(options.area || '').trim();
+    const filterAreas = filterAreaRaw
+        ? filterAreaRaw.split(/[,、]/).map(a => a.trim()).filter(Boolean)
+        : [];
+    const filterPrefRaw = String(options.pref || '').trim().toUpperCase();
+    const filterPrefs = filterPrefRaw
+        ? filterPrefRaw.split(/[,、]/).map(p => p.trim()).filter(Boolean)
+        : [];
+    const maxCount = Math.max(1, Math.min(20, Number(options.max) || 10));
+
+    const byVid = new Map();
+
+    for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const src = String(item.source || '').toLowerCase();
+        const url = String(item.url || '').trim();
+        if (!src.includes('youtube') && !url.toLowerCase().includes('youtube.com') && !url.toLowerCase().includes('youtu.be')) {
+            continue;
+        }
+        const vid = extractArticleYouTubeVideoId(url);
+        if (!vid) continue;
+
+        if (filterFishArray.length > 0 && !isTargetFishMatched(item.fish || '', filterFishArray)) {
+            continue;
+        }
+        if (filterPrefs.length > 0) {
+            const itemPref = String(item.pref || '').trim().toUpperCase();
+            if (!itemPref || !filterPrefs.includes(itemPref)) continue;
+        }
+        if (filterAreas.length > 0) {
+            const areaStr = String(item.area_name || '').trim();
+            const hitArea = filterAreas.some(a => areaStr.includes(a));
+            if (!hitArea) continue;
+        }
+
+        const dateStr = String(item.date || '').trim().replace(/-/g, '/');
+        const dateKey = dateStr.slice(0, 10);
+        const fishes = String(item.fish || '')
+            .split(/[・,、／/]/)
+            .map(s => s.trim())
+            .filter(Boolean);
+        const methods = Array.isArray(item.method)
+            ? item.method.map(m => String(m || '').trim()).filter(Boolean)
+            : (item.method ? [String(item.method).trim()] : []);
+
+        const existing = byVid.get(vid);
+        if (!existing) {
+            byVid.set(vid, {
+                vid,
+                url: url || `https://www.youtube.com/watch?v=${vid}`,
+                dateStr,
+                dateKey,
+                areaName: String(item.area_name || '').trim(),
+                channelName: String(item.channel_name || '').trim(),
+                fishSet: new Set(fishes),
+                methodSet: new Set(methods)
+            });
+        } else {
+            fishes.forEach(f => existing.fishSet.add(f));
+            methods.forEach(m => existing.methodSet.add(m));
+            if (dateKey > existing.dateKey) {
+                existing.dateKey = dateKey;
+                existing.dateStr = dateStr;
+            }
+        }
+    }
+
+    return [...byVid.values()]
+        .sort((a, b) => b.dateKey.localeCompare(a.dateKey))
+        .slice(0, maxCount)
+        .map(v => ({
+            vid: v.vid,
+            url: v.url,
+            dateStr: v.dateStr,
+            areaName: v.areaName || '関東周辺',
+            channelName: v.channelName,
+            fishes: [...v.fishSet],
+            methods: [...v.methodSet].slice(0, 2)
+        }));
+}
+
+function mountArticleYoutubeIframe(playerWrap, video) {
+    if (!playerWrap || !video || !video.vid) return;
+    if (playerWrap.dataset.loadedVid === video.vid) return;
+    playerWrap.dataset.loadedVid = video.vid;
+
+    const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.vid)}?rel=0&modestbranding=1`;
+    const titleLabel = `${video.areaName || '関東'}の釣行動画（${video.fishes.join('・') || '釣果'}）`;
+
+    playerWrap.innerHTML = `<iframe class="article-yt-iframe" src="${escapeArticleHtml(embedUrl)}" title="${escapeArticleHtml(titleLabel)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+}
+
+window.renderArticleYouTubeSection = function(targetContainer, options = {}) {
+    const container = typeof targetContainer === 'string'
+        ? document.querySelector(targetContainer)
+        : targetContainer;
+    if (!container) return false;
+
+    const opt = (options && typeof options === 'object') ? options : {};
+    const rawList = Array.isArray(opt.videos)
+        ? opt.videos
+        : (Array.isArray(window._articleYoutubeRecent) && window._articleYoutubeRecent.length > 0
+            ? window._articleYoutubeRecent
+            : (window._articleSnsCatches || []));
+
+    const videos = normalizeArticleYoutubeVideos(rawList, {
+        fish: opt.fish ?? container.getAttribute('data-fish') ?? '',
+        area: opt.area ?? container.getAttribute('data-area') ?? '',
+        pref: opt.pref ?? container.getAttribute('data-pref') ?? '',
+        max: opt.max ?? container.getAttribute('data-max') ?? 10,
+        targetFishArray: opt.targetFishArray || window._articleTargetFishArray || []
+    });
+
+    if (videos.length === 0) {
+        container.innerHTML = '';
+        return false;
+    }
+
+    const fishLabelRaw = String(opt.fish || container.getAttribute('data-fish') || window._articleDisplayFishStr || '').trim();
+    const fishLabel = fishLabelRaw
+        ? fishLabelRaw.split(/[・,、／/]/).map(s => s.trim()).filter(Boolean).join('・')
+        : '';
+    const headingAttr = container.getAttribute('data-heading');
+    const headingText = headingAttr !== null
+        ? String(headingAttr).trim()
+        : (fishLabel ? `最近の${fishLabel}釣行動画（YouTube）` : '最近の関東釣行動画（YouTube）');
+
+    const isBot = isArticleSearchBot();
+    const initialVideo = videos[0];
+
+    const renderMetaHtml = (v) => {
+        const fishText = v.fishes.length > 0 ? v.fishes.join('・') : (fishLabel || '釣果あり');
+        const methodChips = v.methods.map(m => `<span class="article-yt-method-chip">${escapeArticleHtml(m)}</span>`).join('');
+        const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(v.vid)}`;
+        return `
+      <div class="article-yt-fish-row">
+        <div class="article-yt-fish-main">
+          <span class="article-yt-fish-name">${escapeArticleHtml(fishText)}</span>
+          ${methodChips}
+        </div>
+        <a class="article-yt-ext-link" href="${escapeArticleHtml(watchUrl)}" target="_blank" rel="noopener noreferrer">YouTubeで見る ↗</a>
+      </div>
+      <div class="article-yt-sub-row">
+        <span class="article-yt-date">${escapeArticleHtml(v.dateStr || '')}</span>
+        <span class="article-yt-place">${escapeArticleHtml(v.areaName || '')}</span>
+        <span class="article-yt-channel">${escapeArticleHtml(v.channelName || '')}</span>
+      </div>`;
+    };
+
+    const moreCount = Math.max(0, videos.length - 1);
+    const moreBtnHtml = moreCount > 0
+        ? `<button type="button" class="article-yt-more-btn" aria-expanded="false">他の釣行動画を見る（全${videos.length}本）</button>
+           <div class="article-yt-list" style="display:none;"></div>`
+        : '';
+
+    const playerInnerHtml = isBot
+        ? `<div class="article-yt-bot-note">YouTube実釣動画（${escapeArticleHtml(initialVideo.dateStr || '')} / ${escapeArticleHtml(initialVideo.areaName || '')}）</div>`
+        : `<div class="article-yt-placeholder">動画を読み込み中...</div>`;
+
+    container.innerHTML = `
+<div class="article-yt-card">
+  <div class="article-yt-head">
+    <h3 class="article-yt-heading">${escapeArticleHtml(headingText)}</h3>
+    <span class="article-yt-head-meta">直近30日・関東</span>
+  </div>
+  <div class="article-yt-player-wrap${isBot ? ' is-bot' : ''}">
+    ${playerInnerHtml}
+  </div>
+  <div class="article-yt-meta">
+    ${renderMetaHtml(initialVideo)}
+  </div>
+  ${moreBtnHtml}
+</div>`;
+
+    const playerWrap = container.querySelector('.article-yt-player-wrap');
+    const metaBox = container.querySelector('.article-yt-meta');
+    const moreBtn = container.querySelector('.article-yt-more-btn');
+    const listBox = container.querySelector('.article-yt-list');
+
+    let activeVid = initialVideo.vid;
+
+    const selectVideo = (v) => {
+        if (!v) return;
+        activeVid = v.vid;
+        if (!isBot && playerWrap) {
+            mountArticleYoutubeIframe(playerWrap, v);
+        }
+        if (metaBox) {
+            metaBox.innerHTML = renderMetaHtml(v);
+        }
+        if (listBox) {
+            listBox.querySelectorAll('.article-yt-row').forEach(row => {
+                const isPlaying = row.dataset.vid === activeVid;
+                row.classList.toggle('is-playing', isPlaying);
+                const badge = row.querySelector('.article-yt-row-status');
+                if (badge) badge.textContent = isPlaying ? '再生中' : '再生';
+            });
+        }
+    };
+
+    if (!isBot && playerWrap) {
+        if ('IntersectionObserver' in window) {
+            const obs = new IntersectionObserver((entries) => {
+                if (entries.some(e => e.isIntersecting)) {
+                    obs.disconnect();
+                    const current = videos.find(v => v.vid === activeVid) || initialVideo;
+                    mountArticleYoutubeIframe(playerWrap, current);
+                }
+            }, { rootMargin: '250px 0px' });
+            obs.observe(playerWrap);
+        } else {
+            mountArticleYoutubeIframe(playerWrap, initialVideo);
+        }
+    }
+
+    if (moreBtn && listBox) {
+        let listRendered = false;
+        moreBtn.addEventListener('click', () => {
+            const isOpen = moreBtn.classList.toggle('is-open');
+            moreBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            listBox.style.display = isOpen ? 'flex' : 'none';
+
+            if (isOpen && !listRendered) {
+                listRendered = true;
+                listBox.innerHTML = videos.map(v => {
+                    const isPlaying = v.vid === activeVid;
+                    const fishText = v.fishes.length > 0 ? v.fishes.join('・') : (fishLabel || '釣果あり');
+                    const methodTag = v.methods[0]
+                        ? `<span class="article-yt-method-chip">${escapeArticleHtml(v.methods[0])}</span>`
+                        : '';
+                    const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(v.vid)}`;
+                    return `
+<div class="article-yt-row${isPlaying ? ' is-playing' : ''}" data-vid="${escapeArticleHtml(v.vid)}" role="button" tabindex="0">
+  <div class="article-yt-row-top">
+    <div class="article-yt-row-fish-wrap">
+      <span class="article-yt-row-fish">${escapeArticleHtml(fishText)}</span>
+      ${methodTag}
+    </div>
+    <div class="article-yt-row-actions">
+      <span class="article-yt-row-status">${isPlaying ? '再生中' : '再生'}</span>
+      <a class="article-yt-row-ext" href="${escapeArticleHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" aria-label="YouTubeで開く" title="YouTubeで開く">↗</a>
+    </div>
+  </div>
+  <div class="article-yt-row-sub">
+    <span class="article-yt-row-date">${escapeArticleHtml(v.dateStr || '')}</span>
+    <span class="article-yt-row-place">${escapeArticleHtml(v.areaName || '')}</span>
+    <span class="article-yt-row-channel">${escapeArticleHtml(v.channelName || '')}</span>
+  </div>
+</div>`;
+                }).join('');
+
+                listBox.addEventListener('click', (e) => {
+                    if (e.target && e.target.closest('a.article-yt-row-ext')) return;
+                    const row = e.target && e.target.closest('.article-yt-row');
+                    if (!row) return;
+                    const picked = videos.find(v => v.vid === row.dataset.vid);
+                    if (picked) selectVideo(picked);
+                });
+
+                listBox.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    const row = e.target && e.target.closest('.article-yt-row');
+                    if (!row) return;
+                    e.preventDefault();
+                    const picked = videos.find(v => v.vid === row.dataset.vid);
+                    if (picked) selectVideo(picked);
+                });
+            }
+        });
+    }
+
+    return true;
+};
+
+function renderAllArticleYouTubeContainers(hasMap, hasExplicitTargetFish, mapContainer, targetFishArray) {
+    const manualContainers = Array.from(document.querySelectorAll('.article-youtube-videos'));
+    if (manualContainers.length > 0) {
+        manualContainers.forEach(el => {
+            window.renderArticleYouTubeSection(el, { targetFishArray });
+        });
+        return;
+    }
+
+    // 魚種攻略記事（#fish-map ＋ window.TARGET_FISH あり）は HTML 無改修でマップセクション直前に自動差し込み
+    if (!hasMap || !hasExplicitTargetFish || !Array.isArray(targetFishArray) || targetFishArray.length === 0) {
+        return;
+    }
+    const mapSection = mapContainer ? mapContainer.closest('section') : null;
+    if (!mapSection || !mapSection.parentNode) return;
+
+    const existingAuto = document.getElementById('article-auto-youtube-section');
+    const host = existingAuto || document.createElement('section');
+    host.id = 'article-auto-youtube-section';
+    host.className = 'article-section article-yt-section';
+
+    const rendered = window.renderArticleYouTubeSection(host, { targetFishArray });
+    if (rendered) {
+        if (!existingAuto) {
+            mapSection.parentNode.insertBefore(host, mapSection);
+        }
+    } else if (existingAuto) {
+        existingAuto.remove();
+    }
+}
 
 // ==========================================
 // ★ 記事タイトル・本文見出しの1行フィット
@@ -1186,18 +1569,27 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  const hasExplicitTargetFish = Boolean(window.TARGET_FISH && String(window.TARGET_FISH).trim());
   const hasMap = !!(mapContainer && typeof L !== 'undefined');
   const snsCardContainers = Array.from(document.querySelectorAll('.sns-nearest-spots'));
   const regCardContainers = Array.from(document.querySelectorAll('.registered-fish-spots'));
+  const manualYtContainers = Array.from(document.querySelectorAll('.article-youtube-videos'));
   const spotListContainer = document.getElementById('fish-spot-list');
 
   const needsSpotData = hasMap || snsCardContainers.length > 0 || regCardContainers.length > 0 || !!spotListContainer;
   if (!needsSpotData) {
+    // マップ・スポットカード不要の記事でも手動 .article-youtube-videos があれば動画のみ軽量取得して描画
+    if (manualYtContainers.length > 0) {
+      fetchArticleYoutubeRecentData(targetRegionCode).then(ytList => {
+        window._articleYoutubeRecent = Array.isArray(ytList) ? ytList : [];
+        renderAllArticleYouTubeContainers(false, hasExplicitTargetFish, null, targetFishArray);
+      });
+    }
     return;
   }
 
   const needsCompiledData = hasMap;
-  const needsSnsData = hasMap || snsCardContainers.length > 0;
+  const needsSnsData = hasMap || snsCardContainers.length > 0 || manualYtContainers.length > 0;
   const needsFishJson = hasMap || !!spotListContainer || regCardContainers.some(el => {
     const spotAttr = (el.getAttribute('data-spot') || el.getAttribute('data-name') || '').trim();
     return spotAttr === '';
@@ -1265,20 +1657,27 @@ document.addEventListener("DOMContentLoaded", function () {
     const compiledDataUrl = `../data/compiled_data.json`;
 
     try {
-      // 必須の地域CSVと、必要な補助データのみ並行取得
-      const [res, compiledRes, snsJson] = await Promise.all([
+      // 必須の地域CSVと、必要な補助データ（SNS＋YouTube直近30日統合）のみ並行取得
+      const [res, compiledRes, combinedSnsJson] = await Promise.all([
         fetch(regionUrl),
         needsCompiledData ? fetch(compiledDataUrl).catch(() => null) : Promise.resolve(null),
         needsSnsData
-          ? Promise.resolve()
-              .then(() => (typeof window.loadSnsCatchData === 'function' ? window.loadSnsCatchData(targetRegionCode) : []))
-              .catch(() => [])
+          ? fetchArticleCombinedCatchData(targetRegionCode)
           : Promise.resolve([])
       ]);
 
       if (!res || !res.ok) throw new Error("Region CSV fetch failed");
 
-      window._articleSnsCatches = Array.isArray(snsJson) ? snsJson : [];
+      window._articleSnsCatches = Array.isArray(combinedSnsJson) ? combinedSnsJson : [];
+      window._articleYoutubeRecent = window._articleSnsCatches.filter(item => {
+        if (!item) return false;
+        const src = String(item.source || '').toLowerCase();
+        const u = String(item.url || '').toLowerCase();
+        return src.includes('youtube') || u.includes('youtube.com') || u.includes('youtu.be');
+      });
+
+      // 記事内YouTube釣行動画セクションの描画（手動コンテナまたは魚種記事の自動差し込み）
+      renderAllArticleYouTubeContainers(hasMap, hasExplicitTargetFish, mapContainer, targetFishArray);
 
       // 1-A. compiled_data.json から対象魚種の既存ソナー座標を抽出（マップ表示時のみ）
       const allMatchedCatchPoints = [];
