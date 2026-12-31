@@ -8,6 +8,8 @@ on:
       - "template/index.txt"
       - "script/generate_ranking_and_index.js"
       - "data/daily_rec/**"
+      - "KANTO/integrated_catch.json"
+      - "KANTO/youtube_catch.json"
   workflow_dispatch:
     inputs:
       output_html:
@@ -98,6 +100,12 @@ jobs:
           fi
           if compgen -G "ai-data/*_spot_sns_catch.json" > /dev/null; then
             git add -- ai-data/*_spot_sns_catch.json
+          fi
+          if compgen -G "ai-data/*_spot_youtube.json" > /dev/null; then
+            git add -- ai-data/*_spot_youtube.json
+          fi
+          if [ -f "ai-data/${TARGET_REGION}_youtube_recent.json" ]; then
+            git add -- "ai-data/${TARGET_REGION}_youtube_recent.json"
           fi
           if [ -f "llms.txt" ]; then
             git add -- llms.txt
