@@ -595,8 +595,9 @@ function extractRecentSnsFishes(posts, maxCount = 3) {
 
 // ==========================================
 // 県別スポット画面用：軽量・正規化SNS釣果JSONビルダー
-// （ランキング計上と完全同一の条件：半径10km以内・直近14日以内・水域適合・同一URL統合・最新日付順/同日距離順・最大5件）
-// ※ 天候による除外はかけず、実在スポット（zoomあり・代表/補助地点除く）全件を対象にする
+// （半径10km以内・直近14日以内・水域適合・同一URL統合・最新日付順/同日距離順・最大5件）
+// ※ 天候や天気代表点フラグ（representative/assistant/substitute）による除外はかけず、
+//    実在スポット（zoomあり・iconあり）全件を対象にする
 // ==========================================
 function buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitatCtx) {
     const posts = [];
@@ -609,10 +610,6 @@ function buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitat
     for (const spot of targetSpots) {
         if (!spot || !spot.name) continue;
         if (spot.type === "pref" || spot.type === "area") continue;
-        const typeParts = String(spot.type || "").split("$");
-        if (typeParts.includes("representative") ||
-            typeParts.includes("assistant") ||
-            typeParts.includes("substitute")) continue;
 
         if (!hasZoom(spot.zoom)) continue;
         if (!spot.icon || String(spot.icon).trim() === "") continue;
@@ -735,10 +732,13 @@ function formatIsoToSlashDate(isoStr) {
 }
 
 // ==========================================
-// 県別スポット画面用：YouTube釣行動画データビルダー
+// 県別スポット画面用：YouTube釣行動画データビルダー（案A：厳格・スポット特化）
 // ・最新1本（埋め込み優先＋残り件数）→ {PREF}_spot_sns_catch.json の yt へ同梱（最速表示）
 // ・全期間リスト（最大20本/スポット）→ {PREF}_spot_youtube.json へ出力（ボタン押下時オンデマンド取得）
-// ・優先順（案A：鮮度優先）：実釣日降順 → スポット名一致優先 → 距離昇順 → 公開日降順
+// ・紐付けルール（案A）：
+//   1) spot_key 指定済み動画および有料施設（facility_zoom）動画は、spot_key が完全一致する自スポット専用（他スポットへ流さない）
+//   2) spot_key 未設定の広域エリア動画のみ、半径10km以内かつ水域適合で周辺スポットへ紐付け
+// ・優先順：自スポット一致最優先 → 実釣日降順 → 距離昇順 → 公開日降順
 // ・coastal_boat（沿岸ボートシーバス）もおかっぱり射程圏の釣果としてそのままカウント
 // ==========================================
 function buildPrefSpotYouTubeData(prefData, youtubeCatchData, todayInfo, habitatCtx) {
@@ -803,10 +803,6 @@ function buildPrefSpotYouTubeData(prefData, youtubeCatchData, todayInfo, habitat
     for (const spot of targetSpots) {
         if (!spot || !spot.name) continue;
         if (spot.type === "pref" || spot.type === "area") continue;
-        const typeParts = String(spot.type || "").split("$");
-        if (typeParts.includes("representative") ||
-            typeParts.includes("assistant") ||
-            typeParts.includes("substitute")) continue;
 
         if (!hasZoom(spot.zoom)) continue;
         if (!spot.icon || String(spot.icon).trim() === "") continue;
@@ -820,11 +816,16 @@ function buildPrefSpotYouTubeData(prefData, youtubeCatchData, todayInfo, habitat
 
         for (const r of parsedRecords) {
             const isSpotMatch = Boolean(r.spotKey && r.spotKey === expectedSpotKey);
+            // 案A（厳格・スポット特化）：
+            // spot_key 付き動画および有料施設（facility_zoom）動画は自スポット専用とし、他スポットへは流さない
+            if (!isSpotMatch && (r.spotKey || r.accessType === "facility_zoom")) {
+                continue;
+            }
             let distKm = 0;
             if (!isSpotMatch) {
+                // spot_key 未設定の広域エリア動画のみ、半径10km以内＋水域適合で周辺スポットへ紐付け
                 distKm = calcDistanceKm(spotLat, spotLng, r.lat, r.lng);
                 if (distKm > SNS_CATCH_RADIUS_KM) continue;
-                // 距離マッチ時は水域不整合（海水スポットに淡水魚等）を除外
                 if (r.fish && habitatCtx && !isFishCompatibleWithSpot(r.fish, spot, habitatCtx)) {
                     continue;
                 }
@@ -871,7 +872,7 @@ function buildPrefSpotYouTubeData(prefData, youtubeCatchData, todayInfo, habitat
 
         if (videoMap.size === 0) continue;
 
-        // 案A（鮮度優先）：実釣日降順 → スポット一致優先 → 距離昇順 → 公開日降順
+        // 優先順（案A）：自スポット一致最優先 → 実釣日降順 → 距離昇順 → 公開日降順
         const sortedVideos = [...videoMap.values()]
             .map(v => ({
                 ...v,
@@ -879,8 +880,8 @@ function buildPrefSpotYouTubeData(prefData, youtubeCatchData, todayInfo, habitat
                 methods: [...v.methodSet]
             }))
             .sort((a, b) => {
-                if (b.dateUtcMs !== a.dateUtcMs) return b.dateUtcMs - a.dateUtcMs;
                 if (a.isSpotMatch !== b.isSpotMatch) return a.isSpotMatch ? -1 : 1;
+                if (b.dateUtcMs !== a.dateUtcMs) return b.dateUtcMs - a.dateUtcMs;
                 if (a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
                 return b.pubUtcMs - a.pubUtcMs;
             })
