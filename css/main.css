@@ -2788,6 +2788,8 @@ li {
 .sns-facebook  { --sonar-rgb: 24, 160, 251; --sns-badge-bg: #18a0fb; --sns-badge-color: #ffffff; }
 /* Threads: 白 */
 .sns-threads   { --sonar-rgb: 255, 255, 255; --sns-badge-bg: #ffffff; --sns-badge-color: #111111; }
+/* YouTube: 赤 */
+.sns-youtube   { --sonar-rgb: 255, 0, 0; --sns-badge-bg: #ff0000; --sns-badge-color: #ffffff; }
 /* デフォルト */
 .sns-default   { --sonar-rgb: 255, 255, 255; --sns-badge-bg: #191970; --sns-badge-color: #ffffff; }
 
@@ -2840,6 +2842,20 @@ li {
   color: #18a0fb;
   font-weight: 900;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.sns-sonar-fish-hit.sns-youtube {
+  color: #ff1e1e;
+  font-weight: 900;
+  text-shadow:
+     0.8px  0.8px 0 #ffffff,
+    -0.8px -0.8px 0 #ffffff,
+     0.8px -0.8px 0 #ffffff,
+    -0.8px  0.8px 0 #ffffff,
+     0px    0.8px 0 #ffffff,
+     0px   -0.8px 0 #ffffff,
+     0.8px  0px   0 #ffffff,
+    -0.8px  0px   0 #ffffff;
 }
 
 /* ★ X専用：現状の見やすい「黒字＋白枠（白縁取り）」を維持 */
@@ -3023,6 +3039,9 @@ li {
 }
 .sns-catch-btn.sns-threads {
   color: #111111 !important;
+}
+.sns-catch-btn.sns-youtube {
+  color: #d90000 !important;
 }
 .sns-catch-btn.sns-default {
   color: #191970 !important;
@@ -6930,4 +6949,488 @@ a.daily-rec-text-item {
 
 #spot-fish-section.is-methods-only .spot-fish-methods {
   margin-top: 0;
+}
+/* =========================================
+   YouTube釣果統合：ソナー補助行・ヘッダーSNSモーダルフィルタ・SPOT専用動画枠
+========================================= */
+.sns-catch-popup-sub {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #4a556e;
+  margin-top: -3px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ヘッダーSNS釣果モーダル：すべて / SNS / YouTube 切替バー */
+.sns-modal-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.sns-filter-pill {
+  flex: 1 1 0;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #191970;
+  background: #ffffff;
+  border: 1px solid rgba(25, 25, 112, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.12);
+}
+
+.sns-filter-pill.is-active {
+  background: #191970;
+  color: #ffffff;
+  border-color: #191970;
+}
+
+.sns-modal-row.is-youtube-row {
+  border-left-color: #ff0000;
+}
+
+.sns-method-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #2f4375;
+  background: #f0f4ff;
+  border: 1px solid rgba(25, 25, 112, 0.16);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+/* SPOT画面専用：周辺の釣行動画（#spot-youtube-section） */
+.spot-youtube-section {
+  margin: 14px 16px 0 16px;
+  box-sizing: border-box;
+  color: #191970;
+}
+
+.spot-yt-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+.spot-yt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.spot-yt-heading {
+  margin: 0;
+  padding-left: 8px;
+  border-left: 4px solid #ff0000;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #191970;
+}
+
+.spot-yt-head-meta {
+  font-size: 10px;
+  color: #5f6378;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.spot-yt-player-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.spot-yt-player-wrap.is-bot {
+  aspect-ratio: auto;
+  background: #f4f7fd;
+  border: 1px solid rgba(25, 25, 112, 0.14);
+}
+
+.spot-yt-bot-note {
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #191970;
+}
+
+.spot-yt-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.spot-yt-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  background: linear-gradient(135deg, #121c33 0%, #1e2d4f 100%);
+}
+
+a.spot-yt-fallback-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  text-decoration: none;
+  color: #ffffff;
+  background: linear-gradient(135deg, #191970 0%, #2a3a7a 100%);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.spot-yt-play-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 34px;
+  border-radius: 8px;
+  background: #ff0000;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.spot-yt-fallback-text {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.spot-yt-fallback-sub {
+  font-size: 11px;
+  opacity: 0.85;
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* プレイヤー直下の事実メタ行 */
+.spot-yt-meta {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.spot-yt-fish-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.spot-yt-fish-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.spot-yt-fish-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #191970;
+  line-height: 1.3;
+}
+
+.spot-yt-method-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #2f4375;
+  background: #f0f4ff;
+  border: 1px solid rgba(25, 25, 112, 0.18);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+a.spot-yt-ext-link {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #d90000;
+  background: #fff5f5;
+  border: 1px solid rgba(217, 0, 0, 0.25);
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.spot-yt-ext-link:active {
+  background: #d90000;
+  color: #ffffff;
+}
+
+.spot-yt-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #4a556e;
+  min-width: 0;
+}
+
+.spot-yt-date {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.spot-yt-place {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot-yt-channel {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  font-weight: 600;
+  color: #191970;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 2本目以降の開閉ボタン */
+.spot-yt-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 9px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #191970;
+  background: #f0f4ff;
+  border: 1px solid rgba(25, 25, 112, 0.18);
+  border-radius: 6px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.12);
+}
+
+.spot-yt-more-btn::after {
+  content: "▼";
+  font-size: 9px;
+  opacity: 0.75;
+  transition: transform 0.2s ease;
+}
+
+.spot-yt-more-btn.is-open::after {
+  transform: rotate(180deg);
+}
+
+.spot-yt-more-btn:active {
+  background: #e2ebff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spot-yt-more-btn:hover {
+    background: #e6eeff;
+  }
+}
+
+/* オンデマンド展開リスト（プレイヤー差し替え式） */
+.spot-yt-list {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.spot-yt-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px 6px 10px;
+  background: #f8faff;
+  border: 1px solid rgba(25, 25, 112, 0.12);
+  border-left: 3px solid rgba(25, 25, 112, 0.45);
+  border-radius: 6px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.1);
+}
+
+.spot-yt-row.is-playing {
+  background: #fff5f5;
+  border-color: rgba(255, 0, 0, 0.26);
+  border-left-color: #ff0000;
+}
+
+.spot-yt-row:active {
+  background: #eef3ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spot-yt-row:hover {
+    background: #f0f5ff;
+  }
+  .spot-yt-row.is-playing:hover {
+    background: #fff0f0;
+  }
+}
+
+.spot-yt-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.spot-yt-row-fish-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.spot-yt-row-fish {
+  font-size: 13px;
+  font-weight: 700;
+  color: #191970;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot-yt-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.spot-yt-row-status {
+  padding: 1px 7px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #191970;
+  background: #ffffff;
+  border: 1px solid rgba(25, 25, 112, 0.22);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.spot-yt-row.is-playing .spot-yt-row-status {
+  background: #ff0000;
+  color: #ffffff;
+  border-color: #ff0000;
+}
+
+a.spot-yt-row-ext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5f6378;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+a.spot-yt-row-ext:hover,
+a.spot-yt-row-ext:active {
+  color: #d90000;
+  background: rgba(255, 0, 0, 0.08);
+}
+
+.spot-yt-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #4a556e;
+  min-width: 0;
+}
+
+.spot-yt-row-date {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  opacity: 0.78;
+}
+
+.spot-yt-row-place {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot-yt-row-channel {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  color: #191970;
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot-yt-empty {
+  padding: 8px;
+  font-size: 11.5px;
+  color: #5f6378;
+  text-align: center;
 }
