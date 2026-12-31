@@ -42,6 +42,8 @@ const SITE_URL = "https://turiiko-navi.com";
 const SNS_CATCH_RADIUS_KM = 10;
 const SPOT_SNS_CATCH_MAX_DAYS = 14;
 const SPOT_SNS_CATCH_MAX_PER_SPOT = 5;
+const SPOT_YOUTUBE_MAX_PER_SPOT = 20;
+const YOUTUBE_RECENT_MAX_DAYS = 30;
 const AREA_SPLIT_THRESHOLD = 15;
 
 const REGION_DIR = path.join(ROOT, REGION_CODE);
@@ -52,6 +54,8 @@ const OUTPUT_HTML_PATH = path.resolve(ROOT, OUTPUT_HTML_NAME);
 const RANKING_CACHE_PATH = path.join(OUTPUT_DIR, "ranking_cache.json");
 const TOMORROW_MD_PATH = path.join(OUTPUT_DIR, `${REGION_CODE}_tomorrow.md`);
 const CATCH_JSON_PATH = path.join(REGION_DIR, "integrated_catch.json");
+const YOUTUBE_CATCH_JSON_PATH = path.join(REGION_DIR, "youtube_catch.json");
+const YOUTUBE_RECENT_JSON_PATH = path.join(OUTPUT_DIR, `${REGION_CODE}_youtube_recent.json`);
 const FISH_MASTER_PATH = path.join(DATA_DIR, "fish_master.json");
 const DAILY_REC_DIR = path.join(DATA_DIR, "daily_rec");
 const DAILY_REC_CACHE_PATH = path.join(OUTPUT_DIR, "daily_rec_cache.json");
@@ -669,6 +673,351 @@ function buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitat
         matchedSpotCount,
         uniquePostCount: posts.length
     };
+}
+
+
+// ==========================================
+// 既存SNSデータの既知座標ズレ補正（東扇島西公園の旧ズレ座標等を自動補正）
+// ==========================================
+function fixKnownCatchCoordinateAnomalies(records) {
+    if (!Array.isArray(records)) return [];
+    let fixedCount = 0;
+    const out = records.map(rec => {
+        if (!rec || typeof rec !== "object") return rec;
+        const area = cleanText(rec.area_name);
+        const lat = Number(rec.lat);
+        const lng = Number(rec.lng);
+        // 東扇島西公園の旧ズレ座標（35.289, 139.734 付近）を正規座標（35.4873, 139.7434）へ補正
+        if (area === "東扇島西公園" && Number.isFinite(lat) && Number.isFinite(lng) && lat < 35.40) {
+            fixedCount++;
+            return { ...rec, lat: 35.4873, lng: 139.7434 };
+        }
+        return rec;
+    });
+    if (fixedCount > 0) {
+        console.log(`  [FIX] 既存SNS釣果の座標ズレ自動補正: 東扇島西公園 ${fixedCount}件`);
+    }
+    return out;
+}
+
+// ==========================================
+// YouTube動画ID抽出・釣法配列正規化ヘルパー
+// ==========================================
+function extractYouTubeVideoId(rawUrl) {
+    const u = cleanText(rawUrl);
+    if (!u) return "";
+    let m = u.match(/[?&]v=([A-Za-z0-9_-]{8,15})/);
+    if (m) return m[1];
+    m = u.match(/youtu\.be\/([A-Za-z0-9_-]{8,15})/);
+    if (m) return m[1];
+    m = u.match(/youtube\.com\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{8,15})/);
+    if (m) return m[1];
+    return "";
+}
+
+function normalizeMethodList(rawMethod) {
+    if (!rawMethod) return [];
+    const arr = Array.isArray(rawMethod) ? rawMethod : [rawMethod];
+    const seen = new Set();
+    const out = [];
+    for (const m of arr) {
+        const s = cleanText(m);
+        if (s && !seen.has(s)) {
+            seen.add(s);
+            out.push(s);
+        }
+    }
+    return out;
+}
+
+function formatIsoToSlashDate(isoStr) {
+    return cleanText(isoStr).replace(/-/g, "/");
+}
+
+// ==========================================
+// 県別スポット画面用：YouTube釣行動画データビルダー
+// ・最新1本（埋め込み優先＋残り件数）→ {PREF}_spot_sns_catch.json の yt へ同梱（最速表示）
+// ・全期間リスト（最大20本/スポット）→ {PREF}_spot_youtube.json へ出力（ボタン押下時オンデマンド取得）
+// ・優先順（案A：鮮度優先）：実釣日降順 → スポット名一致優先 → 距離昇順 → 公開日降順
+// ・coastal_boat（沿岸ボートシーバス）もおかっぱり射程圏の釣果としてそのままカウント
+// ==========================================
+function buildPrefSpotYouTubeData(prefData, youtubeCatchData, todayInfo, habitatCtx) {
+    const videos = [];
+    const videoIndexMap = new Map();
+    const spots = {};
+    const latestBySpot = {};
+    let matchedSpotCount = 0;
+
+    const targetSpots = Array.isArray(prefData?.spots) ? prefData.spots : [];
+    const ytList = Array.isArray(youtubeCatchData) ? youtubeCatchData : [];
+
+    // 1. まず全YouTubeレコードから有効な項目を事前パース
+    const parsedRecords = [];
+    for (const rec of ytList) {
+        if (!rec || typeof rec !== "object") continue;
+        const vid = extractYouTubeVideoId(rec.url);
+        if (!vid) continue;
+        const lat = Number(rec.lat);
+        const lng = Number(rec.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        const parsedDate = parseCatchDateUtcMs(rec.date);
+        if (!parsedDate) continue;
+        const parsedPub = parseCatchDateUtcMs(rec.published_at);
+        parsedRecords.push({
+            vid,
+            url: cleanText(rec.url) || `https://www.youtube.com/watch?v=${vid}`,
+            dateIso: parsedDate.iso,
+            dateSlash: formatIsoToSlashDate(parsedDate.iso),
+            dateUtcMs: parsedDate.utcMs,
+            pubUtcMs: parsedPub ? parsedPub.utcMs : parsedDate.utcMs,
+            datePrecision: cleanText(rec.date_precision) || "estimated",
+            fish: cleanText(rec.fish),
+            methods: normalizeMethodList(rec.method),
+            lat,
+            lng,
+            areaName: cleanText(rec.area_name),
+            spotKey: cleanText(rec.spot_key),
+            channelName: cleanText(rec.channel_name),
+            accessType: cleanText(rec.access_type) || "shore",
+            embeddable: rec.embeddable !== false
+        });
+    }
+
+    if (parsedRecords.length === 0) {
+        return {
+            latestBySpot,
+            fullPayload: {
+                v: 1,
+                pref: prefData.prefCode,
+                updated: todayInfo.iso,
+                radiusKm: SNS_CATCH_RADIUS_KM,
+                maxPerSpot: SPOT_YOUTUBE_MAX_PER_SPOT,
+                videos: [],
+                spots: {}
+            },
+            matchedSpotCount: 0,
+            uniqueVideoCount: 0
+        };
+    }
+
+    for (const spot of targetSpots) {
+        if (!spot || !spot.name) continue;
+        if (spot.type === "pref" || spot.type === "area") continue;
+        const typeParts = String(spot.type || "").split("$");
+        if (typeParts.includes("representative") ||
+            typeParts.includes("assistant") ||
+            typeParts.includes("substitute")) continue;
+
+        if (!hasZoom(spot.zoom)) continue;
+        if (!spot.icon || String(spot.icon).trim() === "") continue;
+
+        const spotLat = Number(spot.lat);
+        const spotLng = Number(spot.lng);
+        if (!Number.isFinite(spotLat) || !Number.isFinite(spotLng)) continue;
+
+        const expectedSpotKey = `${prefData.prefCode}:${spot.name}`;
+        const videoMap = new Map();
+
+        for (const r of parsedRecords) {
+            const isSpotMatch = Boolean(r.spotKey && r.spotKey === expectedSpotKey);
+            let distKm = 0;
+            if (!isSpotMatch) {
+                distKm = calcDistanceKm(spotLat, spotLng, r.lat, r.lng);
+                if (distKm > SNS_CATCH_RADIUS_KM) continue;
+                // 距離マッチ時は水域不整合（海水スポットに淡水魚等）を除外
+                if (r.fish && habitatCtx && !isFishCompatibleWithSpot(r.fish, spot, habitatCtx)) {
+                    continue;
+                }
+            }
+
+            let entry = videoMap.get(r.vid);
+            if (!entry) {
+                entry = {
+                    vid: r.vid,
+                    url: r.url,
+                    dateSlash: r.dateSlash,
+                    dateIso: r.dateIso,
+                    dateUtcMs: r.dateUtcMs,
+                    pubUtcMs: r.pubUtcMs,
+                    datePrecision: r.datePrecision,
+                    areaName: r.areaName || spot.name,
+                    channelName: r.channelName,
+                    accessType: r.accessType,
+                    embeddable: r.embeddable,
+                    isSpotMatch,
+                    distanceKm: isSpotMatch ? 0 : distKm,
+                    fishSet: new Set(r.fish ? [r.fish] : []),
+                    methodSet: new Set(r.methods)
+                };
+                videoMap.set(r.vid, entry);
+            } else {
+                if (r.fish) entry.fishSet.add(r.fish);
+                for (const m of r.methods) entry.methodSet.add(m);
+                if (isSpotMatch) {
+                    entry.isSpotMatch = true;
+                    entry.distanceKm = 0;
+                } else if (distKm < entry.distanceKm) {
+                    entry.distanceKm = distKm;
+                    if (r.areaName) entry.areaName = r.areaName;
+                }
+                if (r.dateUtcMs > entry.dateUtcMs) {
+                    entry.dateUtcMs = r.dateUtcMs;
+                    entry.dateIso = r.dateIso;
+                    entry.dateSlash = r.dateSlash;
+                }
+                if (!r.embeddable) entry.embeddable = false;
+            }
+        }
+
+        if (videoMap.size === 0) continue;
+
+        // 案A（鮮度優先）：実釣日降順 → スポット一致優先 → 距離昇順 → 公開日降順
+        const sortedVideos = [...videoMap.values()]
+            .map(v => ({
+                ...v,
+                fishes: [...v.fishSet].sort((a, b) => a.localeCompare(b, "ja")),
+                methods: [...v.methodSet]
+            }))
+            .sort((a, b) => {
+                if (b.dateUtcMs !== a.dateUtcMs) return b.dateUtcMs - a.dateUtcMs;
+                if (a.isSpotMatch !== b.isSpotMatch) return a.isSpotMatch ? -1 : 1;
+                if (a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
+                return b.pubUtcMs - a.pubUtcMs;
+            })
+            .slice(0, SPOT_YOUTUBE_MAX_PER_SPOT);
+
+        if (sortedVideos.length === 0) continue;
+
+        // 初期埋め込み枠用（embeddable !== false の最新1本を優先選出）
+        const primaryVideo = sortedVideos.find(v => v.embeddable) || sortedVideos[0];
+        const primaryDistKm = Math.round(Number(primaryVideo.distanceKm || 0) * 10) / 10;
+
+        latestBySpot[spot.name] = {
+            v: primaryVideo.vid,
+            d: primaryVideo.dateSlash,
+            f: primaryVideo.fishes,
+            m: primaryVideo.methods.slice(0, 2),
+            a: primaryVideo.areaName || "",
+            c: primaryVideo.channelName || "",
+            km: primaryDistKm,
+            e: primaryVideo.embeddable ? 1 : 0,
+            more: Math.max(0, sortedVideos.length - 1)
+        };
+
+        // オンデマンド県別一覧JSON（ai-data/{PREF}_spot_youtube.json）用参照配列
+        const refs = [];
+        for (const v of sortedVideos) {
+            let vIdx = videoIndexMap.get(v.vid);
+            if (vIdx === undefined) {
+                vIdx = videos.length;
+                videoIndexMap.set(v.vid, vIdx);
+                videos.push({
+                    v: v.vid,
+                    d: v.dateSlash,
+                    f: v.fishes,
+                    m: v.methods.slice(0, 2),
+                    a: v.areaName || "",
+                    c: v.channelName || "",
+                    e: v.embeddable ? 1 : 0
+                });
+            }
+            const distKm = Math.round(Number(v.distanceKm || 0) * 10) / 10;
+            refs.push([vIdx, distKm]);
+        }
+
+        spots[spot.name] = refs;
+        matchedSpotCount++;
+    }
+
+    return {
+        latestBySpot,
+        fullPayload: {
+            v: 1,
+            pref: prefData.prefCode,
+            updated: todayInfo.iso,
+            radiusKm: SNS_CATCH_RADIUS_KM,
+            maxPerSpot: SPOT_YOUTUBE_MAX_PER_SPOT,
+            videos,
+            spots
+        },
+        matchedSpotCount,
+        uniqueVideoCount: videos.length
+    };
+}
+
+// ==========================================
+// ヘッダーSNS一覧・広域ソナー用：直近30日 YouTube 軽量スライスJSONビルダー
+// （1動画＝1レコードに魚種・釣法を統合し、video_title等の重い項目を省いて軽量化）
+// ==========================================
+function buildYoutubeRecentSlice(youtubeCatchData, todayInfo, maxDays = YOUTUBE_RECENT_MAX_DAYS) {
+    const ytList = Array.isArray(youtubeCatchData) ? youtubeCatchData : [];
+    const byVideo = new Map();
+
+    for (const rec of ytList) {
+        if (!rec || typeof rec !== "object") continue;
+        const vid = extractYouTubeVideoId(rec.url);
+        if (!vid) continue;
+        const lat = Number(rec.lat);
+        const lng = Number(rec.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        const parsedDate = parseCatchDateUtcMs(rec.date);
+        if (!parsedDate) continue;
+        const ageDays = Math.floor((todayInfo.utcMs - parsedDate.utcMs) / 86400000);
+        if (ageDays < 0 || ageDays > maxDays) continue;
+
+        const areaName = cleanText(rec.area_name);
+        const spotKey = cleanText(rec.spot_key);
+        const prefCode = spotKey.includes(":") ? spotKey.split(":")[0].trim().toUpperCase() : "";
+        const fish = cleanText(rec.fish);
+        const methods = normalizeMethodList(rec.method);
+        const key = `${vid}|${areaName}`;
+
+        let entry = byVideo.get(key);
+        if (!entry) {
+            entry = {
+                date: formatIsoToSlashDate(parsedDate.iso),
+                dateUtcMs: parsedDate.utcMs,
+                lat: Number(lat.toFixed(6)),
+                lng: Number(lng.toFixed(6)),
+                area_name: areaName || "関東周辺",
+                pref: prefCode,
+                channel_name: cleanText(rec.channel_name),
+                url: cleanText(rec.url) || `https://www.youtube.com/watch?v=${vid}`,
+                source: "YouTube",
+                fishSet: new Set(fish ? [fish] : []),
+                methodSet: new Set(methods)
+            };
+            byVideo.set(key, entry);
+        } else {
+            if (fish) entry.fishSet.add(fish);
+            for (const m of methods) entry.methodSet.add(m);
+            if (!entry.pref && prefCode) entry.pref = prefCode;
+            if (parsedDate.utcMs > entry.dateUtcMs) {
+                entry.dateUtcMs = parsedDate.utcMs;
+                entry.date = formatIsoToSlashDate(parsedDate.iso);
+            }
+        }
+    }
+
+    return [...byVideo.values()]
+        .sort((a, b) => b.dateUtcMs - a.dateUtcMs)
+        .map(e => {
+            const fishes = [...e.fishSet].sort((a, b) => a.localeCompare(b, "ja"));
+            const methods = [...e.methodSet].slice(0, 2);
+            const item = {
+                date: e.date,
+                fish: fishes.join("・") || "釣果あり",
+                lat: e.lat,
+                lng: e.lng,
+                area_name: e.area_name,
+                channel_name: e.channel_name,
+                url: e.url,
+                source: "YouTube"
+            };
+            if (e.pref) item.pref = e.pref;
+            if (methods.length > 0) item.method = methods;
+            return item;
+        });
 }
 
 // ==========================================
@@ -1296,7 +1645,7 @@ function buildTomorrowMarkdown(todayInfo, tomorrowInfo, regionItems, prefResults
 
     lines.push("---");
     lines.push("");
-    lines.push(`データ出典: data/*_weather_v2.json、${REGION_CODE}/integrated_catch.json、${REGION_CODE}/*_location_v2.json`);
+    lines.push(`データ出典: data/*_weather_v2.json、${REGION_CODE}/integrated_catch.json、${REGION_CODE}/youtube_catch.json、${REGION_CODE}/*_location_v2.json`);
     lines.push("");
 
     return lines.join("\n");
@@ -2514,7 +2863,18 @@ try {
         throw new Error(`*_location_v2.json / *_location.json が見つかりません: ${REGION_DIR}`);
     }
 
-    const snsCatchData = readJsonOptional(CATCH_JSON_PATH, "統合SNS釣果JSON") || [];
+    const rawSnsCatchData = readJsonOptional(CATCH_JSON_PATH, "統合SNS釣果JSON") || [];
+    const snsCatchData = fixKnownCatchCoordinateAnomalies(rawSnsCatchData);
+    const youtubeCatchData = readJsonOptional(YOUTUBE_CATCH_JSON_PATH, "YouTube釣果JSON") || [];
+    // ランキング算出用：SNS(X/Meta) ＋ YouTube(直近14日以内・coastal_boat含む) を合算
+    const recentYoutubeForRanking = youtubeCatchData.filter(rec => {
+        if (!rec || typeof rec !== "object") return false;
+        const parsed = parseCatchDateUtcMs(rec.date);
+        if (!parsed) return false;
+        const ageDays = Math.floor((todayInfo.utcMs - parsed.utcMs) / 86400000);
+        return ageDays >= 0 && ageDays <= SPOT_SNS_CATCH_MAX_DAYS;
+    });
+    const combinedCatchForRanking = [...snsCatchData, ...recentYoutubeForRanking];
     const habitatCtx = loadFishHabitatContext();
 
     const prefDataList = [];
@@ -2526,17 +2886,17 @@ try {
         allRegionSpots.push(...prefData.spots);
     }
 
-    // 1. 関東全域ランキング算出（最大5件）
+    // 1. 関東全域ランキング算出（最大5件・SNS＋YouTube合算）
     const regionStats = {};
-    const regionItems = buildRankingForSpots(allRegionSpots, snsCatchData, todayInfo.utcMs, tomorrowInfo.iso, 5, regionStats, habitatCtx);
+    const regionItems = buildRankingForSpots(allRegionSpots, combinedCatchForRanking, todayInfo.utcMs, tomorrowInfo.iso, 5, regionStats, habitatCtx);
     const regionTitle = `明日（${tomorrowInfo.label}）${SHORT_REGION_NAME}で釣りに行くんだけど良い場所ある？`;
     const regionHtml = renderRankingListHtml(regionItems, "REGION", tomorrowInfo.iso);
 
-    // 2. 各県別ランキング算出（最大6件）
+    // 2. 各県別ランキング算出（最大6件・SNS＋YouTube合算）
     const prefResults = [];
     for (const prefData of prefDataList) {
         const stats = {};
-        const items = buildRankingForSpots(prefData.spots, snsCatchData, todayInfo.utcMs, tomorrowInfo.iso, 6, stats, habitatCtx);
+        const items = buildRankingForSpots(prefData.spots, combinedCatchForRanking, todayInfo.utcMs, tomorrowInfo.iso, 6, stats, habitatCtx);
         const title = `明日（${tomorrowInfo.label}）${prefData.prefName}で釣りに行くんだけど良い場所ある？`;
         const html = renderRankingListHtml(items, prefData.prefCode, tomorrowInfo.iso);
 
@@ -2552,10 +2912,16 @@ try {
 
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-    // 出力0: スポット画面用の県別軽量SNS釣果JSON（ai-data/{PREF}_spot_sns_catch.json）
+    // 出力0: スポット画面用の県別軽量SNS釣果JSON（ai-data/{PREF}_spot_sns_catch.json：YouTube最新1本 yt 同梱）
+    //        ＆ 県別オンデマンドYouTube動画一覧JSON（ai-data/{PREF}_spot_youtube.json）
+    //        ＆ ヘッダー・ソナー用 直近30日YouTube軽量スライス（ai-data/{REGION}_youtube_recent.json）
     const spotSnsCatchSummary = [];
+    const spotYoutubeSummary = [];
     for (const prefData of prefDataList) {
         const built = buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitatCtx);
+        const ytBuilt = buildPrefSpotYouTubeData(prefData, youtubeCatchData, todayInfo, habitatCtx);
+
+        built.payload.yt = ytBuilt.latestBySpot;
         const outPath = path.join(OUTPUT_DIR, `${prefData.prefCode}_spot_sns_catch.json`);
         const jsonStr = JSON.stringify(built.payload);
         fs.writeFileSync(outPath, jsonStr, "utf8");
@@ -2563,9 +2929,24 @@ try {
             prefCode: prefData.prefCode,
             matchedSpotCount: built.matchedSpotCount,
             uniquePostCount: built.uniquePostCount,
+            ytLatestSpots: Object.keys(ytBuilt.latestBySpot).length,
             bytes: Buffer.byteLength(jsonStr, "utf8")
         });
+
+        const ytOutPath = path.join(OUTPUT_DIR, `${prefData.prefCode}_spot_youtube.json`);
+        const ytJsonStr = JSON.stringify(ytBuilt.fullPayload);
+        fs.writeFileSync(ytOutPath, ytJsonStr, "utf8");
+        spotYoutubeSummary.push({
+            prefCode: prefData.prefCode,
+            matchedSpotCount: ytBuilt.matchedSpotCount,
+            uniqueVideoCount: ytBuilt.uniqueVideoCount,
+            bytes: Buffer.byteLength(ytJsonStr, "utf8")
+        });
     }
+
+    const ytRecentSlice = buildYoutubeRecentSlice(youtubeCatchData, todayInfo, YOUTUBE_RECENT_MAX_DAYS);
+    const ytRecentJsonStr = JSON.stringify(ytRecentSlice);
+    fs.writeFileSync(YOUTUBE_RECENT_JSON_PATH, ytRecentJsonStr, "utf8");
 
     // 出力1: AI用・根拠付きランキングMD（ai-data/KANTO_tomorrow.md）
     const tomorrowMd = buildTomorrowMarkdown(todayInfo, tomorrowInfo, regionItems, prefResults);
@@ -2659,7 +3040,9 @@ try {
     }
     console.log(`  出力HTML     : ${OUTPUT_HTML_PATH}`);
     console.log(`  出力JSON     : ${RANKING_CACHE_PATH}`);
-    console.log(`  スポットSNS  : ${spotSnsCatchSummary.map(s => `${s.prefCode}(${s.matchedSpotCount}箇所/${s.uniquePostCount}投稿/${(s.bytes / 1024).toFixed(1)}KB)`).join(" / ")}`);
+    console.log(`  スポットSNS  : ${spotSnsCatchSummary.map(s => `${s.prefCode}(${s.matchedSpotCount}箇所/${s.uniquePostCount}投稿/YT最新${s.ytLatestSpots}箇所/${(s.bytes / 1024).toFixed(1)}KB)`).join(" / ")}`);
+    console.log(`  スポットYT   : ${spotYoutubeSummary.map(s => `${s.prefCode}(${s.matchedSpotCount}箇所/${s.uniqueVideoCount}本/${(s.bytes / 1024).toFixed(1)}KB)`).join(" / ")}`);
+    console.log(`  直近30日YT   : ${YOUTUBE_RECENT_JSON_PATH} (${ytRecentSlice.length}動画 / ${(Buffer.byteLength(ytRecentJsonStr, "utf8") / 1024).toFixed(1)}KB)`);
     console.log(`  出力MD       : ${TOMORROW_MD_PATH}`);
     console.log(`  注目釣り場   : 有効${dailyRecCache.totalCount}件 / HOT=${dailyRecCache.hasHot ? "ON" : "OFF"} / 最新=${dailyRecCache.latestTargetDate || "なし"}`);
     console.log(`  注目キャッシュ: ${DAILY_REC_CACHE_PATH}`);

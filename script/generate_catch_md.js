@@ -38,6 +38,8 @@ const AREA_SPLIT_THRESHOLD = Number(process.env.AREA_SPLIT_THRESHOLD || 15);
 
 const REGION_DIR = path.join(ROOT, REGION_CODE);
 const CATCH_JSON_PATH = path.join(REGION_DIR, "integrated_catch.json");
+const YOUTUBE_CATCH_JSON_PATH = path.join(REGION_DIR, "youtube_catch.json");
+const YOUTUBE_MD_MAX_DAYS = Number(process.env.YOUTUBE_MD_MAX_DAYS || 30);
 const OUTPUT_DIR = path.join(ROOT, "ai-data");
 
 function readJsonRequired(filePath) {
@@ -45,6 +47,30 @@ function readJsonRequired(filePath) {
         throw new Error("必須入力ファイルが見つかりません: " + filePath);
     }
     return JSON.parse(fs.readFileSync(filePath, "utf8"));
+}
+
+function readJsonOptional(filePath) {
+    if (!fs.existsSync(filePath)) return null;
+    try {
+        return JSON.parse(fs.readFileSync(filePath, "utf8"));
+    } catch (err) {
+        console.warn(`[WARN] 任意JSONの読み込みスキップ: ${filePath} (${err.message})`);
+        return null;
+    }
+}
+
+function fixKnownCoordinateAnomalies(records) {
+    if (!Array.isArray(records)) return [];
+    return records.map(rec => {
+        if (!rec || typeof rec !== "object") return rec;
+        const area = cleanText(rec.area_name);
+        const lat = Number(rec.lat);
+        const lng = Number(rec.lng);
+        if (area === "東扇島西公園" && Number.isFinite(lat) && Number.isFinite(lng) && lat < 35.40) {
+            return { ...rec, lat: 35.4873, lng: 139.7434 };
+        }
+        return rec;
+    });
 }
 
 function cleanText(value) {
@@ -117,6 +143,7 @@ function resolveSnsSourceName(item) {
     if (url.includes("x.com") || url.includes("twitter.com")) return "X";
     if (url.includes("threads.net") || url.includes("threads.com")) return "Threads";
     if (url.includes("facebook.com")) return "Facebook";
+    if (url.includes("youtube.com") || url.includes("youtu.be")) return "YouTube";
     return "SNS";
 }
 
@@ -319,12 +346,22 @@ function extractPrefCatches(catchList, targetPrefMeta, allRegionBoundaryPoints, 
                 areaName,
                 source,
                 url,
+                channelName: cleanText(raw.channel_name),
+                methodSet: new Set(),
                 fishSet: new Set(),
                 coordsMap: new Map()
             };
             postMap.set(postKey, entry);
         }
 
+        if (!entry.channelName && raw.channel_name) {
+            entry.channelName = cleanText(raw.channel_name);
+        }
+        const methods = Array.isArray(raw.method) ? raw.method : (raw.method ? [raw.method] : []);
+        methods.forEach(m => {
+            const cm = cleanText(m);
+            if (cm) entry.methodSet.add(cm);
+        });
         fishList.forEach(f => entry.fishSet.add(f));
         if (!entry.coordsMap.has(coordKey)) {
             entry.coordsMap.set(coordKey, { lat, lng, label: coordKey });
@@ -348,6 +385,8 @@ function extractPrefCatches(catchList, targetPrefMeta, allRegionBoundaryPoints, 
             areaName: entry.areaName,
             source: entry.source,
             url: entry.url,
+            channelName: entry.channelName || "",
+            methods: [...entry.methodSet],
             fishes,
             coords
         };
@@ -442,11 +481,17 @@ function formatAreaCounts(areaCountMap, limit = 8) {
 
 function formatPostLine(post) {
     const coordLabels = post.coords.map(c => c.label).join(" / ");
-    const sourceText = post.url
-        ? `[${post.source}](${post.url})`
+    const sourceLabel = (post.source === "YouTube" && post.channelName)
+        ? `YouTube（${post.channelName}）`
         : post.source;
+    const sourceText = post.url
+        ? `[${sourceLabel}](${post.url})`
+        : sourceLabel;
+    const methodPart = Array.isArray(post.methods) && post.methods.length > 0
+        ? ` | 釣法: ${post.methods.join("・")}`
+        : "";
 
-    return `- **${post.dateIso}** | 投稿地: ${post.areaName} | 魚種: ${post.fishes.join("、")} | 代表点: ${coordLabels} | 出典: ${sourceText}`;
+    return `- **${post.dateIso}** | 投稿地: ${post.areaName} | 魚種: ${post.fishes.join("、")}${methodPart} | 代表点: ${coordLabels} | 出典: ${sourceText}`;
 }
 
 // ==========================================
@@ -592,7 +637,7 @@ function buildCatchMarkdown(prefMeta, posts, updatedDate) {
 
     lines.push("---");
     lines.push("");
-    lines.push(`データ出典: ${REGION_CODE}/integrated_catch.json（範囲判定参照: ${REGION_CODE}/${prefMeta.locationFileName}）`);
+    lines.push(`データ出典: ${REGION_CODE}/integrated_catch.json、${REGION_CODE}/youtube_catch.json（直近${YOUTUBE_MD_MAX_DAYS}日・範囲判定参照: ${REGION_CODE}/${prefMeta.locationFileName}）`);
     lines.push("");
 
     return {
@@ -611,10 +656,11 @@ function buildCatchMarkdown(prefMeta, posts, updatedDate) {
 // メイン実行
 // ==========================================
 try {
-    const rawCatchData = readJsonRequired(CATCH_JSON_PATH);
-    if (!Array.isArray(rawCatchData)) {
+    const rawSnsData = readJsonRequired(CATCH_JSON_PATH);
+    if (!Array.isArray(rawSnsData)) {
         throw new Error("integrated_catch.json の形式が配列ではありません: " + CATCH_JSON_PATH);
     }
+    const rawYoutubeData = readJsonOptional(YOUTUBE_CATCH_JSON_PATH) || [];
 
     const availablePrefCodes = discoverPrefCodes(REGION_DIR);
     if (availablePrefCodes.length === 0) {
@@ -646,9 +692,18 @@ try {
 
     const updatedDate = getJstDateString();
     const todayUtcMs = getTodayJstUtcMs();
+    const recentYoutubeData = Array.isArray(rawYoutubeData)
+        ? rawYoutubeData.filter(rec => {
+            const p = parseCatchDate(rec?.date);
+            if (!p) return false;
+            const age = Math.floor((todayUtcMs - p.utcMs) / 86400000);
+            return age >= 0 && age <= YOUTUBE_MD_MAX_DAYS;
+        })
+        : [];
+    const rawCatchData = [...fixKnownCoordinateAnomalies(rawSnsData), ...recentYoutubeData];
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-    console.log(`SNS釣果Markdown生成開始（対象: ${targetPrefCodes.join(", ")} / リージョン: ${REGION_CODE} / 範囲判定参照点数: ${allRegionBoundaryPoints.length}件 / 元レコード: ${rawCatchData.length}件）`);
+    console.log(`SNS釣果Markdown生成開始（対象: ${targetPrefCodes.join(", ")} / リージョン: ${REGION_CODE} / 範囲判定参照点数: ${allRegionBoundaryPoints.length}件 / SNS: ${rawSnsData.length}件 / YouTube(直近${YOUTUBE_MD_MAX_DAYS}日): ${recentYoutubeData.length}件）`);
 
     for (const prefCode of targetPrefCodes) {
         const prefMeta = prefMetaMap.get(prefCode);
