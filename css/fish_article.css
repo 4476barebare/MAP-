@@ -1505,6 +1505,7 @@ body > header,
 .sns-instagram { --sonar-rgb: 225, 48, 108; --sns-badge-bg: #e1306c; --sns-badge-color: #ffffff; }
 .sns-facebook { --sonar-rgb: 24, 160, 251; --sns-badge-bg: #18a0fb; --sns-badge-color: #ffffff; }
 .sns-threads { --sonar-rgb: 255, 255, 255; --sns-badge-bg: #ffffff; --sns-badge-color: #111111; }
+.sns-youtube { --sonar-rgb: 255, 0, 0; --sns-badge-bg: #ff0000; --sns-badge-color: #ffffff; }
 .sns-default { --sonar-rgb: 255, 255, 255; --sns-badge-bg: #191970; --sns-badge-color: #ffffff; }
 
 .sns-sonar-core {
@@ -2913,4 +2914,443 @@ a.other-area-spot-chip:active {
  opacity: 0;
  pointer-events: none;
  }
+}
+
+/* =========================================================
+ YouTube釣果統合（記事ページ専用・main.css 統一デザイン）
+ ・ヘッダー #snsModal の「すべて / SNS / YouTube」フィルタ＆YouTube行
+ ・.sns-nearest-spots の YouTube釣行動画カード控えめ赤アクセント
+ ・記事内「最近の〇〇釣行動画（YouTube）」プレイヤー＆切替リスト
+========================================================= */
+
+/* ヘッダーSNS釣果モーダル：すべて / SNS / YouTube 切替バー */
+.sns-modal-filter-bar {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ margin-bottom: 7px;
+}
+
+.sns-filter-pill {
+ flex: 1 1 0;
+ padding: 4px 10px;
+ font-family: inherit;
+ font-size: 11px;
+ font-weight: 700;
+ line-height: 1.35;
+ color: #191970;
+ background: #ffffff;
+ border: 1px solid rgba(25, 25, 112, 0.22);
+ border-radius: 999px;
+ cursor: pointer;
+ transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+ -webkit-tap-highlight-color: rgba(25, 25, 112, 0.12);
+}
+
+.sns-filter-pill.is-active {
+ background: #191970;
+ color: #ffffff;
+ border-color: #191970;
+}
+
+.sns-modal-row.is-youtube-row {
+ border-left-color: #ff0000;
+}
+
+.sns-method-tag {
+ display: inline-block;
+ margin-left: 4px;
+ padding: 0 5px;
+ font-size: 9.5px;
+ font-weight: 600;
+ line-height: 1.45;
+ color: #2f4375;
+ background: #f0f4ff;
+ border: 1px solid rgba(25, 25, 112, 0.16);
+ border-radius: 4px;
+ vertical-align: middle;
+}
+
+/* SNS最寄りスポットカード：YouTube由来時の控えめ赤左線 */
+.sns-spot-wrap .menu-card.is-youtube-card {
+ border-left: 3px solid #ff0000;
+}
+
+/* 記事内 YouTube釣行動画セクション（.article-yt-section / .article-youtube-videos） */
+.article-section.article-yt-section,
+.article-youtube-videos {
+ margin: 22px 0 8px;
+ color: var(--navy, #191970);
+}
+
+.article-yt-card {
+ background: #ffffff;
+ border: 1px solid var(--navy-line, #dce4ee);
+ border-radius: 10px;
+ padding: 12px;
+ box-shadow: var(--shadow, 0 3px 10px rgba(25, 25, 112, 0.10));
+ box-sizing: border-box;
+}
+
+.article-yt-head {
+ display: flex;
+ align-items: baseline;
+ justify-content: space-between;
+ gap: 8px;
+ margin-bottom: 10px;
+}
+
+.article-section h3.article-yt-heading,
+.article-yt-heading {
+ margin: 0;
+ padding: 0 0 0 8px;
+ border-left: 4px solid #ff0000;
+ background: transparent;
+ font-size: 15px;
+ font-weight: 700;
+ line-height: 1.35;
+ color: var(--navy, #191970);
+}
+
+.article-yt-head-meta {
+ font-size: 10px;
+ color: var(--text-sub, #5f6378);
+ white-space: nowrap;
+ flex-shrink: 0;
+}
+
+.article-yt-player-wrap {
+ position: relative;
+ width: 100%;
+ aspect-ratio: 16 / 9;
+ border-radius: 8px;
+ overflow: hidden;
+ background: #0f172a;
+}
+
+.article-yt-player-wrap.is-bot {
+ aspect-ratio: auto;
+ background: #f4f7fd;
+ border: 1px solid rgba(25, 25, 112, 0.14);
+}
+
+.article-yt-bot-note {
+ padding: 10px 12px;
+ font-size: 12px;
+ font-weight: 700;
+ color: var(--navy, #191970);
+}
+
+.article-yt-iframe {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ border: 0;
+ display: block;
+}
+
+.article-yt-placeholder {
+ position: absolute;
+ inset: 0;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 12px;
+ color: rgba(255, 255, 255, 0.72);
+ background: linear-gradient(135deg, #121c33 0%, #1e2d4f 100%);
+}
+
+.article-yt-meta {
+ margin-top: 9px;
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+}
+
+.article-yt-fish-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ min-width: 0;
+}
+
+.article-yt-fish-main {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 5px;
+ min-width: 0;
+ flex: 1 1 auto;
+}
+
+.article-yt-fish-name {
+ font-size: 14px;
+ font-weight: 700;
+ color: var(--navy, #191970);
+ line-height: 1.3;
+}
+
+.article-yt-method-chip {
+ display: inline-block;
+ padding: 1px 6px;
+ font-size: 10px;
+ font-weight: 600;
+ line-height: 1.45;
+ color: #2f4375;
+ background: #f0f4ff;
+ border: 1px solid rgba(25, 25, 112, 0.18);
+ border-radius: 999px;
+ white-space: nowrap;
+}
+
+a.article-yt-ext-link {
+ flex: 0 0 auto;
+ padding: 2px 8px;
+ font-size: 10px;
+ font-weight: 700;
+ line-height: 1.45;
+ color: #d90000;
+ background: #fff5f5;
+ border: 1px solid rgba(217, 0, 0, 0.25);
+ border-radius: 999px;
+ text-decoration: none;
+ white-space: nowrap;
+}
+
+a.article-yt-ext-link:active {
+ background: #d90000;
+ color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+ a.article-yt-ext-link:hover {
+ background: #d90000;
+ color: #ffffff;
+ }
+}
+
+.article-yt-sub-row {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ font-size: 11px;
+ line-height: 1.35;
+ color: #4a556e;
+ min-width: 0;
+}
+
+.article-yt-date {
+ flex: 0 0 auto;
+ white-space: nowrap;
+ opacity: 0.8;
+}
+
+.article-yt-place {
+ flex: 0 1 auto;
+ min-width: 0;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.article-yt-channel {
+ flex: 1 1 auto;
+ min-width: 0;
+ text-align: right;
+ font-weight: 600;
+ color: var(--navy, #191970);
+ opacity: 0.85;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.article-yt-more-btn {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ width: 100%;
+ margin-top: 9px;
+ padding: 7px 10px;
+ font-family: inherit;
+ font-size: 11.5px;
+ font-weight: 700;
+ color: var(--navy, #191970);
+ background: #f0f4ff;
+ border: 1px solid rgba(25, 25, 112, 0.18);
+ border-radius: 6px;
+ cursor: pointer;
+ box-sizing: border-box;
+ transition: background-color 0.15s ease;
+ -webkit-tap-highlight-color: rgba(25, 25, 112, 0.12);
+}
+
+.article-yt-more-btn::after {
+ content: "▼";
+ font-size: 9px;
+ opacity: 0.75;
+ transition: transform 0.2s ease;
+}
+
+.article-yt-more-btn.is-open::after {
+ transform: rotate(180deg);
+}
+
+.article-yt-more-btn:active {
+ background: #e2ebff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+ .article-yt-more-btn:hover {
+ background: #e6eeff;
+ }
+}
+
+.article-yt-list {
+ margin-top: 7px;
+ display: flex;
+ flex-direction: column;
+ gap: 5px;
+}
+
+.article-yt-row {
+ display: flex;
+ flex-direction: column;
+ gap: 2px;
+ padding: 6px 8px 6px 10px;
+ background: #f8faff;
+ border: 1px solid rgba(25, 25, 112, 0.12);
+ border-left: 3px solid rgba(25, 25, 112, 0.45);
+ border-radius: 6px;
+ cursor: pointer;
+ box-sizing: border-box;
+ transition: background-color 0.15s ease, border-color 0.15s ease;
+ -webkit-tap-highlight-color: rgba(25, 25, 112, 0.1);
+}
+
+.article-yt-row.is-playing {
+ background: #fff5f5;
+ border-color: rgba(255, 0, 0, 0.26);
+ border-left-color: #ff0000;
+}
+
+.article-yt-row:active {
+ background: #eef3ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+ .article-yt-row:hover {
+ background: #f0f5ff;
+ }
+ .article-yt-row.is-playing:hover {
+ background: #fff0f0;
+ }
+}
+
+.article-yt-row-top {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 6px;
+ min-width: 0;
+}
+
+.article-yt-row-fish-wrap {
+ display: flex;
+ align-items: center;
+ gap: 4px;
+ min-width: 0;
+ flex: 1 1 auto;
+ overflow: hidden;
+}
+
+.article-yt-row-fish {
+ font-size: 13px;
+ font-weight: 700;
+ color: var(--navy, #191970);
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.article-yt-row-actions {
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ flex-shrink: 0;
+}
+
+.article-yt-row-status {
+ padding: 1px 7px;
+ font-size: 9.5px;
+ font-weight: 700;
+ line-height: 1.45;
+ color: var(--navy, #191970);
+ background: #ffffff;
+ border: 1px solid rgba(25, 25, 112, 0.22);
+ border-radius: 999px;
+ white-space: nowrap;
+}
+
+.article-yt-row.is-playing .article-yt-row-status {
+ background: #ff0000;
+ color: #ffffff;
+ border-color: #ff0000;
+}
+
+a.article-yt-row-ext {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 20px;
+ height: 20px;
+ font-size: 11px;
+ font-weight: 700;
+ color: var(--text-sub, #5f6378);
+ text-decoration: none;
+ border-radius: 4px;
+}
+
+a.article-yt-row-ext:hover,
+a.article-yt-row-ext:active {
+ color: #d90000;
+ background: rgba(255, 0, 0, 0.08);
+}
+
+.article-yt-row-sub {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ font-size: 10.5px;
+ line-height: 1.35;
+ color: #4a556e;
+ min-width: 0;
+}
+
+.article-yt-row-date {
+ flex: 0 0 auto;
+ white-space: nowrap;
+ opacity: 0.78;
+}
+
+.article-yt-row-place {
+ flex: 0 1 auto;
+ min-width: 0;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.article-yt-row-channel {
+ flex: 1 1 auto;
+ min-width: 0;
+ text-align: right;
+ color: var(--navy, #191970);
+ opacity: 0.82;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
 }
