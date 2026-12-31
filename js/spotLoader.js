@@ -105,6 +105,7 @@ function renderAccessInfo(spot) {
         if (typeof syncSpotTideCtaButton === 'function') syncSpotTideCtaButton(spot);
         if (typeof syncSpotFishMethodsLine === 'function') syncSpotFishMethodsLine(spot);
         if (typeof renderSpotSnsCatchSection === 'function') renderSpotSnsCatchSection(spot);
+        if (typeof renderSpotYouTubeSection === 'function') renderSpotYouTubeSection(spot);
         if (typeof renderSpotDynamicAffiliateSection === 'function') renderSpotDynamicAffiliateSection(spot);
         if (typeof renderNearbySpotsSection === 'function') renderNearbySpotsSection(spot);
         if (typeof showSpotActionBar === 'function') showSpotActionBar(spot);
@@ -257,6 +258,7 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
         ? loadPrefSpotSnsCatchJson(prefCode, { priority: 'high' }).then(data => {
             if (data && window.currentSpotId && String(window.currentSpotId) === String(spot.individualId)) {
                 renderSpotSnsCatchSection(spot);
+                if (typeof renderSpotYouTubeSection === 'function') renderSpotYouTubeSection(spot);
             }
             return data;
         })
@@ -514,6 +516,7 @@ function zoomToSpot(spot, options = {}) {
         loadPrefSpotSnsCatchJson(targetPrefCode, { priority: 'high' }).then(data => {
             if (data && window.currentSpotId && String(window.currentSpotId) === String(spot.individualId)) {
                 renderSpotSnsCatchSection(spot);
+                if (typeof renderSpotYouTubeSection === 'function') renderSpotYouTubeSection(spot);
             }
         });
     }
@@ -4103,7 +4106,7 @@ function loadPrefSpotSnsCatchJson(prefCode = window.currentPref, options = {}) {
     const doFetch = (attempt) => fetch(url, { priority })
         .then(res => {
             if (res.status === 404) {
-                return { v: 1, pref: cleanPref, posts: [], spots: {} };
+                return { v: 1, pref: cleanPref, posts: [], spots: {}, yt: {} };
             }
             if (!res.ok) throw new Error('spot_sns_catch HTTP ' + res.status);
             return res.json();
@@ -4111,7 +4114,7 @@ function loadPrefSpotSnsCatchJson(prefCode = window.currentPref, options = {}) {
         .then(data => {
             const normalized = (data && typeof data === 'object' && Array.isArray(data.posts) && data.spots && typeof data.spots === 'object')
                 ? data
-                : { v: 1, pref: cleanPref, posts: [], spots: {} };
+                : { v: 1, pref: cleanPref, posts: [], spots: {}, yt: {} };
             window.prefSpotSnsCatchCache[cleanPref] = normalized;
             return normalized;
         })
@@ -4393,6 +4396,7 @@ function clearAccessInfo() {
     }
     try {
         if (typeof hideSpotTideCtaButton === 'function') hideSpotTideCtaButton();
+        if (typeof clearSpotYouTubeSection === 'function') clearSpotYouTubeSection();
         if (typeof clearSpotDynamicAffiliateSection === 'function') clearSpotDynamicAffiliateSection();
         if (typeof clearNearbySpotsSection === 'function') clearNearbySpotsSection();
         if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
@@ -4434,6 +4438,7 @@ function clearSpotUI() {
     if (typeof toggleSeafloorMode === 'function') {toggleSeafloorMode(false);}
     if (typeof toggleFishMarkersVisible === 'function') {toggleFishMarkersVisible(true);}
     try {
+        if (typeof clearSpotYouTubeSection === 'function') clearSpotYouTubeSection();
         if (typeof clearSpotDynamicAffiliateSection === 'function') clearSpotDynamicAffiliateSection();
         if (typeof clearNearbySpotsSection === 'function') clearNearbySpotsSection();
         if (typeof hideSpotActionBar === 'function') hideSpotActionBar();
@@ -7180,3 +7185,514 @@ window.loadDynamicAffiliateData = loadDynamicAffiliateData;
 window.resolveSpotDynamicAffiliatePlan = resolveSpotDynamicAffiliatePlan;
 window.renderSpotDynamicAffiliateSection = renderSpotDynamicAffiliateSection;
 window.clearSpotDynamicAffiliateSection = clearSpotDynamicAffiliateSection;
+// ============================================================================
+// ★ スポット詳細画面：専用YouTube釣行動画セクション（#spot-youtube-section）
+//    ・配置：#accessInfoBox の直下（案A）／ #spot-dynamic-af-section の直上
+//    ・初期表示：/ai-data/{PREF}_spot_sns_catch.json 同梱の yt[spotName] を使用（追加通信ゼロ）
+//      - 16:9 固定枠でCLSゼロ。IntersectionObserver で視界手前まで iframe 生成を遅延（初期LCP影響ゼロ）
+//      - 通常の www.youtube.com/embed/{id}?rel=0&playsinline=1 を使用（「後で見る」ボタン表示＆同チャンネル関連動画）
+//      - 検索ボット時は iframe を生成せず、事実メタデータ（魚種・釣法・日付・場所・チャンネル名）のみ出力
+//    ・2本目以降：「他の釣行動画（あと○件）を見る」押下時のみ /ai-data/{PREF}_spot_youtube.json をオンデマンド取得
+//      - リスト行タップで上の埋め込みプレイヤーを差し替え（サイト内連続視聴で滞在時間最大化）
+//      - 動画タイトルは非表示とし、魚種・釣法・実釣日・エリア・距離・チャンネル名の事実メタデータで統一
+// ============================================================================
+window.prefSpotYouTubeCache = window.prefSpotYouTubeCache || {};
+window.prefSpotYouTubePromises = window.prefSpotYouTubePromises || {};
+window._spotYouTubeObserver = null;
+window._spotYouTubeState = {
+  spotKey: '',
+  prefCode: '',
+  spotName: '',
+  activeVideoId: '',
+  isListOpen: false,
+  isListLoaded: false,
+  videos: []
+};
+
+function loadPrefSpotYouTubeJson(prefCode = window.currentPref) {
+  const cleanPref = normalizeSpotSnsPrefCode(prefCode);
+  if (!cleanPref) return Promise.resolve(null);
+
+  if (Object.prototype.hasOwnProperty.call(window.prefSpotYouTubeCache, cleanPref)) {
+    return Promise.resolve(window.prefSpotYouTubeCache[cleanPref]);
+  }
+  if (window.prefSpotYouTubePromises[cleanPref]) {
+    return window.prefSpotYouTubePromises[cleanPref];
+  }
+
+  const url = `/ai-data/${cleanPref}_spot_youtube.json`;
+  const doFetch = (attempt) => fetch(url)
+    .then(res => {
+      if (res.status === 404) {
+        return { v: 1, pref: cleanPref, videos: [], spots: {} };
+      }
+      if (!res.ok) throw new Error('spot_youtube HTTP ' + res.status);
+      return res.json();
+    })
+    .then(data => {
+      const normalized = (data && typeof data === 'object' && Array.isArray(data.videos) && data.spots && typeof data.spots === 'object')
+        ? data
+        : { v: 1, pref: cleanPref, videos: [], spots: {} };
+      window.prefSpotYouTubeCache[cleanPref] = normalized;
+      return normalized;
+    })
+    .catch(() => {
+      if (attempt < 1) {
+        return new Promise(resolve => setTimeout(resolve, 250))
+          .then(() => doFetch(attempt + 1));
+      }
+      delete window.prefSpotYouTubePromises[cleanPref];
+      return null;
+    });
+
+  window.prefSpotYouTubePromises[cleanPref] = doFetch(0);
+  return window.prefSpotYouTubePromises[cleanPref];
+}
+
+function ensureSpotYouTubeContainer() {
+  let container = document.getElementById('spot-youtube-section');
+  if (!container) {
+    const accessBox = document.getElementById('accessInfoBox');
+    if (!accessBox || !accessBox.parentNode) return null;
+    container = document.createElement('aside');
+    container.id = 'spot-youtube-section';
+    container.className = 'spot-youtube-section';
+    container.setAttribute('aria-label', '周辺の釣行動画');
+    container.style.display = 'none';
+    accessBox.insertAdjacentElement('afterend', container);
+  }
+  return container;
+}
+
+function buildSpotYtEmbedUrl(videoId, autoplay = false) {
+  const cleanId = encodeURIComponent(String(videoId || '').trim());
+  return `https://www.youtube.com/embed/${cleanId}?rel=0&playsinline=1${autoplay ? '&autoplay=1' : ''}`;
+}
+
+function buildSpotYtWatchUrl(videoId) {
+  const cleanId = encodeURIComponent(String(videoId || '').trim());
+  return `https://www.youtube.com/watch?v=${cleanId}`;
+}
+
+function formatSpotYtDistLabel(km) {
+  const n = Number(km);
+  if (!Number.isFinite(n)) return '';
+  if (n <= 0.05) return '現地';
+  if (n < 0.1) return '0.1km未満';
+  return `約${n.toFixed(1)}km`;
+}
+
+function buildSpotYtMetaHtml(item) {
+  const fishes = Array.isArray(item.f) ? item.f.filter(Boolean) : [];
+  const methods = Array.isArray(item.m) ? item.m.filter(Boolean) : [];
+  const fishText = fishes.length > 0 ? fishes.join('・') : '釣果動画';
+  const methodChipsHtml = methods.slice(0, 2)
+    .map(m => `<span class="spot-yt-method-chip">${escapeSpotHtml(m)}</span>`)
+    .join('');
+  const watchUrl = buildSpotYtWatchUrl(item.v);
+
+  const dateText = String(item.d || '').trim().replace(/-/g, '/') || '-';
+  const areaText = String(item.a || '').trim() || '周辺エリア';
+  const distText = formatSpotYtDistLabel(item.km);
+  const placeWithDist = distText ? `${areaText}（${distText}）` : areaText;
+  const channelText = String(item.c || '').trim();
+
+  return `
+    <div class="spot-yt-fish-row">
+      <div class="spot-yt-fish-main">
+        <span class="spot-yt-fish-name">${escapeSpotHtml(fishText)}</span>
+        ${methodChipsHtml}
+      </div>
+      <a class="spot-yt-ext-link" href="${escapeSpotHtml(watchUrl)}" target="_blank" rel="noopener noreferrer nofollow">YouTube ↗</a>
+    </div>
+    <div class="spot-yt-sub-row">
+      <span class="spot-yt-date">${escapeSpotHtml(dateText)}</span>
+      <span class="spot-yt-place" title="${escapeSpotHtml(placeWithDist)}">${escapeSpotHtml(placeWithDist)}</span>
+      ${channelText ? `<span class="spot-yt-channel" title="${escapeSpotHtml(channelText)}">${escapeSpotHtml(channelText)}</span>` : ''}
+    </div>
+  `;
+}
+
+function mountSpotYtIframe(playerWrap, videoId, autoplay = false) {
+  if (!playerWrap || !videoId) return;
+  const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+  if (isBot) return;
+
+  const existing = playerWrap.querySelector('iframe.spot-yt-iframe');
+  const nextSrc = buildSpotYtEmbedUrl(videoId, autoplay);
+  if (existing) {
+    if (existing.dataset.videoId === videoId && !autoplay) return;
+    existing.dataset.videoId = videoId;
+    existing.src = nextSrc;
+    return;
+  }
+
+  const iframe = document.createElement('iframe');
+  iframe.className = 'spot-yt-iframe';
+  iframe.dataset.videoId = videoId;
+  iframe.src = nextSrc;
+  iframe.title = '周辺の釣行動画（YouTube）';
+  iframe.loading = 'lazy';
+  iframe.setAttribute('frameborder', '0');
+  iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+  iframe.setAttribute('allowfullscreen', '');
+  iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+
+  playerWrap.innerHTML = '';
+  playerWrap.appendChild(iframe);
+}
+
+function renderSpotYtFallbackPlayer(playerWrap, item) {
+  if (!playerWrap || !item || !item.v) return;
+  const watchUrl = buildSpotYtWatchUrl(item.v);
+  const channelText = String(item.c || '').trim();
+  playerWrap.innerHTML = `
+    <a class="spot-yt-fallback-link" href="${escapeSpotHtml(watchUrl)}" target="_blank" rel="noopener noreferrer nofollow">
+      <span class="spot-yt-play-badge" aria-hidden="true">▶</span>
+      <span class="spot-yt-fallback-text">YouTubeで釣行動画を見る ↗</span>
+      ${channelText ? `<span class="spot-yt-fallback-sub">${escapeSpotHtml(channelText)}</span>` : ''}
+    </a>
+  `;
+}
+
+function switchSpotYouTubeActiveVideo(item, autoplay = true, scrollIntoView = false) {
+  const container = document.getElementById('spot-youtube-section');
+  if (!container || !item || !item.v) return;
+
+  const playerWrap = container.querySelector('.spot-yt-player-wrap');
+  const metaBox = container.querySelector('.spot-yt-meta');
+  if (!playerWrap || !metaBox) return;
+
+  const isSameActive = window._spotYouTubeState.activeVideoId === item.v && !!playerWrap.querySelector('iframe.spot-yt-iframe');
+  if (isSameActive) {
+    if (scrollIntoView) {
+      const rect = container.getBoundingClientRect();
+      if (rect.top < 0 || rect.top > window.innerHeight * 0.5) {
+        try { container.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }
+    }
+    return;
+  }
+
+  if (window._spotYouTubeObserver) {
+    window._spotYouTubeObserver.disconnect();
+    window._spotYouTubeObserver = null;
+  }
+
+  window._spotYouTubeState.activeVideoId = item.v;
+  metaBox.innerHTML = buildSpotYtMetaHtml(item);
+
+  const isEmbeddable = item.e !== 0;
+  const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+  if (isEmbeddable && !isBot) {
+    mountSpotYtIframe(playerWrap, item.v, autoplay);
+  } else {
+    renderSpotYtFallbackPlayer(playerWrap, item);
+  }
+
+  container.querySelectorAll('.spot-yt-row').forEach(row => {
+    const isPlaying = row.dataset.videoId === item.v;
+    row.classList.toggle('is-playing', isPlaying);
+    const badge = row.querySelector('.spot-yt-row-status');
+    if (badge) {
+      if (row.dataset.embeddable === '0') {
+        badge.textContent = '外部 ↗';
+      } else {
+        badge.textContent = isPlaying ? '再生中' : '▶ 再生';
+      }
+    }
+  });
+
+  if (scrollIntoView) {
+    const rect = container.getBoundingClientRect();
+    if (rect.top < 0 || rect.top > window.innerHeight * 0.5) {
+      try {
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {}
+    }
+  }
+}
+
+function buildSpotYtListHtml(videos, activeVideoId) {
+  if (!Array.isArray(videos) || videos.length === 0) {
+    return '<div class="spot-yt-empty">動画データが見つかりませんでした。</div>';
+  }
+  return videos.map((item, idx) => {
+    const fishes = Array.isArray(item.f) ? item.f.filter(Boolean) : [];
+    const methods = Array.isArray(item.m) ? item.m.filter(Boolean) : [];
+    const fishText = fishes.length > 0 ? fishes.join('・') : '釣果動画';
+    const methodHtml = methods.length > 0
+      ? `<span class="spot-yt-method-chip">${escapeSpotHtml(methods[0])}</span>`
+      : '';
+    const dateText = String(item.d || '').trim().replace(/-/g, '/') || '-';
+    const areaText = String(item.a || '').trim() || '周辺エリア';
+    const distText = formatSpotYtDistLabel(item.km);
+    const placeText = distText ? `${areaText}（${distText}）` : areaText;
+    const channelText = String(item.c || '').trim();
+    const watchUrl = buildSpotYtWatchUrl(item.v);
+    const isEmbeddable = item.e !== 0;
+    const isPlaying = item.v === activeVideoId;
+    const statusText = !isEmbeddable ? '外部 ↗' : (isPlaying ? '再生中' : '▶ 再生');
+
+    return `
+      <div class="spot-yt-row${isPlaying ? ' is-playing' : ''}" role="button" tabindex="0" data-yt-idx="${idx}" data-video-id="${escapeSpotHtml(item.v)}" data-embeddable="${isEmbeddable ? '1' : '0'}">
+        <div class="spot-yt-row-top">
+          <div class="spot-yt-row-fish-wrap">
+            <span class="spot-yt-row-fish">${escapeSpotHtml(fishText)}</span>
+            ${methodHtml}
+          </div>
+          <div class="spot-yt-row-actions">
+            <span class="spot-yt-row-status">${statusText}</span>
+            <a class="spot-yt-row-ext" href="${escapeSpotHtml(watchUrl)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="YouTubeで開く">↗</a>
+          </div>
+        </div>
+        <div class="spot-yt-row-sub">
+          <span class="spot-yt-row-date">${escapeSpotHtml(dateText)}</span>
+          <span class="spot-yt-row-place" title="${escapeSpotHtml(placeText)}">${escapeSpotHtml(placeText)}</span>
+          ${channelText ? `<span class="spot-yt-row-channel" title="${escapeSpotHtml(channelText)}">${escapeSpotHtml(channelText)}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function handleSpotYouTubeMoreToggle(btn, listContainer, prefCode, spotName, moreCount) {
+  const st = window._spotYouTubeState;
+  if (!btn || !listContainer) return;
+
+  if (st.isListOpen) {
+    st.isListOpen = false;
+    listContainer.style.display = 'none';
+    btn.classList.remove('is-open');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.textContent = `他の釣行動画（あと${moreCount}件）を見る`;
+    return;
+  }
+
+  st.isListOpen = true;
+  btn.classList.add('is-open');
+  btn.setAttribute('aria-expanded', 'true');
+
+  if (st.isListLoaded && st.videos.length > 0) {
+    listContainer.style.display = 'flex';
+    btn.textContent = '釣行動画一覧を閉じる';
+    return;
+  }
+
+  btn.textContent = '動画一覧を読み込み中...';
+  const expectedSpotKey = st.spotKey;
+  const ytData = await loadPrefSpotYouTubeJson(prefCode);
+
+  if (window._spotYouTubeState.spotKey !== expectedSpotKey || !window._spotYouTubeState.isListOpen) {
+    return;
+  }
+
+  const refs = (ytData && ytData.spots && Array.isArray(ytData.spots[spotName])) ? ytData.spots[spotName] : [];
+  const allVideos = Array.isArray(ytData && ytData.videos) ? ytData.videos : [];
+  const resolved = [];
+  for (let i = 0; i < refs.length; i++) {
+    const ref = refs[i];
+    if (!Array.isArray(ref) || ref.length < 1) continue;
+    const v = allVideos[ref[0]];
+    if (!v || !v.v) continue;
+    resolved.push({
+      ...v,
+      km: Number.isFinite(Number(ref[1])) ? Number(ref[1]) : null
+    });
+  }
+
+  st.videos = resolved;
+  st.isListLoaded = true;
+  listContainer.innerHTML = buildSpotYtListHtml(resolved, st.activeVideoId);
+  listContainer.style.display = 'flex';
+  btn.textContent = '釣行動画一覧を閉じる';
+
+  if (!listContainer.dataset.ytClickBound) {
+    listContainer.dataset.ytClickBound = 'true';
+    const activateRow = (row) => {
+      if (!row) return;
+      const idx = Number(row.dataset.ytIdx);
+      const target = window._spotYouTubeState.videos[idx];
+      if (!target || !target.v) return;
+      if (target.e === 0) {
+        window.open(buildSpotYtWatchUrl(target.v), '_blank', 'noopener,noreferrer');
+        return;
+      }
+      switchSpotYouTubeActiveVideo(target, true, true);
+    };
+    listContainer.addEventListener('click', (e) => {
+      if (e.target && e.target.closest('a.spot-yt-row-ext')) return;
+      const row = e.target && e.target.closest('.spot-yt-row');
+      if (row) activateRow(row);
+    });
+    listContainer.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target && e.target.closest('a.spot-yt-row-ext')) return;
+      const row = e.target && e.target.closest('.spot-yt-row');
+      if (row) {
+        e.preventDefault();
+        activateRow(row);
+      }
+    });
+  }
+}
+
+function renderSpotYouTubeSection(spot) {
+  const container = ensureSpotYouTubeContainer();
+  if (!container) return;
+
+  if (!spot || !spot.name) {
+    clearSpotYouTubeSection();
+    return;
+  }
+
+  const prefCode = normalizeSpotSnsPrefCode(
+    spot._prefCode ||
+    (spot.areaId ? String(spot.areaId).split('_')[0] : '') ||
+    window.currentPref
+  );
+  if (!prefCode) return;
+
+  const spotKey = `${prefCode}|${String(spot.individualId || spot.name || '')}`;
+
+  // 別スポットに切り替わった場合は一旦クリア
+  if (container.dataset.spotKey && container.dataset.spotKey !== spotKey) {
+    clearSpotYouTubeSection();
+  }
+
+  // 軽量SNS JSON（yt同梱）がまだキャッシュになければ取得完了後に再描画
+  if (!Object.prototype.hasOwnProperty.call(window.prefSpotSnsCatchCache, prefCode)) {
+    loadPrefSpotSnsCatchJson(prefCode, { priority: 'high' }).then(data => {
+      if (!data) return;
+      if (typeof window.isSpotScreen === 'function' && !window.isSpotScreen()) return;
+      if (window.currentSpotId && spot.individualId != null && String(window.currentSpotId) !== String(spot.individualId)) return;
+      renderSpotYouTubeSection(spot);
+    });
+    return;
+  }
+
+  const prefData = window.prefSpotSnsCatchCache[prefCode];
+  const ytEntry = prefData && prefData.yt && prefData.yt[spot.name];
+
+  if (!ytEntry || !ytEntry.v) {
+    clearSpotYouTubeSection();
+    return;
+  }
+
+  // 同一スポットが既に描画済みなら再生成しない（再生中プレイヤーの中断を防止）
+  if (container.dataset.spotKey === spotKey && container.querySelector('.spot-yt-card')) {
+    container.style.display = 'block';
+    return;
+  }
+
+  if (window._spotYouTubeObserver) {
+    window._spotYouTubeObserver.disconnect();
+    window._spotYouTubeObserver = null;
+  }
+
+  const moreCount = Number(ytEntry.more) > 0 ? Number(ytEntry.more) : 0;
+  const totalCount = moreCount + 1;
+  const radiusKm = Number(prefData.radiusKm) || 10;
+  const isEmbeddable = ytEntry.e !== 0;
+  const isBot = typeof window.isSearchBot === 'function' && window.isSearchBot();
+
+  window._spotYouTubeState = {
+    spotKey,
+    prefCode,
+    spotName: spot.name,
+    activeVideoId: ytEntry.v,
+    isListOpen: false,
+    isListLoaded: false,
+    videos: []
+  };
+
+  let initialPlayerHtml = '';
+  if (isBot) {
+    initialPlayerHtml = `
+      <div class="spot-yt-bot-note">
+        <span>🎬 YouTube実釣動画（${escapeSpotHtml(spot.name)}周辺 ${totalCount}本）</span>
+      </div>
+    `;
+  } else if (isEmbeddable) {
+    initialPlayerHtml = `<div class="spot-yt-placeholder" aria-hidden="true">動画を読み込み中...</div>`;
+  }
+
+  const moreBtnHtml = moreCount > 0
+    ? `
+      <button type="button" class="spot-yt-more-btn" aria-expanded="false">他の釣行動画（あと${moreCount}件）を見る</button>
+      <div class="spot-yt-list" style="display: none;"></div>
+    `
+    : '';
+
+  container.dataset.spotKey = spotKey;
+  container.innerHTML = `
+    <div class="spot-yt-card">
+      <div class="spot-yt-head">
+        <h2 class="spot-yt-heading">🎬 周辺の釣行動画</h2>
+        <span class="spot-yt-head-meta">${radiusKm}km圏内・全${totalCount}本</span>
+      </div>
+      <div class="spot-yt-player-wrap${isBot ? ' is-bot' : ''}">${initialPlayerHtml}</div>
+      <div class="spot-yt-meta">${buildSpotYtMetaHtml(ytEntry)}</div>
+      ${moreBtnHtml}
+    </div>
+  `;
+  container.style.display = 'block';
+
+  const playerWrap = container.querySelector('.spot-yt-player-wrap');
+  if (!isBot) {
+    if (!isEmbeddable) {
+      renderSpotYtFallbackPlayer(playerWrap, ytEntry);
+    } else if ('IntersectionObserver' in window) {
+      const targetVid = ytEntry.v;
+      const obs = new IntersectionObserver((entries) => {
+        if (entries.some(en => en.isIntersecting)) {
+          obs.disconnect();
+          if (window._spotYouTubeObserver === obs) window._spotYouTubeObserver = null;
+          if (window._spotYouTubeState.spotKey === spotKey && window._spotYouTubeState.activeVideoId === targetVid) {
+            mountSpotYtIframe(playerWrap, targetVid, false);
+          }
+        }
+      }, { rootMargin: '250px 0px' });
+      window._spotYouTubeObserver = obs;
+      obs.observe(playerWrap);
+    } else {
+      mountSpotYtIframe(playerWrap, ytEntry.v, false);
+    }
+  }
+
+  if (moreCount > 0) {
+    const moreBtn = container.querySelector('.spot-yt-more-btn');
+    const listBox = container.querySelector('.spot-yt-list');
+    if (moreBtn && listBox) {
+      moreBtn.addEventListener('click', () => {
+        handleSpotYouTubeMoreToggle(moreBtn, listBox, prefCode, spot.name, moreCount);
+      });
+    }
+  }
+}
+
+function clearSpotYouTubeSection() {
+  if (window._spotYouTubeObserver) {
+    window._spotYouTubeObserver.disconnect();
+    window._spotYouTubeObserver = null;
+  }
+  window._spotYouTubeState = {
+    spotKey: '',
+    prefCode: '',
+    spotName: '',
+    activeVideoId: '',
+    isListOpen: false,
+    isListLoaded: false,
+    videos: []
+  };
+  const container = document.getElementById('spot-youtube-section');
+  if (container) {
+    container.innerHTML = '';
+    container.style.display = 'none';
+    delete container.dataset.spotKey;
+  }
+}
+
+window.loadPrefSpotYouTubeJson = loadPrefSpotYouTubeJson;
+window.renderSpotYouTubeSection = renderSpotYouTubeSection;
+window.clearSpotYouTubeSection = clearSpotYouTubeSection;

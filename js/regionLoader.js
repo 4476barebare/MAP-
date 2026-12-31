@@ -1688,9 +1688,10 @@ function getSonarAgeScale(dateStr) {
   return 0.125;
 }
 
-// SNS別クラス判定（X:黒, Insta:ピンク, FB:水色, Threads:白）
+// SNS別クラス判定（X:黒, Insta:ピンク, FB:水色, Threads:白, YouTube:赤）
 function getSnsColorClass(source) {
   const s = String(source || '').toLowerCase();
+  if (s.includes('youtube')) return 'sns-youtube';
   if (s.includes('instagram')) return 'sns-instagram';
   if (s === 'x' || s.includes('twitter')) return 'sns-x';
   if (s.includes('facebook')) return 'sns-facebook';
@@ -1701,6 +1702,7 @@ function getSnsColorClass(source) {
 // SNS別表示ラベル
 function getSnsDisplayName(source) {
   const s = String(source || '').toLowerCase();
+  if (s.includes('youtube')) return 'YouTube';
   if (s.includes('instagram')) return 'Instagram';
   if (s === 'x' || s.includes('twitter')) return 'X';
   if (s.includes('facebook')) return 'Facebook';
@@ -1749,7 +1751,14 @@ window.showSnsSonarLayer = async function(customOptions = {}) {
   };
   window._currentSnsSonarOptions = opts;
 
-  if (!Array.isArray(window.snsCatchData) || !window.snsCatchData.length) return;
+  const baseSns = Array.isArray(window.snsCatchData) ? window.snsCatchData : [];
+  // YouTubeは直近21日以内（ソナー減衰カーブ対象内）のみ広域ソナーへ合流
+  const ytRecentForSonar = (Array.isArray(window.youtubeRecentData) ? window.youtubeRecentData : []).filter(item => {
+    if (!item || !item.date) return false;
+    return getSonarAgeScale(item.date) > 0.125;
+  });
+  const combinedSonarData = [...baseSns, ...ytRecentForSonar];
+  if (!combinedSonarData.length) return;
 
   if (!window.map.getPane('snsSonarPane')) {
     window.map.createPane('snsSonarPane');
@@ -1772,7 +1781,7 @@ window.showSnsSonarLayer = async function(customOptions = {}) {
 
   // 同一座標集計
   const uniqueCoords = new Map();
-  window.snsCatchData.forEach(item => {
+  combinedSonarData.forEach(item => {
     if (!item || !item.lat || !item.lng) return;
     if (opts.targetFish && item.fish !== opts.targetFish) return;
 
@@ -1789,6 +1798,8 @@ window.showSnsSonarLayer = async function(customOptions = {}) {
         area_name: item.area_name || '',
         url: item.url || '',
         source: item.source || 'SNS',
+        method: Array.isArray(item.method) ? item.method : [],
+        channel_name: item.channel_name || '',
         count: 1,
         records: [item]
       });
@@ -1801,6 +1812,8 @@ window.showSnsSonarLayer = async function(customOptions = {}) {
         if (item.area_name) existing.area_name = item.area_name;
         if (item.url) existing.url = item.url;
         if (item.source) existing.source = item.source;
+        existing.method = Array.isArray(item.method) ? item.method : [];
+        existing.channel_name = item.channel_name || '';
       }
     }
   });
@@ -1919,13 +1932,26 @@ window.renderSnsSonarTextLayer = function(points = [], opts = DEFAULT_SNS_SONAR_
 
     textMarker._pointData = pt;
 
+    const safeMethods = Array.isArray(pt.method)
+      ? pt.method.map(m => String(m || '').replace(/[<>&"']/g, '').trim()).filter(Boolean)
+      : [];
+    const safeChannel = String(pt.channel_name || '').replace(/[<>&"']/g, '').trim();
+    const subParts = [];
+    if (safeMethods.length > 0) subParts.push(safeMethods.join('・'));
+    if (safeChannel) subParts.push(safeChannel);
+    const subHtml = subParts.length > 0
+      ? `<div class="sns-catch-popup-sub">${subParts.join(' / ')}</div>`
+      : '';
+    const actionLabel = snsClass === 'sns-youtube' ? 'YouTubeで動画を見る' : `${snsName}で釣果を見る`;
+
     const popupHtml = `
       <div class="sns-catch-popup">
         <div class="sns-catch-popup-title">${safeArea}</div>
         <div class="sns-catch-popup-fish">${safeFish}<span class="sns-catch-popup-date">(${safeDate})</span></div>
+        ${subHtml}
         <div class="sns-catch-popup-footer">
           <a class="sns-catch-btn ${snsClass}" href="${pt.url}" target="_blank" rel="noopener noreferrer">
-            <span class="sns-catch-label">${snsName}で釣果を見る</span>
+            <span class="sns-catch-label">${actionLabel}</span>
             <span class="sns-catch-arrow">↗</span>
           </a>
         </div>
@@ -2038,7 +2064,7 @@ function updateSnsSonarOnZoom() {
 //   AREA   : regionLoader.js + areaLoader.js のみ最優先（通常ブラウザは描画後に prefLoader / spotLoader を裏ロード）
 //   SPOT   : regionLoader.js + spotLoader.js を最優先（通常ブラウザは描画後に残りJSを裏ロード）
 // ==========================================
-const ASSET_VERSION = window.__ASSET_VERSION__ || '20261230c';
+const ASSET_VERSION = window.__ASSET_VERSION__ || '20261230d';
 const withAssetVersion = (src) => {
   if (!src || src.includes('?')) return src;
   return `${src}?v=${ASSET_VERSION}`;
@@ -2095,7 +2121,7 @@ window.ensureRegionLoader = () => Promise.resolve(true);
 window.ensurePrefLoader = () => window.loadScriptOnce(withAssetVersion('/js/prefLoader.js'));
 window.ensureAreaLoader = () => window.loadScriptOnce(withAssetVersion('/js/areaLoader.js'));
 window.ensureDataLoader = window.ensureAreaLoader;
-window.ensureSpotLoader = () => window.loadScriptOnce(withAssetVersion('/js/spotLoader.js'));
+window.ensureSpotLoader = () => window.loadScriptOnce('/js/spotLoader.js?v=20270101');
 
 window.detectRouteTypeFromUrl = function() {
   const params = new URLSearchParams(window.location.search);
@@ -5043,10 +5069,16 @@ async function routeUpdate() {
         }
     }
 
-    // ★ 各分岐の共通した最後に一度、SNS釣果データを取得し、完了後にソナーマーカーを呼び出す（検索ボット時はスキップ）
+    // ★ 各分岐の共通した最後に一度、SNS釣果＋YouTube直近データを取得し、完了後にソナーマーカーを呼び出す（検索ボット時はスキップ）
     const isBotRoute = typeof window.isSearchBot === 'function' && window.isSearchBot();
     if (!isBotRoute && typeof window.loadSnsCatchData === 'function') {
-        await window.loadSnsCatchData(window.currentRegion || 'KANTO');
+        const sonarRegion = window.currentRegion || 'KANTO';
+        await Promise.all([
+            window.loadSnsCatchData(sonarRegion),
+            typeof window.loadYoutubeRecentData === 'function'
+                ? window.loadYoutubeRecentData(sonarRegion)
+                : Promise.resolve([])
+        ]);
         if (typeof window.showSnsSonarLayer === 'function') {
             await window.showSnsSonarLayer();
         }

@@ -182,6 +182,67 @@ window.loadSnsCatchData = function(regionCode) {
   return promise;
 };
 
+
+// ==========================================
+// ★ YouTube直近30日釣果データ (/ai-data/{REGION}_youtube_recent.json) 取得＆SNS統合ヘルパー
+//   ※ window.loadSnsCatchData() は記事ページ (fish_article.js) 互換のため X/Meta 専用のまま維持
+// ==========================================
+window.youtubeRecentData = window.youtubeRecentData || [];
+window.isYoutubeRecentLoaded = window.isYoutubeRecentLoaded || false;
+window._youtubeRecentCache = window._youtubeRecentCache || {};
+window._youtubeRecentPromises = window._youtubeRecentPromises || {};
+
+window.loadYoutubeRecentData = function(regionCode) {
+  const targetRegion = regionCode || window.currentRegion || 'KANTO';
+
+  if (Object.prototype.hasOwnProperty.call(window._youtubeRecentCache, targetRegion)) {
+    window.youtubeRecentData = window._youtubeRecentCache[targetRegion];
+    window.isYoutubeRecentLoaded = true;
+    return Promise.resolve(window.youtubeRecentData);
+  }
+
+  if (window._youtubeRecentPromises[targetRegion]) {
+    return window._youtubeRecentPromises[targetRegion];
+  }
+
+  const url = `/ai-data/${targetRegion}_youtube_recent.json`;
+  const promise = fetch(url, { priority: 'low' })
+    .then(res => {
+      if (res.status === 404) return [];
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then(data => {
+      const items = Array.isArray(data) ? data : [];
+      window._youtubeRecentCache[targetRegion] = items;
+      window.youtubeRecentData = items;
+      window.isYoutubeRecentLoaded = true;
+      return items;
+    })
+    .catch(err => {
+      console.warn('YouTube直近釣果データの読み込みスキップ:', err);
+      return [];
+    })
+    .finally(() => {
+      delete window._youtubeRecentPromises[targetRegion];
+    });
+
+  window._youtubeRecentPromises[targetRegion] = promise;
+  return promise;
+};
+
+window.loadCombinedSnsCatchData = function(regionCode) {
+  const targetRegion = regionCode || window.currentRegion || 'KANTO';
+  return Promise.all([
+    window.loadSnsCatchData(targetRegion).catch(() => []),
+    window.loadYoutubeRecentData(targetRegion).catch(() => [])
+  ]).then(([snsItems, ytItems]) => {
+    const a = Array.isArray(snsItems) ? snsItems : [];
+    const b = Array.isArray(ytItems) ? ytItems : [];
+    return [...a, ...b];
+  });
+};
+
 // prefコードや座標から県名（日本語）を取得するヘルパー
 const PREF_CODE_NAME_MAP = {
   TOKYO: '東京都',
@@ -245,6 +306,7 @@ function resolveSnsPrefName(item) {
 
 function getHeaderSnsClass(source) {
   const s = String(source || '').toLowerCase();
+  if (s.includes('youtube')) return 'sns-youtube';
   if (s.includes('instagram')) return 'sns-instagram';
   if (s === 'x' || s.includes('twitter')) return 'sns-x';
   if (s.includes('facebook')) return 'sns-facebook';
@@ -254,6 +316,7 @@ function getHeaderSnsClass(source) {
 
 function getHeaderSnsDisplayName(source) {
   const s = String(source || '').toLowerCase();
+  if (s.includes('youtube')) return 'YouTube';
   if (s.includes('instagram')) return 'Instagram';
   if (s === 'x' || s.includes('twitter')) return 'X';
   if (s.includes('facebook')) return 'Facebook';
@@ -261,12 +324,71 @@ function getHeaderSnsDisplayName(source) {
   return source ? String(source) : 'SNS';
 }
 
+window._snsModalAllItems = [];
+window._snsModalActiveFilter = 'all';
+
+function ensureSnsModalFilterBar(snsList) {
+  if (!snsList || !snsList.parentNode) return null;
+  let bar = document.getElementById('snsModalFilterBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'snsModalFilterBar';
+    bar.className = 'sns-modal-filter-bar';
+    bar.innerHTML = `
+      <button type="button" class="sns-filter-pill is-active" data-sns-filter="all">すべて</button>
+      <button type="button" class="sns-filter-pill" data-sns-filter="sns">SNS</button>
+      <button type="button" class="sns-filter-pill" data-sns-filter="youtube">YouTube</button>
+    `;
+    snsList.parentNode.insertBefore(bar, snsList);
+    bar.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest('.sns-filter-pill');
+      if (!btn) return;
+      const filter = btn.dataset.snsFilter || 'all';
+      window._snsModalActiveFilter = filter;
+      bar.querySelectorAll('.sns-filter-pill').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.snsFilter === filter);
+      });
+      applySnsModalFilterAndRender();
+    });
+  }
+  return bar;
+}
+
+function applySnsModalFilterAndRender() {
+  const snsList = document.getElementById("snsList");
+  if (!snsList) return;
+  const all = Array.isArray(window._snsModalAllItems) ? window._snsModalAllItems : [];
+  const filter = window._snsModalActiveFilter || 'all';
+  const filtered = all.filter(item => {
+    const isYt = String(item && item.source || '').toLowerCase().includes('youtube');
+    if (filter === 'youtube') return isYt;
+    if (filter === 'sns') return !isYt;
+    return true;
+  });
+  if (filtered.length === 0) {
+    snsList.innerHTML = filter === 'youtube'
+      ? "直近のYouTube釣果データがありません"
+      : "SNS釣果データがありません";
+    return;
+  }
+  renderSnsModalList(filtered);
+}
+
 function loadSnsModalList() {
   const snsList = document.getElementById("snsList");
   if (!snsList) return;
 
+  const filterBar = ensureSnsModalFilterBar(snsList);
+  window._snsModalActiveFilter = 'all';
+  if (filterBar) {
+    filterBar.querySelectorAll('.sns-filter-pill').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.snsFilter === 'all');
+    });
+  }
+
   const renderSorted = (items) => {
     if (!Array.isArray(items) || items.length === 0) {
+      window._snsModalAllItems = [];
       snsList.innerHTML = "SNS釣果データがありません";
       return;
     }
@@ -277,12 +399,20 @@ function loadSnsModalList() {
       return db - da;
     });
 
-    renderSnsModalList(sorted);
+    window._snsModalAllItems = sorted;
+    if (filterBar) {
+      const hasYt = sorted.some(it => String(it && it.source || '').toLowerCase().includes('youtube'));
+      filterBar.style.display = hasYt ? 'flex' : 'none';
+    }
+    applySnsModalFilterAndRender();
   };
 
   snsList.innerHTML = "読み込み中...";
   const targetRegion = window.TARGET_REGION_CODE || window.currentRegion || 'KANTO';
-  window.loadSnsCatchData(targetRegion)
+  const loader = typeof window.loadCombinedSnsCatchData === 'function'
+    ? window.loadCombinedSnsCatchData(targetRegion)
+    : window.loadSnsCatchData(targetRegion);
+  loader
     .then(items => renderSorted(items))
     .catch(() => { snsList.innerHTML = "取得失敗"; });
 }
@@ -297,7 +427,10 @@ function renderSnsModalList(items) {
 
   items.forEach(item => {
     const el = document.createElement("div");
-    el.className = "sns-modal-row";
+    const snsName = getHeaderSnsDisplayName(item.source);
+    const snsClass = getHeaderSnsClass(item.source);
+    const isYt = snsClass === 'sns-youtube';
+    el.className = isYt ? "sns-modal-row is-youtube-row" : "sns-modal-row";
 
     const dateText = String(item.date || '').trim() || '-';
 
@@ -311,17 +444,23 @@ function renderSnsModalList(items) {
     }
     prevDateKey = dateKey;
     const prefName = resolveSnsPrefName(item);
-    const placeName = String(item.area_name || item.place || item.location || '釣り場付近').replace(/[<>&"']/g, '');
+    const rawPlace = String(item.area_name || item.place || item.location || '釣り場付近').replace(/[<>&"']/g, '');
+    const channelName = isYt ? String(item.channel_name || '').replace(/[<>&"']/g, '').trim() : '';
+    const placeDisplay = channelName ? `${rawPlace}・${channelName}` : rawPlace;
     const fishName = String(item.fish || '-').replace(/[<>&"']/g, '');
-    const snsName = getHeaderSnsDisplayName(item.source);
-    const snsClass = getHeaderSnsClass(item.source);
+    const methods = isYt && Array.isArray(item.method)
+      ? item.method.map(m => String(m || '').replace(/[<>&"']/g, '').trim()).filter(Boolean)
+      : [];
+    const methodHtml = methods.length > 0
+      ? ` <span class="sns-method-tag">${methods[0]}</span>`
+      : '';
     const linkUrl = item.url || '#';
 
     el.innerHTML = `
       <span class="sns-col-date">${dateText}</span>
       <span class="sns-col-pref">${prefName}</span>
-      <span class="sns-col-place" title="${placeName}">${placeName}</span>
-      <span class="sns-col-fish" title="${fishName}">${fishName}</span>
+      <span class="sns-col-place" title="${placeDisplay}">${placeDisplay}</span>
+      <span class="sns-col-fish" title="${fishName}">${fishName}${methodHtml}</span>
       <span class="sns-col-source ${snsClass}">${snsName}</span>
       <a class="sns-col-link ${snsClass}" href="${linkUrl}" target="_blank" rel="noopener noreferrer">リンク↗</a>
     `;
