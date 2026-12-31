@@ -334,7 +334,7 @@ async function main() {
         const batch = targetIds.slice(i, i + 50);
         apiStats.videoCalls++;
         const data = await ytApiGet('videos', {
-            part: 'snippet,contentDetails,statistics',
+            part: 'snippet,contentDetails,statistics,status',
             id: batch.join(',')
         });
         for (const v of (data.items || [])) {
@@ -400,6 +400,7 @@ async function main() {
             duration: v.contentDetails?.duration || '',
             viewCount: Number(v.statistics?.viewCount || 0),
             commentCount: Number(v.statistics?.commentCount || 0),
+            embeddable: typeof v.status?.embeddable === 'boolean' ? v.status.embeddable : true,
             queryCategories: cats,
             spotHints,
             authorSecrecyFlag: descSecrecy,

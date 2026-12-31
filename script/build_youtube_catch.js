@@ -185,6 +185,10 @@ for (const rec of verified) {
         ? rec.method.filter(Boolean)
         : (rec.method ? [String(rec.method)] : []);
 
+    if (!String(rec.channel_name || '').trim()) {
+        console.warn(`⚠️ channel_name 欠損を検知: ${rec.url}`);
+    }
+
     for (const rawFish of fishList) {
         const f = String(rawFish || '').trim();
         if (!f) continue;
@@ -201,6 +205,7 @@ for (const rec of verified) {
             area_name: resolved.area_name,
             ...(resolved.spot_key ? { spot_key: resolved.spot_key } : {}),
             access_type: rec.access_type || 'shore',
+            embeddable: typeof rec.embeddable === 'boolean' ? rec.embeddable : true,
             channel_name: rec.channel_name || '',
             video_title: rec.video_title || '',
             url: rec.url,
