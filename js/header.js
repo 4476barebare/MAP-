@@ -691,6 +691,13 @@ const rankingBasisModal = document.getElementById("rankingBasisModal");
 if (rankingBasisBtn && rankingBasisModal) {
   rankingBasisBtn.addEventListener("click", (e) => {
     e.preventDefault();
+    if (!rankingBasisModal.querySelector(".modal-content") && window._detachedRankingBasisContent) {
+      rankingBasisModal.appendChild(window._detachedRankingBasisContent);
+      window._detachedRankingBasisContent = null;
+      if (typeof window.applyPendingRankingBasisData === "function") {
+        window.applyPendingRankingBasisData();
+      }
+    }
     openOverlayModal(rankingBasisModal);
   });
 
@@ -733,6 +740,10 @@ if (policyModal) {
 if (policyLink && policyModal) {
   policyLink.addEventListener("click", (e) => {
     e.preventDefault();
+    if (!policyModal.querySelector(".modal-content") && window._detachedPolicyContent) {
+      policyModal.appendChild(window._detachedPolicyContent);
+      window._detachedPolicyContent = null;
+    }
     if (policySection && contactSection && showPolicyBtn && showContactBtn) {
       policySection.style.display = "block";
       contactSection.style.display = "none";
@@ -764,6 +775,18 @@ if (showPolicyBtn && showContactBtn && policySection && contactSection) {
     showPolicyBtn.classList.remove("active");
   });
 }
+
+// マップ下層ページ（PREF/AREA/SPOT/GUIDE）ではポリシーモーダル中身を初期退避し、クリック時のみ復元する
+(function detachPolicyModalForMapSubpage() {
+  if (!policyModal || !document.getElementById("lf-map") || window._detachedPolicyContent) return;
+  const sp = new URLSearchParams(window.location.search);
+  if (!(sp.get("pref") || sp.get("area") || sp.get("spot") || sp.get("guide"))) return;
+  const pContent = policyModal.querySelector(".modal-content");
+  if (pContent && pContent.parentNode) {
+    window._detachedPolicyContent = pContent;
+    pContent.remove();
+  }
+})();
 
 const calendarBtn = document.getElementById("calendarBtn");
 const calendarOverlay = document.getElementById("calendarOverlay");
@@ -919,13 +942,44 @@ function renderCalendar(year, month) {
     createMonth(year, month + 1);
 }
 
+function initTideSummary() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const week = [];
+  for (let offset = 0; offset < 7; offset++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+    d.setHours(0, 0, 0, 0);
+    const key = toKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    const tide = getTideName(calcMoonAge(d));
+    if (offset === 0) {
+      window.todayTide = { date: key, tide: tide };
+    }
+    week.push({ date: key, tide: tide });
+  }
+  window.tideWeek = week;
+}
+
 if (calendarBtn && calendarOverlay && calendarWrapper) {
 
   const today = new Date();
   const baseYear = today.getFullYear();
   const baseMonth = today.getMonth() + 1;
 
-  renderCalendar(baseYear, baseMonth);
+  // 今日の潮・週間潮データだけ先に確定し、3か月分カレンダーDOMは初回クリック時に遅延生成する（下層ページ重複DOM・初期負荷を削減）
+  initTideSummary();
+
+  let calendarRendered = false;
+  const ensureCalendarRendered = () => {
+    if (calendarWrapper.childNodes.length === 0 && window._detachedCalendarFragment) {
+      calendarWrapper.appendChild(window._detachedCalendarFragment);
+      window._detachedCalendarFragment = null;
+      calendarRendered = true;
+      return;
+    }
+    if (calendarRendered && calendarWrapper.childNodes.length > 0) return;
+    renderCalendar(baseYear, baseMonth);
+    calendarRendered = true;
+  };
 
   // イベント記事は初回にカレンダーを開いたときだけ取得する
   let calendarEventsLoaded = false;
@@ -941,6 +995,7 @@ if (calendarBtn && calendarOverlay && calendarWrapper) {
 
   calendarBtn.addEventListener("click", (e) => {
     e.preventDefault();
+    ensureCalendarRendered();
     openOverlayModal(calendarOverlay, "flex");
 
     requestAnimationFrame(() => {
@@ -1141,13 +1196,23 @@ document.addEventListener("keydown", (e) => {
 //  ・記事ページ（/articles/）等でもヘッダー「注目釣場（HOT）」を共通表示する
 // ==========================================
 (function ensureDailyRecFeedLoaded() {
-  if (window.__dailyRecFeedInitialized) return;
-  if (document.querySelector('script[src*="dailyRecFeed.js"]')) return;
-
   const isArticlesDir = /\/articles(\/|$)/i.test(window.location.pathname || "");
-  const ver = encodeURIComponent(window.__ASSET_VERSION__ || "20261224");
-  const script = document.createElement("script");
-  script.src = (isArticlesDir ? "../js/dailyRecFeed.js" : "/js/dailyRecFeed.js") + "?v=" + ver;
-  script.async = true;
-  (document.head || document.body || document.documentElement).appendChild(script);
+  // マップ本体（index.html）は静的<script>で1回だけ読み込むため、header.jsからの自動注入はスキップして二重ロードを防止
+  if (!isArticlesDir && document.getElementById("lf-map")) return;
+
+  const injectIfMissing = function() {
+    if (window.__dailyRecFeedInitialized) return;
+    if (document.querySelector('script[src*="dailyRecFeed.js"]')) return;
+    const ver = "20261231";
+    const script = document.createElement("script");
+    script.src = (isArticlesDir ? "../js/dailyRecFeed.js" : "/js/dailyRecFeed.js") + "?v=" + ver;
+    script.async = true;
+    (document.head || document.body || document.documentElement).appendChild(script);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectIfMissing, { once: true });
+  } else {
+    injectIfMissing();
+  }
 })();

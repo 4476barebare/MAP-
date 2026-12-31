@@ -73,9 +73,16 @@
     return /\/articles(\/|$)/i.test(window.location.pathname || '');
   }
 
+  function isSearchBotClient() {
+    if (typeof window.isSearchBot === 'function') return !!window.isSearchBot();
+    return /Googlebot|Google-InspectionTool|AdsBot-Google|Storebot-Google|bingbot/i.test(navigator.userAgent || '');
+  }
+
   function getCacheJsonUrl(cacheKey) {
     const base = isArticlesPage() ? '../ai-data/daily_rec_cache.json' : '/ai-data/daily_rec_cache.json';
-    return base + '?v=' + cacheKey;
+    // 検索ボットには日次キーを使い、同一日のクロール間でキャッシュ再利用させる
+    const key = isSearchBotClient() ? String(cacheKey || '').slice(0, 8) : cacheKey;
+    return base + '?v=' + key;
   }
 
   function getDataBaseUrl() {
@@ -1142,7 +1149,16 @@
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(function() {
         rafId = 0;
-        if (_feedLoaded) renderBelowMapFeed(false);
+        if (!_feedLoaded) {
+          const nextView = detectCurrentView();
+          if (nextView.mode !== 'SPOT' && nextView.mode !== 'ARTICLE') {
+            loadDailyRecFeed().then(function() {
+              renderBelowMapFeed(true);
+            });
+          }
+          return;
+        }
+        renderBelowMapFeed(false);
       });
     };
 
@@ -1196,10 +1212,16 @@
   function boot() {
     injectFallbackStylesIfNeeded();
     ensureHeaderButton();
-    ensureModals();
     ensureBelowMapSection(); // 静的焼き込みHTMLの開閉トグルをデータ取得前でも即座に操作可能にする
     bindNavigationHooks();
 
+    const initialView = detectCurrentView();
+    // 検索ボットのSPOT画面では非表示エリア用のキャッシュ通信＆空モーダル生成をスキップ（操作・遷移時は遅延リカバリ）
+    if (isSearchBotClient() && initialView.mode === 'SPOT') {
+      return;
+    }
+
+    ensureModals();
     loadDailyRecFeed().then(function() {
       renderBelowMapFeed(true);
     });
