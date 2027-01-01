@@ -1,11 +1,23 @@
 {
   "regionCode": "KANTO",
   "generatedDate": "2027-01-02",
-  "latestTargetDate": "2026-12-31",
-  "hasHot": false,
-  "totalCount": 17,
-  "regionHtml": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"REGION\" data-latest-date=\"2026-12-31\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">今週の注目釣り場</h2><span class=\"daily-rec-fresh-tag\">12/31更新</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E8%8C%A8%E5%9F%8E%E7%9C%8C%E6%A0%83%E6%9C%A8%E7%9C%8C&amp;area=%E5%8C%97%E8%8C%A8%E5%9F%8E%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%97%A5%E7%AB%8B%E6%B8%AF\" class=\"daily-rec-newspaper-link\"><div class=\"daily-rec-news-hero\"><div class=\"daily-rec-hero-mosaic\" style=\"transform:translate(-329px,-171px);\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29182/12812.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29182/12812.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29183/12812.jpg\" alt=\"日立港の航空写真\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29183/12812.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29184/12812.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29184/12812.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29182/12813.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29182/12813.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29183/12813.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29183/12813.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29184/12813.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29184/12813.jpg';\"></div><span class=\"daily-rec-hero-badge\">12/31</span><span class=\"daily-rec-hero-caption\">日立港（北茨城エリア）</span><span class=\"daily-rec-hero-attr\">Leaflet | © 国土地理院</span></div><article class=\"daily-rec-news-body\"><h3 class=\"daily-rec-news-headline\">日立港のおすすめ</h3><div class=\"daily-rec-news-meta\"><span class=\"daily-rec-news-meta-item\">🌤️ 晴れ</span><span class=\"daily-rec-news-meta-item\">気温 5.5〜10.9℃</span><span class=\"daily-rec-news-meta-item\">降水 68%</span><span class=\"daily-rec-news-meta-item\">風 4.8m/s</span><span class=\"daily-rec-news-meta-item\">波 0.88m</span></div><p class=\"daily-rec-news-article\">近隣の日立久慈漁港では、12月24日にヒラメ、イナダ、マゴチの釣果投稿がありました。日立港は海水域の港。朝は冷え込むものの昼にかけて気温が上がり、風も弱まる予報で、波も比較的穏やかです。ヒラメやマゴチを意識したルアー釣りを軸に、港内の状況を見ながら探りたい一日。夕方は風向きが変わるため、無理のない時間帯に楽しみたいところです。</p><div class=\"daily-rec-news-foot\">日立港の地図・予報・潮見表へ ›</div></article></a><button type=\"button\" class=\"daily-rec-more-bar\" data-daily-rec-action=\"open-list\">直近1週間の注目釣り場一覧（全17件）を見る ›</button></div></div>",
+  "latestTargetDate": "2027-01-02",
+  "hasHot": true,
+  "totalCount": 19,
+  "regionHtml": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"REGION\" data-latest-date=\"2027-01-02\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">今週の注目釣り場</h2><span class=\"daily-rec-fresh-tag\">1/2更新</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD\" class=\"daily-rec-newspaper-link\"><div class=\"daily-rec-news-hero\"><div class=\"daily-rec-hero-mosaic\" style=\"transform:translate(-335px,-334px);\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29098/12928.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29098/12928.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29099/12928.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29099/12928.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29100/12928.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29100/12928.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29098/12929.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29098/12929.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29099/12929.jpg\" alt=\"大黒海づり施設の航空写真\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29099/12929.jpg';\"><img class=\"daily-rec-hero-tile\" src=\"https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/15/29100/12929.jpg\" alt=\"\" width=\"256\" height=\"256\" loading=\"eager\" decoding=\"async\" onerror=\"this.onerror=null;this.src='https://cyberjapandata.gsi.go.jp/xyz/ort/15/29100/12929.jpg';\"></div><span class=\"daily-rec-hero-badge\">本日 1/2</span><span class=\"daily-rec-hero-caption\">大黒海づり施設（川崎横浜エリア）</span><span class=\"daily-rec-hero-attr\">Leaflet | © 国土地理院</span></div><article class=\"daily-rec-news-body\"><h3 class=\"daily-rec-news-headline\">大黒海づり施設のおすすめ</h3><div class=\"daily-rec-news-meta\"><span class=\"daily-rec-news-meta-item\">☀️ 快晴</span><span class=\"daily-rec-news-meta-item\">気温 2.1〜8℃</span><span class=\"daily-rec-news-meta-item\">降水 2%</span><span class=\"daily-rec-news-meta-item\">風 5.3m/s</span><span class=\"daily-rec-news-meta-item\">波 0.92m</span></div><p class=\"daily-rec-news-article\">大黒海づり施設では12月25日にアジ、ウミタナゴ、イワシの釣果があり、近隣の本牧海づり施設でもアジやイワシが続いています。朝は冷え込みますが、日中は晴れて過ごしやすく、夕方も風は極端に強まりにくい予報。堤防からサビキ釣りで回遊魚を探り、ウミタナゴはウキ釣りも選択肢です。海上は風を受けやすいため、防寒を整えて楽しみたいところです。</p><div class=\"daily-rec-news-foot\">大黒海づり施設の地図・予報・潮見表へ ›</div></article></a><button type=\"button\" class=\"daily-rec-more-bar\" data-daily-rec-action=\"open-list\">直近1週間の注目釣り場一覧（全19件）を見る ›</button></div></div>",
   "prefs": {
+    "KANAGAWA": {
+      "prefCode": "KANAGAWA",
+      "count": 5,
+      "latestDate": "2027-01-02",
+      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"PREF\" data-pref-code=\"KANAGAWA\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">今週の注目釣り場</h2><span class=\"daily-rec-fresh-tag\">5件</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><div class=\"daily-rec-text-list\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20270102_KANAGAWA_60\"><span class=\"daily-rec-text-date\">1/2</span><span class=\"daily-rec-text-title\">大黒海づり施設のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261230_KANAGAWA_12\"><span class=\"daily-rec-text-date\">12/30</span><span class=\"daily-rec-text-title\">横須賀海辺つり公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261229_KANAGAWA_12\"><span class=\"daily-rec-text-date\">12/29</span><span class=\"daily-rec-text-title\">横須賀海辺つり公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E3%81%86%E3%81%BF%E3%81%8B%E3%81%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261228_KANAGAWA_14\"><span class=\"daily-rec-text-date\">12/28</span><span class=\"daily-rec-text-title\">うみかぜ公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261227_KANAGAWA_12\"><span class=\"daily-rec-text-date\">12/27</span><span class=\"daily-rec-text-title\">横須賀海辺つり公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a></div></div></div>"
+    },
+    "TOKYO": {
+      "prefCode": "TOKYO",
+      "count": 5,
+      "latestDate": "2027-01-02",
+      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"PREF\" data-pref-code=\"TOKYO\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">今週の注目釣り場</h2><span class=\"daily-rec-fresh-tag\">5件</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><div class=\"daily-rec-text-list\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20270102_TOKYO_10\"><span class=\"daily-rec-text-date\">1/2</span><span class=\"daily-rec-text-title\">若洲海浜公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261230_TOKYO_10\"><span class=\"daily-rec-text-date\">12/30</span><span class=\"daily-rec-text-title\">若洲海浜公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261229_TOKYO_10\"><span class=\"daily-rec-text-date\">12/29</span><span class=\"daily-rec-text-title\">若洲海浜公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261228_TOKYO_10\"><span class=\"daily-rec-text-date\">12/28</span><span class=\"daily-rec-text-title\">若洲海浜公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E4%BA%AC%E6%B5%9C%E5%B3%B6%E3%81%A4%E3%81%B0%E3%81%95%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261227_TOKYO_14\"><span class=\"daily-rec-text-date\">12/27</span><span class=\"daily-rec-text-title\">京浜島つばさ公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a></div></div></div>"
+    },
     "IBARAKI": {
       "prefCode": "IBARAKI",
       "count": 5,
@@ -17,21 +29,23 @@
       "count": 4,
       "latestDate": "2026-12-30",
       "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"PREF\" data-pref-code=\"CHIBA\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">今週の注目釣り場</h2><span class=\"daily-rec-fresh-tag\">4件</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><div class=\"daily-rec-text-list\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E5%A4%96%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E9%A4%8A%E8%80%81%E5%B7%9D\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261230_CHIBA_L72\"><span class=\"daily-rec-text-date\">12/30</span><span class=\"daily-rec-text-title\">養老川のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E9%A4%8A%E8%80%81%E5%B7%9D%E6%B2%B3%E5%8F%A3\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261229_CHIBA_97\"><span class=\"daily-rec-text-date\">12/29</span><span class=\"daily-rec-text-title\">養老川河口のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%97%A7%E6%B1%9F%E6%88%B8%E5%B7%9D%E6%B2%B3%E5%8F%A3\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261228_CHIBA_107\"><span class=\"daily-rec-text-date\">12/28</span><span class=\"daily-rec-text-title\">旧江戸川河口のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E5%8D%83%E8%91%89%E7%9C%8C&amp;area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%9C%A8%E6%9B%B4%E6%B4%A5%E6%B2%96%E5%A0%A4%E9%98%B2\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261227_CHIBA_110\"><span class=\"daily-rec-text-date\">12/27</span><span class=\"daily-rec-text-title\">木更津沖堤防のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a></div></div></div>"
-    },
-    "KANAGAWA": {
-      "prefCode": "KANAGAWA",
-      "count": 4,
-      "latestDate": "2026-12-30",
-      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"PREF\" data-pref-code=\"KANAGAWA\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">今週の注目釣り場</h2><span class=\"daily-rec-fresh-tag\">4件</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><div class=\"daily-rec-text-list\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261230_KANAGAWA_12\"><span class=\"daily-rec-text-date\">12/30</span><span class=\"daily-rec-text-title\">横須賀海辺つり公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261229_KANAGAWA_12\"><span class=\"daily-rec-text-date\">12/29</span><span class=\"daily-rec-text-title\">横須賀海辺つり公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E3%81%86%E3%81%BF%E3%81%8B%E3%81%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261228_KANAGAWA_14\"><span class=\"daily-rec-text-date\">12/28</span><span class=\"daily-rec-text-title\">うみかぜ公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261227_KANAGAWA_12\"><span class=\"daily-rec-text-date\">12/27</span><span class=\"daily-rec-text-title\">横須賀海辺つり公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a></div></div></div>"
-    },
-    "TOKYO": {
-      "prefCode": "TOKYO",
-      "count": 4,
-      "latestDate": "2026-12-30",
-      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"PREF\" data-pref-code=\"TOKYO\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">今週の注目釣り場</h2><span class=\"daily-rec-fresh-tag\">4件</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><div class=\"daily-rec-text-list\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261230_TOKYO_10\"><span class=\"daily-rec-text-date\">12/30</span><span class=\"daily-rec-text-title\">若洲海浜公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261229_TOKYO_10\"><span class=\"daily-rec-text-date\">12/29</span><span class=\"daily-rec-text-title\">若洲海浜公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261228_TOKYO_10\"><span class=\"daily-rec-text-date\">12/28</span><span class=\"daily-rec-text-title\">若洲海浜公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E4%BA%AC%E6%B5%9C%E5%B3%B6%E3%81%A4%E3%81%B0%E3%81%95%E5%85%AC%E5%9C%92\" class=\"daily-rec-text-item\" data-daily-rec-id=\"20261227_TOKYO_14\"><span class=\"daily-rec-text-date\">12/27</span><span class=\"daily-rec-text-title\">京浜島つばさ公園のおすすめ</span><span class=\"daily-rec-text-arrow\" aria-hidden=\"true\">›</span></a></div></div></div>"
     }
   },
   "areas": {
+    "KANAGAWA_YOKOHAMA": {
+      "areaId": "KANAGAWA_YOKOHAMA",
+      "areaName": "川崎横浜エリア",
+      "targetDate": "2027-01-02",
+      "itemId": "20270102_KANAGAWA_60",
+      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"KANAGAWA_YOKOHAMA\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">1/2</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20270102_KANAGAWA_60\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">本日 1/2</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 2.1〜8℃ / 風5.3m/s</span></div><h3 class=\"daily-rec-front-title\">大黒海づり施設のおすすめ</h3><p class=\"daily-rec-front-desc\">大黒海づり施設では12月25日にアジ、ウミタナゴ、イワシの釣果があり、近隣の本牧海づり施設でもアジやイワシが続いています。朝は冷え込みますが、日中は晴れて過ごしやすく、夕方も風は極端に強まりにくい予報。堤防からサビキ釣りで回遊魚を探り、ウミタナゴはウキ釣りも選択肢です。海上は風を受けやすいため、防寒を整えて楽しみたいところです。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
+    },
+    "TOKYO_HARUMI": {
+      "areaId": "TOKYO_HARUMI",
+      "areaName": "臨海都心エリア",
+      "targetDate": "2027-01-02",
+      "itemId": "20270102_TOKYO_10",
+      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"TOKYO_HARUMI\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">1/2</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20270102_TOKYO_10\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">本日 1/2</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 1.6〜9.3℃ / 風5.1m/s</span></div><h3 class=\"daily-rec-front-title\">若洲海浜公園のおすすめ</h3><p class=\"daily-rec-front-desc\">若洲海浜公園では12月27日にイワシ、20日にはサッパとイワシの釣果が報告されています。朝は冷え込みますが、日中は日差しで気温が上がり、夕方も風と波は比較的穏やかな予報です。海に面した公園護岸では、回遊の気配を見ながらサビキ釣りで小型回遊魚を狙う組み立てが考えられます。夕方の冷え込みに備えて防寒を整えたい一日です。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
+    },
     "IBARAKI_HITACHI": {
       "areaId": "IBARAKI_HITACHI",
       "areaName": "北茨城エリア",
@@ -53,13 +67,6 @@
       "itemId": "20261230_KANAGAWA_12",
       "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"KANAGAWA_MIURA\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">12/30</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20261230_KANAGAWA_12\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">12/30</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 5.2〜8.7℃ / 風4.1m/s</span></div><h3 class=\"daily-rec-front-title\">横須賀海辺つり公園のおすすめ</h3><p class=\"daily-rec-front-desc\">横須賀海辺つり公園ではカサゴとウミタナゴの釣果が確認され、堤防際の根魚や居着きの魚に目を向けたい時期です。足元を探る胴付き仕掛けや、タナを調整できるウキ釣りが組み立てやすいでしょう。朝夕は冷えますが、昼は風も波も比較的落ち着く予報。日没後の冷え込みに備えて防寒を整えたい一日です。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
     },
-    "TOKYO_HARUMI": {
-      "areaId": "TOKYO_HARUMI",
-      "areaName": "臨海都心エリア",
-      "targetDate": "2026-12-30",
-      "itemId": "20261230_TOKYO_10",
-      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"TOKYO_HARUMI\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">12/30</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20261230_TOKYO_10\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">12/30</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 3.4〜9℃ / 風3.5m/s</span></div><h3 class=\"daily-rec-front-title\">若洲海浜公園のおすすめ</h3><p class=\"daily-rec-front-desc\">若洲海浜公園ではイワシの釣果が確認され、湾奥の岸寄りにも小魚の気配が残っています。公園の護岸では回遊の有無を見ながらサビキ釣りで群れを待ち、状況次第でルアーも選択肢になります。朝は冷え込むものの、昼にかけて風は穏やかで波も低い予報。夕方は再び気温が下がるため、手元を冷やさない装備で臨みたいところです。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
-    },
     "CHIBA_UCHIBOU": {
       "areaId": "CHIBA_UCHIBOU",
       "areaName": "東京湾内房エリア",
@@ -76,6 +83,34 @@
     }
   },
   "areasByName": {
+    "KANAGAWA::川崎横浜エリア": {
+      "areaId": "KANAGAWA_YOKOHAMA",
+      "areaName": "川崎横浜エリア",
+      "targetDate": "2027-01-02",
+      "itemId": "20270102_KANAGAWA_60",
+      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"KANAGAWA_YOKOHAMA\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">1/2</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20270102_KANAGAWA_60\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">本日 1/2</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 2.1〜8℃ / 風5.3m/s</span></div><h3 class=\"daily-rec-front-title\">大黒海づり施設のおすすめ</h3><p class=\"daily-rec-front-desc\">大黒海づり施設では12月25日にアジ、ウミタナゴ、イワシの釣果があり、近隣の本牧海づり施設でもアジやイワシが続いています。朝は冷え込みますが、日中は晴れて過ごしやすく、夕方も風は極端に強まりにくい予報。堤防からサビキ釣りで回遊魚を探り、ウミタナゴはウキ釣りも選択肢です。海上は風を受けやすいため、防寒を整えて楽しみたいところです。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
+    },
+    "川崎横浜エリア": {
+      "areaId": "KANAGAWA_YOKOHAMA",
+      "areaName": "川崎横浜エリア",
+      "targetDate": "2027-01-02",
+      "itemId": "20270102_KANAGAWA_60",
+      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"KANAGAWA_YOKOHAMA\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">1/2</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20270102_KANAGAWA_60\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">本日 1/2</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 2.1〜8℃ / 風5.3m/s</span></div><h3 class=\"daily-rec-front-title\">大黒海づり施設のおすすめ</h3><p class=\"daily-rec-front-desc\">大黒海づり施設では12月25日にアジ、ウミタナゴ、イワシの釣果があり、近隣の本牧海づり施設でもアジやイワシが続いています。朝は冷え込みますが、日中は晴れて過ごしやすく、夕方も風は極端に強まりにくい予報。堤防からサビキ釣りで回遊魚を探り、ウミタナゴはウキ釣りも選択肢です。海上は風を受けやすいため、防寒を整えて楽しみたいところです。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
+    },
+    "TOKYO::臨海都心エリア": {
+      "areaId": "TOKYO_HARUMI",
+      "areaName": "臨海都心エリア",
+      "targetDate": "2027-01-02",
+      "itemId": "20270102_TOKYO_10",
+      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"TOKYO_HARUMI\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">1/2</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20270102_TOKYO_10\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">本日 1/2</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 1.6〜9.3℃ / 風5.1m/s</span></div><h3 class=\"daily-rec-front-title\">若洲海浜公園のおすすめ</h3><p class=\"daily-rec-front-desc\">若洲海浜公園では12月27日にイワシ、20日にはサッパとイワシの釣果が報告されています。朝は冷え込みますが、日中は日差しで気温が上がり、夕方も風と波は比較的穏やかな予報です。海に面した公園護岸では、回遊の気配を見ながらサビキ釣りで小型回遊魚を狙う組み立てが考えられます。夕方の冷え込みに備えて防寒を整えたい一日です。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
+    },
+    "臨海都心エリア": {
+      "areaId": "TOKYO_HARUMI",
+      "areaName": "臨海都心エリア",
+      "targetDate": "2027-01-02",
+      "itemId": "20270102_TOKYO_10",
+      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"TOKYO_HARUMI\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">1/2</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20270102_TOKYO_10\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">本日 1/2</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 1.6〜9.3℃ / 風5.1m/s</span></div><h3 class=\"daily-rec-front-title\">若洲海浜公園のおすすめ</h3><p class=\"daily-rec-front-desc\">若洲海浜公園では12月27日にイワシ、20日にはサッパとイワシの釣果が報告されています。朝は冷え込みますが、日中は日差しで気温が上がり、夕方も風と波は比較的穏やかな予報です。海に面した公園護岸では、回遊の気配を見ながらサビキ釣りで小型回遊魚を狙う組み立てが考えられます。夕方の冷え込みに備えて防寒を整えたい一日です。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
+    },
     "IBARAKI::北茨城エリア": {
       "areaId": "IBARAKI_HITACHI",
       "areaName": "北茨城エリア",
@@ -118,20 +153,6 @@
       "itemId": "20261230_KANAGAWA_12",
       "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"KANAGAWA_MIURA\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">12/30</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&amp;area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E6%A8%AA%E9%A0%88%E8%B3%80%E6%B5%B7%E8%BE%BA%E3%81%A4%E3%82%8A%E5%85%AC%E5%9C%92\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20261230_KANAGAWA_12\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">12/30</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 5.2〜8.7℃ / 風4.1m/s</span></div><h3 class=\"daily-rec-front-title\">横須賀海辺つり公園のおすすめ</h3><p class=\"daily-rec-front-desc\">横須賀海辺つり公園ではカサゴとウミタナゴの釣果が確認され、堤防際の根魚や居着きの魚に目を向けたい時期です。足元を探る胴付き仕掛けや、タナを調整できるウキ釣りが組み立てやすいでしょう。朝夕は冷えますが、昼は風も波も比較的落ち着く予報。日没後の冷え込みに備えて防寒を整えたい一日です。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
     },
-    "TOKYO::臨海都心エリア": {
-      "areaId": "TOKYO_HARUMI",
-      "areaName": "臨海都心エリア",
-      "targetDate": "2026-12-30",
-      "itemId": "20261230_TOKYO_10",
-      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"TOKYO_HARUMI\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">12/30</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20261230_TOKYO_10\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">12/30</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 3.4〜9℃ / 風3.5m/s</span></div><h3 class=\"daily-rec-front-title\">若洲海浜公園のおすすめ</h3><p class=\"daily-rec-front-desc\">若洲海浜公園ではイワシの釣果が確認され、湾奥の岸寄りにも小魚の気配が残っています。公園の護岸では回遊の有無を見ながらサビキ釣りで群れを待ち、状況次第でルアーも選択肢になります。朝は冷え込むものの、昼にかけて風は穏やかで波も低い予報。夕方は再び気温が下がるため、手元を冷やさない装備で臨みたいところです。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
-    },
-    "臨海都心エリア": {
-      "areaId": "TOKYO_HARUMI",
-      "areaName": "臨海都心エリア",
-      "targetDate": "2026-12-30",
-      "itemId": "20261230_TOKYO_10",
-      "html": "<div class=\"daily-rec-box\" data-ssg-daily-rec=\"AREA\" data-area-id=\"TOKYO_HARUMI\"><div class=\"daily-rec-bar\" role=\"button\" tabindex=\"0\" id=\"dailyRecToggleBtn\" aria-expanded=\"true\" aria-controls=\"dailyRecBody\"><div class=\"daily-rec-bar-left\"><h2 class=\"daily-rec-heading\">このエリアの注目釣り場</h2><span class=\"daily-rec-fresh-tag\">12/30</span></div></div><div class=\"daily-rec-body\" id=\"dailyRecBody\"><a href=\"/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&amp;pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&amp;spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92\" class=\"daily-rec-front-card\" data-daily-rec-id=\"20261230_TOKYO_10\"><div class=\"daily-rec-front-meta\"><span class=\"daily-rec-date-pill\">12/30</span><span class=\"daily-rec-weather-inline\">☀️ 快晴 / 3.4〜9℃ / 風3.5m/s</span></div><h3 class=\"daily-rec-front-title\">若洲海浜公園のおすすめ</h3><p class=\"daily-rec-front-desc\">若洲海浜公園ではイワシの釣果が確認され、湾奥の岸寄りにも小魚の気配が残っています。公園の護岸では回遊の有無を見ながらサビキ釣りで群れを待ち、状況次第でルアーも選択肢になります。朝は冷え込むものの、昼にかけて風は穏やかで波も低い予報。夕方は再び気温が下がるため、手元を冷やさない装備で臨みたいところです。</p><div class=\"daily-rec-front-cta\">概要と釣り場詳細を見る ›</div></a></div></div>"
-    },
     "CHIBA::東京湾内房エリア": {
       "areaId": "CHIBA_UCHIBOU",
       "areaName": "東京湾内房エリア",
@@ -162,6 +183,248 @@
     }
   },
   "items": [
+    {
+      "id": "20270102_KANAGAWA_60",
+      "targetDate": "2027-01-02",
+      "generatedAt": "2027-01-02T08:20:47+09:00",
+      "expiresAt": "2027-01-09T06:00:00+09:00",
+      "prefCode": "KANAGAWA",
+      "areaId": "KANAGAWA_YOKOHAMA",
+      "areaName": "川崎横浜エリア",
+      "title": "大黒海づり施設のおすすめ",
+      "spotName": "大黒海づり施設",
+      "spot": {
+        "name": "大黒海づり施設",
+        "id": "60",
+        "lat": 35.448989,
+        "lng": 139.694555
+      },
+      "snsCatch": {
+        "latestDate": "2026-12-27",
+        "nearestPostDistanceKm": 0.6,
+        "uniquePostCount14d": 12,
+        "posts": [
+          {
+            "date": "2026-12-27",
+            "areaName": "本牧",
+            "source": "X",
+            "url": "https://x.com/fishing_catch55/status/2137151699739607494",
+            "distanceKm": 3.3,
+            "fish": [
+              "イワシ",
+              "アジ"
+            ]
+          },
+          {
+            "date": "2026-12-27",
+            "areaName": "横浜",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/p/Dha96n-P--D/",
+            "distanceKm": 4.8,
+            "fish": [
+              "アジ"
+            ]
+          },
+          {
+            "date": "2026-12-27",
+            "areaName": "横浜",
+            "source": "Threads",
+            "url": "https://www.threads.com/@castn.chill/post/DhbWFocD6TD",
+            "distanceKm": 4.8,
+            "fish": [
+              "アジ"
+            ]
+          },
+          {
+            "date": "2026-12-25",
+            "areaName": "大黒海づり施設",
+            "source": "X",
+            "url": "https://x.com/fishing_catch55/status/2136426932938142086",
+            "distanceKm": 0.6,
+            "fish": [
+              "アジ",
+              "ウミタナゴ",
+              "イワシ"
+            ]
+          },
+          {
+            "date": "2026-12-24",
+            "areaName": "本牧海づり施設",
+            "source": "X",
+            "url": "https://x.com/fishing_catch55/status/2136064552446099655",
+            "distanceKm": 3.7,
+            "fish": [
+              "イワシ",
+              "アジ",
+              "ウミタナゴ"
+            ]
+          },
+          {
+            "date": "2026-12-22",
+            "areaName": "本牧海づり施設",
+            "source": "X",
+            "url": "https://x.com/fishing_catch55/status/2135339770746437687",
+            "distanceKm": 3.7,
+            "fish": [
+              "イワシ",
+              "アジ"
+            ]
+          },
+          {
+            "date": "2026-12-22",
+            "areaName": "横浜港",
+            "source": "X",
+            "url": "https://x.com/TAKOG20/status/2135462019033960821",
+            "distanceKm": 4.6,
+            "fish": [
+              "スズキ"
+            ]
+          },
+          {
+            "date": "2026-12-21",
+            "areaName": "本牧海づり施設",
+            "source": "X",
+            "url": "https://x.com/sakana_datahook/status/2134986180685074524",
+            "distanceKm": 3.7,
+            "fish": [
+              "ウミタナゴ",
+              "アジ",
+              "アナゴ",
+              "イワシ"
+            ]
+          }
+        ]
+      },
+      "weatherOverview": {
+        "icon": "☀️",
+        "label": "快晴",
+        "tempText": "2.1〜8℃",
+        "popText": "2%",
+        "windText": "5.3m/s",
+        "waveText": "0.92m"
+      },
+      "description": "大黒海づり施設では12月25日にアジ、ウミタナゴ、イワシの釣果があり、近隣の本牧海づり施設でもアジやイワシが続いています。朝は冷え込みますが、日中は晴れて過ごしやすく、夕方も風は極端に強まりにくい予報。堤防からサビキ釣りで回遊魚を探り、ウミタナゴはウキ釣りも選択肢です。海上は風を受けやすいため、防寒を整えて楽しみたいところです。",
+      "href": "/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD",
+      "fullUrl": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD",
+      "_orderInDay": 0
+    },
+    {
+      "id": "20270102_TOKYO_10",
+      "targetDate": "2027-01-02",
+      "generatedAt": "2027-01-02T08:20:47+09:00",
+      "expiresAt": "2027-01-09T06:00:00+09:00",
+      "prefCode": "TOKYO",
+      "areaId": "TOKYO_HARUMI",
+      "areaName": "臨海都心エリア",
+      "title": "若洲海浜公園のおすすめ",
+      "spotName": "若洲海浜公園",
+      "spot": {
+        "name": "若洲海浜公園",
+        "id": "10",
+        "lat": 35.613375,
+        "lng": 139.831031
+      },
+      "snsCatch": {
+        "latestDate": "2026-12-27",
+        "nearestPostDistanceKm": 0.6,
+        "uniquePostCount14d": 9,
+        "posts": [
+          {
+            "date": "2026-12-27",
+            "areaName": "若洲海浜公園",
+            "source": "X",
+            "url": "https://x.com/nobee1023/status/2137168282037932503",
+            "distanceKm": 0.6,
+            "fish": [
+              "イワシ"
+            ]
+          },
+          {
+            "date": "2026-12-25",
+            "areaName": "東京湾",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/reel/DhYY4fEzten/",
+            "distanceKm": 6.4,
+            "fish": [
+              "スズキ"
+            ]
+          },
+          {
+            "date": "2026-12-23",
+            "areaName": "東京湾",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/p/DhVEJzHDyL_/",
+            "distanceKm": 6.4,
+            "fish": [
+              "スズキ"
+            ]
+          },
+          {
+            "date": "2026-12-21",
+            "areaName": "東京湾",
+            "source": "Instagram",
+            "url": "https://www.instagram.com/p/DhNS7g_RTuo/",
+            "distanceKm": 6.4,
+            "fish": [
+              "スズキ"
+            ]
+          },
+          {
+            "date": "2026-12-21",
+            "areaName": "東京湾",
+            "source": "Threads",
+            "url": "https://www.threads.com/@glory_fishing/post/DhLrpYyEiDr",
+            "distanceKm": 6.4,
+            "fish": [
+              "スズキ"
+            ]
+          },
+          {
+            "date": "2026-12-20",
+            "areaName": "若洲海浜公園",
+            "source": "X",
+            "url": "https://x.com/wakasupark/status/2134525259718308120",
+            "distanceKm": 0.6,
+            "fish": [
+              "サッパ",
+              "イワシ"
+            ]
+          },
+          {
+            "date": "2026-12-19",
+            "areaName": "若洲海浜公園",
+            "source": "X",
+            "url": "https://x.com/wakasupark/status/2134192110639481306",
+            "distanceKm": 0.6,
+            "fish": [
+              "サッパ"
+            ]
+          },
+          {
+            "date": "2026-12-19",
+            "areaName": "東京湾",
+            "source": "Facebook",
+            "url": "https://www.facebook.com/N.CHIKI2/posts/pfbid0kXXCXUkkSQGgxA6xTmCGSosfmyZGbX5es1nqpFqnTqfi8fhghPiv2sPH7r8UbjBXl",
+            "distanceKm": 6.4,
+            "fish": [
+              "タチウオ"
+            ]
+          }
+        ]
+      },
+      "weatherOverview": {
+        "icon": "☀️",
+        "label": "快晴",
+        "tempText": "1.6〜9.3℃",
+        "popText": "0%",
+        "windText": "5.1m/s",
+        "waveText": "0.57m"
+      },
+      "description": "若洲海浜公園では12月27日にイワシ、20日にはサッパとイワシの釣果が報告されています。朝は冷え込みますが、日中は日差しで気温が上がり、夕方も風と波は比較的穏やかな予報です。海に面した公園護岸では、回遊の気配を見ながらサビキ釣りで小型回遊魚を狙う組み立てが考えられます。夕方の冷え込みに備えて防寒を整えたい一日です。",
+      "href": "/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92",
+      "fullUrl": "https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E8%8B%A5%E6%B4%B2%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92",
+      "_orderInDay": 1
+    },
     {
       "id": "20261231_IBARAKI_6",
       "targetDate": "2026-12-31",
