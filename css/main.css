@@ -6804,7 +6804,10 @@ a.daily-rec-text-item {
   }
 }
 /* =========================================
-   SPOT画面専用：周辺の最新釣果（左太線なし・隙間なし点線区切り・行全体リンク・テキスト色分け）
+   SPOT画面専用：周辺の最新釣果（CSSのみでシンプル化）
+   ・左太線・外枠・影・隙間・日付区切り線を廃止し、隙間なく点線区切り
+   ・媒体名は一覧と同じテキスト色分け（ブログ店舗名は通常テキスト＋末尾省略）
+   ・「リンク↗」ボタンの見た目を廃止し、行DOM全体にクリック判定を拡張
 ========================================= */
 .spot-sns-catch-section {
   margin-top: 12px;
@@ -6845,8 +6848,12 @@ a.daily-rec-text-item {
   margin-top: 4px;
 }
 
-.spot-sns-catch-row {
-  display: grid;
+.spot-sns-date-divider {
+  display: none;
+}
+
+.sns-modal-row.spot-sns-catch-row {
+  position: relative;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     "fish fish source"
@@ -6861,109 +6868,123 @@ a.daily-rec-text-item {
   border-bottom: 1px dashed rgba(25, 25, 112, 0.18);
   border-radius: 0;
   box-shadow: none;
-  color: #191970;
-  text-decoration: none;
   box-sizing: border-box;
   transition: background-color 0.12s ease;
-  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
 }
 
-.spot-sns-catch-row:last-child {
+.sns-modal-row.spot-sns-catch-row:last-child {
   border-bottom: none;
 }
 
-a.spot-sns-catch-row {
-  cursor: pointer;
-}
-
-a.spot-sns-catch-row:active {
-  background: #eef3ff;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a.spot-sns-catch-row:hover {
-    background: #f7faff;
-  }
-}
-
-.spot-sns-catch-row > span {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.spot-sns-col-fish {
-  grid-area: fish;
+.sns-modal-row.spot-sns-catch-row .sns-col-fish {
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1.35;
   color: #191970;
 }
 
-.spot-sns-col-source {
-  grid-area: source;
-  justify-self: end;
+.sns-modal-row.spot-sns-catch-row .sns-col-source {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   max-width: 128px;
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.35;
   color: #555f78;
   text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.spot-sns-col-source.sns-x {
+.sns-modal-row.spot-sns-catch-row .sns-col-source.sns-x {
   color: #111111;
   font-weight: 800;
 }
 
-.spot-sns-col-source.sns-instagram {
+.sns-modal-row.spot-sns-catch-row .sns-col-source.sns-instagram {
   color: #e1306c;
   font-weight: 700;
 }
 
-.spot-sns-col-source.sns-facebook {
+.sns-modal-row.spot-sns-catch-row .sns-col-source.sns-facebook {
   color: #1877f2;
   font-weight: 700;
 }
 
-.spot-sns-col-source.sns-threads {
+.sns-modal-row.spot-sns-catch-row .sns-col-source.sns-threads {
   color: #444444;
   font-weight: 700;
 }
 
-.spot-sns-col-source.sns-youtube {
+.sns-modal-row.spot-sns-catch-row .sns-col-source.sns-youtube {
   color: #e60000;
   font-weight: 700;
 }
 
-.spot-sns-col-date {
-  grid-area: date;
+.sns-modal-row.spot-sns-catch-row .sns-col-date {
   font-size: 10.5px;
   line-height: 1.35;
   color: #5f6378;
+  opacity: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.spot-sns-col-place {
-  grid-area: place;
+.sns-modal-row.spot-sns-catch-row .sns-col-place {
   font-size: 10.5px;
   line-height: 1.35;
   color: #191970;
   opacity: 0.78;
 }
 
-.spot-sns-col-dist {
+.sns-modal-row.spot-sns-catch-row .spot-sns-col-dist {
   grid-area: dist;
   justify-self: end;
   font-size: 10.5px;
   line-height: 1.35;
   color: #191970;
   opacity: 0.72;
+  white-space: nowrap;
+}
+
+/* 「リンク↗」ボタンの見た目を廃止し、行DOM全体にクリック判定を持たせる */
+.sns-modal-row.spot-sns-catch-row a.sns-col-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  overflow: hidden;
+  text-indent: -9999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
+}
+
+.sns-modal-row.spot-sns-catch-row a.sns-col-link:active {
+  background: rgba(25, 25, 112, 0.08);
+  color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sns-modal-row.spot-sns-catch-row a.sns-col-link:hover {
+    background: rgba(25, 25, 112, 0.04);
+    color: transparent;
+  }
 }
 
 @media (max-width: 360px) {
-  .spot-sns-col-source {
+  .sns-modal-row.spot-sns-catch-row .sns-col-source {
     max-width: 104px;
     font-size: 11px;
   }
