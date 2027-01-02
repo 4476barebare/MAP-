@@ -20,11 +20,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-// 一覧ページ固定の海づり施設URLは processed_urls に登録しない（翌日以降も継続収集するため）
+// 一覧ページ・店舗トップ固定URLは processed_urls に登録しない（翌日以降も継続収集するため）
 const LIST_ONLY_URL_PATTERNS = [
     /^https?:\/\/yokohama-fishingpiers\.jp\/[^/]+\/fishing-history\/?$/i,
     /^https?:\/\/www\.kanagawaparks\.com\/umibeturi\/fishing\/?$/i,
-    /^https?:\/\/www\.johshuya\.co\.jp\/information\/search\.php/i,
+    /^https?:\/\/(www\.)?johshuya\.co\.jp\/information\/search\.php/i,
+    /^https?:\/\/(www\.)?johshuya\.co\.jp\/shop\/(top|choka)\.php/i,
     /^https?:\/\/castingnet\.jp\/shop\/choka\.php/i
 ];
 
@@ -394,6 +395,24 @@ execFileSync('node', [path.join(ROOT_DIR, 'script/normalize_catch_data.js'), arg
     cwd: ROOT_DIR,
     stdio: 'inherit'
 });
+
+// 正規化後に同一記事・同日内で広義魚種が合流した重複（例: セイゴ/フッコ/スズキ -> シーバス）を再重複排除
+const normalizedList = loadJsonSafe(args.out, []);
+const postDedupMap = new Map();
+let postDedupDropped = 0;
+for (const item of normalizedList) {
+    const k = `${item.date}__${normalizeUrl(item.url)}__${item.fish}__${item.area_name}__${item.shop_name || ''}`;
+    if (postDedupMap.has(k)) {
+        postDedupDropped++;
+        continue;
+    }
+    postDedupMap.set(k, item);
+}
+if (postDedupDropped > 0) {
+    const dedupedList = [...postDedupMap.values()];
+    fs.writeFileSync(args.out, JSON.stringify(dedupedList, null, 2) + '\n', 'utf8');
+    console.log(`🔁 正規化後の重複統合: ${normalizedList.length}件 -> ${dedupedList.length}件 (重複統合: ${postDedupDropped}件)`);
+}
 
 // 未解決リストを出力（Antigravity が文脈推論で座標解決する用）
 if (args.unresolvedOut) {
