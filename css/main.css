@@ -2790,6 +2790,8 @@ li {
 .sns-threads   { --sonar-rgb: 255, 255, 255; --sns-badge-bg: #ffffff; --sns-badge-color: #111111; }
 /* YouTube: 赤 */
 .sns-youtube   { --sonar-rgb: 255, 0, 0; --sns-badge-bg: #ff0000; --sns-badge-color: #ffffff; }
+/* Blog: 現行デフォルト統一（全体デザインリファイン時に個別調整） */
+.sns-blog      { --sonar-rgb: 255, 255, 255; --sns-badge-bg: #191970; --sns-badge-color: #ffffff; }
 /* デフォルト */
 .sns-default   { --sonar-rgb: 255, 255, 255; --sns-badge-bg: #191970; --sns-badge-color: #ffffff; }
 
@@ -3042,6 +3044,9 @@ li {
 }
 .sns-catch-btn.sns-youtube {
   color: #d90000 !important;
+}
+.sns-catch-btn.sns-blog {
+  color: #191970 !important;
 }
 .sns-catch-btn.sns-default {
   color: #191970 !important;
@@ -6852,6 +6857,13 @@ a.daily-rec-text-item {
   font-size: 13.5px;
 }
 
+.spot-sns-catch-row .sns-col-source {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .spot-sns-col-dist {
   grid-area: dist;
   justify-self: end;
@@ -7433,4 +7445,250 @@ a.spot-yt-row-ext:active {
   font-size: 11.5px;
   color: #5f6378;
   text-align: center;
+}
+
+/* =========================================
+   ヘッダー釣果一覧モーダル（魚種別／場所別・排他アコーディオン＋テーブル）
+   ・初期はすべて閉じ、1つ開くと他を自動で閉じる
+   ・媒体名はSNS／YouTubeのみサイトカラーのテキスト、ブログ（店舗名）は通常テキスト＋末尾「…」省略
+========================================= */
+.sns-mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.sns-mode-pill {
+  flex: 1 1 0;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #191970;
+  background: #ffffff;
+  border: 1px solid rgba(25, 25, 112, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.12);
+}
+
+.sns-mode-pill.is-active {
+  background: #191970;
+  color: #ffffff;
+  border-color: #191970;
+}
+
+.sns-date-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sns-date-group + .sns-date-group {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(25, 25, 112, 0.15);
+}
+
+.sns-date-heading {
+  font-size: 12px;
+  font-weight: 800;
+  color: #191970;
+  padding: 1px 4px 2px;
+  letter-spacing: 0.03em;
+}
+
+.sns-acc-group {
+  background: #ffffff;
+  border: 1px solid rgba(25, 25, 112, 0.12);
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(25, 25, 112, 0.04);
+}
+
+.sns-acc-group.is-open {
+  border-color: rgba(25, 25, 112, 0.28);
+}
+
+.sns-acc-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  margin: 0;
+  border: none;
+  background: #ffffff;
+  color: #191970;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.1);
+}
+
+.sns-acc-header:active {
+  background: #f0f4ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sns-acc-header:hover {
+    background: #f6f9ff;
+  }
+}
+
+.sns-acc-arrow {
+  flex: 0 0 auto;
+  font-size: 9px;
+  line-height: 1;
+  color: #191970;
+  opacity: 0.65;
+  transition: transform 0.16s ease;
+}
+
+.sns-acc-group.is-open > .sns-acc-header {
+  background: #f4f7fd;
+  border-bottom: 1px solid rgba(25, 25, 112, 0.12);
+}
+
+.sns-acc-group.is-open > .sns-acc-header > .sns-acc-arrow {
+  transform: rotate(90deg);
+  opacity: 0.9;
+}
+
+.sns-acc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sns-acc-count {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4a556e;
+  font-variant-numeric: tabular-nums;
+}
+
+.sns-acc-panel {
+  display: none;
+}
+
+.sns-acc-group.is-open > .sns-acc-panel {
+  display: block;
+}
+
+.sns-tbl {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: #ffffff;
+}
+
+.sns-tbl-row {
+  display: grid;
+  align-items: center;
+  column-gap: 8px;
+  padding: 7px 10px;
+  text-decoration: none;
+  color: #191970;
+  font-size: 12px;
+  line-height: 1.35;
+  border-bottom: 1px solid rgba(25, 25, 112, 0.08);
+  box-sizing: border-box;
+  transition: background-color 0.12s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
+}
+
+.sns-tbl-row:last-child {
+  border-bottom: none;
+}
+
+.sns-tbl-row.is-fish-row {
+  grid-template-columns: 36px minmax(0, 1fr) minmax(0, auto);
+}
+
+.sns-tbl-row.is-place-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+}
+
+a.sns-tbl-row:active {
+  background: #eef3ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.sns-tbl-row:hover {
+    background: #f7faff;
+  }
+}
+
+.sns-tbl-date {
+  font-size: 11px;
+  color: #5f6378;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sns-tbl-place,
+.sns-tbl-fish {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #191970;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sns-tbl-source {
+  justify-self: end;
+  max-width: 118px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #555f78;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sns-tbl-source.sns-x {
+  color: #111111;
+  font-weight: 800;
+}
+
+.sns-tbl-source.sns-instagram {
+  color: #e1306c;
+  font-weight: 700;
+}
+
+.sns-tbl-source.sns-facebook {
+  color: #1877f2;
+  font-weight: 700;
+}
+
+.sns-tbl-source.sns-threads {
+  color: #444444;
+  font-weight: 700;
+}
+
+.sns-tbl-source.sns-youtube {
+  color: #e60000;
+  font-weight: 700;
+}
+
+@media (max-width: 360px) {
+  .sns-tbl-source {
+    max-width: 96px;
+    font-size: 11px;
+  }
 }
