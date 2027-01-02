@@ -40,6 +40,8 @@ const REGION_DIR = path.join(ROOT, REGION_CODE);
 const CATCH_JSON_PATH = path.join(REGION_DIR, "integrated_catch.json");
 const YOUTUBE_CATCH_JSON_PATH = path.join(REGION_DIR, "youtube_catch.json");
 const YOUTUBE_MD_MAX_DAYS = Number(process.env.YOUTUBE_MD_MAX_DAYS || 30);
+const BLOG_CATCH_JSON_PATH = path.join(REGION_DIR, "blog_catch.json");
+const BLOG_MD_MAX_DAYS = Number(process.env.BLOG_MD_MAX_DAYS || 30);
 const OUTPUT_DIR = path.join(ROOT, "ai-data");
 
 function readJsonRequired(filePath) {
@@ -326,16 +328,22 @@ function extractPrefCatches(catchList, targetPrefMeta, allRegionBoundaryPoints, 
         if (!areaName) continue;
 
         const source = resolveSnsSourceName(raw);
+        const isBlog = source.toLowerCase() === "blog" || source.includes("ブログ");
+        const shopName = isBlog ? cleanText(raw.shop_name) : "";
         const fishList = splitFishNames(raw.fish);
         if (fishList.length === 0) continue;
 
         const ageDays = Math.max(0, Math.floor((todayUtcMs - parsedDate.utcMs) / 86400000));
         const coordKey = formatCoord(lat, lng);
 
-        // 同一投稿URLかつ同一エリア名で統合（複数魚種・複数代表点の重複展開をまとめる）
-        const postKey = url
-            ? `url:${url}|area:${areaName}`
-            : `fallback:${parsedDate.iso}|${areaName}|${coordKey}`;
+        // 同一投稿URLかつ同一エリア名で統合（ブログの固定URLは日付・店舗名込みで区別）
+        const postKey = isBlog
+            ? (url
+                ? `blog:${parsedDate.iso}|url:${url}|area:${areaName}|shop:${shopName}`
+                : `blog_fallback:${parsedDate.iso}|${areaName}|${shopName}|${coordKey}`)
+            : (url
+                ? `url:${url}|area:${areaName}`
+                : `fallback:${parsedDate.iso}|${areaName}|${coordKey}`);
 
         let entry = postMap.get(postKey);
         if (!entry) {
@@ -345,6 +353,8 @@ function extractPrefCatches(catchList, targetPrefMeta, allRegionBoundaryPoints, 
                 ageDays,
                 areaName,
                 source,
+                isBlog,
+                shopName,
                 url,
                 channelName: cleanText(raw.channel_name),
                 methodSet: new Set(),
@@ -356,6 +366,9 @@ function extractPrefCatches(catchList, targetPrefMeta, allRegionBoundaryPoints, 
 
         if (!entry.channelName && raw.channel_name) {
             entry.channelName = cleanText(raw.channel_name);
+        }
+        if (!entry.shopName && shopName) {
+            entry.shopName = shopName;
         }
         const methods = Array.isArray(raw.method) ? raw.method : (raw.method ? [raw.method] : []);
         methods.forEach(m => {
@@ -384,6 +397,8 @@ function extractPrefCatches(catchList, targetPrefMeta, allRegionBoundaryPoints, 
             ageDays: entry.ageDays,
             areaName: entry.areaName,
             source: entry.source,
+            isBlog: Boolean(entry.isBlog),
+            shopName: entry.shopName || "",
             url: entry.url,
             channelName: entry.channelName || "",
             methods: [...entry.methodSet],
@@ -483,7 +498,7 @@ function formatPostLine(post) {
     const coordLabels = post.coords.map(c => c.label).join(" / ");
     const sourceLabel = (post.source === "YouTube" && post.channelName)
         ? `YouTube（${post.channelName}）`
-        : post.source;
+        : (post.isBlog ? (post.shopName || "釣具店ブログ") : post.source);
     const sourceText = post.url
         ? `[${sourceLabel}](${post.url})`
         : sourceLabel;
@@ -529,7 +544,7 @@ function buildCatchMarkdown(prefMeta, posts, updatedDate) {
     lines.push("");
     lines.push(`# ${prefMeta.prefName}および周辺の最新SNS釣果情報`);
     lines.push("");
-    lines.push(`> 本ファイルは、${REGION_CODE}/integrated_catch.json に収録されたSNS釣果報告のうち、${prefMeta.prefName}およびその周辺範囲に代表点座標が位置する投稿を自動抽出したものです。`);
+    lines.push(`> 本ファイルは、${REGION_CODE}/integrated_catch.json・${REGION_CODE}/youtube_catch.json・${REGION_CODE}/blog_catch.json に収録された最新釣果報告のうち、${prefMeta.prefName}およびその周辺範囲に代表点座標が位置する投稿を自動抽出したものです。`);
     lines.push("> 記載の座標は元のSNS投稿のエリア・地名（area_name）をもとに設定した代表点であり、特定の釣り場スポットへの紐付けではありません。");
     lines.push("> 同一投稿URLが複数魚種や広域代表点（東京湾・利根川など）に展開されている場合は、1投稿として統合・重複排除しています。");
     lines.push("> SNS釣果は過去の投稿実績を示すものであり、今後の釣果や現地の立入可否・ルールを保証するものではありません。");
@@ -637,7 +652,7 @@ function buildCatchMarkdown(prefMeta, posts, updatedDate) {
 
     lines.push("---");
     lines.push("");
-    lines.push(`データ出典: ${REGION_CODE}/integrated_catch.json、${REGION_CODE}/youtube_catch.json（直近${YOUTUBE_MD_MAX_DAYS}日・範囲判定参照: ${REGION_CODE}/${prefMeta.locationFileName}）`);
+    lines.push(`データ出典: ${REGION_CODE}/integrated_catch.json、${REGION_CODE}/youtube_catch.json（直近${YOUTUBE_MD_MAX_DAYS}日）、${REGION_CODE}/blog_catch.json（直近${BLOG_MD_MAX_DAYS}日・範囲判定参照: ${REGION_CODE}/${prefMeta.locationFileName}）`);
     lines.push("");
 
     return {
@@ -661,6 +676,7 @@ try {
         throw new Error("integrated_catch.json の形式が配列ではありません: " + CATCH_JSON_PATH);
     }
     const rawYoutubeData = readJsonOptional(YOUTUBE_CATCH_JSON_PATH) || [];
+    const rawBlogData = readJsonOptional(BLOG_CATCH_JSON_PATH) || [];
 
     const availablePrefCodes = discoverPrefCodes(REGION_DIR);
     if (availablePrefCodes.length === 0) {
@@ -700,10 +716,18 @@ try {
             return age >= 0 && age <= YOUTUBE_MD_MAX_DAYS;
         })
         : [];
-    const rawCatchData = [...fixKnownCoordinateAnomalies(rawSnsData), ...recentYoutubeData];
+    const recentBlogData = Array.isArray(rawBlogData)
+        ? fixKnownCoordinateAnomalies(rawBlogData).filter(rec => {
+            const p = parseCatchDate(rec?.date);
+            if (!p) return false;
+            const age = Math.floor((todayUtcMs - p.utcMs) / 86400000);
+            return age >= 0 && age <= BLOG_MD_MAX_DAYS;
+        })
+        : [];
+    const rawCatchData = [...fixKnownCoordinateAnomalies(rawSnsData), ...recentYoutubeData, ...recentBlogData];
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-    console.log(`SNS釣果Markdown生成開始（対象: ${targetPrefCodes.join(", ")} / リージョン: ${REGION_CODE} / 範囲判定参照点数: ${allRegionBoundaryPoints.length}件 / SNS: ${rawSnsData.length}件 / YouTube(直近${YOUTUBE_MD_MAX_DAYS}日): ${recentYoutubeData.length}件）`);
+    console.log(`SNS釣果Markdown生成開始（対象: ${targetPrefCodes.join(", ")} / リージョン: ${REGION_CODE} / 範囲判定参照点数: ${allRegionBoundaryPoints.length}件 / SNS: ${rawSnsData.length}件 / YouTube(直近${YOUTUBE_MD_MAX_DAYS}日): ${recentYoutubeData.length}件 / Blog(直近${BLOG_MD_MAX_DAYS}日): ${recentBlogData.length}件）`);
 
     for (const prefCode of targetPrefCodes) {
         const prefMeta = prefMetaMap.get(prefCode);

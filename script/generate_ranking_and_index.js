@@ -42,8 +42,11 @@ const SITE_URL = "https://turiiko-navi.com";
 const SNS_CATCH_RADIUS_KM = 10;
 const SPOT_SNS_CATCH_MAX_DAYS = 14;
 const SPOT_SNS_CATCH_MAX_PER_SPOT = 5;
+const SPOT_BLOG_MAX_PER_SHOP = 2;
+const SPOT_SNS_MIN_RESERVED_SLOTS = 2;
 const SPOT_YOUTUBE_MAX_PER_SPOT = 20;
 const YOUTUBE_RECENT_MAX_DAYS = 30;
+const BLOG_RECENT_MAX_DAYS = 30;
 const AREA_SPLIT_THRESHOLD = 15;
 
 const REGION_DIR = path.join(ROOT, REGION_CODE);
@@ -56,6 +59,8 @@ const TOMORROW_MD_PATH = path.join(OUTPUT_DIR, `${REGION_CODE}_tomorrow.md`);
 const CATCH_JSON_PATH = path.join(REGION_DIR, "integrated_catch.json");
 const YOUTUBE_CATCH_JSON_PATH = path.join(REGION_DIR, "youtube_catch.json");
 const YOUTUBE_RECENT_JSON_PATH = path.join(OUTPUT_DIR, `${REGION_CODE}_youtube_recent.json`);
+const BLOG_CATCH_JSON_PATH = path.join(REGION_DIR, "blog_catch.json");
+const BLOG_RECENT_JSON_PATH = path.join(OUTPUT_DIR, `${REGION_CODE}_blog_recent.json`);
 const FISH_MASTER_PATH = path.join(DATA_DIR, "fish_master.json");
 const DAILY_REC_DIR = path.join(DATA_DIR, "daily_rec");
 const DAILY_REC_CACHE_PATH = path.join(OUTPUT_DIR, "daily_rec_cache.json");
@@ -363,7 +368,7 @@ const DEFAULT_FISH_HABITAT = {
         "ヤイトハタ", "クエ", "ブダイ", "シマアジ", "イサキ", "ムツ", "クロムツ",
         "アカムツ", "ベラ", "アイゴ", "タカノハダイ", "ニザダイ", "オニオコゼ", "エソ",
         "アマダイ", "レンコダイ", "キンメダイ", "アンコウ", "アラ", "アナハゼ",
-        "チゴダラ", "ドンコ", "アヤメエビス", "アカヤガラ", "トウゴロウイワシ"
+        "チゴダラ", "ドンコ", "アヤメエビス", "アカヤガラ", "トウゴロウイワシ", "ホウボウ"
     ]
 };
 
@@ -491,11 +496,114 @@ function parseCatchDateUtcMs(dateStr) {
     };
 }
 
-function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS_CATCH_RADIUS_KM, habitatCtx = null, habitatStats = null) {
+function isBlogCatchRecord(record) {
+    if (!record || typeof record !== "object") return false;
+    const src = cleanText(record.source).toLowerCase();
+    return src === "blog" || src.includes("ブログ");
+}
+
+function normalizeSpotMatchName(name) {
+    return cleanText(name)
+        .replace(/（.*?）|\(.*?\)/g, "")
+        .replace(/海づり/g, "海釣り")
+        .replace(/つり公園/g, "釣り公園")
+        .replace(/つり施設/g, "釣り施設")
+        .replace(/魚釣園/g, "釣り園")
+        .replace(/鹿島港釣り園/g, "鹿島釣り園")
+        .replace(/\s+/g, "")
+        .trim();
+}
+
+function formatCatchSourceLabel(post) {
+    if (!post) return "SNS";
+    if (post.isBlog) {
+        return cleanText(post.shopName) || "ブログ";
+    }
+    return cleanText(post.source) || "SNS";
+}
+
+// ==========================================
+// リージョン内スポット照合インデックス（ブログの有料施設隔離・spot_key厳格紐付け用）
+// ・有料施設（tags に「有料施設」を含むzoom付きスポット）のブログ釣果は自スポット専用にし、周辺無料スポットへ流さない
+// ・spot_key が実在スポットと一致するブログ釣果も自スポット専用（案A）、未設定/未一致は半径10km＋水域適合で補完
+// ==========================================
+function buildRegionSpotMatchIndex(prefDataList) {
+    const exactSpotKeys = new Set();
+    const normKeyByPrefAndName = new Map();
+    const paidFacilityNormNameToKey = new Map();
+
+    for (const prefData of (prefDataList || [])) {
+        const prefCode = cleanText(prefData?.prefCode).toUpperCase();
+        if (!prefCode) continue;
+        for (const spot of (prefData?.spots || [])) {
+            if (!spot || !spot.name) continue;
+            if (spot.type === "pref" || spot.type === "area") continue;
+            if (!hasZoom(spot.zoom)) continue;
+            if (!spot.icon || String(spot.icon).trim() === "") continue;
+
+            const spotKey = `${prefCode}:${spot.name}`;
+            const normName = normalizeSpotMatchName(spot.name);
+            exactSpotKeys.add(spotKey);
+            if (normName) {
+                normKeyByPrefAndName.set(`${prefCode}:${normName}`, spotKey);
+            }
+
+            const tags = Array.isArray(spot.tags) ? spot.tags.map(cleanText) : [];
+            if (tags.includes("有料施設") && normName) {
+                paidFacilityNormNameToKey.set(normName, spotKey);
+            }
+        }
+    }
+
+    function resolveExclusiveSpotKey(record) {
+        if (!record || typeof record !== "object") return null;
+        const isBlog = isBlogCatchRecord(record);
+        const isFacilityZoom = cleanText(record.access_type) === "facility_zoom";
+        if (!isBlog && !isFacilityZoom) return null;
+
+        const rawKey = cleanText(record.spot_key);
+        if (rawKey) {
+            if (exactSpotKeys.has(rawKey)) return rawKey;
+            const sepIdx = rawKey.indexOf(":");
+            if (sepIdx > 0) {
+                const pCode = rawKey.slice(0, sepIdx).trim().toUpperCase();
+                const sName = normalizeSpotMatchName(rawKey.slice(sepIdx + 1));
+                const matched = normKeyByPrefAndName.get(`${pCode}:${sName}`);
+                if (matched) return matched;
+            }
+        }
+
+        const normArea = normalizeSpotMatchName(record.area_name);
+        if (normArea && paidFacilityNormNameToKey.has(normArea)) {
+            return paidFacilityNormNameToKey.get(normArea);
+        }
+        if (isBlog) {
+            const normShop = normalizeSpotMatchName(record.shop_name);
+            if (normShop && paidFacilityNormNameToKey.has(normShop)) {
+                return paidFacilityNormNameToKey.get(normShop);
+            }
+        }
+        return null;
+    }
+
+    return {
+        exactSpotKeys,
+        normKeyByPrefAndName,
+        paidFacilityNormNameToKey,
+        resolveExclusiveSpotKey
+    };
+}
+
+function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS_CATCH_RADIUS_KM, habitatCtx = null, habitatStats = null, spotMatchIndex = null) {
     if (!spot || !Array.isArray(snsCatchData) || snsCatchData.length === 0) return [];
     const spotLat = Number(spot.lat);
     const spotLng = Number(spot.lng);
     if (!Number.isFinite(spotLat) || !Number.isFinite(spotLng)) return [];
+
+    const expectedSpotKey = (spot._prefCode && spot.name)
+        ? `${cleanText(spot._prefCode).toUpperCase()}:${spot.name}`
+        : "";
+    const normSpotName = normalizeSpotMatchName(spot.name);
 
     const uniquePosts = new Map();
 
@@ -505,8 +613,21 @@ function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS
         const lng = Number(record.lng);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
 
-        const distance = calcDistanceKm(spotLat, spotLng, lat, lng);
-        if (distance > radiusKm) continue;
+        const isBlog = isBlogCatchRecord(record);
+        const exclusiveSpotKey = spotMatchIndex ? spotMatchIndex.resolveExclusiveSpotKey(record) : null;
+        if (exclusiveSpotKey) {
+            if (!expectedSpotKey || exclusiveSpotKey !== expectedSpotKey) continue;
+        }
+
+        const areaName = cleanText(record.area_name);
+        const isSpotMatch = Boolean(
+            (exclusiveSpotKey && exclusiveSpotKey === expectedSpotKey) ||
+            (normSpotName && areaName && normalizeSpotMatchName(areaName) === normSpotName)
+        );
+
+        const rawDistance = calcDistanceKm(spotLat, spotLng, lat, lng);
+        if (!isSpotMatch && rawDistance > radiusKm) continue;
+        const distance = isSpotMatch ? 0 : rawDistance;
 
         const parsedDate = parseCatchDateUtcMs(record.date);
         if (!parsedDate) continue;
@@ -514,18 +635,23 @@ function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS
         const ageDays = Math.max(0, Math.floor((todayUtcMs - parsedDate.utcMs) / 86400000));
         const url = cleanText(record.url);
         const fish = cleanText(record.fish);
-        const areaName = cleanText(record.area_name);
         const source = cleanText(record.source) || "SNS";
+        const shopName = isBlog ? cleanText(record.shop_name) : "";
 
-        // 第3の辞書（魚種水域ステータス）× スポットtags による不整合釣果の除外
-        if (fish && habitatCtx && !isFishCompatibleWithSpot(fish, spot, habitatCtx)) {
+        // 第3の辞書（魚種水域ステータス）× スポットtags による不整合釣果の除外（自スポット一致時はスキップ）
+        if (!isSpotMatch && fish && habitatCtx && !isFishCompatibleWithSpot(fish, spot, habitatCtx)) {
             if (habitatStats) habitatStats.filteredRecords++;
             continue;
         }
 
-        const key = url
-            ? `url:${url}`
-            : `record:${lat.toFixed(5)}_${lng.toFixed(5)}_${parsedDate.iso}_${fish}`;
+        // ブログの固定URL（海づり施設の日別表・釣具店一覧ページ等）は日付・場所・店名込みで一意化
+        const key = isBlog
+            ? (url
+                ? `blog:${parsedDate.iso}|url:${url}|area:${areaName}|shop:${shopName}`
+                : `blog:${parsedDate.iso}|${lat.toFixed(5)}_${lng.toFixed(5)}|area:${areaName}|shop:${shopName}`)
+            : (url
+                ? `url:${url}`
+                : `record:${lat.toFixed(5)}_${lng.toFixed(5)}_${parsedDate.iso}_${fish}`);
 
         const existing = uniquePosts.get(key);
         if (!existing) {
@@ -535,12 +661,18 @@ function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS
                 distanceKm: distance,
                 areaName,
                 source,
+                shopName,
+                isBlog,
+                isSpotMatch,
                 url,
                 fishSet: new Set(fish ? [fish] : [])
             });
         } else {
             if (fish) existing.fishSet.add(fish);
-            if (distance < existing.distanceKm) {
+            if (isSpotMatch) {
+                existing.isSpotMatch = true;
+                existing.distanceKm = 0;
+            } else if (distance < existing.distanceKm) {
                 existing.distanceKm = distance;
                 if (areaName) existing.areaName = areaName;
             }
@@ -548,9 +680,11 @@ function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS
                 existing.ageDays = ageDays;
                 existing.dateIso = parsedDate.iso;
             }
+            if (!existing.shopName && shopName) existing.shopName = shopName;
         }
     }
 
+    // 並び順：鮮度（ageDays昇順）最優先 → 同日なら一次データ（SNS等）をブログより先 → 自スポット一致 → 距離昇順
     return [...uniquePosts.values()]
         .map(p => ({
             dateIso: p.dateIso,
@@ -558,10 +692,18 @@ function getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, radiusKm = SNS
             distanceKm: p.distanceKm,
             areaName: p.areaName,
             source: p.source,
+            shopName: p.shopName,
+            isBlog: p.isBlog,
+            isSpotMatch: p.isSpotMatch,
             url: p.url,
             fishes: [...p.fishSet].sort((a, b) => a.localeCompare(b, "ja"))
         }))
-        .sort((a, b) => (a.ageDays !== b.ageDays ? a.ageDays - b.ageDays : a.distanceKm - b.distanceKm));
+        .sort((a, b) => {
+            if (a.ageDays !== b.ageDays) return a.ageDays - b.ageDays;
+            if (a.isBlog !== b.isBlog) return a.isBlog ? 1 : -1;
+            if (a.isSpotMatch !== b.isSpotMatch) return a.isSpotMatch ? -1 : 1;
+            return a.distanceKm - b.distanceKm;
+        });
 }
 
 function getSnsCatchBonus(posts) {
@@ -575,7 +717,7 @@ function getSnsCatchBonus(posts) {
     return 0;
 }
 
-// 周辺10km・直近14日以内のSNS釣果から表示用の魚種名を抽出（重複排除・最新/最寄り優先・最大3魚種）
+// 周辺10km・直近14日以内のSNS/ブログ釣果から表示用の魚種名を抽出（重複排除・最新/最寄り優先・最大3魚種）
 function extractRecentSnsFishes(posts, maxCount = 3) {
     if (!Array.isArray(posts) || posts.length === 0) return [];
     const seen = new Set();
@@ -593,13 +735,58 @@ function extractRecentSnsFishes(posts, maxCount = 3) {
     return fishes;
 }
 
+// スポット詳細（最大5件）向け：ブログ独占防止セレクタ
+// 1) 同一店舗/施設（shopName または url 単位）のブログ連投は最大2件まで
+// 2) SNS投稿が1件以上あるスポットでは最低2件ぶん（SNS件数が1件なら1件ぶん）をSNS用に確保し、ブログだけで枠を埋め尽くさない
+function selectBalancedSpotCatchPosts(
+    within14dPosts,
+    maxPerSpot = SPOT_SNS_CATCH_MAX_PER_SPOT,
+    maxBlogPerShop = SPOT_BLOG_MAX_PER_SHOP,
+    minReservedSns = SPOT_SNS_MIN_RESERVED_SLOTS
+) {
+    if (!Array.isArray(within14dPosts) || within14dPosts.length === 0) return [];
+
+    const totalSnsCount = within14dPosts.filter(p => p && !p.isBlog).length;
+    const reservedSnsSlots = Math.min(totalSnsCount, minReservedSns);
+    const maxBlogSlots = Math.max(0, maxPerSpot - reservedSnsSlots);
+
+    const selected = [];
+    const shopCounts = new Map();
+    let snsSelected = 0;
+    let blogSelected = 0;
+
+    for (const post of within14dPosts) {
+        if (!post) continue;
+        if (selected.length >= maxPerSpot) break;
+
+        if (!post.isBlog) {
+            selected.push(post);
+            snsSelected++;
+            continue;
+        }
+
+        const shopKey = cleanText(post.shopName) || cleanText(post.url) || cleanText(post.areaName) || "blog";
+        if ((shopCounts.get(shopKey) || 0) >= maxBlogPerShop) continue;
+        if (blogSelected >= maxBlogSlots) continue;
+
+        const remainingSnsNeeded = Math.max(0, reservedSnsSlots - snsSelected);
+        if (selected.length + remainingSnsNeeded >= maxPerSpot) continue;
+
+        selected.push(post);
+        blogSelected++;
+        shopCounts.set(shopKey, (shopCounts.get(shopKey) || 0) + 1);
+    }
+
+    return selected;
+}
+
 // ==========================================
-// 県別スポット画面用：軽量・正規化SNS釣果JSONビルダー
-// （半径10km以内・直近14日以内・水域適合・同一URL統合・最新日付順/同日距離順・最大5件）
+// 県別スポット画面用：軽量・正規化SNS＋ブログ釣果JSONビルダー
+// （半径10km以内・直近14日以内・水域適合・同一URL統合・ブログ独占防止・最大5件）
 // ※ 天候や天気代表点フラグ（representative/assistant/substitute）による除外はかけず、
 //    実在スポット（zoomあり・iconあり）全件を対象にする
 // ==========================================
-function buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitatCtx) {
+function buildPrefSpotSnsCatchPayload(prefData, snsAndBlogCatchData, todayInfo, habitatCtx, spotMatchIndex = null) {
     const posts = [];
     const postIndexMap = new Map();
     const spots = {};
@@ -616,35 +803,42 @@ function buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitat
 
         const nearbyPosts = getNearbySnsCatchRecords(
             spot,
-            snsCatchData,
+            snsAndBlogCatchData,
             todayInfo.utcMs,
             SNS_CATCH_RADIUS_KM,
-            habitatCtx
+            habitatCtx,
+            null,
+            spotMatchIndex
         );
 
-        const recentPosts = nearbyPosts
-            .filter(p => p && p.ageDays <= SPOT_SNS_CATCH_MAX_DAYS)
-            .slice(0, SPOT_SNS_CATCH_MAX_PER_SPOT);
+        const within14d = nearbyPosts.filter(p => p && p.ageDays <= SPOT_SNS_CATCH_MAX_DAYS);
+        const recentPosts = selectBalancedSpotCatchPosts(within14d, SPOT_SNS_CATCH_MAX_PER_SPOT);
 
         if (recentPosts.length === 0) continue;
 
         const refs = [];
         for (const p of recentPosts) {
-            const postKey = p.url
-                ? `u:${p.url}`
-                : `r:${p.dateIso}|${p.areaName || ""}|${p.source || "SNS"}|${(p.fishes || []).join(",")}`;
+            const postKey = p.isBlog
+                ? `b:${p.dateIso}|${p.url || ""}|${p.areaName || ""}|${p.shopName || ""}|${(p.fishes || []).join(",")}`
+                : (p.url
+                    ? `u:${p.url}`
+                    : `r:${p.dateIso}|${p.areaName || ""}|${p.source || "SNS"}|${(p.fishes || []).join(",")}`);
 
             let postIdx = postIndexMap.get(postKey);
             if (postIdx === undefined) {
                 postIdx = posts.length;
                 postIndexMap.set(postKey, postIdx);
-                posts.push({
+                const postObj = {
                     d: p.dateIso,
                     f: Array.isArray(p.fishes) ? p.fishes : [],
                     a: p.areaName || "",
                     s: p.source || "SNS",
                     u: p.url || ""
-                });
+                };
+                if (p.isBlog && p.shopName) {
+                    postObj.sn = p.shopName;
+                }
+                posts.push(postObj);
             }
             const distKm = Math.round(Number(p.distanceKm || 0) * 10) / 10;
             refs.push([postIdx, distKm]);
@@ -1022,6 +1216,72 @@ function buildYoutubeRecentSlice(youtubeCatchData, todayInfo, maxDays = YOUTUBE_
 }
 
 // ==========================================
+// ヘッダー一覧・広域ソナー・魚種記事用：直近30日 釣具店ブログ軽量スライスJSONビルダー
+// （同日・同一URL・同一場所・同一店舗の複数魚種を1レコードへ統合し軽量化）
+// ==========================================
+function buildBlogRecentSlice(blogCatchData, todayInfo, maxDays = BLOG_RECENT_MAX_DAYS) {
+    const list = Array.isArray(blogCatchData) ? blogCatchData : [];
+    const byPost = new Map();
+
+    for (const rec of list) {
+        if (!rec || typeof rec !== "object") continue;
+        const lat = Number(rec.lat);
+        const lng = Number(rec.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+        const parsedDate = parseCatchDateUtcMs(rec.date);
+        if (!parsedDate) continue;
+        const ageDays = Math.floor((todayInfo.utcMs - parsedDate.utcMs) / 86400000);
+        if (ageDays < 0 || ageDays > maxDays) continue;
+
+        const areaName = cleanText(rec.area_name) || "関東周辺";
+        const shopName = cleanText(rec.shop_name);
+        const url = cleanText(rec.url);
+        const spotKey = cleanText(rec.spot_key);
+        const prefCode = spotKey.includes(":") ? spotKey.split(":")[0].trim().toUpperCase() : "";
+        const fish = cleanText(rec.fish);
+        const key = `${parsedDate.iso}|${url}|${areaName}|${shopName}`;
+
+        let entry = byPost.get(key);
+        if (!entry) {
+            entry = {
+                date: formatIsoToSlashDate(parsedDate.iso),
+                dateUtcMs: parsedDate.utcMs,
+                lat: Number(lat.toFixed(6)),
+                lng: Number(lng.toFixed(6)),
+                area_name: areaName,
+                shop_name: shopName,
+                pref: prefCode,
+                url,
+                source: "Blog",
+                fishSet: new Set(fish ? [fish] : [])
+            };
+            byPost.set(key, entry);
+        } else {
+            if (fish) entry.fishSet.add(fish);
+            if (!entry.pref && prefCode) entry.pref = prefCode;
+        }
+    }
+
+    return [...byPost.values()]
+        .sort((a, b) => b.dateUtcMs - a.dateUtcMs)
+        .map(e => {
+            const fishes = [...e.fishSet].sort((a, b) => a.localeCompare(b, "ja"));
+            const item = {
+                date: e.date,
+                fish: fishes.join("・") || "釣果あり",
+                lat: e.lat,
+                lng: e.lng,
+                area_name: e.area_name,
+                shop_name: e.shop_name || "",
+                url: e.url,
+                source: "Blog"
+            };
+            if (e.pref) item.pref = e.pref;
+            return item;
+        });
+}
+
+// ==========================================
 // リージョン内全県のスポット＋天気ロード
 // ==========================================
 function discoverPrefCodes() {
@@ -1364,7 +1624,7 @@ function buildSpotUrl(spot) {
         "&spot=" + encodeURIComponent(spot.name || "");
 }
 
-function buildRankingForSpots(targetSpots, snsCatchData, todayUtcMs, tomorrowIso, maxItems, statsOut = null, habitatCtx = null) {
+function buildRankingForSpots(targetSpots, snsCatchData, todayUtcMs, tomorrowIso, maxItems, statsOut = null, habitatCtx = null, spotMatchIndex = null) {
     const candidates = [];
     const stats = {
         eligible: 0,
@@ -1408,7 +1668,7 @@ function buildRankingForSpots(targetSpots, snsCatchData, todayUtcMs, tomorrowIso
         }
 
         const habitatStats = { filteredRecords: 0 };
-        const nearbyPosts = getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, SNS_CATCH_RADIUS_KM, habitatCtx, habitatStats);
+        const nearbyPosts = getNearbySnsCatchRecords(spot, snsCatchData, todayUtcMs, SNS_CATCH_RADIUS_KM, habitatCtx, habitatStats, spotMatchIndex);
         stats.habitatFiltered += habitatStats.filteredRecords;
         const snsBonus = getSnsCatchBonus(nearbyPosts);
 
@@ -1563,7 +1823,8 @@ function renderMdSpotBlock(item, index) {
             const distStr = p.distanceKm < 0.1 ? "0.1km未満" : `約${p.distanceKm.toFixed(1)}km`;
             const fishStr = p.fishes.length > 0 ? p.fishes.join("・") : "釣果あり";
             const placeStr = p.areaName || "周辺";
-            const srcStr = p.url ? `[${p.source}](${p.url})` : p.source;
+            const srcLabel = formatCatchSourceLabel(p);
+            const srcStr = p.url ? `[${srcLabel}](${p.url})` : srcLabel;
             return `${p.dateIso} ${fishStr}（投稿地: ${placeStr} / ${distStr} / ${srcStr}）`;
         });
         lines.push(`- **備考（周辺10km圏内の直近SNS釣果）**: ${notes.join("； ")}`);
@@ -1646,7 +1907,7 @@ function buildTomorrowMarkdown(todayInfo, tomorrowInfo, regionItems, prefResults
 
     lines.push("---");
     lines.push("");
-    lines.push(`データ出典: data/*_weather_v2.json、${REGION_CODE}/integrated_catch.json、${REGION_CODE}/youtube_catch.json、${REGION_CODE}/*_location_v2.json`);
+    lines.push(`データ出典: data/*_weather_v2.json、${REGION_CODE}/integrated_catch.json、${REGION_CODE}/youtube_catch.json、${REGION_CODE}/blog_catch.json、${REGION_CODE}/*_location_v2.json`);
     lines.push("");
 
     return lines.join("\n");
@@ -2126,9 +2387,10 @@ function buildBasisPopupHtml({ scopeLabel, tomorrowInfo, items, dataCatalog, cur
                     const distStr = p.distanceKm < 0.1 ? "0.1km未満" : `約${p.distanceKm.toFixed(1)}km`;
                     const fishStr = p.fishes.length > 0 ? p.fishes.join("・") : "釣果あり";
                     const placeStr = p.areaName || "周辺";
+                    const srcLabel = formatCatchSourceLabel(p);
                     const srcHtml = p.url
-                        ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.source)}↗</a>`
-                        : escapeHtml(p.source);
+                        ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(srcLabel)}↗</a>`
+                        : escapeHtml(srcLabel);
                     return `${escapeHtml(p.dateIso)} ${escapeHtml(fishStr)}（${escapeHtml(placeStr)}・${escapeHtml(distStr)}・${srcHtml}）`;
                 }).join(" ／ ");
             }
@@ -2867,7 +3129,10 @@ try {
     const rawSnsCatchData = readJsonOptional(CATCH_JSON_PATH, "統合SNS釣果JSON") || [];
     const snsCatchData = fixKnownCatchCoordinateAnomalies(rawSnsCatchData);
     const youtubeCatchData = readJsonOptional(YOUTUBE_CATCH_JSON_PATH, "YouTube釣果JSON") || [];
-    // ランキング算出用：SNS(X/Meta) ＋ YouTube(直近14日以内・coastal_boat含む) を合算
+    const rawBlogCatchData = readJsonOptional(BLOG_CATCH_JSON_PATH, "釣具店ブログ釣果JSON") || [];
+    const blogCatchData = fixKnownCatchCoordinateAnomalies(rawBlogCatchData);
+
+    // ランキング算出用：SNS(X/Meta) ＋ YouTube(直近14日以内・coastal_boat含む) ＋ 釣具店ブログ(直近14日以内) をフラット合算
     const recentYoutubeForRanking = youtubeCatchData.filter(rec => {
         if (!rec || typeof rec !== "object") return false;
         const parsed = parseCatchDateUtcMs(rec.date);
@@ -2875,7 +3140,15 @@ try {
         const ageDays = Math.floor((todayInfo.utcMs - parsed.utcMs) / 86400000);
         return ageDays >= 0 && ageDays <= SPOT_SNS_CATCH_MAX_DAYS;
     });
-    const combinedCatchForRanking = [...snsCatchData, ...recentYoutubeForRanking];
+    const recentBlogForRanking = blogCatchData.filter(rec => {
+        if (!rec || typeof rec !== "object") return false;
+        const parsed = parseCatchDateUtcMs(rec.date);
+        if (!parsed) return false;
+        const ageDays = Math.floor((todayInfo.utcMs - parsed.utcMs) / 86400000);
+        return ageDays >= 0 && ageDays <= SPOT_SNS_CATCH_MAX_DAYS;
+    });
+    const combinedCatchForRanking = [...snsCatchData, ...recentYoutubeForRanking, ...recentBlogForRanking];
+    const combinedSpotSnsAndBlog = [...snsCatchData, ...blogCatchData];
     const habitatCtx = loadFishHabitatContext();
 
     const prefDataList = [];
@@ -2886,18 +3159,19 @@ try {
         prefDataList.push(prefData);
         allRegionSpots.push(...prefData.spots);
     }
+    const spotMatchIndex = buildRegionSpotMatchIndex(prefDataList);
 
-    // 1. 関東全域ランキング算出（最大5件・SNS＋YouTube合算）
+    // 1. 関東全域ランキング算出（最大5件・SNS＋YouTube＋ブログ フラット合算）
     const regionStats = {};
-    const regionItems = buildRankingForSpots(allRegionSpots, combinedCatchForRanking, todayInfo.utcMs, tomorrowInfo.iso, 5, regionStats, habitatCtx);
+    const regionItems = buildRankingForSpots(allRegionSpots, combinedCatchForRanking, todayInfo.utcMs, tomorrowInfo.iso, 5, regionStats, habitatCtx, spotMatchIndex);
     const regionTitle = `明日（${tomorrowInfo.label}）${SHORT_REGION_NAME}で釣りに行くんだけど良い場所ある？`;
     const regionHtml = renderRankingListHtml(regionItems, "REGION", tomorrowInfo.iso);
 
-    // 2. 各県別ランキング算出（最大6件・SNS＋YouTube合算）
+    // 2. 各県別ランキング算出（最大6件・SNS＋YouTube＋ブログ フラット合算）
     const prefResults = [];
     for (const prefData of prefDataList) {
         const stats = {};
-        const items = buildRankingForSpots(prefData.spots, combinedCatchForRanking, todayInfo.utcMs, tomorrowInfo.iso, 6, stats, habitatCtx);
+        const items = buildRankingForSpots(prefData.spots, combinedCatchForRanking, todayInfo.utcMs, tomorrowInfo.iso, 6, stats, habitatCtx, spotMatchIndex);
         const title = `明日（${tomorrowInfo.label}）${prefData.prefName}で釣りに行くんだけど良い場所ある？`;
         const html = renderRankingListHtml(items, prefData.prefCode, tomorrowInfo.iso);
 
@@ -2913,13 +3187,13 @@ try {
 
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-    // 出力0: スポット画面用の県別軽量SNS釣果JSON（ai-data/{PREF}_spot_sns_catch.json：YouTube最新1本 yt 同梱）
+    // 出力0: スポット画面用の県別軽量SNS＋ブログ釣果JSON（ai-data/{PREF}_spot_sns_catch.json：YouTube最新1本 yt 同梱）
     //        ＆ 県別オンデマンドYouTube動画一覧JSON（ai-data/{PREF}_spot_youtube.json）
-    //        ＆ ヘッダー・ソナー用 直近30日YouTube軽量スライス（ai-data/{REGION}_youtube_recent.json）
+    //        ＆ ヘッダー・ソナー用 直近30日軽量スライス（ai-data/{REGION}_youtube_recent.json / _blog_recent.json）
     const spotSnsCatchSummary = [];
     const spotYoutubeSummary = [];
     for (const prefData of prefDataList) {
-        const built = buildPrefSpotSnsCatchPayload(prefData, snsCatchData, todayInfo, habitatCtx);
+        const built = buildPrefSpotSnsCatchPayload(prefData, combinedSpotSnsAndBlog, todayInfo, habitatCtx, spotMatchIndex);
         const ytBuilt = buildPrefSpotYouTubeData(prefData, youtubeCatchData, todayInfo, habitatCtx);
 
         built.payload.yt = ytBuilt.latestBySpot;
@@ -2948,6 +3222,10 @@ try {
     const ytRecentSlice = buildYoutubeRecentSlice(youtubeCatchData, todayInfo, YOUTUBE_RECENT_MAX_DAYS);
     const ytRecentJsonStr = JSON.stringify(ytRecentSlice);
     fs.writeFileSync(YOUTUBE_RECENT_JSON_PATH, ytRecentJsonStr, "utf8");
+
+    const blogRecentSlice = buildBlogRecentSlice(blogCatchData, todayInfo, BLOG_RECENT_MAX_DAYS);
+    const blogRecentJsonStr = JSON.stringify(blogRecentSlice);
+    fs.writeFileSync(BLOG_RECENT_JSON_PATH, blogRecentJsonStr, "utf8");
 
     // 出力1: AI用・根拠付きランキングMD（ai-data/KANTO_tomorrow.md）
     const tomorrowMd = buildTomorrowMarkdown(todayInfo, tomorrowInfo, regionItems, prefResults);
@@ -3044,6 +3322,7 @@ try {
     console.log(`  スポットSNS  : ${spotSnsCatchSummary.map(s => `${s.prefCode}(${s.matchedSpotCount}箇所/${s.uniquePostCount}投稿/YT最新${s.ytLatestSpots}箇所/${(s.bytes / 1024).toFixed(1)}KB)`).join(" / ")}`);
     console.log(`  スポットYT   : ${spotYoutubeSummary.map(s => `${s.prefCode}(${s.matchedSpotCount}箇所/${s.uniqueVideoCount}本/${(s.bytes / 1024).toFixed(1)}KB)`).join(" / ")}`);
     console.log(`  直近30日YT   : ${YOUTUBE_RECENT_JSON_PATH} (${ytRecentSlice.length}動画 / ${(Buffer.byteLength(ytRecentJsonStr, "utf8") / 1024).toFixed(1)}KB)`);
+    console.log(`  直近30日Blog : ${BLOG_RECENT_JSON_PATH} (${blogRecentSlice.length}投稿 / ${(Buffer.byteLength(blogRecentJsonStr, "utf8") / 1024).toFixed(1)}KB)`);
     console.log(`  出力MD       : ${TOMORROW_MD_PATH}`);
     console.log(`  注目釣り場   : 有効${dailyRecCache.totalCount}件 / HOT=${dailyRecCache.hasHot ? "ON" : "OFF"} / 最新=${dailyRecCache.latestTargetDate || "なし"}`);
     console.log(`  注目キャッシュ: ${DAILY_REC_CACHE_PATH}`);
