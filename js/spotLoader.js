@@ -364,18 +364,12 @@ async function spot_management(prefCode = window.currentPref, areaId = window.cu
         shopPromise
     ]);
 
-    // 周辺10kmリアルタイム釣果JSONも drawLocation 完了直後に並列先読み（ボット打ち切り前の取得率を向上）
-    const catchPromise = typeof loadCompiledCatchData === 'function'
-        ? loadCompiledCatchData()
-        : Promise.resolve(null);
-
     const selectedPrefDonePromise = Promise.allSettled([
         dictPromise,
         spotSnsCatchPromise,
         icPromise,
         prefReturnReadyPromise,
-        fishPromise,
-        catchPromise
+        fishPromise
     ]).then(() => {
         if (window.currentPref === prefCode) {
             if (window.currentSpotId && String(window.currentSpotId) === String(spot.individualId)) {
@@ -4025,7 +4019,7 @@ function renderShopSection(spot) {
 
     html += `</div>`;
     shopDiv.innerHTML = html;
-    const nextSection = document.getElementById('spot-fish-section') || document.getElementById('spot-sns-catch-section') || document.getElementById('spot-catch-section');
+    const nextSection = document.getElementById('spot-fish-section') || document.getElementById('spot-sns-catch-section');
     if (nextSection && nextSection.parentNode === accessBox) {
         accessBox.insertBefore(shopDiv, nextSection);
     } else {
@@ -4033,37 +4027,10 @@ function renderShopSection(spot) {
     }
 }
 // ==========================================
-// ★ リアルタイム釣果JSON (/data/compiled_data.json) 取得ヘルパー
-// （Promise共有・一時切断時の1回自動リトライ・失敗時の静かなスキップ）
+// ★ 旧XREA釣果JSON (/data/compiled_data.json) は廃止（KANTO/blog_catch.json へ完全移行済み）
 // ==========================================
-function loadCompiledCatchData(retries = 1) {
-    if (window.compiledCatchData) {
-        return Promise.resolve(window.compiledCatchData);
-    }
-    if (window._compiledCatchDataPromise) {
-        return window._compiledCatchDataPromise;
-    }
-
-    const doFetch = (attempt) => fetch('/data/compiled_data.json', { priority: 'low' })
-        .then(res => {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-        })
-        .then(json => {
-            window.compiledCatchData = json;
-            return json;
-        })
-        .catch(() => {
-            if (attempt < retries) {
-                return new Promise(resolve => setTimeout(resolve, 300))
-                    .then(() => doFetch(attempt + 1));
-            }
-            window._compiledCatchDataPromise = null;
-            return null;
-        });
-
-    window._compiledCatchDataPromise = doFetch(0);
-    return window._compiledCatchDataPromise;
+function loadCompiledCatchData() {
+    return Promise.resolve(null);
 }
 
 // ==========================================
@@ -4137,15 +4104,20 @@ function resolveSpotSnsColorClass(source) {
     if (s === 'x' || s.includes('twitter')) return 'sns-x';
     if (s.includes('facebook')) return 'sns-facebook';
     if (s.includes('threads')) return 'sns-threads';
+    if (s === 'blog' || s.includes('ブログ')) return 'sns-blog';
     return 'sns-default';
 }
 
-function resolveSpotSnsDisplayName(source) {
+function resolveSpotSnsDisplayName(source, shopName) {
     const s = String(source || '').toLowerCase();
     if (s.includes('instagram')) return 'Instagram';
     if (s === 'x' || s.includes('twitter')) return 'X';
     if (s.includes('facebook')) return 'Facebook';
     if (s.includes('threads')) return 'Threads';
+    if (s === 'blog' || s.includes('ブログ')) {
+        const cleanShop = String(shopName || '').trim();
+        return cleanShop || 'ブログ';
+    }
     return source ? String(source) : 'SNS';
 }
 
@@ -4168,6 +4140,7 @@ function getSpotSnsCatchEntries(spot, prefData) {
             fishes: Array.isArray(post.f) ? post.f.filter(Boolean) : [],
             areaName: String(post.a || '').trim(),
             source: String(post.s || 'SNS').trim(),
+            shopName: String(post.sn || post.shop_name || '').trim(),
             url: String(post.u || '').trim(),
             distanceKm: Number.isFinite(distNum) ? distNum : null
         });
@@ -4196,16 +4169,17 @@ function buildSpotSnsRowsHtml(entries, prevDateKeyInit = null) {
             ? (item.distanceKm < 0.1 ? '0.1km未満' : `約${item.distanceKm.toFixed(1)}km`)
             : '';
         const snsClass = resolveSpotSnsColorClass(item.source);
-        const snsName = resolveSpotSnsDisplayName(item.source);
+        const isBlog = snsClass === 'sns-blog';
+        const snsName = resolveSpotSnsDisplayName(item.source, item.shopName);
         const safeUrl = item.url && /^https?:\/\//i.test(item.url) ? item.url : '';
         const linkHtml = safeUrl
             ? `<a class="sns-col-link ${snsClass}" href="${escapeSpotHtml(safeUrl)}" target="_blank" rel="noopener noreferrer nofollow">リンク↗</a>`
             : '';
 
         html += `
-          <div class="sns-modal-row spot-sns-catch-row">
+          <div class="sns-modal-row spot-sns-catch-row${isBlog ? ' is-blog-row' : ''}">
             <span class="sns-col-fish" title="${escapeSpotHtml(fishText)}">${escapeSpotHtml(fishText)}</span>
-            <span class="sns-col-source ${snsClass}">${escapeSpotHtml(snsName)}</span>
+            <span class="sns-col-source ${snsClass}" title="${escapeSpotHtml(snsName)}">${escapeSpotHtml(snsName)}</span>
             ${linkHtml}
             <span class="sns-col-date">${escapeSpotHtml(dateDisplay)}</span>
             <span class="sns-col-place" title="${escapeSpotHtml(placeText)}">${escapeSpotHtml(placeText)}</span>
@@ -4280,7 +4254,7 @@ function renderSpotSnsCatchSection(spot) {
         const hiddenBuilt = buildSpotSnsRowsHtml(hiddenEntries, null);
         moreHtml = `
           <details class="spot-sns-more-details">
-            <summary class="spot-sns-more-summary">他の周辺SNS釣果（あと${hiddenEntries.length}件）を見る</summary>
+            <summary class="spot-sns-more-summary">他の周辺釣果（あと${hiddenEntries.length}件）を見る</summary>
             <div class="spot-sns-catch-list is-more">${hiddenBuilt.html}</div>
           </details>
         `;
@@ -4296,20 +4270,17 @@ function renderSpotSnsCatchSection(spot) {
     snsDiv.dataset.renderSig = renderSig;
     snsDiv.innerHTML = `
       <div class="spot-sns-catch-head">
-        <span class="spot-sns-catch-title">📡 周辺の最新SNS釣果</span>
+        <span class="spot-sns-catch-title">📡 周辺の最新釣果</span>
         <span class="spot-sns-catch-meta">${radiusKm}km圏内・直近${maxDays}日</span>
       </div>
       <div class="spot-sns-catch-list">${visibleBuilt.html}</div>
       ${moreHtml}
     `;
 
-    const blogSection = document.getElementById('spot-catch-section');
     const fishSection = document.getElementById('spot-fish-section');
     const shopSection = document.getElementById('spot-shop-section');
 
-    if (blogSection && blogSection.parentNode === accessBox) {
-        accessBox.insertBefore(snsDiv, blogSection);
-    } else if (fishSection && fishSection.parentNode === accessBox) {
+    if (fishSection && fishSection.parentNode === accessBox) {
         fishSection.parentNode.insertBefore(snsDiv, fishSection.nextSibling);
     } else if (shopSection && shopSection.parentNode === accessBox) {
         shopSection.parentNode.insertBefore(snsDiv, shopSection.nextSibling);
@@ -4318,74 +4289,10 @@ function renderSpotSnsCatchSection(spot) {
     }
 }
 
-// ==========================================
-// ★ ブログ由来：10km圏内の周辺最新釣果（小さめテキスト別枠・将来独立廃止可能）
-// ==========================================
-async function renderRecentCatches(spot) {
-    const accessBox = document.getElementById('accessInfoBox');
-    if (!accessBox || !spot || !spot.lat || !spot.lng) return;
-
-    const spotKey = String(spot.individualId || spot.name || '');
-
-    // 同じスポットの釣果欄が既に挿入済みなら即リターン
-    const existingBefore = document.getElementById('spot-catch-section');
-    if (existingBefore) {
-        if (existingBefore.dataset.spotKey === spotKey) return;
-        existingBefore.remove();
-    }
-
-    const data = window.compiledCatchData || (await loadCompiledCatchData());
-    if (!data) return;
-
-    // 非同期取得完了後：スポット画面から離脱済み、または既に同スポットが挿入済みなら即リターン
-    if ((typeof window.isSpotScreen === 'function' && !window.isSpotScreen()) || accessBox.style.display === 'none') return;
-    if (window.currentSpotId && spot.individualId != null && String(window.currentSpotId) !== String(spot.individualId)) {
-        return;
-    }
-    const existingAfter = document.getElementById('spot-catch-section');
-    if (existingAfter) {
-        if (existingAfter.dataset.spotKey === spotKey) return;
-        existingAfter.remove();
-    }
-
-    const allCatches = [...(data.map_data || []), ...(data.blog_data || [])];
-
-    // 10km以内の釣果を抽出（L未定義時も純粋JSで距離計算）
-    const nearbyCatches = allCatches.filter(c => {
-        if (!c.lat || !c.lng || !c.fish) return false;
-        const dist = calcDistanceMeters(Number(spot.lat), Number(spot.lng), Number(c.lat), Number(c.lng));
-        return dist <= 10000;
-    });
-
-    if (nearbyCatches.length === 0) return;
-
-    // 魚種を抽出し、重複を削除してから「五十音順」にソート
-    const fishNames = [...new Set(nearbyCatches.map(c => c.fish))];
-    fishNames.sort((a, b) => a.localeCompare(b, 'ja'));
-
-    // サブ枠として小さめテキストで独立生成（将来廃止する場合はこの関数呼び出しだけ削除）
-    const catchDiv = document.createElement('div');
-    catchDiv.id = 'spot-catch-section';
-    catchDiv.className = 'spot-blog-catch-section';
-    catchDiv.dataset.spotKey = spotKey;
-    catchDiv.innerHTML = `
-      <div class="spot-blog-catch-heading">他、周辺最新釣果</div>
-      <div class="spot-blog-catch-text">周辺10km圏内の釣果報告：${escapeSpotHtml(fishNames.join('、'))}</div>
-    `;
-
-    const snsSection = document.getElementById('spot-sns-catch-section');
-    const fishSection = document.getElementById('spot-fish-section');
-    const shopSection = document.getElementById('spot-shop-section');
-
-    if (snsSection && snsSection.parentNode === accessBox) {
-        snsSection.parentNode.insertBefore(catchDiv, snsSection.nextSibling);
-    } else if (fishSection && fishSection.parentNode === accessBox) {
-        fishSection.parentNode.insertBefore(catchDiv, fishSection.nextSibling);
-    } else if (shopSection && shopSection.parentNode === accessBox) {
-        shopSection.parentNode.insertBefore(catchDiv, shopSection.nextSibling);
-    } else {
-        accessBox.appendChild(catchDiv);
-    }
+// 旧XREAブログ由来サブ枠（renderRecentCatches）は廃止済み（互換用no-op）
+async function renderRecentCatches() {
+    const oldEl = document.getElementById('spot-catch-section');
+    if (oldEl) oldEl.remove();
 }
 // ★ スポット詳細情報枠をクリアして非表示にする（「特徴と使い方」は #siteGuideBox で独立管理）
 function clearAccessInfo() {
@@ -4551,9 +4458,9 @@ function waitAndRenderSpotDetails(spotName, retryCount = 0) {
         renderFishSection(uniqueNames, targetSpot);
     }
 
-    // ② 最新の釣果情報を描画（対象魚が無いスポットでも独立して実行）
-    if (typeof renderRecentCatches === 'function') {
-        renderRecentCatches(targetSpot);
+    // ② 周辺の最新釣果（SNS＋ブログ合流枠）を同期
+    if (typeof renderSpotSnsCatchSection === 'function') {
+        renderSpotSnsCatchSection(targetSpot);
     }
 
     // ③ 魚データや逆引き辞書が後から届いた場合のために title・meta description・OGP・JSON-LD も最新化
@@ -4782,7 +4689,7 @@ function renderFishSection(uniqueNames, targetSpot = null) {
     }
 
     fishDiv.innerHTML = html;
-    const catchSection = document.getElementById('spot-sns-catch-section') || document.getElementById('spot-catch-section');
+    const catchSection = document.getElementById('spot-sns-catch-section');
     if (catchSection && catchSection.parentNode === accessBox) {
         accessBox.insertBefore(fishDiv, catchSection);
     } else {
