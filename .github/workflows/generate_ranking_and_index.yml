@@ -10,6 +10,7 @@ on:
       - "data/daily_rec/**"
       - "KANTO/integrated_catch.json"
       - "KANTO/youtube_catch.json"
+      - "KANTO/blog_catch.json"
   workflow_dispatch:
     inputs:
       output_html:
@@ -71,6 +72,9 @@ jobs:
           echo "Region     : ${TARGET_REGION}"
           echo "Template   : ${TEMPLATE_PATH}"
           echo "Output HTML: ${OUTPUT_HTML}"
+          if [ -f "script/generate_catch_md.js" ] && [ -f "${TARGET_REGION}/integrated_catch.json" ]; then
+            node script/generate_catch_md.js ALL "${TARGET_REGION}"
+          fi
           node script/generate_ranking_and_index.js "${TARGET_REGION}" "${OUTPUT_HTML}"
 
       - name: Refresh llms.txt if generator exists
@@ -106,6 +110,12 @@ jobs:
           fi
           if [ -f "ai-data/${TARGET_REGION}_youtube_recent.json" ]; then
             git add -- "ai-data/${TARGET_REGION}_youtube_recent.json"
+          fi
+          if [ -f "ai-data/${TARGET_REGION}_blog_recent.json" ]; then
+            git add -- "ai-data/${TARGET_REGION}_blog_recent.json"
+          fi
+          if compgen -G "ai-data/*_catch.md" > /dev/null; then
+            git add -- ai-data/*_catch.md
           fi
           if [ -f "llms.txt" ]; then
             git add -- llms.txt
