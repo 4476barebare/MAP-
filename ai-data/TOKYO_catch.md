@@ -14,7 +14,7 @@ source: "釣り行こNAVI"
 
 # 東京都および周辺の最新SNS釣果情報
 
-> 本ファイルは、KANTO/integrated_catch.json に収録されたSNS釣果報告のうち、東京都およびその周辺範囲に代表点座標が位置する投稿を自動抽出したものです。
+> 本ファイルは、KANTO/integrated_catch.json・KANTO/youtube_catch.json・KANTO/blog_catch.json に収録された最新釣果報告のうち、東京都およびその周辺範囲に代表点座標が位置する投稿を自動抽出したものです。
 > 記載の座標は元のSNS投稿のエリア・地名（area_name）をもとに設定した代表点であり、特定の釣り場スポットへの紐付けではありません。
 > 同一投稿URLが複数魚種や広域代表点（東京湾・利根川など）に展開されている場合は、1投稿として統合・重複排除しています。
 > SNS釣果は過去の投稿実績を示すものであり、今後の釣果や現地の立入可否・ルールを保証するものではありません。
@@ -142,4 +142,4 @@ source: "釣り行こNAVI"
 
 ---
 
-データ出典: KANTO/integrated_catch.json、KANTO/youtube_catch.json（直近30日・範囲判定参照: KANTO/TOKYO_location_v2.json）
+データ出典: KANTO/integrated_catch.json、KANTO/youtube_catch.json（直近30日）、KANTO/blog_catch.json（直近30日・範囲判定参照: KANTO/TOKYO_location_v2.json）

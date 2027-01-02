@@ -10,7 +10,7 @@ source: "釣り行こNAVI"
 
 # 明日（1月3日）関東で釣りに行くんだけど良い場所ある？
 
-明日（2027-01-03）の関東で天候条件と直近SNS釣果のバランスが良いおすすめ釣り場は、我孫子市民体育館周辺（千葉県／降水0%・風3m/s・直近SNS釣果あり）、富岡並木ふなだまり公園（神奈川県／降水0%・風3m/s・直近SNS釣果あり）、横浜沖堤・旧赤灯（神奈川県／降水0%・風3m/s・直近SNS釣果あり）、五色桜大橋周辺（東京都／降水0%・風3m/s・直近SNS釣果あり）、水江町公園（神奈川県／降水0%・風3m/s・直近SNS釣果あり）です。各スポットは明日の5時〜20時の降水傾向と周辺10km圏内の最新SNS釣果実績から自動採点しています。
+明日（2027-01-03）の関東で天候条件と直近SNS釣果のバランスが良いおすすめ釣り場は、富岡並木ふなだまり公園（神奈川県／降水0%・風3m/s・直近SNS釣果あり）、うみかぜ公園（神奈川県／降水0%・風4m/s・直近SNS釣果あり）、アイクル横（神奈川県／降水0%・風3m/s・直近SNS釣果あり）、杉田臨海緑地（神奈川県／降水0%・風3m/s・直近SNS釣果あり）、野島公園（神奈川県／降水0%・風3m/s・直近SNS釣果あり）です。各スポットは明日の5時〜20時の降水傾向と周辺10km圏内の最新SNS釣果実績から自動採点しています。
 
 > 本ファイルは釣り行こNAVIの「明日のオススメ釣り場ランキング」の算出結果と、その根拠となる明日の天気予報詳細および周辺10km圏内の直近SNS釣果を備考としてまとめたものです。
 > 天気・風・波の状況は急変する場合があり、SNS釣果は過去の投稿実績のため今後の釣果や現地の立入可否を保証するものではありません。釣行前に必ず現地の最新規制・気象情報をご確認ください。
@@ -25,45 +25,45 @@ source: "釣り行こNAVI"
 
 ## 関東全域のおすすめ釣り場（上位5件）
 
-#### 1. 我孫子市民体育館周辺（千葉県 / 東京湾内房エリア）
+#### 1. 富岡並木ふなだまり公園（神奈川県 / 川崎横浜エリア）
 
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
-- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜7°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 0.4m / 平均水温 11°C
-- **時間帯別の予報詳細**: 6時: ☀️快晴 / 3°C / 降水0% / 風西2m/s / 波0.4m ｜ 12時: ☀️快晴 / 7°C / 降水0% / 風北西2m/s / 波0.3m ｜ 18時: ☀️快晴 / 5°C / 降水0% / 風北3m/s / 波0.3m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-27 ブラックバス（投稿地: 利根川 / 約5.6km / [YouTube](https://www.youtube.com/watch?v=im20B8O7Kec)）
-- **スポット詳細MD / 地図**: [東京湾内房エリア詳細（CHIBA_UCHIBOU.md）](CHIBA_UCHIBOU.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E5%8D%83%E8%91%89%E7%9C%8C&area=%E6%9D%B1%E4%BA%AC%E6%B9%BE%E5%86%85%E6%88%BF%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%88%91%E5%AD%AB%E5%AD%90%E5%B8%82%E6%B0%91%E4%BD%93%E8%82%B2%E9%A4%A8%E5%91%A8%E8%BE%BA)
-
-#### 2. 富岡並木ふなだまり公園（神奈川県 / 川崎横浜エリア）
-
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
 - **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 1.1m / 平均水温 14°C
 - **時間帯別の予報詳細**: 6時: ☀️快晴 / 4°C / 降水0% / 風西3m/s / 波0.8m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南西2m/s / 波0.7m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.7m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-27 アジ（投稿地: 横浜 / 約2.8km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.8km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 アジ・イワシ（投稿地: 本牧 / 約7.6km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）； 2026-12-26 オニカサゴ・ユメカサゴ（投稿地: 東京湾 / 約7.5km / [Instagram](https://www.instagram.com/p/Dhac-r1CGFC/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約2.3km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.8km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.8km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 アジ・イワシ（投稿地: 本牧 / 約7.6km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）
 - **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%AF%8C%E5%B2%A1%E4%B8%A6%E6%9C%A8%E3%81%B5%E3%81%AA%E3%81%A0%E3%81%BE%E3%82%8A%E5%85%AC%E5%9C%92)
 
-#### 3. 横浜沖堤・旧赤灯（神奈川県 / 川崎横浜エリア）
+#### 2. うみかぜ公園（神奈川県 / 三浦半島エリア）
 
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
-- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 0.8m / 平均水温 14°C
-- **時間帯別の予報詳細**: 6時: ☀️快晴 / 3°C / 降水0% / 風西3m/s / 波0.6m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南1m/s / 波0.5m ｜ 18時: ☀️快晴 / 6°C / 降水0% / 風北3m/s / 波0.5m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-29 ハゼ（投稿地: 鶴見川 / 約6.1km / [YouTube](https://www.youtube.com/watch?v=RfzBblrAkUI)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.3km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.3km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 アジ・イワシ（投稿地: 大黒ふ頭 / 約2.6km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）
-- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%A8%AA%E6%B5%9C%E6%B2%96%E5%A0%A4%E3%83%BB%E6%97%A7%E8%B5%A4%E7%81%AF)
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 4m/s / 最大波高 1.4m / 平均水温 15°C
+- **時間帯別の予報詳細**: 6時: ☀️快晴 / 5°C / 降水0% / 風西4m/s / 波1.0m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風西2m/s / 波0.8m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.8m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約8.6km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 ウミタナゴ・カサゴ（投稿地: 海辺つり公園 / 約1.6km / [X](https://x.com/skullgirls4/status/2137169432418161109)）； 2026-12-27 アジ（投稿地: 横浜 / 約8.0km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約8.0km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）
+- **スポット詳細MD / 地図**: [三浦半島エリア詳細（KANAGAWA_MIURA.md）](KANAGAWA_MIURA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E3%81%86%E3%81%BF%E3%81%8B%E3%81%9C%E5%85%AC%E5%9C%92)
 
-#### 4. 五色桜大橋周辺（東京都 / 臨海都心エリア）
+#### 3. アイクル横（神奈川県 / 三浦半島エリア）
 
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
-- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜8°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 0.5m / 平均水温 11°C
-- **時間帯別の予報詳細**: 6時: ☀️快晴 / 3°C / 降水0% / 風西2m/s / 波0.4m ｜ 12時: ☀️快晴 / 7°C / 降水0% / 風東1m/s / 波0.3m ｜ 18時: ☀️快晴 / 6°C / 降水0% / 風北3m/s / 波0.3m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-29 ブラックバス（投稿地: 荒川 / 約1.8km / [YouTube](https://www.youtube.com/watch?v=oI63YZAZSsM)）
-- **スポット詳細MD / 地図**: [臨海都心エリア詳細（TOKYO_HARUMI.md）](TOKYO_HARUMI.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E6%9D%B1%E4%BA%AC%E9%83%BD&area=%E8%87%A8%E6%B5%B7%E9%83%BD%E5%BF%83%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E4%BA%94%E8%89%B2%E6%A1%9C%E5%A4%A7%E6%A9%8B%E5%91%A8%E8%BE%BA)
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 1.3m / 平均水温 15°C
+- **時間帯別の予報詳細**: 6時: ☀️快晴 / 5°C / 降水0% / 風西3m/s / 波1.0m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南西2m/s / 波0.7m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.8m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約4.4km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 アジ（投稿地: 横浜 / 約3.7km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約3.7km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 ウミタナゴ・カサゴ（投稿地: 海辺つり公園 / 約6.7km / [X](https://x.com/skullgirls4/status/2137169432418161109)）
+- **スポット詳細MD / 地図**: [三浦半島エリア詳細（KANAGAWA_MIURA.md）](KANAGAWA_MIURA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E3%82%A2%E3%82%A4%E3%82%AF%E3%83%AB%E6%A8%AA)
 
-#### 5. 水江町公園（神奈川県 / 川崎横浜エリア）
+#### 4. 杉田臨海緑地（神奈川県 / 川崎横浜エリア）
 
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
-- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜8°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 0.7m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☀️快晴 / 3°C / 降水0% / 風西2m/s / 波0.5m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南東1m/s / 波0.5m ｜ 18時: ☀️快晴 / 6°C / 降水0% / 風北3m/s / 波0.4m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-29 ハゼ（投稿地: 鶴見川 / 約5.6km / [YouTube](https://www.youtube.com/watch?v=RfzBblrAkUI)）； 2026-12-27 ハゼ（投稿地: 鶴見川 / 約5.4km / [YouTube](https://www.youtube.com/watch?v=DBLQ0D3UQUs)）； 2026-12-27 アジ（投稿地: 横浜 / 約6.4km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約6.4km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）
-- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B0%B4%E6%B1%9F%E7%94%BA%E5%85%AC%E5%9C%92)
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 1.1m / 平均水温 14°C
+- **時間帯別の予報詳細**: 6時: ☀️快晴 / 4°C / 降水0% / 風西3m/s / 波0.8m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南西2m/s / 波0.6m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.6m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約4.4km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 アジ（投稿地: 横浜 / 約5.0km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約5.0km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 アジ・イワシ（投稿地: 本牧 / 約6.1km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）
+- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%9D%89%E7%94%B0%E8%87%A8%E6%B5%B7%E7%B7%91%E5%9C%B0)
+
+#### 5. 野島公園（神奈川県 / 三浦半島エリア）
+
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 1.3m / 平均水温 15°C
+- **時間帯別の予報詳細**: 6時: ☀️快晴 / 4°C / 降水0% / 風西3m/s / 波0.9m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南西2m/s / 波0.7m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.7m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約3.1km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.6km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.6km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 ウミタナゴ・カサゴ（投稿地: 海辺つり公園 / 約8.6km / [X](https://x.com/skullgirls4/status/2137169432418161109)）
+- **スポット詳細MD / 地図**: [三浦半島エリア詳細（KANAGAWA_MIURA.md）](KANAGAWA_MIURA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%87%8E%E5%B3%B6%E5%85%AC%E5%9C%92)
 
 ## 都道府県別のおすすめ釣り場
 
@@ -125,51 +125,51 @@ source: "釣り行こNAVI"
 
 #### 1. 富岡並木ふなだまり公園（神奈川県 / 川崎横浜エリア）
 
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
 - **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 1.1m / 平均水温 14°C
 - **時間帯別の予報詳細**: 6時: ☀️快晴 / 4°C / 降水0% / 風西3m/s / 波0.8m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南西2m/s / 波0.7m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.7m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-27 アジ（投稿地: 横浜 / 約2.8km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.8km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 アジ・イワシ（投稿地: 本牧 / 約7.6km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）； 2026-12-26 オニカサゴ・ユメカサゴ（投稿地: 東京湾 / 約7.5km / [Instagram](https://www.instagram.com/p/Dhac-r1CGFC/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約2.3km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.8km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.8km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 アジ・イワシ（投稿地: 本牧 / 約7.6km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）
 - **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%AF%8C%E5%B2%A1%E4%B8%A6%E6%9C%A8%E3%81%B5%E3%81%AA%E3%81%A0%E3%81%BE%E3%82%8A%E5%85%AC%E5%9C%92)
 
-#### 2. 横浜沖堤・旧赤灯（神奈川県 / 川崎横浜エリア）
+#### 2. うみかぜ公園（神奈川県 / 三浦半島エリア）
 
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
-- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 0.8m / 平均水温 14°C
-- **時間帯別の予報詳細**: 6時: ☀️快晴 / 3°C / 降水0% / 風西3m/s / 波0.6m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南1m/s / 波0.5m ｜ 18時: ☀️快晴 / 6°C / 降水0% / 風北3m/s / 波0.5m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-29 ハゼ（投稿地: 鶴見川 / 約6.1km / [YouTube](https://www.youtube.com/watch?v=RfzBblrAkUI)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.3km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.3km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 アジ・イワシ（投稿地: 大黒ふ頭 / 約2.6km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）
-- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%A8%AA%E6%B5%9C%E6%B2%96%E5%A0%A4%E3%83%BB%E6%97%A7%E8%B5%A4%E7%81%AF)
-
-#### 3. 水江町公園（神奈川県 / 川崎横浜エリア）
-
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
-- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜8°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 0.7m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☀️快晴 / 3°C / 降水0% / 風西2m/s / 波0.5m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南東1m/s / 波0.5m ｜ 18時: ☀️快晴 / 6°C / 降水0% / 風北3m/s / 波0.4m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-29 ハゼ（投稿地: 鶴見川 / 約5.6km / [YouTube](https://www.youtube.com/watch?v=RfzBblrAkUI)）； 2026-12-27 ハゼ（投稿地: 鶴見川 / 約5.4km / [YouTube](https://www.youtube.com/watch?v=DBLQ0D3UQUs)）； 2026-12-27 アジ（投稿地: 横浜 / 約6.4km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約6.4km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）
-- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%B0%B4%E6%B1%9F%E7%94%BA%E5%85%AC%E5%9C%92)
-
-#### 4. うみかぜ公園（神奈川県 / 三浦半島エリア）
-
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
 - **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 4m/s / 最大波高 1.4m / 平均水温 15°C
 - **時間帯別の予報詳細**: 6時: ☀️快晴 / 5°C / 降水0% / 風西4m/s / 波1.0m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風西2m/s / 波0.8m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.8m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-27 ウミタナゴ・カサゴ（投稿地: 海辺つり公園 / 約1.6km / [X](https://x.com/skullgirls4/status/2137169432418161109)）； 2026-12-27 アジ（投稿地: 横浜 / 約8.0km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約8.0km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-26 オニカサゴ・ユメカサゴ（投稿地: 東京湾 / 約9.7km / [Instagram](https://www.instagram.com/p/Dhac-r1CGFC/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約8.6km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 ウミタナゴ・カサゴ（投稿地: 海辺つり公園 / 約1.6km / [X](https://x.com/skullgirls4/status/2137169432418161109)）； 2026-12-27 アジ（投稿地: 横浜 / 約8.0km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約8.0km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）
 - **スポット詳細MD / 地図**: [三浦半島エリア詳細（KANAGAWA_MIURA.md）](KANAGAWA_MIURA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E3%81%86%E3%81%BF%E3%81%8B%E3%81%9C%E5%85%AC%E5%9C%92)
 
-#### 5. 鶴見川橋（神奈川県 / 川崎横浜エリア）
+#### 3. アイクル横（神奈川県 / 三浦半島エリア）
 
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
-- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 0.7m / 平均水温 13°C
-- **時間帯別の予報詳細**: 6時: ☀️快晴 / 3°C / 降水0% / 風西3m/s / 波0.6m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南東1m/s / 波0.5m ｜ 18時: ☀️快晴 / 6°C / 降水0% / 風北3m/s / 波0.5m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-29 ハゼ（投稿地: 鶴見川 / 0.1km未満 / [YouTube](https://www.youtube.com/watch?v=RfzBblrAkUI)）； 2026-12-27 ハゼ（投稿地: 鶴見川 / 約1.3km / [YouTube](https://www.youtube.com/watch?v=DBLQ0D3UQUs)）； 2026-12-24 クロダイ（投稿地: 東扇島西公園 / 約7.0km / [YouTube](https://www.youtube.com/watch?v=qPhrNF6Esvk)）； 2026-12-24 クロダイ（投稿地: 東扇島西公園 / 約7.0km / [YouTube](https://www.youtube.com/watch?v=0OTC0JObxMU)）
-- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%B6%B4%E8%A6%8B%E5%B7%9D%E6%A9%8B)
-
-#### 6. アイクル横（神奈川県 / 三浦半島エリア）
-
-- **総合スコア**: 109点（基礎点 109点 [基本100+SNS釣果9] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
 - **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 1.3m / 平均水温 15°C
 - **時間帯別の予報詳細**: 6時: ☀️快晴 / 5°C / 降水0% / 風西3m/s / 波1.0m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南西2m/s / 波0.7m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.8m
-- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-27 アジ（投稿地: 横浜 / 約3.7km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約3.7km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 ウミタナゴ・カサゴ（投稿地: 海辺つり公園 / 約6.7km / [X](https://x.com/skullgirls4/status/2137169432418161109)）； 2026-12-26 オニカサゴ・ユメカサゴ（投稿地: 東京湾 / 約8.5km / [Instagram](https://www.instagram.com/p/Dhac-r1CGFC/)）
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約4.4km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 アジ（投稿地: 横浜 / 約3.7km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約3.7km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 ウミタナゴ・カサゴ（投稿地: 海辺つり公園 / 約6.7km / [X](https://x.com/skullgirls4/status/2137169432418161109)）
 - **スポット詳細MD / 地図**: [三浦半島エリア詳細（KANAGAWA_MIURA.md）](KANAGAWA_MIURA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E3%82%A2%E3%82%A4%E3%82%AF%E3%83%AB%E6%A8%AA)
+
+#### 4. 杉田臨海緑地（神奈川県 / 川崎横浜エリア）
+
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 1.1m / 平均水温 14°C
+- **時間帯別の予報詳細**: 6時: ☀️快晴 / 4°C / 降水0% / 風西3m/s / 波0.8m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南西2m/s / 波0.6m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.6m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約4.4km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 アジ（投稿地: 横浜 / 約5.0km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約5.0km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 アジ・イワシ（投稿地: 本牧 / 約6.1km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）
+- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E6%9D%89%E7%94%B0%E8%87%A8%E6%B5%B7%E7%B7%91%E5%9C%B0)
+
+#### 5. 野島公園（神奈川県 / 三浦半島エリア）
+
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 4〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 1.3m / 平均水温 15°C
+- **時間帯別の予報詳細**: 6時: ☀️快晴 / 4°C / 降水0% / 風西3m/s / 波0.9m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南西2m/s / 波0.7m ｜ 18時: ☀️快晴 / 7°C / 降水0% / 風北3m/s / 波0.7m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-31 シーバス（投稿地: 金沢水際線緑地（福浦岸壁） / 約3.1km / [上州屋 横浜南部市場店](https://www.johshuya.co.jp/shop/top.php?s=230)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.6km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）； 2026-12-27 アジ（投稿地: 横浜 / 約2.6km / [Threads](https://www.threads.com/@castn.chill/post/DhbWFocD6TD)）； 2026-12-27 ウミタナゴ・カサゴ（投稿地: 海辺つり公園 / 約8.6km / [X](https://x.com/skullgirls4/status/2137169432418161109)）
+- **スポット詳細MD / 地図**: [三浦半島エリア詳細（KANAGAWA_MIURA.md）](KANAGAWA_MIURA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E4%B8%89%E6%B5%A6%E5%8D%8A%E5%B3%B6%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E9%87%8E%E5%B3%B6%E5%85%AC%E5%9C%92)
+
+#### 6. 大黒海づり施設（神奈川県 / 川崎横浜エリア）
+
+- **総合スコア**: 112点（基礎点 112点 [基本100+SNS釣果12] × 降水減点-0% × 風速減点-0%[日中4m以上:0/8コマ]）
+- **明日の天気予報（根拠）**: ☀️ 快晴 / 気温 3〜9°C / 最大降水確率 0% / 最大風速 3m/s / 最大波高 0.8m / 平均水温 13°C
+- **時間帯別の予報詳細**: 6時: ☀️快晴 / 3°C / 降水0% / 風西3m/s / 波0.6m ｜ 12時: ☀️快晴 / 8°C / 降水0% / 風南1m/s / 波0.5m ｜ 18時: ☀️快晴 / 6°C / 降水0% / 風北3m/s / 波0.5m
+- **備考（周辺10km圏内の直近SNS釣果）**: 2026-12-30 アジ・イワシ・ウミタナゴ・カサゴ・サッパ（投稿地: 大黒海づり施設 / 0.1km未満 / [大黒海づり施設](https://yokohama-fishingpiers.jp/daikoku/fishing-history)）； 2026-12-29 ハゼ（投稿地: 鶴見川 / 約7.4km / [YouTube](https://www.youtube.com/watch?v=RfzBblrAkUI)）； 2026-12-27 アジ・イワシ（投稿地: 大黒ふ頭 / 約1.3km / [X](https://x.com/fishing_catch55/status/2137151699739607494)）； 2026-12-27 アジ（投稿地: 横浜 / 約3.5km / [Instagram](https://www.instagram.com/p/Dha96n-P--D/)）
+- **スポット詳細MD / 地図**: [川崎横浜エリア詳細（KANAGAWA_YOKOHAMA.md）](KANAGAWA_YOKOHAMA.md) / [地図を見る](https://turiiko-navi.com/?region=%E9%96%A2%E6%9D%B1%E5%9C%B0%E6%96%B9&pref=%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C&area=%E5%B7%9D%E5%B4%8E%E6%A8%AA%E6%B5%9C%E3%82%A8%E3%83%AA%E3%82%A2&spot=%E5%A4%A7%E9%BB%92%E6%B5%B7%E3%81%A5%E3%82%8A%E6%96%BD%E8%A8%AD)
 
 ### 東京都（6件）
 
@@ -277,4 +277,4 @@ source: "釣り行こNAVI"
 
 ---
 
-データ出典: data/*_weather_v2.json、KANTO/integrated_catch.json、KANTO/youtube_catch.json、KANTO/*_location_v2.json
+データ出典: data/*_weather_v2.json、KANTO/integrated_catch.json、KANTO/youtube_catch.json、KANTO/blog_catch.json、KANTO/*_location_v2.json
