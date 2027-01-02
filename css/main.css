@@ -6804,8 +6804,7 @@ a.daily-rec-text-item {
   }
 }
 /* =========================================
-   SPOT画面専用：周辺の最新SNS釣果（ヘッダーSNS一覧 .sns-modal-row 統一）
-   ＋ ブログ由来「他、周辺最新釣果」小さめテキスト別枠
+   SPOT画面専用：周辺の最新釣果（左太線なし・隙間なし点線区切り・行全体リンク・テキスト色分け）
 ========================================= */
 .spot-sns-catch-section {
   margin-top: 12px;
@@ -6818,7 +6817,7 @@ a.daily-rec-text-item {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .spot-sns-catch-title {
@@ -6838,46 +6837,136 @@ a.daily-rec-text-item {
 .spot-sns-catch-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 0;
   color: #191970;
 }
 
 .spot-sns-catch-list.is-more {
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
-.sns-modal-row.spot-sns-catch-row {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+.spot-sns-catch-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "fish fish source link"
-    "date place dist dist";
+    "fish fish source"
+    "date place dist";
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+  width: 100%;
+  padding: 8px 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(25, 25, 112, 0.18);
+  border-radius: 0;
+  box-shadow: none;
+  color: #191970;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: background-color 0.12s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
 }
 
-.spot-sns-catch-row .sns-col-fish {
-  font-size: 13.5px;
+.spot-sns-catch-row:last-child {
+  border-bottom: none;
 }
 
-.spot-sns-catch-row .sns-col-source {
-  max-width: 120px;
+a.spot-sns-catch-row {
+  cursor: pointer;
+}
+
+a.spot-sns-catch-row:active {
+  background: #eef3ff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.spot-sns-catch-row:hover {
+    background: #f7faff;
+  }
+}
+
+.spot-sns-catch-row > span {
+  min-width: 0;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.spot-sns-col-fish {
+  grid-area: fish;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #191970;
+}
+
+.spot-sns-col-source {
+  grid-area: source;
+  justify-self: end;
+  max-width: 128px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #555f78;
+  text-align: right;
+}
+
+.spot-sns-col-source.sns-x {
+  color: #111111;
+  font-weight: 800;
+}
+
+.spot-sns-col-source.sns-instagram {
+  color: #e1306c;
+  font-weight: 700;
+}
+
+.spot-sns-col-source.sns-facebook {
+  color: #1877f2;
+  font-weight: 700;
+}
+
+.spot-sns-col-source.sns-threads {
+  color: #444444;
+  font-weight: 700;
+}
+
+.spot-sns-col-source.sns-youtube {
+  color: #e60000;
+  font-weight: 700;
+}
+
+.spot-sns-col-date {
+  grid-area: date;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #5f6378;
+  font-variant-numeric: tabular-nums;
+}
+
+.spot-sns-col-place {
+  grid-area: place;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #191970;
+  opacity: 0.78;
 }
 
 .spot-sns-col-dist {
   grid-area: dist;
   justify-self: end;
   font-size: 10.5px;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #191970;
   opacity: 0.72;
-  white-space: nowrap;
 }
 
-.spot-sns-date-divider {
-  height: 0;
-  margin: 2px 0;
-  border-top: 1px solid rgba(25, 25, 112, 0.12);
+@media (max-width: 360px) {
+  .spot-sns-col-source {
+    max-width: 104px;
+    font-size: 11px;
+  }
 }
 
 .spot-sns-more-details {
