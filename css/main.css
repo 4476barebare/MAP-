@@ -6818,8 +6818,9 @@ a.daily-rec-text-item {
 .spot-sns-catch-head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   margin-bottom: 4px;
 }
 
@@ -7134,36 +7135,44 @@ a.daily-rec-text-item {
   vertical-align: middle;
 }
 
-/* SPOT画面専用：周辺の釣行動画（#spot-youtube-section） */
+/* SPOT画面専用：周辺の釣行動画（#spot-youtube-section）
+   ・周辺の最新釣果と揃え、白カード枠・影・赤い左太線・ピル枠を廃止したフラット構成
+   ・見出しのすぐ隣に「10km圏内・全○本」を配置
+   ・動画リストは隙間なく点線区切り＋再生ステータスは枠なしテキスト色分け
+*/
 .spot-youtube-section {
-  margin: 14px 16px 0 16px;
+  margin: 12px 16px 0 16px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(25, 25, 112, 0.2);
   box-sizing: border-box;
   color: #191970;
 }
 
 .spot-yt-card {
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 12px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
   box-sizing: border-box;
 }
 
 .spot-yt-head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   margin-bottom: 8px;
 }
 
 .spot-yt-heading {
   margin: 0;
-  padding-left: 8px;
-  border-left: 4px solid #ff0000;
-  font-size: 15px;
+  padding-left: 0;
+  border-left: none;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #191970;
 }
 
@@ -7260,17 +7269,18 @@ a.spot-yt-fallback-link {
   text-overflow: ellipsis;
 }
 
-/* プレイヤー直下の事実メタ行 */
+/* プレイヤー直下の事実メタ行（周辺の最新釣果と同トーンのシンプル表示） */
 .spot-yt-meta {
   margin-top: 8px;
+  padding: 0 2px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .spot-yt-fish-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   min-width: 0;
@@ -7278,71 +7288,84 @@ a.spot-yt-fallback-link {
 
 .spot-yt-fish-main {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 2px 6px;
   min-width: 0;
   flex: 1 1 auto;
 }
 
 .spot-yt-fish-name {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #191970;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .spot-yt-method-chip {
-  display: inline-block;
-  padding: 1px 6px;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: #2f4375;
-  background: #f0f4ff;
-  border: 1px solid rgba(25, 25, 112, 0.18);
-  border-radius: 999px;
+  display: inline;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #5f6378;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   white-space: nowrap;
 }
 
 a.spot-yt-ext-link {
   flex: 0 0 auto;
-  padding: 2px 8px;
-  font-size: 10px;
+  padding: 0;
+  font-size: 11.5px;
   font-weight: 700;
-  line-height: 1.45;
-  color: #d90000;
-  background: #fff5f5;
-  border: 1px solid rgba(217, 0, 0, 0.25);
-  border-radius: 999px;
+  line-height: 1.35;
+  color: #e60000;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   text-decoration: none;
   white-space: nowrap;
+  transition: opacity 0.15s ease;
 }
 
 a.spot-yt-ext-link:active {
-  background: #d90000;
-  color: #ffffff;
+  background: transparent;
+  color: #e60000;
+  opacity: 0.65;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.spot-yt-ext-link:hover {
+    text-decoration: underline;
+    opacity: 0.85;
+  }
 }
 
 .spot-yt-sub-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1.35;
-  color: #4a556e;
+  color: #191970;
   min-width: 0;
 }
 
 .spot-yt-date {
   flex: 0 0 auto;
   white-space: nowrap;
-  opacity: 0.8;
+  color: #5f6378;
+  opacity: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .spot-yt-place {
   flex: 0 1 auto;
   min-width: 0;
+  color: #191970;
+  opacity: 0.78;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7353,22 +7376,22 @@ a.spot-yt-ext-link:active {
   min-width: 0;
   text-align: right;
   font-weight: 600;
-  color: #191970;
-  opacity: 0.85;
+  color: #555f78;
+  opacity: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 2本目以降の開閉ボタン */
+/* 2本目以降の開閉ボタン（周辺の最新釣果と同じ寸法・色調に統一） */
 .spot-yt-more-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   width: 100%;
-  margin-top: 9px;
-  padding: 7px 10px;
+  margin-top: 8px;
+  padding: 6px 10px;
   font-family: inherit;
   font-size: 11.5px;
   font-weight: 700;
@@ -7403,68 +7426,72 @@ a.spot-yt-ext-link:active {
   }
 }
 
-/* オンデマンド展開リスト（プレイヤー差し替え式） */
+/* オンデマンド展開リスト（外枠・左太線・隙間を廃止し、点線区切りのフラット行に統一） */
 .spot-yt-list {
-  margin-top: 7px;
+  margin-top: 4px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 0;
 }
 
 .spot-yt-row {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 6px 8px 6px 10px;
-  background: #f8faff;
-  border: 1px solid rgba(25, 25, 112, 0.12);
-  border-left: 3px solid rgba(25, 25, 112, 0.45);
-  border-radius: 6px;
+  padding: 8px 4px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(25, 25, 112, 0.18);
+  border-radius: 0;
   cursor: pointer;
   box-sizing: border-box;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.1);
+  transition: background-color 0.12s ease;
+  -webkit-tap-highlight-color: rgba(25, 25, 112, 0.08);
+}
+
+.spot-yt-row:last-child {
+  border-bottom: none;
 }
 
 .spot-yt-row.is-playing {
-  background: #fff5f5;
-  border-color: rgba(255, 0, 0, 0.26);
-  border-left-color: #ff0000;
+  background: rgba(230, 0, 0, 0.035);
+  border-bottom-color: rgba(25, 25, 112, 0.18);
 }
 
 .spot-yt-row:active {
-  background: #eef3ff;
+  background: rgba(25, 25, 112, 0.08);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .spot-yt-row:hover {
-    background: #f0f5ff;
+    background: rgba(25, 25, 112, 0.04);
   }
   .spot-yt-row.is-playing:hover {
-    background: #fff0f0;
+    background: rgba(230, 0, 0, 0.06);
   }
 }
 
 .spot-yt-row-top {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .spot-yt-row-fish-wrap {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: baseline;
+  gap: 6px;
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
 }
 
 .spot-yt-row-fish {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
+  line-height: 1.35;
   color: #191970;
   white-space: nowrap;
   overflow: hidden;
@@ -7473,35 +7500,36 @@ a.spot-yt-ext-link:active {
 
 .spot-yt-row-actions {
   display: flex;
-  align-items: center;
-  gap: 5px;
+  align-items: baseline;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .spot-yt-row-status {
-  padding: 1px 7px;
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1.45;
-  color: #191970;
-  background: #ffffff;
-  border: 1px solid rgba(25, 25, 112, 0.22);
-  border-radius: 999px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #555f78;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   white-space: nowrap;
 }
 
 .spot-yt-row.is-playing .spot-yt-row-status {
-  background: #ff0000;
-  color: #ffffff;
-  border-color: #ff0000;
+  background: transparent;
+  color: #e60000;
+  font-weight: 700;
+  border: none;
 }
 
 a.spot-yt-row-ext {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   font-size: 11px;
   font-weight: 700;
   color: #5f6378;
@@ -7511,29 +7539,33 @@ a.spot-yt-row-ext {
 
 a.spot-yt-row-ext:hover,
 a.spot-yt-row-ext:active {
-  color: #d90000;
-  background: rgba(255, 0, 0, 0.08);
+  color: #e60000;
+  background: rgba(230, 0, 0, 0.08);
 }
 
 .spot-yt-row-sub {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
   font-size: 10.5px;
   line-height: 1.35;
-  color: #4a556e;
+  color: #191970;
   min-width: 0;
 }
 
 .spot-yt-row-date {
   flex: 0 0 auto;
   white-space: nowrap;
-  opacity: 0.78;
+  color: #5f6378;
+  opacity: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .spot-yt-row-place {
   flex: 0 1 auto;
   min-width: 0;
+  color: #191970;
+  opacity: 0.78;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7543,8 +7575,9 @@ a.spot-yt-row-ext:active {
   flex: 1 1 auto;
   min-width: 0;
   text-align: right;
-  color: #191970;
-  opacity: 0.82;
+  font-weight: 600;
+  color: #555f78;
+  opacity: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
