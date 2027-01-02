@@ -1,6 +1,6 @@
 {
-  "generated": "2027-01-02T05:58:21.503692+09:00",
-  "count": 373,
+  "generated": "2027-01-02T18:08:38.234749+09:00",
+  "count": 377,
   "items": [
     {
       "date": "2027-02-27",
@@ -66,30 +66,120 @@
       "category": "ビーチクリーンイベント"
     },
     {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
+      "thumbnail": "",
+      "title": "福島・浪江町の請戸漁港で漁船の出初め式が行われ、震災と原発事故のあと漁業再建を目指す漁業関係者が1年の漁の安全と豊漁を願った",
+      "source_name": "NHKニュース",
+      "source_url": "https://news.web.nhk/newsweb/na/nd-20270102de00417",
+      "category": "水産業"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.web.nhk&sz=128",
+      "thumbnail": "",
+      "title": "神奈川・鎌倉市で毎年1月2日恒例の伝統行事「船おろし」が行われ、砂浜に上げた漁船からみかんやお菓子を投げて海の安全と豊漁を願った",
+      "source_name": "NHKニュース",
+      "source_url": "https://news.web.nhk/newsweb/na/nd-20270102de00452",
+      "category": "水産業"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.tsurisoku.com&sz=128",
+      "thumbnail": "",
+      "title": "ダイワから日本海のマフグ専用仕掛け「喰わせマフグ」シリーズ3製品が2027年1月発売予定で、60号の楕円型ヘッドのリグセットや交換用リグ、専用針を揃えた",
+      "source_name": "つりそく（釣場速報）",
+      "source_url": "https://www.tsurisoku.com/news/210967/",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2027-01-02",
       "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2025/04/IMG_1807agga.jpg?resize=1024%2C993&ssl=1",
-      "title": "ピュアフィッシングプロチームのマサヤートが2026年を振り返り、一年を通して溺愛したアイテムを紹介した",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/75c140d3601436d9bf49d9f8aa3af58a-12.jpg?resize=1024%2C722&ssl=1",
+      "title": "第一精工「高速リサイクラー2.0」用オプション「Wパワーズ超ロング」は2点支持で約5kgの強力テンションでも安定してPEラインを巻き取れ、有効長260mmのシャフトで12連結PEの巻き取りにも対応する",
       "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/461610/",
+      "source_url": "https://www.lurenewsr.com/460688/",
       "category": "釣りニュース"
     },
     {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-134.jpg?resize=1024%2C722&ssl=1",
-      "title": "ダイワのベイトフィネス用リール「27スティーズ BF TW POWERTUNE」が発売開始され、初のギア比9.2とフロロ16lb対応など従来のBF機からの進化が紹介された",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/75c140d3601436d9bf49d9f8aa3af58a-7.jpg?resize=1024%2C722&ssl=1",
+      "title": "ON THE BLUE「タイムレス・バーチカル VB55ML-T」は5ft5inで対応ウエイト20〜200gのカーボンチューブラーロッドで、タイラバとSLJのバーチカルな攻めを1本で完結させる近海向けモデルとして紹介された",
       "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/460917/",
+      "source_url": "https://www.lurenewsr.com/460912/",
       "category": "釣りニュース"
     },
     {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/75c140d3601436d9bf49d9f8aa3af58a-4.jpg?resize=1024%2C768&ssl=1",
-      "title": "タイラバとメタルジグ双方のメリットを取り入れた「喰われる生命体」が、表層からボトムまで全方向を射程に全国へ展開される",
+      "thumbnail": "https://i0.wp.com/www.fish-man.com/wp-content/uploads/261120_itou_be78ML-proto_seabass5.jpg?resize=1477%2C1108&ssl=1",
+      "title": "宮城・追波川のバチ抜けパターン終盤戦で、テスト中のBeams RIPLOUT 7.8MLプロトを使い表層直下をゆっくり引いて、暗くなり始めた短い時合にシーバス3本を立て続けにキャッチした",
       "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/460618/",
+      "source_url": "https://www.lurenewsr.com/461600/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/S__58073092_0.jpg?resize=1200%2C914&ssl=1",
+      "title": "BKKの青物プラッギング専用ツインアシストフック「LENTUS PLUGGING TWIN」は、シングルより掛かりやすくトレブルより1本あたりの力が強い設計で、フロロ芯線入りコードがネジレを防いでフックポイントの位置を保つ",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/461077/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2027/01/IMG_2040.jpg?resize=768%2C1024&ssl=1",
+      "title": "池内修次が2027年1月からCRAYNOSアドバイザーとして契約したことを報告し、昨年11月に佐賀・唐津から出船したティップランでツ抜けと2kgの大物を釣り竿頭になった釣行も振り返った",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/461661/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/Photo_26-12-16-19-01-21.765-375x232.png",
+      "title": "全国の釣り場の52.7％に何らかの利用制限が確認され、博多湾ではショアタチウオ19釣行ノーフィッシュを経験した筆者が、釣り場の喪失と魚の減少という二重の危機に釣り人ができることを考えた",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/420824/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/20261218cb0601-375x232.jpg",
+      "title": "静岡・遠州新居港から出船したアマダイ釣りで、活性の低い中でもキロ超えのシロアマダイ2匹をキャッチし、遠州灘のアマダイシーズン開幕が報告された",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/420644/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/202601023web01-375x232.jpg",
+      "title": "岡山県西部の港湾部でメバル狙いのウキ釣りからウキ下を深くしてカサゴ狙いに変更し、2時間半の夜釣りで15〜20cmを中心にカサゴ11匹を手中した",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/420674/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
+      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/202601021web01-375x232.jpg",
+      "title": "大阪南港魚つり園で12月中旬、青物狙いのアングラーが減る中、潮目の接近を捉えたショアジギングで釣り開始14分に丸々と太った47cmの冬サゴシをキャッチした",
+      "source_name": "TSURINEWS",
+      "source_url": "https://tsurinews.jp/420636/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-02",
+      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
+      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/a11b4bb3ba448d1fa402ac3dc62cc91f-36.jpg?resize=1024%2C768&ssl=1",
+      "title": "福島・桧原湖で「上州屋＆OWNERcup MJワカサギトーナメント2026」が開かれ、50名が参戦する中、決勝で65尾を釣った久保田稔選手が2024年に続く2度目の優勝を果たした",
+      "source_name": "釣具新聞",
+      "source_url": "https://tsurigu-np.jp/news/34020/",
       "category": "釣りニュース"
     },
     {
@@ -118,6 +208,60 @@
       "source_name": "海釣りガイド",
       "source_url": "https://umizuriguide.com/shimano-27-game-type-slow-j-b63-2/",
       "category": "釣具新製品"
+    },
+    {
+      "date": "2027-01-01",
+      "favicon": "https://www.google.com/s2/favicons?domain=prtimes.com&sz=128",
+      "thumbnail": "",
+      "title": "電子遊漁券サービス「FISH PASS」を運営するフィッシュパスは年頭所感で、2026年末時点で公開提携が全国360団体（共通券等を含め400以上）へ広がったと公表し、サービス開始10周年を迎える2027年は環境DNAと衛星データ・AIを組み合わせた「生物多様性DX」をベトナムなどアジアの水産養殖課題へも展開する方針を示した",
+      "source_name": "PR TIMES",
+      "source_url": "https://prtimes.com/main/html/rd/p/000000067.000118467.html",
+      "category": "水産業"
+    },
+    {
+      "date": "2027-01-01",
+      "favicon": "https://www.google.com/s2/favicons?domain=umizuriguide.com&sz=128",
+      "thumbnail": "",
+      "title": "ダイワの万能竿「スーパーマルチスティック MX85」は2027年1月発売予定で、全長2.57m・自重113gながら6〜30gのルアーと4号までのエギに対応し、エギングを軸にシーバスやライトショアジギング、堤防のサビキまで1本でこなせる仕様と紹介された",
+      "source_name": "海釣りガイド",
+      "source_url": "https://umizuriguide.com/daiwa-super-multi-stick-mx85/",
+      "category": "釣具新製品"
+    },
+    {
+      "date": "2027-01-01",
+      "favicon": "https://www.google.com/s2/favicons?domain=news.jp&sz=128",
+      "thumbnail": "",
+      "title": "群馬・渋川市祖母島で1日夕方、沼尾大橋付近でクマとみられる動物が目撃された",
+      "source_name": "NEWSjp",
+      "source_url": "https://news.jp/i/1511724136660484661",
+      "category": "クマ出没"
+    },
+    {
+      "date": "2027-01-01",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2025/04/IMG_1807agga.jpg?resize=1024%2C993&ssl=1",
+      "title": "ピュアフィッシングプロチームのマサヤートが2026年を振り返り、一年を通して溺愛したアイテムを紹介した",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/461610/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-01",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/4c85c234076325c638e2c305400f29d6-134.jpg?resize=1024%2C722&ssl=1",
+      "title": "ダイワのベイトフィネス用リール「27スティーズ BF TW POWERTUNE」が発売開始され、初のギア比9.2とフロロ16lb対応など従来のBF機からの進化が紹介された",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/460917/",
+      "category": "釣りニュース"
+    },
+    {
+      "date": "2027-01-01",
+      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
+      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/11/75c140d3601436d9bf49d9f8aa3af58a-4.jpg?resize=1024%2C768&ssl=1",
+      "title": "タイラバとメタルジグ双方のメリットを取り入れた「喰われる生命体」が、表層からボトムまで全方向を射程に全国へ展開される",
+      "source_name": "ルアーニュース",
+      "source_url": "https://www.lurenewsr.com/460618/",
+      "category": "釣りニュース"
     },
     {
       "date": "2027-01-01",
@@ -217,24 +361,6 @@
       "source_name": "キャスティング",
       "source_url": "https://castingnet.jp/news/detail.php?no=271994",
       "category": "釣りニュース"
-    },
-    {
-      "date": "2027-01-01",
-      "favicon": "https://www.google.com/s2/favicons?domain=prtimes.com&sz=128",
-      "thumbnail": "",
-      "title": "電子遊漁券サービス「FISH PASS」を運営するフィッシュパスは年頭所感で、2026年末時点で公開提携が全国360団体（共通券等を含め400以上）へ広がったと公表し、サービス開始10周年を迎える2027年は環境DNAと衛星データ・AIを組み合わせた「生物多様性DX」をベトナムなどアジアの水産養殖課題へも展開する方針を示した",
-      "source_name": "PR TIMES",
-      "source_url": "https://prtimes.com/main/html/rd/p/000000067.000118467.html",
-      "category": "水産業"
-    },
-    {
-      "date": "2027-01-01",
-      "favicon": "https://www.google.com/s2/favicons?domain=umizuriguide.com&sz=128",
-      "thumbnail": "",
-      "title": "ダイワの万能竿「スーパーマルチスティック MX85」は2027年1月発売予定で、全長2.57m・自重113gながら6〜30gのルアーと4号までのエギに対応し、エギングを軸にシーバスやライトショアジギング、堤防のサビキまで1本でこなせる仕様と紹介された",
-      "source_name": "海釣りガイド",
-      "source_url": "https://umizuriguide.com/daiwa-super-multi-stick-mx85/",
-      "category": "釣具新製品"
     },
     {
       "date": "2027-01-01",
@@ -1767,15 +1893,6 @@
       "category": "釣りニュース"
     },
     {
-      "date": "2026-12-28",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurigu-np.jp&sz=128",
-      "thumbnail": "https://i0.wp.com/tsurigu-np.jp/tnp/wp-content/uploads/2026/12/f938cbda1abf176eab21b01ae49e35d1-1.jpg?resize=1024%2C390&ssl=1",
-      "title": "富士工業が協賛する「スポGOMI甲子園2026」全国大会が開催され、全国の高校生がゴミ拾いで競い合って日本一を目指した",
-      "source_name": "釣具新聞",
-      "source_url": "https://tsurigu-np.jp/news/34037/",
-      "category": "釣りニュース"
-    },
-    {
       "date": "2026-12-27",
       "favicon": "https://www.google.com/s2/favicons?domain=news.jp&sz=128",
       "thumbnail": "",
@@ -1981,87 +2098,6 @@
       "source_name": "greenbird",
       "source_url": "https://www.greenbird.jp/news/43848/",
       "category": "ビーチクリーンイベント"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/www.lurenewsr.com/lnr/wp-content/uploads/2018/04/aafggg.jpg?resize=400%2C83&ssl=1",
-      "title": "12月30日放送のThe HITは2026年総集編でトッププロやリポーターの名場面を集め、1月1日放送のルアルアチャンネルでは広瀬達樹さんが中海でボートシーバスに挑む",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/460942/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/c470ca8cb462bfe194e26472cafbce47-375x232.jpg",
-      "title": "熊本・三角東港でセイゴ狙いの電気ウキ仕掛けを海底でズル引きしたところ、45cmのマゴチがヒットした釣行が紹介されている",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/420421/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/IMG_1297-2.jpg?resize=1024%2C768&ssl=1",
-      "title": "鳥取・境港の美保湾では冬でも湾内の水深8〜14mでサワラのブレードジギングが成立し、メーター超えや最大130cm・13kgの実績もある一方、港から約3分でポイントに着き北西風を地形が遮るため出船率も高い",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/460817/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/S__57942046_0.jpg?resize=1200%2C900&ssl=1",
-      "title": "春までのメバルプラッキングに向け、BKKのトレブルフック「SPEAR-21 UA」は#12〜#18の小型サイズもあり、細軸で貫通力に優れ防錆UAコートを採用し実売500円ほどで小型は6本入りと紹介",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/460755/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2025/09/61c1c98093913414fbdcce5cd2714092.jpg?resize=1270%2C896&ssl=1",
-      "title": "メガバスのシーバスルアー「ハダラトラップ70」は86mm・29gのオリジナルを70mm・17gにダウンサイズし、千鳥アクションを継承してハクやイナッコのパターンでも食わせやすくしたモデルで発売中",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459321/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/01/09b6800c32c3926d4114401ce1796dad.png?resize=1024%2C131&ssl=1",
-      "title": "馬上憲太朗監修の「26フィネッツァ・プロトタイプ S.T.リミテッド」は瀬戸内など激流エリアのメバリング向けに6年ぶり一新され、ハリを持たせつつ弾かないティップバランスに調整",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459973/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2025/11/eva-sheet-cusion.jpg?resize=500%2C500&ssl=1",
-      "title": "明邦化学工業の「EVAシートクッションBM」は対応BOXが増え、ボックスにサッと乗せて使う第2のクッションとして発売中",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/459444/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=www.lurenewsr.com&sz=128",
-      "thumbnail": "https://i0.wp.com/d3vctapjvpoi4i.cloudfront.net/lnr/wp-content/uploads/2026/12/S__33906708.jpg?resize=1024%2C768&ssl=1",
-      "title": "加木屋守（マーモ）が2026年を振り返り、JB TOP50シリーズ年間ランキング6位など一年の釣りを総括",
-      "source_name": "ルアーニュース",
-      "source_url": "https://www.lurenewsr.com/461218/",
-      "category": "釣りニュース"
-    },
-    {
-      "date": "2026-12-27",
-      "favicon": "https://www.google.com/s2/favicons?domain=tsurinews.jp&sz=128",
-      "thumbnail": "https://tsurinews.jp/data/wp-content/uploads/2026/12/a11b4bb3ba448d1fa402ac3dc62cc91f-1-375x232.jpg",
-      "title": "山形・庄内地方でメバルを「テンコ」と呼ぶ地方名の由来を紹介し、魚の地方名について考える",
-      "source_name": "TSURINEWS",
-      "source_url": "https://tsurinews.jp/420406/",
-      "category": "釣りニュース"
     },
     {
       "date": "2026-12-26",
