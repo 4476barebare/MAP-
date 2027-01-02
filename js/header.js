@@ -24,7 +24,7 @@
   // data/fish_master.json の groups 定義と同期
   const GROUP_DICT = {
     'シーバス': ['シーバス', 'スズキ', 'フッコ', 'セイゴ', 'マルスズキ', 'タイリクスズキ'],
-    'クロダイ': ['クロダイ', 'チヌ', 'カイズ', 'チンチン'],
+    'クロダイ': ['クロダイ', '黒鯛', 'チヌ', 'カイズ', 'チンチン'],
     'ブラックバス': ['ブラックバス', 'バス', 'ラージマウスバス', 'スモールマウスバス', 'コクチバス', 'オオクチバス'],
     'フナ': ['フナ', 'マブナ', 'ギンブナ', 'キンブナ'],
     'ヘラブナ': ['ヘラブナ', 'ヘラ'],
@@ -33,7 +33,7 @@
     'クチボソ': ['クチボソ', 'モツゴ'],
     'トラウト': ['トラウト', 'ニジマス', 'レインボートラウト', 'ブラウントラウト', 'エリアトラウト'],
     'アジ': ['アジ', 'マアジ', 'マルアジ', 'メアジ', 'ムロアジ', 'オキアジ', 'イトヒキアジ', '豆アジ', '小アジ', '尺アジ'],
-    'イワシ': ['イワシ', 'マイワシ', 'カタクチイワシ', 'ウルメイワシ', 'シコイワシ'],
+    'イワシ': ['イワシ', 'マイワシ', 'カタクチイワシ', 'ウルメイワシ', 'シコイワシ', 'カタボシイワシ'],
     'サバ': ['サバ', 'マサバ', 'ゴマサバ', '小サバ'],
     'ヒラメ': ['ヒラメ', 'ソゲ'],
     'カレイ': ['カレイ', 'マコガレイ', 'イシガレイ', 'ヌマガレイ', 'ホシガレイ', 'メイタガレイ', 'ムシガレイ'],
@@ -51,8 +51,11 @@
     'カマス': ['カマス', 'アカカマス', 'ヤマトカマス', 'ミズカマス'],
     'サワラ': ['サワラ', 'サゴシ'],
     'イシダイ': ['イシダイ', 'シマダイ', 'サンバソウ'],
-    'マダイ': ['マダイ', 'タイ', 'チャリコ'],
-    'ハゼ': ['ハゼ', 'マハゼ', 'ウロハゼ', 'デキハゼ'],
+    'マダイ': ['マダイ', '真鯛', 'タイ', 'チャリコ'],
+    'タチウオ': ['タチウオ', '太刀魚'],
+    'ハゼ': ['ハゼ', 'マハゼ', 'ウロハゼ', 'デキハゼ', 'ダボハゼ', 'サビハゼ', 'イトヒキハゼ'],
+    'ベラ': ['ベラ', 'キュウセン', 'ササノハベラ'],
+    'ホウボウ': ['ホウボウ'],
     'マゴチ': ['マゴチ', 'コチ'],
     'アオリイカ': ['アオリイカ', 'ミズイカ', 'モイカ'],
     'コノシロ': ['コノシロ', 'コハダ', 'シンコ'],
@@ -114,12 +117,34 @@
     return GROUP_DICT[broad] ? GROUP_DICT[broad].slice() : [broad];
   }
 
+  // data/fish_master.json の fish_habitat (fresh + brackish_fresh) と同期
+  // 一覧モーダル場所別モードで海・河口と内陸・淡水を分離するために使用
+  const FRESHWATER_FISH_SET = new Set([
+    'ブラックバス', 'バス', 'ヘラブナ', 'ヘラ', 'フナ', 'マブナ', 'コイ',
+    'ナマズ', 'アメリカナマズ', 'ブルーギル',
+    'トラウト', 'ニジマス', 'ヤマメ', 'イワナ', 'ヒメマス', 'ワカサギ',
+    'オイカワ', 'クチボソ', 'モロコ', 'カワムツ', 'ニゴイ', 'タナゴ', 'アユ',
+    'ソウギョ', 'アオウオ', 'ハクレン', 'ハス', 'ダントウボウ', 'ヒガイ',
+    'ヨシノボリ', 'ライギョ', 'カムルチー', 'ドジョウ', 'カジカ',
+    'テナガエビ', 'ウグイ', 'ウナギ'
+  ]);
+
+  function isFreshwaterCatchFish(name) {
+    const cleaned = cleanFishText(name);
+    if (!cleaned) return false;
+    if (FRESHWATER_FISH_SET.has(cleaned)) return true;
+    const broad = toBroadFishName(cleaned);
+    return !!(broad && FRESHWATER_FISH_SET.has(broad));
+  }
+
   window.POST_FISH_LIST = POST_LIST;
   window.FISH_GROUP_DICTIONARY = GROUP_DICT;
   window.FISH_BROAD_MAP = BROAD_MAP;
+  window.FISH_HABITAT_FRESH_SET = FRESHWATER_FISH_SET;
   window.toBroadFishName = toBroadFishName;
   window.isSameFishGroup = isSameFishGroup;
   window.getFishGroupMembers = getFishGroupMembers;
+  window.isFreshwaterCatchFish = isFreshwaterCatchFish;
 })();
 
 // ==========================================
@@ -231,19 +256,68 @@ window.loadYoutubeRecentData = function(regionCode) {
   return promise;
 };
 
+// ==========================================
+// ★ 釣具店ブログ直近30日釣果データ (/ai-data/{REGION}_blog_recent.json) 取得
+// ==========================================
+window.blogRecentData = window.blogRecentData || [];
+window.isBlogRecentLoaded = window.isBlogRecentLoaded || false;
+window._blogRecentCache = window._blogRecentCache || {};
+window._blogRecentPromises = window._blogRecentPromises || {};
+
+window.loadBlogRecentData = function(regionCode) {
+  const targetRegion = regionCode || window.currentRegion || 'KANTO';
+
+  if (Object.prototype.hasOwnProperty.call(window._blogRecentCache, targetRegion)) {
+    window.blogRecentData = window._blogRecentCache[targetRegion];
+    window.isBlogRecentLoaded = true;
+    return Promise.resolve(window.blogRecentData);
+  }
+
+  if (window._blogRecentPromises[targetRegion]) {
+    return window._blogRecentPromises[targetRegion];
+  }
+
+  const url = `/ai-data/${targetRegion}_blog_recent.json`;
+  const promise = fetch(url, { priority: 'low' })
+    .then(res => {
+      if (res.status === 404) return [];
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then(data => {
+      const items = Array.isArray(data) ? data : [];
+      window._blogRecentCache[targetRegion] = items;
+      window.blogRecentData = items;
+      window.isBlogRecentLoaded = true;
+      return items;
+    })
+    .catch(err => {
+      console.warn('ブログ直近釣果データの読み込みスキップ:', err);
+      return [];
+    })
+    .finally(() => {
+      delete window._blogRecentPromises[targetRegion];
+    });
+
+  window._blogRecentPromises[targetRegion] = promise;
+  return promise;
+};
+
 window.loadCombinedSnsCatchData = function(regionCode) {
   const targetRegion = regionCode || window.currentRegion || 'KANTO';
   return Promise.all([
     window.loadSnsCatchData(targetRegion).catch(() => []),
-    window.loadYoutubeRecentData(targetRegion).catch(() => [])
-  ]).then(([snsItems, ytItems]) => {
+    window.loadYoutubeRecentData(targetRegion).catch(() => []),
+    window.loadBlogRecentData(targetRegion).catch(() => [])
+  ]).then(([snsItems, ytItems, blogItems]) => {
     const a = Array.isArray(snsItems) ? snsItems : [];
     const b = Array.isArray(ytItems) ? ytItems : [];
-    return [...a, ...b];
+    const c = Array.isArray(blogItems) ? blogItems : [];
+    return [...a, ...b, ...c];
   });
 };
 
-// prefコードや座標から県名（日本語）を取得するヘルパー
+// prefコードや座標から県名（日本語）を取得するヘルパー（後方互換維持）
 const PREF_CODE_NAME_MAP = {
   TOKYO: '東京都',
   KANAGAWA: '神奈川県',
@@ -311,162 +385,484 @@ function getHeaderSnsClass(source) {
   if (s === 'x' || s.includes('twitter')) return 'sns-x';
   if (s.includes('facebook')) return 'sns-facebook';
   if (s.includes('threads')) return 'sns-threads';
+  if (s === 'blog' || s.includes('ブログ')) return 'sns-blog';
   return 'sns-default';
 }
 
-function getHeaderSnsDisplayName(source) {
+function getHeaderSnsDisplayName(source, shopName) {
   const s = String(source || '').toLowerCase();
   if (s.includes('youtube')) return 'YouTube';
   if (s.includes('instagram')) return 'Instagram';
   if (s === 'x' || s.includes('twitter')) return 'X';
   if (s.includes('facebook')) return 'Facebook';
   if (s.includes('threads')) return 'Threads';
+  if (s === 'blog' || s.includes('ブログ')) {
+    const cleanShop = String(shopName || '').trim();
+    return cleanShop || 'ブログ';
+  }
   return source ? String(source) : 'SNS';
 }
 
-window._snsModalAllItems = [];
-window._snsModalActiveFilter = 'all';
+function isColoredSnsMediaClass(snsClass) {
+  return snsClass === 'sns-x' ||
+    snsClass === 'sns-instagram' ||
+    snsClass === 'sns-facebook' ||
+    snsClass === 'sns-threads' ||
+    snsClass === 'sns-youtube';
+}
 
-function ensureSnsModalFilterBar(snsList) {
+function parseModalCatchDate(rawDate) {
+  const s = String(rawDate || '').trim().replace(/-/g, '/');
+  const m = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  if (!m) {
+    return { dateKey: '', dateShort: s || '-', dateMs: 0 };
+  }
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const dateKey = `${String(y).padStart(4, '0')}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+  return {
+    dateKey,
+    dateShort: `${mo}/${d}`,
+    dateMs: Date.UTC(y, mo - 1, d)
+  };
+}
+
+function normalizePlaceAliasForSort(name) {
+  return String(name || '')
+    .replace(/（.*?）|\(.*?\)/g, '')
+    .replace(/海づり/g, '海釣り')
+    .replace(/つり公園/g, '釣り公園')
+    .replace(/つり施設/g, '釣り施設')
+    .replace(/漁港$/g, '港')
+    .replace(/港内$/g, '港')
+    .replace(/\s+/g, '')
+    .trim();
+}
+
+// 1レコードに「・」等で複数魚種が入っているデータ（YouTube・Blog軽量スライス）を1魚種1行へ展開
+function expandModalCatchRecords(items) {
+  const out = [];
+  const seen = new Set();
+
+  (Array.isArray(items) ? items : []).forEach(item => {
+    if (!item || typeof item !== 'object') return;
+    const { dateKey, dateShort, dateMs } = parseModalCatchDate(item.date);
+    if (!dateKey) return;
+
+    const place = String(item.area_name || item.place || item.location || '釣り場付近').trim() || '釣り場付近';
+    const rawFish = String(item.fish || '').trim();
+    if (!rawFish || rawFish === '-') return;
+
+    const fishes = rawFish.split(/[・,、／/]/).map(s => s.trim()).filter(Boolean);
+    if (fishes.length === 0) return;
+
+    const snsClass = getHeaderSnsClass(item.source);
+    const isBlog = snsClass === 'sns-blog';
+    const isYt = snsClass === 'sns-youtube';
+    const sourceLabel = getHeaderSnsDisplayName(item.source, item.shop_name);
+    const sourceOrder = isYt ? 2 : (isBlog ? 1 : 0);
+    const rawUrl = String(item.url || '').trim();
+    const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
+    const lat = Number(item.lat);
+    const lng = Number(item.lng);
+    const hasCoord = Number.isFinite(lat) && Number.isFinite(lng);
+
+    fishes.forEach(fish => {
+      const dedupKey = `${dateKey}|${place}|${fish}|${sourceLabel}|${url}`;
+      if (seen.has(dedupKey)) return;
+      seen.add(dedupKey);
+
+      out.push({
+        dateKey,
+        dateShort,
+        dateMs,
+        fish,
+        place,
+        lat: hasCoord ? lat : NaN,
+        lng: hasCoord ? lng : NaN,
+        hasCoord,
+        snsClass,
+        isColoredMedia: isColoredSnsMediaClass(snsClass),
+        sourceLabel,
+        sourceOrder,
+        url
+      });
+    });
+  });
+
+  return out;
+}
+
+// 場所グループを「海・河口 → 内陸・淡水（fish_habitat応用）」に分離し、
+// 各層内を「西端起点 → 最近傍チェーン（一筆書き）」で並べて西→東かつ同エリア・別称が隣り合うように整列
+function sortPlaceGroupsByHabitatAndGeo(placeGroups) {
+  const sortLayer = (groups) => {
+    const withCoord = [];
+    const withoutCoord = [];
+    groups.forEach(g => {
+      if (Number.isFinite(g.lat) && Number.isFinite(g.lng)) {
+        withCoord.push(g);
+      } else {
+        withoutCoord.push(g);
+      }
+    });
+
+    withoutCoord.sort((a, b) => a.place.localeCompare(b.place, 'ja'));
+    if (withCoord.length <= 1) return [...withCoord, ...withoutCoord];
+
+    // 西端（最小lng、同値は最南lat→正規化名順）を起点に選定
+    let startIdx = 0;
+    for (let i = 1; i < withCoord.length; i++) {
+      const cur = withCoord[i];
+      const best = withCoord[startIdx];
+      if (
+        cur.lng < best.lng - 1e-6 ||
+        (Math.abs(cur.lng - best.lng) <= 1e-6 && cur.lat < best.lat - 1e-6) ||
+        (Math.abs(cur.lng - best.lng) <= 1e-6 && Math.abs(cur.lat - best.lat) <= 1e-6 && cur.normPlace.localeCompare(best.normPlace, 'ja') < 0)
+      ) {
+        startIdx = i;
+      }
+    }
+
+    const COS_KANTO = 0.814; // cos(35.5deg) 経度1度あたりの距離比補正
+    const remaining = withCoord.slice();
+    const ordered = [remaining.splice(startIdx, 1)[0]];
+
+    while (remaining.length > 0) {
+      const last = ordered[ordered.length - 1];
+      let bestIdx = 0;
+      let bestScore = Infinity;
+
+      for (let i = 0; i < remaining.length; i++) {
+        const cand = remaining[i];
+        const dLat = cand.lat - last.lat;
+        const dLng = (cand.lng - last.lng) * COS_KANTO;
+        const distSq = dLat * dLat + dLng * dLng;
+        // 別称（正規化名一致）かつ近距離なら最優先で隣り合わせる
+        const aliasBonus = (cand.normPlace && cand.normPlace === last.normPlace && distSq < 0.01) ? -0.0005 : 0;
+        const score = distSq + aliasBonus;
+        if (
+          score < bestScore - 1e-10 ||
+          (Math.abs(score - bestScore) <= 1e-10 && cand.lng < remaining[bestIdx].lng)
+        ) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+      ordered.push(remaining.splice(bestIdx, 1)[0]);
+    }
+
+    return [...ordered, ...withoutCoord];
+  };
+
+  const seaGroups = [];
+  const freshGroups = [];
+  placeGroups.forEach(g => {
+    if (g.isFreshOnly) freshGroups.push(g);
+    else seaGroups.push(g);
+  });
+
+  return [...sortLayer(seaGroups), ...sortLayer(freshGroups)];
+}
+
+window._snsModalExpandedRecords = [];
+window._snsModalViewMode = 'fish'; // 'fish'（初期表示） | 'place'
+
+function ensureSnsModalModeBar(snsList) {
   if (!snsList || !snsList.parentNode) return null;
   let bar = document.getElementById('snsModalFilterBar');
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'snsModalFilterBar';
-    bar.className = 'sns-modal-filter-bar';
+    bar.className = 'sns-mode-bar';
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', '釣果一覧の表示切替');
     bar.innerHTML = `
-      <button type="button" class="sns-filter-pill is-active" data-sns-filter="all">すべて</button>
-      <button type="button" class="sns-filter-pill" data-sns-filter="sns">SNS</button>
-      <button type="button" class="sns-filter-pill" data-sns-filter="youtube">YouTube</button>
+      <button type="button" class="sns-mode-pill is-active" role="tab" aria-selected="true" data-sns-mode="fish">魚種別</button>
+      <button type="button" class="sns-mode-pill" role="tab" aria-selected="false" data-sns-mode="place">場所別</button>
     `;
     snsList.parentNode.insertBefore(bar, snsList);
     bar.addEventListener('click', (e) => {
-      const btn = e.target && e.target.closest('.sns-filter-pill');
+      const btn = e.target && e.target.closest('.sns-mode-pill');
       if (!btn) return;
-      const filter = btn.dataset.snsFilter || 'all';
-      window._snsModalActiveFilter = filter;
-      bar.querySelectorAll('.sns-filter-pill').forEach(b => {
-        b.classList.toggle('is-active', b.dataset.snsFilter === filter);
+      const mode = btn.dataset.snsMode === 'place' ? 'place' : 'fish';
+      if (window._snsModalViewMode === mode) return;
+      window._snsModalViewMode = mode;
+      bar.querySelectorAll('.sns-mode-pill').forEach(b => {
+        const active = b.dataset.snsMode === mode;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
       });
-      applySnsModalFilterAndRender();
+      const content = snsList.closest('.modal-content');
+      if (content) content.scrollTop = 0;
+      renderSnsModalByMode();
     });
   }
   return bar;
 }
 
-function applySnsModalFilterAndRender() {
+function bindSnsModalAccordionEvents(snsList) {
+  if (!snsList || snsList.dataset.accordionBound === 'true') return;
+  snsList.dataset.accordionBound = 'true';
+
+  snsList.addEventListener('click', (e) => {
+    const headerBtn = e.target && e.target.closest('.sns-acc-header');
+    if (!headerBtn) return;
+
+    const group = headerBtn.closest('.sns-acc-group');
+    if (!group) return;
+
+    const willOpen = !group.classList.contains('is-open');
+    const modalContent = snsList.closest('.modal-content');
+    const beforeTop = group.getBoundingClientRect().top;
+
+    // 排他制御：他に開いているアコーディオンをすべて閉じてから開閉する
+    snsList.querySelectorAll('.sns-acc-group.is-open').forEach(openGroup => {
+      openGroup.classList.remove('is-open');
+      const btn = openGroup.querySelector('.sns-acc-header');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+
+    if (willOpen) {
+      group.classList.add('is-open');
+      headerBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    // 上側のリストが閉じたことによるスクロール位置の飛びを補正
+    if (modalContent) {
+      const afterTop = group.getBoundingClientRect().top;
+      const diff = afterTop - beforeTop;
+      if (Math.abs(diff) > 1) {
+        modalContent.scrollTop += diff;
+      }
+      if (willOpen) {
+        const contentRect = modalContent.getBoundingClientRect();
+        const headerRect = headerBtn.getBoundingClientRect();
+        const stickyPad = 44;
+        if (headerRect.top < contentRect.top + stickyPad) {
+          modalContent.scrollTop -= (contentRect.top + stickyPad - headerRect.top);
+        }
+      }
+    }
+  });
+}
+
+function buildSnsSourceCellHtml(rec) {
+  const cls = rec.isColoredMedia ? `sns-tbl-source ${rec.snsClass}` : 'sns-tbl-source is-blog';
+  const safeLabel = escapeHtml(rec.sourceLabel);
+  return `<span class="${cls}" title="${safeLabel}">${safeLabel}</span>`;
+}
+
+function renderSnsModalByFish(snsList, records) {
+  const byFish = new Map();
+
+  records.forEach(rec => {
+    let g = byFish.get(rec.fish);
+    if (!g) {
+      g = { fish: rec.fish, latestMs: rec.dateMs, rows: [] };
+      byFish.set(rec.fish, g);
+    }
+    g.rows.push(rec);
+    if (rec.dateMs > g.latestMs) g.latestMs = rec.dateMs;
+  });
+
+  // 魚種グループ順：最新釣果の日付降順 → 同日は件数が多い順 → 五十音順
+  const groups = Array.from(byFish.values()).sort((a, b) => {
+    if (b.latestMs !== a.latestMs) return b.latestMs - a.latestMs;
+    if (b.rows.length !== a.rows.length) return b.rows.length - a.rows.length;
+    return a.fish.localeCompare(b.fish, 'ja');
+  });
+
+  const htmlParts = groups.map(g => {
+    g.rows.sort((a, b) => {
+      if (b.dateMs !== a.dateMs) return b.dateMs - a.dateMs;
+      if (a.sourceOrder !== b.sourceOrder) return a.sourceOrder - b.sourceOrder;
+      return a.place.localeCompare(b.place, 'ja');
+    });
+
+    const rowsHtml = g.rows.map(rec => {
+      const safeDate = escapeHtml(rec.dateShort);
+      const safePlace = escapeHtml(rec.place);
+      const srcHtml = buildSnsSourceCellHtml(rec);
+      const inner = `
+        <span class="sns-tbl-date">${safeDate}</span>
+        <span class="sns-tbl-place" title="${safePlace}">${safePlace}</span>
+        ${srcHtml}
+      `;
+      if (rec.url) {
+        return `<a class="sns-tbl-row is-fish-row" href="${escapeHtml(rec.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+      }
+      return `<div class="sns-tbl-row is-fish-row">${inner}</div>`;
+    }).join('');
+
+    return `
+      <div class="sns-acc-group">
+        <button type="button" class="sns-acc-header" aria-expanded="false">
+          <span class="sns-acc-arrow" aria-hidden="true">▶</span>
+          <span class="sns-acc-title">${escapeHtml(g.fish)}</span>
+          <span class="sns-acc-count">(${g.rows.length})</span>
+        </button>
+        <div class="sns-acc-panel">
+          <div class="sns-tbl">${rowsHtml}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  snsList.innerHTML = htmlParts.join('');
+}
+
+function renderSnsModalByPlace(snsList, records) {
+  const byDate = new Map();
+
+  records.forEach(rec => {
+    let dateBucket = byDate.get(rec.dateKey);
+    if (!dateBucket) {
+      dateBucket = { dateKey: rec.dateKey, dateShort: rec.dateShort, dateMs: rec.dateMs, byPlace: new Map() };
+      byDate.set(rec.dateKey, dateBucket);
+    }
+
+    let placeGroup = dateBucket.byPlace.get(rec.place);
+    if (!placeGroup) {
+      placeGroup = {
+        place: rec.place,
+        normPlace: normalizePlaceAliasForSort(rec.place),
+        latSum: 0,
+        lngSum: 0,
+        coordCount: 0,
+        hasSeaFish: false,
+        rows: []
+      };
+      dateBucket.byPlace.set(rec.place, placeGroup);
+    }
+
+    placeGroup.rows.push(rec);
+    if (rec.hasCoord) {
+      placeGroup.latSum += rec.lat;
+      placeGroup.lngSum += rec.lng;
+      placeGroup.coordCount += 1;
+    }
+    const isFresh = typeof window.isFreshwaterCatchFish === 'function'
+      ? window.isFreshwaterCatchFish(rec.fish)
+      : false;
+    if (!isFresh) {
+      placeGroup.hasSeaFish = true;
+    }
+  });
+
+  const sortedDates = Array.from(byDate.values()).sort((a, b) => b.dateMs - a.dateMs);
+
+  const htmlParts = sortedDates.map(db => {
+    const rawPlaceGroups = Array.from(db.byPlace.values()).map(pg => ({
+      place: pg.place,
+      normPlace: pg.normPlace,
+      lat: pg.coordCount > 0 ? pg.latSum / pg.coordCount : NaN,
+      lng: pg.coordCount > 0 ? pg.lngSum / pg.coordCount : NaN,
+      isFreshOnly: !pg.hasSeaFish,
+      rows: pg.rows
+    }));
+
+    const orderedPlaceGroups = sortPlaceGroupsByHabitatAndGeo(rawPlaceGroups);
+
+    const groupsHtml = orderedPlaceGroups.map(pg => {
+      pg.rows.sort((a, b) => {
+        if (a.sourceOrder !== b.sourceOrder) return a.sourceOrder - b.sourceOrder;
+        return a.fish.localeCompare(b.fish, 'ja');
+      });
+
+      const rowsHtml = pg.rows.map(rec => {
+        const safeFish = escapeHtml(rec.fish);
+        const srcHtml = buildSnsSourceCellHtml(rec);
+        const inner = `
+          <span class="sns-tbl-fish" title="${safeFish}">${safeFish}</span>
+          ${srcHtml}
+        `;
+        if (rec.url) {
+          return `<a class="sns-tbl-row is-place-row" href="${escapeHtml(rec.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+        }
+        return `<div class="sns-tbl-row is-place-row">${inner}</div>`;
+      }).join('');
+
+      return `
+        <div class="sns-acc-group">
+          <button type="button" class="sns-acc-header" aria-expanded="false">
+            <span class="sns-acc-arrow" aria-hidden="true">▶</span>
+            <span class="sns-acc-title">${escapeHtml(pg.place)}</span>
+            <span class="sns-acc-count">(${pg.rows.length})</span>
+          </button>
+          <div class="sns-acc-panel">
+            <div class="sns-tbl">${rowsHtml}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="sns-date-group">
+        <div class="sns-date-heading">${escapeHtml(db.dateShort)}</div>
+        ${groupsHtml}
+      </div>
+    `;
+  });
+
+  snsList.innerHTML = htmlParts.join('');
+}
+
+function renderSnsModalByMode() {
   const snsList = document.getElementById("snsList");
   if (!snsList) return;
-  const all = Array.isArray(window._snsModalAllItems) ? window._snsModalAllItems : [];
-  const filter = window._snsModalActiveFilter || 'all';
-  const filtered = all.filter(item => {
-    const isYt = String(item && item.source || '').toLowerCase().includes('youtube');
-    if (filter === 'youtube') return isYt;
-    if (filter === 'sns') return !isYt;
-    return true;
-  });
-  if (filtered.length === 0) {
-    snsList.innerHTML = filter === 'youtube'
-      ? "直近のYouTube釣果データがありません"
-      : "SNS釣果データがありません";
+  const records = Array.isArray(window._snsModalExpandedRecords) ? window._snsModalExpandedRecords : [];
+  if (records.length === 0) {
+    snsList.innerHTML = "釣果データがありません";
     return;
   }
-  renderSnsModalList(filtered);
+  if (window._snsModalViewMode === 'place') {
+    renderSnsModalByPlace(snsList, records);
+  } else {
+    renderSnsModalByFish(snsList, records);
+  }
 }
 
 function loadSnsModalList() {
   const snsList = document.getElementById("snsList");
   if (!snsList) return;
 
-  const filterBar = ensureSnsModalFilterBar(snsList);
-  window._snsModalActiveFilter = 'all';
-  if (filterBar) {
-    filterBar.querySelectorAll('.sns-filter-pill').forEach(b => {
-      b.classList.toggle('is-active', b.dataset.snsFilter === 'all');
+  const modeBar = ensureSnsModalModeBar(snsList);
+  bindSnsModalAccordionEvents(snsList);
+
+  // モーダルを開くたびに初期表示は「魚種別」・すべて閉じた状態にリセット
+  window._snsModalViewMode = 'fish';
+  if (modeBar) {
+    modeBar.style.display = 'flex';
+    modeBar.querySelectorAll('.sns-mode-pill').forEach(b => {
+      const active = b.dataset.snsMode === 'fish';
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
     });
   }
-
-  const renderSorted = (items) => {
-    if (!Array.isArray(items) || items.length === 0) {
-      window._snsModalAllItems = [];
-      snsList.innerHTML = "SNS釣果データがありません";
-      return;
-    }
-
-    const sorted = [...items].sort((a, b) => {
-      const da = new Date(String(a.date || '').replace(/-/g, '/')).getTime() || 0;
-      const db = new Date(String(b.date || '').replace(/-/g, '/')).getTime() || 0;
-      return db - da;
-    });
-
-    window._snsModalAllItems = sorted;
-    if (filterBar) {
-      const hasYt = sorted.some(it => String(it && it.source || '').toLowerCase().includes('youtube'));
-      filterBar.style.display = hasYt ? 'flex' : 'none';
-    }
-    applySnsModalFilterAndRender();
-  };
 
   snsList.innerHTML = "読み込み中...";
   const targetRegion = window.TARGET_REGION_CODE || window.currentRegion || 'KANTO';
   const loader = typeof window.loadCombinedSnsCatchData === 'function'
     ? window.loadCombinedSnsCatchData(targetRegion)
     : window.loadSnsCatchData(targetRegion);
+
   loader
-    .then(items => renderSorted(items))
-    .catch(() => { snsList.innerHTML = "取得失敗"; });
-}
-
-function renderSnsModalList(items) {
-  const snsList = document.getElementById("snsList");
-  if (!snsList) return;
-
-  snsList.innerHTML = "";
-
-  let prevDateKey = null; // 日付が切り替わる位置に区切り線を入れるための記憶
-
-  items.forEach(item => {
-    const el = document.createElement("div");
-    const snsName = getHeaderSnsDisplayName(item.source);
-    const snsClass = getHeaderSnsClass(item.source);
-    const isYt = snsClass === 'sns-youtube';
-    el.className = isYt ? "sns-modal-row is-youtube-row" : "sns-modal-row";
-
-    const dateText = String(item.date || '').trim() || '-';
-
-    // 日付（YYYY/MM/DD）が前の行と変わったら、区切り線を挿入
-    const dateKey = dateText.replace(/-/g, '/').slice(0, 10);
-    if (prevDateKey !== null && dateKey !== prevDateKey) {
-      const divider = document.createElement("div");
-      divider.className = "modal-date-divider";
-      divider.setAttribute("aria-hidden", "true");
-      snsList.appendChild(divider);
-    }
-    prevDateKey = dateKey;
-    const prefName = resolveSnsPrefName(item);
-    const rawPlace = String(item.area_name || item.place || item.location || '釣り場付近').replace(/[<>&"']/g, '');
-    const channelName = isYt ? String(item.channel_name || '').replace(/[<>&"']/g, '').trim() : '';
-    const placeDisplay = channelName ? `${rawPlace}・${channelName}` : rawPlace;
-    const fishName = String(item.fish || '-').replace(/[<>&"']/g, '');
-    const methods = isYt && Array.isArray(item.method)
-      ? item.method.map(m => String(m || '').replace(/[<>&"']/g, '').trim()).filter(Boolean)
-      : [];
-    const methodHtml = methods.length > 0
-      ? ` <span class="sns-method-tag">${methods[0]}</span>`
-      : '';
-    const linkUrl = item.url || '#';
-
-    el.innerHTML = `
-      <span class="sns-col-date">${dateText}</span>
-      <span class="sns-col-pref">${prefName}</span>
-      <span class="sns-col-place" title="${placeDisplay}">${placeDisplay}</span>
-      <span class="sns-col-fish" title="${fishName}">${fishName}${methodHtml}</span>
-      <span class="sns-col-source ${snsClass}">${snsName}</span>
-      <a class="sns-col-link ${snsClass}" href="${linkUrl}" target="_blank" rel="noopener noreferrer">リンク↗</a>
-    `;
-
-    snsList.appendChild(el);
-  });
+    .then(items => {
+      const expanded = expandModalCatchRecords(items);
+      window._snsModalExpandedRecords = expanded;
+      if (expanded.length === 0) {
+        if (modeBar) modeBar.style.display = 'none';
+        snsList.innerHTML = "釣果データがありません";
+        return;
+      }
+      if (modeBar) modeBar.style.display = 'flex';
+      renderSnsModalByMode();
+    })
+    .catch(() => {
+      snsList.innerHTML = "取得失敗";
+    });
 }
 
 // ==========================================
